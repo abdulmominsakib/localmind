@@ -3988,4 +3988,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'ওয়েব সার্চ বন্ধ করুন';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'এই GGUF-এ শুধু মাল্টি-টোকেন প্রেডিকশন (MTP) ড্রাফট লেয়ার আছে, পুরো মডেল নেই, তাই এটি একা চলতে পারে না। এর বদলে একই রিপোজিটরি থেকে মূল মডেল ফাইলটি ডাউনলোড করুন।';
 }

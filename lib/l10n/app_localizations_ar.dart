@@ -3962,4 +3962,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'إيقاف البحث على الويب';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'يحتوي ملف GGUF هذا على طبقات المسودة الخاصة بالتنبؤ متعدد الرموز (MTP) فقط، وليس على النموذج الكامل، لذا لا يمكن تشغيله بمفرده. نزّل ملف النموذج الرئيسي من المستودع نفسه بدلاً منه.';
 }

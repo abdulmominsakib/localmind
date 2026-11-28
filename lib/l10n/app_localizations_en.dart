@@ -3965,4 +3965,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'Turn off web search';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'This GGUF holds only the multi-token prediction (MTP) draft layers, not the full model, so it cannot run on its own. Download the main model file from the same repository instead.';
 }

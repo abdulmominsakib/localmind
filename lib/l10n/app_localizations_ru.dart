@@ -3993,4 +3993,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'Выключить поиск в интернете';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'Этот GGUF содержит только черновые слои многотокенного предсказания (MTP), а не полную модель, поэтому сам по себе он работать не может. Вместо него скачайте основной файл модели из того же репозитория.';
 }

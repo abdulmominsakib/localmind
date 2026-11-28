@@ -3998,4 +3998,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'Web aramasını kapat';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'Bu GGUF tam modeli değil, yalnızca çoklu belirteç tahmini (MTP) taslak katmanlarını içerdiği için tek başına çalışamaz. Bunun yerine aynı depodan ana model dosyasını indirin.';
 }

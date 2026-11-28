@@ -3881,4 +3881,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get web_search_next_off => '웹 검색 끄기';
+
+  @override
+  String get gguf_mtp_only_file =>
+      '이 GGUF에는 전체 모델이 아닌 멀티 토큰 예측(MTP) 초안 레이어만 들어 있어 단독으로 실행할 수 없습니다. 대신 같은 저장소에서 기본 모델 파일을 다운로드하세요.';
 }

@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:localmind/core/routes/app_routes.dart';
 import 'package:localmind/core/utils/safe_file_picker.dart';
 import 'package:localmind/l10n/app_localizations.dart';
+import 'package:localmind/features/on_device/data/gguf_header_inspector.dart';
 import 'package:localmind/features/on_device/data/models/on_device_model.dart';
 import 'package:localmind/features/on_device/providers/foreground_download_providers.dart';
 import 'package:localmind/features/on_device/providers/on_device_providers.dart';
@@ -954,6 +955,7 @@ class _HuggingFaceGgufImportDialogState
 
   String _friendlyError(Object error) {
     final l10n = AppLocalizations.of(context)!;
+    if (error is UnsupportedGgufException) return l10n.gguf_mtp_only_file;
     final message = error.toString();
     final normalized = message
         .replaceFirst('HttpException: ', '')
@@ -1325,7 +1327,13 @@ Future<void> _importFromDevice(
     if (context.mounted) {
       Navigator.of(context).pop(); // dismiss spinner
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Import failed. Please check the file and try again.')),
+        SnackBar(
+          content: Text(
+            e is UnsupportedGgufException
+                ? l10n.gguf_mtp_only_file
+                : 'Import failed. Please check the file and try again.',
+          ),
+        ),
       );
     }
   }

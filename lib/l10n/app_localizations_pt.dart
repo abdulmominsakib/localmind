@@ -4009,4 +4009,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'Desativar pesquisa na web';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'Este GGUF contém apenas as camadas de rascunho de previsão multitoken (MTP), não o modelo completo, por isso não pode ser executado sozinho. Em vez disso, baixe o arquivo do modelo principal do mesmo repositório.';
 }

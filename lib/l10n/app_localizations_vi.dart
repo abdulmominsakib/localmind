@@ -3988,4 +3988,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'Tắt tìm kiếm trên web';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'Tệp GGUF này chỉ chứa các lớp nháp dự đoán đa token (MTP), không phải mô hình đầy đủ, nên không thể chạy độc lập. Hãy tải tệp mô hình chính từ cùng kho lưu trữ.';
 }

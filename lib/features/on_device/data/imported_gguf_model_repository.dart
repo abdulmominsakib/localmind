@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/async_mutex.dart';
 import 'download_operation_store.dart';
 import 'download_task_gateway.dart';
+import 'gguf_header_inspector.dart';
 import 'models/download_operation.dart';
 import '../../../core/logger/app_logger.dart';
 import '../utils/model_quantization_parser.dart';
@@ -1928,6 +1929,7 @@ class ImportedGgufModelRepository {
         'The selected file is not a valid GGUF model.',
       );
     }
+    await ensureGgufIsRunnable(file);
   }
 
   String _friendlyDioError(DioException error) {

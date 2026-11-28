@@ -1052,5 +1052,6 @@
   "attach_search_web": "Cerca sul web",
   "attach_search_web_desc": "Cerca questo messaggio online prima di rispondere",
   "web_search_next_chip": "Ricerca web attiva per questo messaggio",
-  "web_search_next_off": "Disattiva ricerca web"
+  "web_search_next_off": "Disattiva ricerca web",
+  "gguf_mtp_only_file": "Questo GGUF contiene solo i livelli bozza di previsione multi-token (MTP), non il modello completo, quindi non può essere eseguito da solo. Scarica invece il file del modello principale dallo stesso repository."
 }

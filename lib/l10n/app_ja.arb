@@ -1052,5 +1052,6 @@
   "attach_search_web": "ウェブを検索",
   "attach_search_web_desc": "返信する前にこのメッセージをオンラインで調べる",
   "web_search_next_chip": "このメッセージはウェブ検索オン",
-  "web_search_next_off": "ウェブ検索をオフにする"
+  "web_search_next_off": "ウェブ検索をオフにする",
+  "gguf_mtp_only_file": "この GGUF にはマルチトークン予測（MTP）のドラフト層しか含まれておらず、モデル本体がないため単独では実行できません。同じリポジトリからメインのモデルファイルをダウンロードしてください。"
 }

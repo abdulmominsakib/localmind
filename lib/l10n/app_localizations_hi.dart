@@ -3977,4 +3977,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'वेब सर्च बंद करें';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'इस GGUF में केवल मल्टी-टोकन प्रेडिक्शन (MTP) ड्राफ़्ट लेयर हैं, पूरा मॉडल नहीं, इसलिए यह अकेले नहीं चल सकता। इसके बजाय उसी रिपॉज़िटरी से मुख्य मॉडल फ़ाइल डाउनलोड करें।';
 }

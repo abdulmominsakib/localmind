@@ -15,6 +15,7 @@ import '../../chat/data/models/message.dart' hide ToolCallData;
 import '../../chat/data/tools/tool_definition.dart';
 import '../../chat/utils/attachment_helpers.dart';
 import '../../servers/data/models/server.dart';
+import 'gguf_header_inspector.dart';
 import 'models/on_device_model.dart';
 
 class OnDeviceLlamaService {
@@ -97,6 +98,10 @@ class OnDeviceLlamaService {
         _currentUseGpu == useGpu) {
       return;
     }
+
+    // Models imported before this check existed can still be MTP-only files
+    // that would crash llama.cpp natively; fail them in Dart instead.
+    await ensureGgufIsRunnable(File(model.localPath!));
 
     await _unloadModel();
 

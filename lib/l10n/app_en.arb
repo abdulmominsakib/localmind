@@ -3891,5 +3891,7 @@
   "web_search_next_chip": "Web search on for this message",
   "@web_search_next_chip": {"description": "Web search UI: web_search_next_chip"},
   "web_search_next_off": "Turn off web search",
-  "@web_search_next_off": {"description": "Web search UI: web_search_next_off"}
+  "@web_search_next_off": {"description": "Web search UI: web_search_next_off"},
+  "gguf_mtp_only_file": "This GGUF holds only the multi-token prediction (MTP) draft layers, not the full model, so it cannot run on its own. Download the main model file from the same repository instead.",
+  "@gguf_mtp_only_file": {"description": "Error shown when a GGUF file contains only MTP draft layers and cannot run as a model"}
 }

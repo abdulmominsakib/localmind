@@ -7292,6 +7292,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off web search'**
   String get web_search_next_off;
+
+  /// Error shown when a GGUF file contains only MTP draft layers and cannot run as a model
+  ///
+  /// In en, this message translates to:
+  /// **'This GGUF holds only the multi-token prediction (MTP) draft layers, not the full model, so it cannot run on its own. Download the main model file from the same repository instead.'**
+  String get gguf_mtp_only_file;
 }
 
 class _AppLocalizationsDelegate

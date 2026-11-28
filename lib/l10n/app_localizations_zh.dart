@@ -3867,6 +3867,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get web_search_next_off => '关闭网页搜索';
+
+  @override
+  String get gguf_mtp_only_file =>
+      '此 GGUF 仅包含多 token 预测（MTP）草稿层，并非完整模型，因此无法单独运行。请从同一仓库下载主模型文件。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -7238,4 +7242,8 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get web_search_next_off => '關閉網頁搜尋';
+
+  @override
+  String get gguf_mtp_only_file =>
+      '此 GGUF 只包含多 token 預測（MTP）草稿層，並非完整模型，因此無法單獨執行。請改從同一個儲存庫下載主模型檔案。';
 }

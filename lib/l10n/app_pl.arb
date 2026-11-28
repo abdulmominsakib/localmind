@@ -1193,5 +1193,6 @@
   "attach_search_web": "Szukaj w sieci",
   "attach_search_web_desc": "Wyszukaj informacje o tej wiadomości w sieci przed odpowiedzią",
   "web_search_next_chip": "Wyszukiwanie w sieci włączone dla tej wiadomości",
-  "web_search_next_off": "Wyłącz wyszukiwanie w sieci"
+  "web_search_next_off": "Wyłącz wyszukiwanie w sieci",
+  "gguf_mtp_only_file": "Ten plik GGUF zawiera tylko warstwy szkicu przewidywania wielu tokenów (MTP), a nie pełny model, więc nie można go uruchomić samodzielnie. Zamiast niego pobierz główny plik modelu z tego samego repozytorium."
 }

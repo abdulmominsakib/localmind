@@ -1,4 +1,5 @@
 import '../../../../l10n/app_localizations.dart';
+import '../data/gguf_header_inspector.dart';
 import '../data/models/download_status.dart';
 
 /// Formats raw on-device engine, download, or initialization errors into
@@ -8,6 +9,9 @@ String formatOnDeviceError(
   bool isBuiltIn = false,
   AppLocalizations? l10n,
 }) {
+  if (error is UnsupportedGgufException) {
+    return l10n?.gguf_mtp_only_file ?? error.message;
+  }
   final raw = error.toString();
   const stopping =
       'The model is still stopping. Please wait before trying again.';
@@ -63,7 +67,6 @@ String formatOnDeviceError(
 
   return clean;
 }
-
 
 DownloadErrorCategory categorizeDownloadError(Object error) {
   final raw = error.toString().toLowerCase();

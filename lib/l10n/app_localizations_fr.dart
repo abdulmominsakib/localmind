@@ -3982,4 +3982,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'Désactiver la recherche web';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'Ce fichier GGUF ne contient que les couches de brouillon de prédiction multi-jetons (MTP), pas le modèle complet : il ne peut donc pas fonctionner seul. Téléchargez plutôt le fichier du modèle principal depuis le même dépôt.';
 }

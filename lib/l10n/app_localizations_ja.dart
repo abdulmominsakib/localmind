@@ -3899,4 +3899,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get web_search_next_off => 'ウェブ検索をオフにする';
+
+  @override
+  String get gguf_mtp_only_file =>
+      'この GGUF にはマルチトークン予測（MTP）のドラフト層しか含まれておらず、モデル本体がないため単独では実行できません。同じリポジトリからメインのモデルファイルをダウンロードしてください。';
 }
