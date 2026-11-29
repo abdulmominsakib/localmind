@@ -1,0 +1,621 @@
+{
+  "appId": "6777025480",
+  "version": "1.9.1",
+  "versionId": "8476afb9-81e1-41e7-9eb1-80d40e677717",
+  "appInfoId": "6034d985-5384-4b3a-bced-bc98e90b806e",
+  "title": "LocalMind: Ollama & LM Studio",
+  "locales": {
+    "en-GB": {
+      "playLocale": "en-GB",
+      "name": "English (UK)",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "Private AI, offline & online",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Your AI. Your choice.\n\nLocalMind brings Ollama, LM Studio and on-device AI models to your iPhone or iPad. Choose where your AI runs and keep control of your conversations.\n\nCONNECT OR RUN LOCALLY\nConnect your Ollama or LM Studio server, use OpenRouter, Requesty or an OpenAI-compatible endpoint, or download a supported model to run on your device. On-device chat works offline after the model is downloaded.\n\nTOOLS FOR EVERYDAY WORK\n• Voice conversations, dictation and text-to-speech.\n• Markdown, highlighted code, tables and LaTeX maths.\n• Custom AI personas and adjustable generation settings.\n• Temporary chats, saved messages and searchable chat history.\n• Optional MCP tools and end-to-end encrypted sync to your own S3-compatible storage.\n\nPRIVACY YOU CONTROL\nChat history is stored on your device. LocalMind has no analytics or ad trackers. When you use a remote server or cloud provider, your messages go directly to that service. Optional cloud sync uses storage you control.\n\nModel availability, speed and features depend on your device and the selected model or server. Cloud services may require your own API key and charge their own fees.\n\nOpen source: https://github.com/abdulmominsakib/localmind",
+        "keywords": "llm,openrouter,gguf,mlx,mcp,coding,voice,assistant,deepseek,llama,mistral,gemma",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Choose where your AI runs. Chat with on-device models, connect your own server, and use voice, personas and optional encrypted S3 sync.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Refreshed animated launch screen and clearer startup recovery.\n• Fixed loading of on-device GGUF models on iOS.\n• Improved speech playback stability and model download handling.\n• Refined layouts and navigation spacing."
+      },
+      "labels": [
+        "PRIVATE BY DESIGN",
+        "VOICE MODE",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "ON-DEVICE MODELS",
+        "PERSONAS",
+        "TEMPORARY CHAT",
+        "S3 CLOUD SYNC"
+      ],
+      "headlines": [
+        "Your AI\nstays yours.",
+        "Talk to\nyour AI.",
+        "Connect your\nAI server.",
+        "Run AI on\nyour device.",
+        "Build your\nAI team.",
+        "Chats that\nvanish.",
+        "Sync to\nyour cloud."
+      ],
+      "ipadToolsHeadline": "Connect AI\nto your tools."
+    },
+    "en-US": {
+      "playLocale": "en-US",
+      "name": "English (US)",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "Private AI, offline & online",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Your AI. Your choice.\n\nLocalMind brings Ollama, LM Studio and on-device AI models to your iPhone or iPad. Choose where your AI runs and keep control of your conversations.\n\nCONNECT OR RUN LOCALLY\nConnect your Ollama or LM Studio server, use OpenRouter, Requesty or an OpenAI-compatible endpoint, or download a supported model to run on your device. On-device chat works offline after the model is downloaded.\n\nTOOLS FOR EVERYDAY WORK\n• Voice conversations, dictation and text-to-speech.\n• Markdown, highlighted code, tables and LaTeX math.\n• Custom AI personas and adjustable generation settings.\n• Temporary chats, saved messages and searchable chat history.\n• Optional MCP tools and end-to-end encrypted sync to your own S3-compatible storage.\n\nPRIVACY YOU CONTROL\nChat history is stored on your device. LocalMind has no analytics or ad trackers. When you use a remote server or cloud provider, your messages go directly to that service. Optional cloud sync uses storage you control.\n\nModel availability, speed and features depend on your device and the selected model or server. Cloud services may require your own API key and charge their own fees.\n\nOpen source: https://github.com/abdulmominsakib/localmind",
+        "keywords": "llm,openrouter,gguf,mlx,mcp,coding,voice,assistant,deepseek,llama,mistral,gemma",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Choose where your AI runs. Chat with on-device models, connect your own server, and use voice, personas and optional encrypted S3 sync.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Refreshed animated launch screen and clearer startup recovery.\n• Fixed loading of on-device GGUF models on iOS.\n• Improved speech playback stability and model download handling.\n• Refined layouts and navigation spacing."
+      },
+      "labels": [
+        "PRIVATE BY DESIGN",
+        "VOICE MODE",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "ON-DEVICE MODELS",
+        "PERSONAS",
+        "TEMPORARY CHAT",
+        "S3 CLOUD SYNC"
+      ],
+      "headlines": [
+        "Your AI\nstays yours.",
+        "Talk to\nyour AI.",
+        "Connect your\nAI server.",
+        "Run AI on\nyour device.",
+        "Build your\nAI team.",
+        "Chats that\nvanish.",
+        "Sync to\nyour cloud."
+      ],
+      "ipadToolsHeadline": "Connect AI\nto your tools."
+    },
+    "es-ES": {
+      "playLocale": "es-ES",
+      "name": "Spanish (Spain)",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "IA privada, local y conectada",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Su IA. Usted elige.\n\nLocalMind lleva Ollama, LM Studio y los modelos de IA locales a su iPhone o iPad. Elija dónde se ejecuta su IA y mantenga el control de sus conversaciones.\n\nCONECTE UN SERVIDOR O UTILICE SU DISPOSITIVO\nConecte su servidor de Ollama o LM Studio, utilice OpenRouter, Requesty o un servicio compatible con OpenAI, o descargue un modelo compatible para ejecutarlo en su dispositivo. El chat local funciona sin conexión tras descargar el modelo.\n\nHERRAMIENTAS PARA EL DÍA A DÍA\n• Conversaciones por voz, dictado y lectura en voz alta.\n• Markdown, código con resaltado de sintaxis, tablas y fórmulas LaTeX.\n• Perfiles de IA personalizados y ajustes de generación.\n• Chats temporales, mensajes guardados e historial con búsqueda.\n• Herramientas MCP opcionales y sincronización con cifrado de extremo a extremo en su propio almacenamiento compatible con S3.\n\nLA PRIVACIDAD BAJO SU CONTROL\nEl historial se guarda en su dispositivo. LocalMind no incorpora analítica ni rastreadores publicitarios. Al utilizar un servidor remoto o un proveedor en la nube, sus mensajes se envían directamente a ese servicio. La sincronización opcional utiliza almacenamiento bajo su control.\n\nLos modelos disponibles, la velocidad y las funciones dependen del dispositivo y del modelo o servidor elegido. Los servicios en la nube pueden requerir su propia clave API y aplicar sus propias tarifas.\n\nCódigo abierto: https://github.com/abdulmominsakib/localmind",
+        "keywords": "asistente,voz,código,modelos,llm,gguf,mlx,mcp,openrouter,sin conexión",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Elija dónde se ejecuta su IA. Converse con modelos locales, conecte su servidor y utilice voz, perfiles y sincronización S3 cifrada opcional.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Inicio animado renovado y recuperación de inicio más clara.\n• Corrección de la carga de modelos GGUF locales en iOS.\n• Mayor estabilidad de la reproducción de voz y mejoras en las descargas de modelos.\n• Ajustes de diseño y espaciado de navegación."
+      },
+      "labels": [
+        "PRIVACIDAD POR DISEÑO",
+        "MODO DE VOZ",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "MODELOS LOCALES",
+        "PERFILES DE IA",
+        "CHAT TEMPORAL",
+        "SINCRONIZACIÓN S3"
+      ],
+      "headlines": [
+        "Su IA,\nsolo suya.",
+        "Hable con\nsu IA.",
+        "Conecte su\nservidor IA.",
+        "IA en su\ndispositivo.",
+        "Cree su\nequipo de IA.",
+        "Chats que\ndesaparecen.",
+        "Su nube,\nsincronizada."
+      ],
+      "ipadToolsHeadline": "Su IA,\nsus recursos."
+    },
+    "es-MX": {
+      "playLocale": "es-419",
+      "name": "Spanish (Latin America)",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "IA privada, local y conectada",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Su IA. Usted elige.\n\nLocalMind lleva Ollama, LM Studio y los modelos de IA locales a su iPhone o iPad. Elija dónde se ejecuta su IA y mantenga el control de sus conversaciones.\n\nCONECTE UN SERVIDOR O UTILICE SU DISPOSITIVO\nConecte su servidor de Ollama o LM Studio, utilice OpenRouter, Requesty o un servicio compatible con OpenAI, o descargue un modelo compatible para ejecutarlo en su dispositivo. El chat local funciona sin conexión tras descargar el modelo.\n\nHERRAMIENTAS PARA EL DÍA A DÍA\n• Conversaciones por voz, dictado y lectura en voz alta.\n• Markdown, código con resaltado de sintaxis, tablas y fórmulas LaTeX.\n• Perfiles de IA personalizados y ajustes de generación.\n• Chats temporales, mensajes guardados e historial con búsqueda.\n• Herramientas MCP opcionales y sincronización con cifrado de extremo a extremo en su propio almacenamiento compatible con S3.\n\nLA PRIVACIDAD BAJO SU CONTROL\nEl historial se guarda en su dispositivo. LocalMind no incorpora analítica ni rastreadores publicitarios. Al utilizar un servidor remoto o un proveedor en la nube, sus mensajes se envían directamente a ese servicio. La sincronización opcional utiliza almacenamiento bajo su control.\n\nLos modelos disponibles, la velocidad y las funciones dependen del dispositivo y del modelo o servidor elegido. Los servicios en la nube pueden requerir su propia clave API y aplicar sus propias tarifas.\n\nCódigo abierto: https://github.com/abdulmominsakib/localmind",
+        "keywords": "asistente,voz,código,modelos,llm,gguf,mlx,mcp,openrouter,sin conexión",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Elija dónde se ejecuta su IA. Converse con modelos locales, conecte su servidor y utilice voz, perfiles y sincronización S3 cifrada opcional.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Inicio animado renovado y recuperación de inicio más clara.\n• Se corrigió la carga de modelos GGUF locales en iOS.\n• Mayor estabilidad de la reproducción de voz y mejoras en las descargas de modelos.\n• Ajustes de diseño y espaciado de navegación."
+      },
+      "labels": [
+        "PRIVACIDAD POR DISEÑO",
+        "MODO DE VOZ",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "MODELOS LOCALES",
+        "PERFILES DE IA",
+        "CHAT TEMPORAL",
+        "SINCRONIZACIÓN S3"
+      ],
+      "headlines": [
+        "Su IA,\nsolo suya.",
+        "Hable con\nsu IA.",
+        "Conecte su\nservidor IA.",
+        "IA en su\ndispositivo.",
+        "Cree su\nequipo de IA.",
+        "Chats que\ndesaparecen.",
+        "Su nube,\nsincronizada."
+      ],
+      "ipadToolsHeadline": "Su IA,\nsus recursos."
+    },
+    "pt-BR": {
+      "playLocale": "pt-BR",
+      "name": "Portuguese (Brazil)",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "IA privada, local e conectada",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Sua IA. Sua escolha.\n\nO LocalMind traz Ollama, LM Studio e modelos de IA locais para seu iPhone ou iPad. Escolha onde sua IA roda e mantenha o controle das suas conversas.\n\nCONECTE OU EXECUTE NO APARELHO\nConecte seu servidor Ollama ou LM Studio, use OpenRouter, Requesty ou um serviço compatível com OpenAI, ou baixe um modelo compatível para rodar no aparelho. O chat local funciona sem internet após o download do modelo.\n\nFERRAMENTAS PARA O DIA A DIA\n• Conversas por voz, ditado e leitura em voz alta.\n• Markdown, código com destaque de sintaxe, tabelas e fórmulas LaTeX.\n• Personas de IA personalizadas e ajustes de geração.\n• Chats temporários, mensagens salvas e histórico com busca.\n• Ferramentas MCP opcionais e sincronização com criptografia de ponta a ponta no seu próprio armazenamento compatível com S3.\n\nPRIVACIDADE SOB SEU CONTROLE\nO histórico fica no seu aparelho. O LocalMind não inclui ferramentas de análise nem rastreadores de anúncios. Ao usar um servidor remoto ou provedor de nuvem, suas mensagens vão diretamente para esse serviço. A sincronização opcional usa um armazenamento que você controla.\n\nOs modelos disponíveis, a velocidade e os recursos dependem do aparelho e do modelo ou servidor escolhido. Serviços de nuvem podem exigir sua própria chave de API e cobrar tarifas próprias.\n\nCódigo aberto: https://github.com/abdulmominsakib/localmind",
+        "keywords": "assistente,voz,código,modelos,llm,gguf,mlx,mcp,openrouter,sem internet",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Escolha onde sua IA roda. Converse com modelos locais, conecte seu servidor e use voz, personas e sincronização S3 com criptografia opcional.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Tela inicial animada renovada e recuperação de inicialização mais clara.\n• Correção no carregamento de modelos GGUF locais no iOS.\n• Mais estabilidade na reprodução de voz e melhorias nos downloads de modelos.\n• Ajustes de layout e espaçamento da navegação."
+      },
+      "labels": [
+        "PRIVACIDADE POR PADRÃO",
+        "MODO DE VOZ",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "MODELOS NO APARELHO",
+        "PERSONAS",
+        "CHAT TEMPORÁRIO",
+        "SINCRONIZAÇÃO S3"
+      ],
+      "headlines": [
+        "Sua IA\ncontinua sua.",
+        "Fale com\nsua IA.",
+        "Conecte seu\nservidor IA.",
+        "IA no seu\naparelho.",
+        "Monte sua\nequipe de IA.",
+        "Chats que\ndesaparecem.",
+        "Sua nuvem,\nem sincronia."
+      ],
+      "ipadToolsHeadline": "IA com\nferramentas."
+    },
+    "fr-FR": {
+      "playLocale": "fr-FR",
+      "name": "French",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "IA privée, locale et connectée",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Votre IA. Votre choix.\n\nLocalMind réunit Ollama, LM Studio et les modèles d’IA locaux sur votre iPhone ou iPad. Choisissez où votre IA s’exécute et gardez le contrôle de vos conversations.\n\nCONNECTEZ UN SERVEUR OU UTILISEZ VOTRE APPAREIL\nConnectez votre serveur Ollama ou LM Studio, utilisez OpenRouter, Requesty ou un service compatible OpenAI, ou téléchargez un modèle compatible pour l’exécuter sur votre appareil. Le chat local fonctionne hors ligne une fois le modèle téléchargé.\n\nDES OUTILS AU QUOTIDIEN\n• Conversations vocales, dictée et synthèse vocale.\n• Markdown, coloration du code, tableaux et formules LaTeX.\n• Personnages IA personnalisés et paramètres de génération réglables.\n• Chats temporaires, messages enregistrés et recherche dans l’historique.\n• Outils MCP en option et synchronisation chiffrée de bout en bout vers votre propre stockage compatible S3.\n\nVOTRE CONFIDENTIALITÉ SOUS CONTRÔLE\nL’historique est stocké sur votre appareil. LocalMind n’intègre ni analyse d’usage ni traceurs publicitaires. Avec un serveur distant ou un fournisseur cloud, vos messages sont envoyés directement à ce service. La synchronisation facultative utilise un stockage que vous contrôlez.\n\nLes modèles disponibles, la vitesse et les fonctions dépendent de votre appareil et du modèle ou serveur choisi. Les services cloud peuvent nécessiter votre propre clé API et appliquer leurs propres tarifs.\n\nCode source ouvert : https://github.com/abdulmominsakib/localmind",
+        "keywords": "assistant,voix,code,modèles,llm,gguf,mlx,mcp,openrouter,hors ligne",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Choisissez où votre IA fonctionne. Utilisez des modèles locaux, votre serveur, la voix, les personnages IA et la synchronisation S3 chiffrée en option.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Écran de lancement animé renouvelé et récupération au démarrage plus claire.\n• Correction du chargement des modèles GGUF locaux sur iOS.\n• Lecture vocale plus stable et téléchargements de modèles améliorés.\n• Ajustements de mise en page et d’espacement de la navigation."
+      },
+      "labels": [
+        "CONFIDENTIEL PAR CONCEPTION",
+        "MODE VOCAL",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "MODÈLES SUR APPAREIL",
+        "PERSONNAGES IA",
+        "CHAT TEMPORAIRE",
+        "SYNCHRONISATION S3"
+      ],
+      "headlines": [
+        "Votre IA\nreste la vôtre.",
+        "Parlez avec\nvotre IA.",
+        "Votre\nserveur d’IA.",
+        "Votre IA,\nen local.",
+        "Créez votre\néquipe d’IA.",
+        "Des chats qui\ndisparaissent.",
+        "Synchronisez\nvotre cloud."
+      ],
+      "ipadToolsHeadline": "Votre IA,\nvos outils."
+    },
+    "de-DE": {
+      "playLocale": "de-DE",
+      "name": "German",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "Private KI, lokal und vernetzt",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Ihre KI. Ihre Wahl.\n\nLocalMind bringt Ollama, LM Studio und lokale KI-Modelle auf Ihr iPhone oder iPad. Entscheiden Sie, wo Ihre KI läuft, und behalten Sie die Kontrolle über Ihre Gespräche.\n\nVERBINDEN ODER LOKAL AUSFÜHREN\nVerbinden Sie Ihren Ollama- oder LM-Studio-Server, nutzen Sie OpenRouter, Requesty oder einen OpenAI-kompatiblen Dienst oder laden Sie ein unterstütztes Modell auf Ihr Gerät. Lokale Chats funktionieren nach dem Modelldownload auch offline.\n\nWERKZEUGE FÜR DEN ALLTAG\n• Sprachgespräche, Diktieren und Vorlesen.\n• Markdown, Code mit Syntaxhervorhebung, Tabellen und LaTeX-Formeln.\n• Eigene KI-Personas und anpassbare Generierungseinstellungen.\n• Temporäre Chats, gespeicherte Nachrichten und durchsuchbarer Verlauf.\n• Optionale MCP-Werkzeuge und Ende-zu-Ende-verschlüsselte Synchronisierung mit Ihrem eigenen S3-kompatiblen Speicher.\n\nDATENSCHUTZ IN IHRER HAND\nDer Chatverlauf wird auf Ihrem Gerät gespeichert. LocalMind enthält keine Nutzungsanalyse oder Werbetracker. Bei einem entfernten Server oder Cloud-Anbieter gehen Ihre Nachrichten direkt an diesen Dienst. Die optionale Synchronisierung nutzt einen Speicher, den Sie selbst kontrollieren.\n\nVerfügbare Modelle, Geschwindigkeit und Funktionen hängen von Ihrem Gerät und dem gewählten Modell oder Server ab. Cloud-Dienste können einen eigenen API-Schlüssel erfordern und eigene Gebühren berechnen.\n\nOpen Source: https://github.com/abdulmominsakib/localmind",
+        "keywords": "assistent,sprache,code,modelle,llm,gguf,mlx,mcp,openrouter,offline",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Wählen Sie, wo Ihre KI läuft. Nutzen Sie lokale Modelle, Ihren Server, Sprachfunktionen, Personas und optional verschlüsselte S3-Synchronisierung.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Überarbeiteter animierter Startbildschirm und klarere Starthilfe.\n• Laden lokaler GGUF-Modelle unter iOS korrigiert.\n• Stabilere Sprachausgabe und verbesserte Modelldownloads.\n• Layouts und Abstände in der Navigation verfeinert."
+      },
+      "labels": [
+        "DATENSCHUTZ VON ANFANG AN",
+        "SPRACHMODUS",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "LOKALE MODELLE",
+        "KI-PERSONAS",
+        "TEMPORÄRER CHAT",
+        "S3-CLOUD-SYNC"
+      ],
+      "headlines": [
+        "Ihre KI\nbleibt Ihre.",
+        "Sprechen Sie\nmit Ihrer KI.",
+        "Ihr eigener\nKI-Server.",
+        "KI auf\nIhrem Gerät.",
+        "Ihr eigenes\nKI-Team.",
+        "Chats, die\nverschwinden.",
+        "Ihre Cloud,\nsynchron."
+      ],
+      "ipadToolsHeadline": "Ihre KI,\nIhre Tools."
+    },
+    "hi": {
+      "playLocale": "hi-IN",
+      "name": "Hindi",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "निजी AI, ऑफ़लाइन और ऑनलाइन",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "आपका AI। आपकी पसंद।\n\nLocalMind आपके iPhone या iPad पर Ollama, LM Studio और स्थानीय AI मॉडल लाता है। चुनें कि आपका AI कहाँ चले और अपनी बातचीत पर नियंत्रण रखें।\n\nसर्वर से जुड़ें या डिवाइस पर चलाएँ\nअपने Ollama या LM Studio सर्वर से जुड़ें, OpenRouter, Requesty या OpenAI-संगत सेवा इस्तेमाल करें, या समर्थित मॉडल डाउनलोड करके अपने डिवाइस पर चलाएँ। मॉडल डाउनलोड होने के बाद स्थानीय चैट ऑफ़लाइन भी चलती है।\n\nरोज़मर्रा के काम के लिए टूल\n• वॉइस पर बातचीत, बोलकर लिखना और संदेश सुनना।\n• Markdown, सिंटैक्स हाइलाइटिंग वाला कोड, टेबल और LaTeX गणित।\n• अपनी ज़रूरत के अनुसार AI पर्सोना और जवाब बनाने की सेटिंग।\n• अस्थायी चैट, सहेजे गए संदेश और चैट इतिहास में खोज।\n• वैकल्पिक MCP टूल और अपने S3-संगत स्टोरेज में एंड-टू-एंड एन्क्रिप्टेड सिंक।\n\nआपकी गोपनीयता, आपके नियंत्रण में\nचैट इतिहास आपके डिवाइस पर रहता है। LocalMind में उपयोग की निगरानी करने वाले एनालिटिक्स या विज्ञापन ट्रैकर नहीं हैं। रिमोट सर्वर या क्लाउड सेवा इस्तेमाल करने पर आपके संदेश सीधे उसी सेवा को भेजे जाते हैं। वैकल्पिक क्लाउड सिंक आपके नियंत्रण वाले स्टोरेज का उपयोग करता है।\n\nउपलब्ध मॉडल, गति और सुविधाएँ आपके डिवाइस और चुने गए मॉडल या सर्वर पर निर्भर करती हैं। क्लाउड सेवाओं के लिए आपकी अपनी API कुंजी और अलग शुल्क की ज़रूरत हो सकती है।\n\nओपन सोर्स: https://github.com/abdulmominsakib/localmind",
+        "keywords": "सहायक,आवाज़,मॉडल,कोड,llm,gguf,mlx,mcp,openrouter",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "चुनें कि आपका AI कहाँ चले। स्थानीय मॉडल से चैट करें, अपना सर्वर जोड़ें और वॉइस, पर्सोना व वैकल्पिक एन्क्रिप्टेड S3 सिंक इस्तेमाल करें।",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• नया एनिमेटेड लॉन्च स्क्रीन और स्टार्टअप रिकवरी की अधिक स्पष्ट जानकारी।\n• iOS पर स्थानीय GGUF मॉडल लोड होने की समस्या ठीक की गई।\n• आवाज़ सुनने की स्थिरता और मॉडल डाउनलोड में सुधार।\n• लेआउट और नेविगेशन के अंतराल में सुधार।"
+      },
+      "labels": [
+        "गोपनीयता को प्राथमिकता",
+        "वॉइस मोड",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "डिवाइस पर AI मॉडल",
+        "AI पर्सोना",
+        "अस्थायी चैट",
+        "S3 क्लाउड सिंक"
+      ],
+      "headlines": [
+        "आपका AI,\nसिर्फ़ आपका।",
+        "अपने AI से\nबात करें।",
+        "अपने AI\nसर्वर से जुड़ें।",
+        "अपने डिवाइस पर\nAI चलाएँ।",
+        "अपनी AI\nटीम बनाएँ।",
+        "गायब होने\nवाली चैट।",
+        "अपने क्लाउड से\nसिंक करें।"
+      ],
+      "ipadToolsHeadline": "AI को अपने\nटूल से जोड़ें।"
+    },
+    "bn-BD": {
+      "playLocale": "bn-BD",
+      "name": "Bengali",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "ব্যক্তিগত AI, অফলাইন ও অনলাইনে",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "আপনার AI। আপনার পছন্দ।\n\nLocalMind আপনার iPhone বা iPad-এ Ollama, LM Studio ও স্থানীয় AI মডেল ব্যবহারের সুযোগ দেয়। আপনার AI কোথায় চলবে তা বেছে নিন এবং কথোপকথনের নিয়ন্ত্রণ নিজের হাতে রাখুন।\n\nসার্ভারে যুক্ত হোন বা ডিভাইসে চালান\nনিজের Ollama বা LM Studio সার্ভারে যুক্ত হোন, OpenRouter, Requesty বা OpenAI-সামঞ্জস্যপূর্ণ সেবা ব্যবহার করুন, অথবা সমর্থিত মডেল ডাউনলোড করে ডিভাইসেই চালান। মডেল ডাউনলোডের পর স্থানীয় চ্যাট অফলাইনেও চলে।\n\nপ্রতিদিনের কাজের জন্য টুল\n• ভয়েসে কথোপকথন, কথা বলে লেখা ও লেখা শুনতে পাওয়া।\n• Markdown, সিনট্যাক্স হাইলাইটিংসহ কোড, টেবিল ও LaTeX গণিত।\n• নিজের মতো AI পারসোনা ও উত্তর তৈরির সেটিংস।\n• অস্থায়ী চ্যাট, সংরক্ষিত বার্তা ও চ্যাটের ইতিহাসে অনুসন্ধান।\n• ঐচ্ছিক MCP টুল এবং নিজের S3-সামঞ্জস্যপূর্ণ স্টোরেজে এন্ড-টু-এন্ড এনক্রিপ্টেড সিঙ্ক।\n\nগোপনীয়তার নিয়ন্ত্রণ আপনার হাতে\nচ্যাটের ইতিহাস আপনার ডিভাইসে সংরক্ষিত থাকে। LocalMind-এ ব্যবহার পর্যবেক্ষণের অ্যানালিটিক্স বা বিজ্ঞাপন ট্র্যাকার নেই। দূরবর্তী সার্ভার বা ক্লাউড সেবা ব্যবহার করলে আপনার বার্তা সরাসরি সেই সেবায় পাঠানো হয়। ঐচ্ছিক ক্লাউড সিঙ্কে আপনার নিয়ন্ত্রণাধীন স্টোরেজ ব্যবহার করা হয়।\n\nমডেলের প্রাপ্যতা, গতি ও সুবিধা আপনার ডিভাইস এবং নির্বাচিত মডেল বা সার্ভারের ওপর নির্ভর করে। ক্লাউড সেবায় আপনার নিজস্ব API কী লাগতে পারে এবং আলাদা খরচ হতে পারে।\n\nওপেন সোর্স: https://github.com/abdulmominsakib/localmind",
+        "keywords": "সহায়ক,ভয়েস,মডেল,কোড,llm,gguf,mlx,mcp,openrouter",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "আপনার AI কোথায় চলবে বেছে নিন। স্থানীয় মডেলে চ্যাট করুন, নিজের সার্ভার যুক্ত করুন এবং ভয়েস, পারসোনা ও ঐচ্ছিক এনক্রিপ্টেড S3 সিঙ্ক ব্যবহার করুন।",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• নতুন অ্যানিমেটেড লঞ্চ স্ক্রিন এবং শুরুর সমস্যা থেকে পুনরুদ্ধারের আরও স্পষ্ট নির্দেশনা।\n• iOS-এ স্থানীয় GGUF মডেল লোড হওয়ার সমস্যা ঠিক করা হয়েছে।\n• ভয়েস প্লেব্যাকের স্থিতিশীলতা ও মডেল ডাউনলোডে উন্নতি।\n• লেআউট ও নেভিগেশনের ফাঁকা জায়গা পরিমার্জন।"
+      },
+      "labels": [
+        "গোপনীয়তাই অগ্রাধিকার",
+        "ভয়েস মোড",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "ডিভাইসে AI মডেল",
+        "AI পারসোনা",
+        "অস্থায়ী চ্যাট",
+        "S3 ক্লাউড সিঙ্ক"
+      ],
+      "headlines": [
+        "আপনার AI,\nআপনারই।",
+        "নিজের AI-এর\nসাথে কথা বলুন।",
+        "নিজের\nAI সার্ভার।",
+        "নিজের ডিভাইসে\nAI চালান।",
+        "নিজের AI\nটিম তৈরি করুন।",
+        "চ্যাট, যা\nমুছে যায়।",
+        "নিজের ক্লাউডে\nসিঙ্ক করুন।"
+      ],
+      "ipadToolsHeadline": "নিজের টুলে\nAI যুক্ত করুন।"
+    },
+    "ar-SA": {
+      "playLocale": "ar",
+      "name": "Arabic",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "ذكاء خاص، محلي ومتصل",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "ذكاؤك الاصطناعي. اختيارك.\n\nيجمع LocalMind بين Ollama وLM Studio ونماذج الذكاء الاصطناعي المحلية على iPhone أو iPad. اختر أين تعمل نماذجك واحتفظ بالتحكم في محادثاتك.\n\nاتصل بخادم أو شغّل نموذجًا على جهازك\nاتصل بخادم Ollama أو LM Studio، أو استخدم OpenRouter أو Requesty أو خدمة متوافقة مع OpenAI، أو نزّل نموذجًا مدعومًا لتشغيله على جهازك. تعمل الدردشة المحلية دون اتصال بالإنترنت بعد تنزيل النموذج.\n\nأدوات للعمل اليومي\n• محادثات صوتية وإملاء وقراءة النصوص بصوت عالٍ.\n• Markdown وتلوين الشيفرة والجداول وصيغ LaTeX الرياضية.\n• شخصيات ذكاء اصطناعي مخصصة وإعدادات قابلة للتعديل لتوليد الإجابات.\n• محادثات مؤقتة ورسائل محفوظة وإمكانية البحث في سجل الدردشة.\n• أدوات MCP اختيارية ومزامنة مشفرة من طرف إلى طرف مع مساحة تخزين متوافقة مع S3 تملكها أنت.\n\nخصوصيتك تحت سيطرتك\nيُحفظ سجل الدردشة على جهازك. لا يتضمن LocalMind أدوات تحليل الاستخدام أو متتبعات الإعلانات. عند استخدام خادم بعيد أو مزود سحابي، تُرسل رسائلك مباشرة إلى تلك الخدمة. تستخدم المزامنة السحابية الاختيارية مساحة تخزين تتحكم فيها أنت.\n\nيعتمد توفر النماذج والسرعة والميزات على جهازك والنموذج أو الخادم المختار. قد تتطلب الخدمات السحابية مفتاح API خاصًا بك وتفرض رسومًا منفصلة.\n\nمفتوح المصدر: https://github.com/abdulmominsakib/localmind",
+        "keywords": "مساعد,صوت,نماذج,برمجة,llm,gguf,mlx,mcp,openrouter",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "اختر أين يعمل ذكاؤك الاصطناعي. دردش مع نماذج محلية، واتصل بخادمك، واستخدم الصوت والشخصيات ومزامنة S3 المشفرة الاختيارية.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• شاشة بدء متحركة مجددة وإرشادات أوضح لاستعادة التشغيل.\n• إصلاح تحميل نماذج GGUF المحلية على iOS.\n• تحسين استقرار تشغيل الصوت وتنزيل النماذج.\n• تحسين التخطيطات والمسافات في التنقل."
+      },
+      "labels": [
+        "الخصوصية أساس التصميم",
+        "المحادثة الصوتية",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "نماذج على جهازك",
+        "شخصيات الذكاء الاصطناعي",
+        "دردشة مؤقتة",
+        "مزامنة سحابية عبر S3"
+      ],
+      "headlines": [
+        "ذكاؤك،\nملكك وحدك.",
+        "تحدّث مع\nنماذجك.",
+        "خادمك،\nاختيارك.",
+        "الذكاء على\nجهازك.",
+        "فريقك\nالذكي.",
+        "محادثات\nتختفي.",
+        "زامن مع\nسحابتك."
+      ],
+      "ipadToolsHeadline": "اربط الذكاء\nبأدواتك."
+    },
+    "ja": {
+      "playLocale": "ja-JP",
+      "name": "Japanese",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "プライベートAI、オフラインもサーバーも",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "あなたのAIを、あなたの選択で。\n\nLocalMindは、Ollama、LM Studio、端末内で動くAIモデルをiPhoneやiPadで使えるアプリです。AIの実行場所を選び、会話を自分で管理できます。\n\nサーバーに接続、または端末で実行\n自分のOllamaやLM Studioサーバーに接続するほか、OpenRouter、Requesty、OpenAI互換サービスを利用できます。対応モデルをダウンロードして端末内で実行することも可能です。ダウンロード後の端末内チャットはオフラインで使えます。\n\n毎日の作業に役立つ機能\n• 音声会話、音声入力、テキストの読み上げ。\n• Markdown、コードのシンタックスハイライト、表、LaTeX数式。\n• カスタムAIペルソナと生成パラメーターの調整。\n• 一時チャット、メッセージの保存、会話履歴の検索。\n• オプションのMCPツールと、自分のS3互換ストレージへのエンドツーエンド暗号化同期。\n\nプライバシーを自分で管理\n会話履歴は端末に保存されます。LocalMindには利用状況の分析や広告トラッカーはありません。外部サーバーやクラウドを使う場合、メッセージは選択したサービスに直接送信されます。任意のクラウド同期には、自分で管理するストレージを使います。\n\n利用可能なモデル、速度、機能は、端末と選択したモデルまたはサーバーによって異なります。クラウドサービスでは、ご自身のAPIキーや別途料金が必要になる場合があります。\n\nオープンソース：https://github.com/abdulmominsakib/localmind",
+        "keywords": "音声,アシスタント,コード,モデル,チャット,gguf,mlx,mcp,openrouter",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "AIの実行場所を選べます。端末内モデルとのチャット、自分のサーバーへの接続、音声、ペルソナ、任意の暗号化S3同期に対応しています。",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• アニメーション付き起動画面を刷新し、起動時の復旧案内を改善しました。\n• iOSで端末内のGGUFモデルが読み込めない問題を修正しました。\n• 音声再生の安定性とモデルのダウンロード処理を改善しました。\n• レイアウトとナビゲーションの余白を調整しました。"
+      },
+      "labels": [
+        "プライバシーを重視",
+        "音声モード",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "端末内AIモデル",
+        "AIペルソナ",
+        "一時チャット",
+        "S3クラウド同期"
+      ],
+      "headlines": [
+        "あなたのAI、\nあなた専用。",
+        "AIと\n声で会話。",
+        "AIサーバーに\nつなぐ。",
+        "端末の中で\nAIを実行。",
+        "自分だけの\nAIチーム。",
+        "消える会話。\n一時チャット",
+        "クラウドと\n同期。"
+      ],
+      "ipadToolsHeadline": "AIとツールを\nつなぐ。"
+    },
+    "ko": {
+      "playLocale": "ko-KR",
+      "name": "Korean",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "기기와 서버에서 쓰는 나만의 AI",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "나의 AI, 나의 선택.\n\nLocalMind로 iPhone 또는 iPad에서 Ollama, LM Studio, 기기 내 AI 모델을 사용하세요. AI를 실행할 위치를 선택하고 대화를 직접 관리할 수 있습니다.\n\n서버에 연결하거나 기기에서 실행\nOllama 또는 LM Studio 서버에 연결하고, OpenRouter, Requesty, OpenAI 호환 서비스를 이용하세요. 지원 모델을 다운로드해 기기에서 직접 실행할 수도 있습니다. 모델을 다운로드한 뒤에는 기기 내 채팅을 오프라인으로 사용할 수 있습니다.\n\n일상에 필요한 도구\n• 음성 대화, 음성 입력, 텍스트 읽어 주기.\n• Markdown, 코드 구문 강조, 표, LaTeX 수식.\n• 맞춤 AI 페르소나와 조정 가능한 생성 설정.\n• 임시 채팅, 메시지 저장, 대화 기록 검색.\n• 선택형 MCP 도구와 나만의 S3 호환 저장소로 보내는 종단 간 암호화 동기화.\n\n직접 관리하는 개인정보\n대화 기록은 기기에 저장됩니다. LocalMind에는 사용 분석이나 광고 추적기가 없습니다. 원격 서버 또는 클라우드 서비스를 사용하면 메시지가 해당 서비스로 직접 전송됩니다. 선택 사항인 클라우드 동기화는 직접 관리하는 저장소를 사용합니다.\n\n사용 가능한 모델, 속도, 기능은 기기와 선택한 모델 또는 서버에 따라 달라집니다. 클라우드 서비스는 개인 API 키가 필요하거나 별도 요금이 부과될 수 있습니다.\n\n오픈 소스: https://github.com/abdulmominsakib/localmind",
+        "keywords": "음성,도우미,코드,모델,채팅,오프라인,gguf,mlx,mcp,openrouter",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "AI를 실행할 위치를 선택하세요. 기기 내 모델로 채팅하고, 나만의 서버에 연결하고, 음성, 페르소나, 선택형 암호화 S3 동기화를 사용하세요.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• 애니메이션 시작 화면과 시작 문제 복구 안내를 개선했습니다.\n• iOS에서 기기 내 GGUF 모델이 로드되지 않는 문제를 수정했습니다.\n• 음성 재생 안정성과 모델 다운로드 처리를 개선했습니다.\n• 레이아웃과 탐색 간격을 다듬었습니다."
+      },
+      "labels": [
+        "개인정보 보호 중심 설계",
+        "음성 모드",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "기기 내 AI 모델",
+        "AI 페르소나",
+        "임시 채팅",
+        "S3 클라우드 동기화"
+      ],
+      "headlines": [
+        "나의 AI는\n나만의 것.",
+        "AI와\n음성 대화.",
+        "나의 AI\n서버에 연결.",
+        "기기에서\nAI 실행.",
+        "나만의\nAI 팀 만들기.",
+        "기록이 사라지는\n임시 채팅.",
+        "나의 클라우드와\n동기화."
+      ],
+      "ipadToolsHeadline": "AI와 도구를\n연결하세요."
+    },
+    "ru": {
+      "playLocale": "ru-RU",
+      "name": "Russian",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "Приватный ИИ: офлайн и онлайн",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Ваш ИИ. Ваш выбор.\n\nLocalMind объединяет Ollama, LM Studio и локальные ИИ-модели на вашем iPhone или iPad. Выбирайте, где работает ИИ, и управляйте своими разговорами.\n\nПОДКЛЮЧАЙТЕСЬ ИЛИ ЗАПУСКАЙТЕ ЛОКАЛЬНО\nПодключите свой сервер Ollama или LM Studio, используйте OpenRouter, Requesty или OpenAI-совместимый сервис либо скачайте поддерживаемую модель для запуска на устройстве. После загрузки модели локальный чат работает без интернета.\n\nИНСТРУМЕНТЫ НА КАЖДЫЙ ДЕНЬ\n• Голосовые разговоры, диктовка и озвучивание текста.\n• Markdown, подсветка кода, таблицы и формулы LaTeX.\n• Собственные ИИ-персоны и настройка параметров генерации.\n• Временные чаты, сохранённые сообщения и поиск по истории.\n• Дополнительные инструменты MCP и синхронизация со сквозным шифрованием в собственное S3-совместимое хранилище.\n\nКОНФИДЕНЦИАЛЬНОСТЬ ПОД ВАШИМ КОНТРОЛЕМ\nИстория чатов хранится на устройстве. В LocalMind нет аналитики использования и рекламных трекеров. При работе с удалённым сервером или облачным провайдером сообщения отправляются напрямую в выбранный сервис. Необязательная облачная синхронизация использует хранилище под вашим управлением.\n\nДоступность моделей, скорость и функции зависят от устройства и выбранной модели или сервера. Для облачных сервисов может потребоваться собственный API-ключ; они могут взимать отдельную плату.\n\nОткрытый исходный код: https://github.com/abdulmominsakib/localmind",
+        "keywords": "помощник,голос,код,модели,llm,gguf,mlx,mcp,openrouter",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Выбирайте, где работает ИИ. Общайтесь с локальными моделями, подключайте свой сервер, используйте голос, персоны и необязательную шифрованную синхронизацию S3.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Обновлён анимированный экран запуска и улучшены подсказки по восстановлению запуска.\n• Исправлена загрузка локальных моделей GGUF на iOS.\n• Повышена стабильность воспроизведения речи и улучшена загрузка моделей.\n• Уточнены макеты и отступы навигации."
+      },
+      "labels": [
+        "ПРИВАТНОСТЬ ПО ЗАМЫСЛУ",
+        "ГОЛОСОВОЙ РЕЖИМ",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "МОДЕЛИ НА УСТРОЙСТВЕ",
+        "ИИ-ПЕРСОНЫ",
+        "ВРЕМЕННЫЙ ЧАТ",
+        "ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ S3"
+      ],
+      "headlines": [
+        "Ваш ИИ,\nваш выбор.",
+        "Говорите\nсо своим ИИ.",
+        "Ваш сервер\nдля ИИ.",
+        "ИИ на вашем\nустройстве.",
+        "Команда\nвашего ИИ.",
+        "Чаты\nисчезают.",
+        "Ваше\nоблако."
+      ],
+      "ipadToolsHeadline": "ИИ и ваши\nинструменты."
+    },
+    "zh-Hans": {
+      "playLocale": "zh-CN",
+      "name": "Chinese (Simplified)",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "私密 AI，离线运行或连接服务器",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "您的 AI，由您选择。\n\nLocalMind 将 Ollama、LM Studio 和设备端 AI 模型带到 iPhone 和 iPad。自由选择 AI 的运行位置，掌控自己的对话。\n\n连接服务器，或在设备上运行\n连接自己的 Ollama 或 LM Studio 服务器，使用 OpenRouter、Requesty 或兼容 OpenAI 的服务，也可下载支持的模型，在设备上直接运行。下载模型后，设备端聊天可离线使用。\n\n日常工作的实用工具\n• 语音对话、语音输入和文本朗读。\n• Markdown、代码语法高亮、表格与 LaTeX 数学公式。\n• 自定义 AI 角色和可调节的生成参数。\n• 临时聊天、消息收藏和聊天记录搜索。\n• 可选的 MCP 工具，以及同步到自有 S3 兼容存储的端到端加密同步。\n\n隐私由您掌控\n聊天记录保存在您的设备上。LocalMind 不包含使用分析或广告追踪器。使用远程服务器或云服务时，消息会直接发送到您选择的服务。可选的云同步使用由您控制的存储空间。\n\n可用模型、运行速度和功能取决于设备以及所选模型或服务器。云服务可能需要您自己的 API 密钥，并收取单独费用。\n\n开源项目：https://github.com/abdulmominsakib/localmind",
+        "keywords": "语音,助手,代码,模型,聊天,人工智能,gguf,mlx,mcp,openrouter",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "选择 AI 的运行位置。与设备端模型聊天，连接自己的服务器，并使用语音、AI 角色和可选的加密 S3 同步。",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• 焕新动画启动画面，改进启动恢复提示。\n• 修复 iOS 上设备端 GGUF 模型的加载问题。\n• 提升语音播放稳定性，改进模型下载处理。\n• 优化布局和导航间距。"
+      },
+      "labels": [
+        "隐私优先设计",
+        "语音模式",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "设备端模型",
+        "AI 角色",
+        "临时聊天",
+        "S3 云同步"
+      ],
+      "headlines": [
+        "您的 AI，\n始终属于您。",
+        "与 AI\n语音畅聊。",
+        "连接自己的\nAI 服务器。",
+        "在设备上\n运行 AI。",
+        "组建专属\nAI 团队。",
+        "聊完即消失的\n临时聊天。",
+        "同步到\n自己的云端。"
+      ],
+      "ipadToolsHeadline": "让 AI 连接\n您的工具。"
+    },
+    "zh-Hant": {
+      "playLocale": "zh-TW",
+      "name": "Chinese (Traditional)",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "私密 AI，離線執行或連接伺服器",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "您的 AI，由您選擇。\n\nLocalMind 將 Ollama、LM Studio 和裝置端 AI 模型帶到 iPhone 和 iPad。自由選擇 AI 的執行位置，掌握自己的對話。\n\n連接伺服器，或在裝置上執行\n連接自己的 Ollama 或 LM Studio 伺服器，使用 OpenRouter、Requesty 或相容 OpenAI 的服務，也可以下載支援的模型，在裝置上直接執行。下載模型後，裝置端聊天可離線使用。\n\n日常工作的實用工具\n• 語音對話、語音輸入和文字朗讀。\n• Markdown、程式碼語法醒目提示、表格與 LaTeX 數學公式。\n• 自訂 AI 角色和可調整的生成參數。\n• 臨時聊天、訊息收藏和聊天紀錄搜尋。\n• 選用的 MCP 工具，以及同步至自有 S3 相容儲存空間的端對端加密同步。\n\n隱私由您掌握\n聊天紀錄儲存在您的裝置上。LocalMind 不包含使用分析或廣告追蹤器。使用遠端伺服器或雲端服務時，訊息會直接傳送至您選擇的服務。選用的雲端同步使用由您管理的儲存空間。\n\n可用模型、執行速度和功能取決於裝置以及所選模型或伺服器。雲端服務可能需要您自己的 API 金鑰，並收取額外費用。\n\n開放原始碼：https://github.com/abdulmominsakib/localmind",
+        "keywords": "語音,助理,程式碼,模型,聊天,人工智慧,gguf,mlx,mcp,openrouter",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "選擇 AI 的執行位置。與裝置端模型聊天，連接自己的伺服器，並使用語音、AI 角色及選用的加密 S3 同步。",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• 更新動畫啟動畫面，改善啟動復原提示。\n• 修正 iOS 上裝置端 GGUF 模型的載入問題。\n• 提升語音播放穩定性，改善模型下載處理。\n• 最佳化版面配置和導覽間距。"
+      },
+      "labels": [
+        "隱私優先設計",
+        "語音模式",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "裝置端模型",
+        "AI 角色",
+        "臨時聊天",
+        "S3 雲端同步"
+      ],
+      "headlines": [
+        "您的 AI，\n始終屬於您。",
+        "與 AI\n語音暢聊。",
+        "連接自己的\nAI 伺服器。",
+        "在裝置上\n執行 AI。",
+        "建立專屬\nAI 團隊。",
+        "聊完即消失的\n臨時聊天。",
+        "同步到\n自己的雲端。"
+      ],
+      "ipadToolsHeadline": "讓 AI 連接\n您的工具。"
+    },
+    "it": {
+      "playLocale": "it-IT",
+      "name": "Italian",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "IA privata, locale e connessa",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "La Sua IA. La Sua scelta.\n\nLocalMind porta Ollama, LM Studio e i modelli di IA locali sul Suo iPhone o iPad. Scelga dove eseguire l’IA e mantenga il controllo delle Sue conversazioni.\n\nCONNETTA UN SERVER O USI IL DISPOSITIVO\nColleghi il Suo server Ollama o LM Studio, usi OpenRouter, Requesty o un servizio compatibile con OpenAI, oppure scarichi un modello supportato da eseguire sul dispositivo. La chat locale funziona offline dopo aver scaricato il modello.\n\nSTRUMENTI PER OGNI GIORNO\n• Conversazioni vocali, dettatura e lettura ad alta voce.\n• Markdown, evidenziazione del codice, tabelle e formule LaTeX.\n• Personaggi IA personalizzati e parametri di generazione regolabili.\n• Chat temporanee, messaggi salvati e ricerca nella cronologia.\n• Strumenti MCP facoltativi e sincronizzazione con crittografia end-to-end sul Suo spazio di archiviazione compatibile con S3.\n\nLA PRIVACY NELLE SUE MANI\nLa cronologia viene salvata sul dispositivo. LocalMind non include analisi dell’utilizzo né tracker pubblicitari. Quando usa un server remoto o un servizio cloud, i messaggi vengono inviati direttamente a quel servizio. La sincronizzazione facoltativa usa uno spazio di archiviazione sotto il Suo controllo.\n\nModelli disponibili, velocità e funzioni dipendono dal dispositivo e dal modello o server scelto. I servizi cloud possono richiedere una Sua chiave API e applicare costi propri.\n\nCodice aperto: https://github.com/abdulmominsakib/localmind",
+        "keywords": "assistente,voce,codice,modelli,llm,gguf,mlx,mcp,openrouter,offline",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Scelga dove eseguire l’IA. Chatti con modelli locali, colleghi il Suo server e usi voce, personaggi e sincronizzazione S3 crittografata facoltativa.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Schermata di avvio animata rinnovata e indicazioni di ripristino più chiare.\n• Corretto il caricamento dei modelli GGUF locali su iOS.\n• Migliorate la stabilità della riproduzione vocale e la gestione dei download dei modelli.\n• Perfezionati layout e spaziatura della navigazione."
+      },
+      "labels": [
+        "PRIVACY FIN DALL’INIZIO",
+        "MODALITÀ VOCALE",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "MODELLI SUL DISPOSITIVO",
+        "PERSONAGGI IA",
+        "CHAT TEMPORANEA",
+        "SINCRONIZZAZIONE S3"
+      ],
+      "headlines": [
+        "La Sua IA\nresta Sua.",
+        "Parli con\nla Sua IA.",
+        "Il Suo\nserver di IA.",
+        "IA sul Suo\ndispositivo.",
+        "La Sua\nsquadra IA.",
+        "Chat che\nscompaiono.",
+        "Sincronizzi\nil Suo cloud."
+      ],
+      "ipadToolsHeadline": "IA con\nstrumenti."
+    },
+    "tr": {
+      "playLocale": "tr-TR",
+      "name": "Turkish",
+      "appInfo": {
+        "name": "LocalMind: Ollama & LM Studio",
+        "subtitle": "Gizli AI, çevrimdışı ve bağlı",
+        "privacyPolicyUrl": "https://momin.pro/privacy-policy-localmind"
+      },
+      "version": {
+        "description": "Yapay zekânız. Sizin seçiminiz.\n\nLocalMind, Ollama, LM Studio ve yerel yapay zekâ modellerini iPhone veya iPad’inize getirir. Yapay zekânızın nerede çalışacağını seçin ve sohbetlerinizin kontrolünü elinizde tutun.\n\nBAĞLANIN VEYA CİHAZINIZDA ÇALIŞTIRIN\nOllama ya da LM Studio sunucunuza bağlanın; OpenRouter, Requesty veya OpenAI uyumlu bir hizmet kullanın ya da desteklenen bir modeli indirip cihazınızda çalıştırın. Model indirildikten sonra cihaz içi sohbet çevrimdışı çalışır.\n\nGÜNLÜK İŞLER İÇİN ARAÇLAR\n• Sesli sohbet, dikte ve metni sesli okuma.\n• Markdown, sözdizimi vurgulu kod, tablolar ve LaTeX formülleri.\n• Özel yapay zekâ karakterleri ve ayarlanabilir üretim parametreleri.\n• Geçici sohbetler, kaydedilen mesajlar ve sohbet geçmişinde arama.\n• İsteğe bağlı MCP araçları ve kendi S3 uyumlu depolamanıza uçtan uca şifreli eşitleme.\n\nGİZLİLİĞİNİZ SİZİN KONTROLÜNÜZDE\nSohbet geçmişi cihazınızda saklanır. LocalMind kullanım analizi veya reklam izleyicisi içermez. Uzak bir sunucu ya da bulut sağlayıcısı kullandığınızda mesajlarınız doğrudan o hizmete gönderilir. İsteğe bağlı bulut eşitleme, sizin yönettiğiniz depolamayı kullanır.\n\nModellerin kullanılabilirliği, hız ve özellikler cihazınıza ve seçilen model ya da sunucuya bağlıdır. Bulut hizmetleri kendi API anahtarınızı gerektirebilir ve ayrı ücretler uygulayabilir.\n\nAçık kaynak: https://github.com/abdulmominsakib/localmind",
+        "keywords": "asistan,ses,kod,model,llm,gguf,mlx,mcp,openrouter,yapay zekâ",
+        "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+        "promotionalText": "Yapay zekânızın nerede çalışacağını seçin. Cihaz içi modellerle sohbet edin; sunucunuzu, sesi, karakterleri ve isteğe bağlı şifreli S3 eşitlemeyi kullanın.",
+        "supportUrl": "https://momin.pro/#contact",
+        "whatsNew": "• Animasyonlu açılış ekranı yenilendi ve başlatma kurtarma bilgileri netleştirildi.\n• iOS’te cihaz içi GGUF modellerinin yüklenmesi düzeltildi.\n• Ses oynatma kararlılığı ve model indirmeleri iyileştirildi.\n• Düzenler ve gezinme aralıkları iyileştirildi."
+      },
+      "labels": [
+        "TASARIMDAN İTİBAREN GİZLİLİK",
+        "SESLİ SOHBET",
+        "LM STUDIO · OLLAMA · OPENROUTER",
+        "CİHAZ İÇİ MODELLER",
+        "YAPAY ZEKÂ KARAKTERLERİ",
+        "GEÇİCİ SOHBET",
+        "S3 BULUT EŞİTLEME"
+      ],
+      "headlines": [
+        "Yapay zekâ,\nsize ait.",
+        "Sesli\nsohbet edin.",
+        "Kendi AI\nsunucunuz.",
+        "Cihazınızda\nyapay zekâ.",
+        "Yapay zekâ\nekibiniz.",
+        "Kaybolan\nsohbetler.",
+        "Bulutunuzla\neşitleyin."
+      ],
+      "ipadToolsHeadline": "AI ve\naraçlarınız."
+    }
+  }
+}

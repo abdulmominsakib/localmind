@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -13,6 +12,8 @@ import '../../../core/utils/async_mutex.dart';
 import 'download_operation_store.dart';
 import 'download_task_gateway.dart';
 import 'gguf_header_inspector.dart';
+import 'imported_model_artifact.dart';
+import 'imported_model_transfer.dart';
 import 'models/download_operation.dart';
 import '../../../core/logger/app_logger.dart';
 import '../utils/model_quantization_parser.dart';
@@ -165,8 +166,12 @@ class ImportedGgufModelMetadata {
           : sourceUrl as String?,
       reasoningEnabled: reasoningEnabled ?? this.reasoningEnabled,
       repoId: identical(repoId, _unset) ? this.repoId : repoId as String?,
-      rfilename: identical(rfilename, _unset) ? this.rfilename : rfilename as String?,
-      revision: identical(revision, _unset) ? this.revision : revision as String?,
+      rfilename: identical(rfilename, _unset)
+          ? this.rfilename
+          : rfilename as String?,
+      revision: identical(revision, _unset)
+          ? this.revision
+          : revision as String?,
       fileOid: identical(fileOid, _unset) ? this.fileOid : fileOid as String?,
       lastModified: identical(lastModified, _unset)
           ? this.lastModified
@@ -180,15 +185,25 @@ class ImportedGgufModelMetadata {
       lastCheckedAt: identical(lastCheckedAt, _unset)
           ? this.lastCheckedAt
           : lastCheckedAt as DateTime?,
-      pipelineTag: identical(pipelineTag, _unset) ? this.pipelineTag : pipelineTag as String?,
-      libraryName: identical(libraryName, _unset) ? this.libraryName : libraryName as String?,
+      pipelineTag: identical(pipelineTag, _unset)
+          ? this.pipelineTag
+          : pipelineTag as String?,
+      libraryName: identical(libraryName, _unset)
+          ? this.libraryName
+          : libraryName as String?,
       license: identical(license, _unset) ? this.license : license as String?,
-      baseModel: identical(baseModel, _unset) ? this.baseModel : baseModel as String?,
-      architecture: identical(architecture, _unset) ? this.architecture : architecture as String?,
+      baseModel: identical(baseModel, _unset)
+          ? this.baseModel
+          : baseModel as String?,
+      architecture: identical(architecture, _unset)
+          ? this.architecture
+          : architecture as String?,
       contextLength: identical(contextLength, _unset)
           ? this.contextLength
           : contextLength as int?,
-      quantization: identical(quantization, _unset) ? this.quantization : quantization as String?,
+      quantization: identical(quantization, _unset)
+          ? this.quantization
+          : quantization as String?,
       languages: languages ?? this.languages,
       modalities: modalities ?? this.modalities,
       parameterLabelOverride: identical(parameterLabelOverride, _unset)
@@ -207,9 +222,7 @@ class ImportedGgufModelMetadata {
     final isHuggingFace = source == OnDeviceImportedSource.huggingFace;
     final hasProjector =
         projectorPath != null && projectorPath!.trim().isNotEmpty;
-    final langs = languages.isNotEmpty
-        ? languages.join(', ')
-        : 'Local';
+    final langs = languages.isNotEmpty ? languages.join(', ') : 'Local';
     return OnDeviceModel(
       id: id,
       name: name,
@@ -335,6 +348,7 @@ class ImportedGgufModelMetadata {
 class ImportedGgufModelRepository {
   static const _storageKey = 'imported_gguf_models_v1';
   static const _storageDirName = 'imported_gguf_models';
+  static const _downloadGroup = 'localmind_gguf_downloads';
 
   final SharedPreferences _prefs;
   final Dio _dio;
@@ -342,7 +356,15 @@ class ImportedGgufModelRepository {
   final Future<Directory> Function()? modelsDirectoryProvider;
   final DownloadOperationStore? operations;
   final DownloadTaskGateway? gateway;
-  DownloadTaskGateway get _gateway => gateway ?? FileDownloaderGateway();
+  late final _gateway = gateway ?? FileDownloaderGateway();
+  late final _transfer = ImportedModelTransfer(
+    _dio,
+    _gateway,
+    wifiOnly: wifiOnly,
+    currentToken: currentToken,
+  );
+  final bool Function()? wifiOnly;
+  final String? Function()? currentToken;
   final AsyncMutex _mutex = AsyncMutex();
   Future<void>? _reconcileFuture;
   // (removed) _downloadMutexes no longer used; per-model dedup handled by
@@ -350,7 +372,6 @@ class ImportedGgufModelRepository {
   final Map<String, _GgufDownloadAttempt> _ggufAttempts =
       <String, _GgufDownloadAttempt>{};
   final Map<String, DownloadTask> _activeGgufTasks = <String, DownloadTask>{};
-  int _ggufAttemptCounter = 0;
 
   ImportedGgufModelRepository(
     this._prefs,
@@ -359,6 +380,8 @@ class ImportedGgufModelRepository {
     this.modelsDirectoryProvider,
     this.operations,
     this.gateway,
+    this.wifiOnly,
+    this.currentToken,
   }) : _random = random ?? Random.secure();
 
   List<ImportedGgufModelMetadata> load() {
@@ -428,8 +451,11 @@ class ImportedGgufModelRepository {
       for (final model in models) {
         // Backfill repo metadata from sourceUrl when missing (best-effort).
         var working = model;
-        if (working.sourceUrl != null && working.sourceUrl!.isNotEmpty &&
-            (working.repoId == null || working.rfilename == null || working.revision == null)) {
+        if (working.sourceUrl != null &&
+            working.sourceUrl!.isNotEmpty &&
+            (working.repoId == null ||
+                working.rfilename == null ||
+                working.revision == null)) {
           try {
             final parsed = parseHuggingFaceUrlMetadata(working.sourceUrl!);
             working = working.copyWith(
@@ -457,9 +483,10 @@ class ImportedGgufModelRepository {
         if (exists) {
           final projExists = projectorExists.containsKey(working.id)
               ? projectorExists[working.id]!
-              : (working.projectorPath != null && working.projectorPath!.isNotEmpty
-                  ? await File(working.projectorPath!).exists()
-                  : false);
+              : (working.projectorPath != null &&
+                        working.projectorPath!.isNotEmpty
+                    ? await File(working.projectorPath!).exists()
+                    : false);
           if (working.projectorPath != null &&
               working.projectorPath!.isNotEmpty &&
               !projExists) {
@@ -761,9 +788,15 @@ class ImportedGgufModelRepository {
       final repoId = segs.length >= 2 ? '${segs[0]}/${segs[1]}' : null;
       final rfilename = segs.isNotEmpty ? segs.last : null;
       final existing = load().where((m) {
-        if (m.sourceUrl == normalizedUrl.toString()) { return true; }
-        if (repoId != null && rfilename != null &&
-            m.repoId == repoId && m.rfilename == rfilename) { return true; }
+        if (m.sourceUrl == normalizedUrl.toString()) {
+          return true;
+        }
+        if (repoId != null &&
+            rfilename != null &&
+            m.repoId == repoId &&
+            m.rfilename == rfilename) {
+          return true;
+        }
         return false;
       }).firstOrNull;
       if (existing != null) return existing;
@@ -873,7 +906,12 @@ class ImportedGgufModelRepository {
           sourceUrl: normalizedUrl.toString(),
           repoId: repoId,
           rfilename: rfilename,
-          revision: (segs.length >= 5 && segs[2].toLowerCase() == 'resolve' && segs[3].toLowerCase() != 'main') ? segs[3] : null,
+          revision:
+              (segs.length >= 5 &&
+                  segs[2].toLowerCase() == 'resolve' &&
+                  segs[3].toLowerCase() != 'main')
+              ? segs[3]
+              : null,
         );
         final metadata = await _enrichGgufMetadata(metadata0, token);
 
@@ -949,14 +987,17 @@ class ImportedGgufModelRepository {
       String parsedRfilename = originalName;
       final resolveIdx = segs.indexWhere((s) => s.toLowerCase() == 'resolve');
       if (resolveIdx >= 0 && resolveIdx + 2 < segs.length) {
-        parsedRfilename = segs.sublist(resolveIdx + 2).map(Uri.decodeComponent).join('/');
-      } else if (resolveIdx >= 0 && resolveIdx + 1 < segs.length && segs.length > resolveIdx + 1) {
+        parsedRfilename = segs.sublist(resolveIdx + 2).join('/');
+      } else if (resolveIdx >= 0 &&
+          resolveIdx + 1 < segs.length &&
+          segs.length > resolveIdx + 1) {
         // No explicit revision segment; treat the rest as the path.
-        parsedRfilename = segs.sublist(resolveIdx + 1).map(Uri.decodeComponent).join('/');
+        parsedRfilename = segs.sublist(resolveIdx + 1).join('/');
       }
       if (parsedRfilename.isEmpty) parsedRfilename = originalName;
       String? parsedRevision;
-      if (segs.length >= 5 && segs[2].toLowerCase() == 'resolve' &&
+      if (segs.length >= 5 &&
+          segs[2].toLowerCase() == 'resolve' &&
           segs[3].toLowerCase() != 'main') {
         parsedRevision = segs[3];
       }
@@ -964,8 +1005,14 @@ class ImportedGgufModelRepository {
       // Dedupe by (repoId, rfilename).
       if (parsedRepoId != null) {
         final current = load();
-        final existing = current.where((m) =>
-            m.repoId == parsedRepoId && m.rfilename == parsedRfilename && m.revision == parsedRevision).firstOrNull;
+        final existing = current
+            .where(
+              (m) =>
+                  m.repoId == parsedRepoId &&
+                  m.rfilename == parsedRfilename &&
+                  m.revision == parsedRevision,
+            )
+            .firstOrNull;
         if (existing != null) return existing;
       }
 
@@ -989,15 +1036,20 @@ class ImportedGgufModelRepository {
       final current2 = load();
       // Re-check dedupe after enrichment/network.
       if (metadata.repoId != null) {
-        final dup = current2.where((m) =>
-            m.repoId == metadata.repoId && m.rfilename == metadata.rfilename && m.revision == metadata.revision).firstOrNull;
+        final dup = current2
+            .where(
+              (m) =>
+                  m.repoId == metadata.repoId &&
+                  m.rfilename == metadata.rfilename &&
+                  m.revision == metadata.revision,
+            )
+            .firstOrNull;
         if (dup != null) return dup;
       }
       await _saveAllUnlocked([...current2, metadata]);
       return metadata;
     });
   }
-
 
   Future<void> reconcileCompletedDownloads() async {
     final pending = _reconcileFuture;
@@ -1012,156 +1064,65 @@ class ImportedGgufModelRepository {
   }
 
   Future<void> _reconcileOnce() async {
-    List<TaskRecord> records;
+    final List<TaskRecord> records;
     try {
-      records = await _gateway.allRecords(
-        group: 'localmind_gguf_downloads',
-      );
+      records = await _gateway.allRecords(group: _downloadGroup);
     } catch (_) {
       return;
     }
 
-    // Dedupe: cancel all but the first task sharing a taskId.
-    final byId = <String, List<TaskRecord>>{};
-    for (final r in records) {
-      byId.putIfAbsent(r.task.taskId, () => []).add(r);
-    }
-    for (final entry in byId.entries) {
-      if (entry.value.length <= 1) continue;
-      for (final r in entry.value.skip(1)) {
-        try { await _gateway.cancel(r.task as DownloadTask); } catch (_) {}
-        try { await _gateway.deleteRecord(r.task.taskId); } catch (_) {}
-      }
-    }
-
-    // Clean up canceled/failed update tasks.
     for (final record in records) {
-      final rawId = record.task.taskId;
-      if (!rawId.endsWith('-update')) continue;
-      if (record.status == TaskStatus.canceled || record.status == TaskStatus.failed) {
-        try { await _gateway.deleteRecord(rawId); } catch (_) {}
-        try {
-          final tempPath = await record.task.filePath();
-          final tempFile = File(tempPath);
-          if (await tempFile.exists()) await tempFile.delete();
-        } catch (_) {}
-      }
-    }
+      final task = record.task;
+      if (task is! DownloadTask) continue;
+      final isUpdate = task.taskId.endsWith('-update');
+      final modelId = isUpdate
+          ? task.taskId.substring(0, task.taskId.length - '-update'.length)
+          : task.taskId;
+      if (_activeGgufTasks.containsKey(modelId)) continue;
 
-    for (final record in records) {
+      if (isUpdate &&
+          (record.status == TaskStatus.canceled ||
+              record.status == TaskStatus.failed)) {
+        await _discardUninstalledFile(task);
+        await _gateway.deleteRecord(task.taskId);
+        continue;
+      }
       if (record.status != TaskStatus.complete) continue;
-      final rawId = record.task.taskId;
 
-      // Handle update tasks ($modelId-update).
-      if (rawId.endsWith('-update')) {
-        final modelId = rawId.substring(0, rawId.length - '-update'.length);
-        final models = load();
-        final index = models.indexWhere((m) => m.id == modelId);
-        if (index < 0) continue;
-
-        // Revision revalidation.
-        final op = operations?.forModel(modelId);
-        if (op != null && op.type == DownloadOperationType.update &&
-            op.targetRevision != null &&
-            models[index].latestRevision != null &&
-            op.targetRevision != models[index].latestRevision) {
-          try { await _gateway.deleteRecord(rawId); } catch (_) {}
-          try {
-            final tp = await record.task.filePath();
-            final tf = File(tp);
-            if (await tf.exists()) await tf.delete();
-          } catch (_) {}
-          if (operations != null) await operations!.fail(op.operationId);
-          continue;
-        }
-
-        String? filePath;
-        try {
-          filePath = await record.task.filePath();
-        } catch (_) {
-          continue;
-        }
-        if (filePath == null || filePath.isEmpty) continue;
-        final file = File(filePath);
-        if (!await file.exists() || await file.length() <= 0) continue;
-
-        try {
-          await _validateGgufFile(file);
-        } catch (_) {
-          continue;
-        }
-
-        final oldFilePath = models[index].filePath;
-        await _mutex.run(() async {
-          final fresh = load();
-          final i = fresh.indexWhere((m) => m.id == modelId);
-          if (i >= 0) {
-            // Save metadata FIRST (crash-safe).
-            fresh[i] = fresh[i].copyWith(
-              filePath: filePath,
-              fileSizeBytes: await file.length(),
-              revision: fresh[i].latestRevision ?? fresh[i].revision,
-              fileOid: fresh[i].latestFileOid ?? fresh[i].fileOid,
-              lastModified: fresh[i].latestLastModified ?? fresh[i].lastModified,
-              latestFileOid: null,
-              latestLastModified: null,
-              updateAvailable: false,
-              latestRevision: null,
-              lastCheckedAt: DateTime.now(),
-            );
-            await _saveAllUnlocked(fresh);
-            // THEN delete old file (best-effort).
-            if (oldFilePath != null &&
-                oldFilePath != filePath &&
-                await File(oldFilePath).exists()) {
-              try { await File(oldFilePath).delete(); } catch (_) {}
-            }
+      final model = load().where((entry) => entry.id == modelId).firstOrNull;
+      final operation = operations?.forModel(modelId);
+      try {
+        if (model == null ||
+            (isUpdate &&
+                (operation == null ||
+                    operation.type != DownloadOperationType.update ||
+                    operation.phase ==
+                        DownloadOperationPhase.cancelRequested))) {
+          await _discardUninstalledFile(task);
+        } else if (isUpdate) {
+          final artifact = ImportedModelArtifact.fromTask(task);
+          if (artifact == null ||
+              operation!.targetRevision != artifact.revision ||
+              (model.revision != operation.baseRevision &&
+                  model.revision != artifact.revision) ||
+              (model.latestRevision != null &&
+                  model.latestRevision != artifact.revision)) {
+            throw const HttpException('The model update target changed.');
           }
-        });
-
-        try { await _gateway.deleteRecord(rawId); } catch (_) {}
-        continue;
-      }
-
-      final modelId = rawId;
-      final models = load();
-      final index = models.indexWhere((m) => m.id == modelId);
-      if (index < 0) continue;
-      final model = models[index];
-      if (model.filePath != null &&
-          model.filePath!.isNotEmpty &&
-          await File(model.filePath!).exists()) {
-        continue;
-      }
-
-      String? filePath;
-      try {
-        filePath = await record.task.filePath();
-      } catch (_) {
-        continue;
-      }
-      if (filePath.isEmpty) continue;
-      final file = File(filePath);
-      if (!await file.exists() || await file.length() <= 0) continue;
-
-      try {
-        await _validateGgufFile(file);
-      } catch (_) {
-        continue;
-      }
-
-      await _mutex.run(() async {
-        final fresh = load();
-        final i = fresh.indexWhere((m) => m.id == modelId);
-        if (i >= 0) {
-          fresh[i] = fresh[i].copyWith(
-            filePath: filePath,
-            fileSizeBytes: await file.length(),
-          );
-          await _saveAllUnlocked(fresh);
+          await _installDownloadedModel(model, task, isUpdate: true);
+          await operations?.complete(operation.operationId);
+        } else if (model.filePath == null) {
+          await _installDownloadedModel(model, task, isUpdate: false);
         }
-      });
-      await _gateway.deleteRecord(modelId);
+      } catch (_) {
+        await _discardUninstalledFile(task);
+        if (isUpdate && operation != null) {
+          await operations?.fail(operation.operationId);
+        }
+        Log.warning('Could not recover downloaded GGUF model $modelId.');
+      } finally {
+        await _gateway.deleteRecord(task.taskId);
+      }
     }
   }
 
@@ -1189,8 +1150,12 @@ class ImportedGgufModelRepository {
         architecture: info.architecture,
         contextLength: info.contextLength,
         quantization: info.quantization ?? parseQuantization(metadata.name),
-        languages: info.languages.isNotEmpty ? info.languages : metadata.languages,
-        modalities: info.modalities.isNotEmpty ? info.modalities : metadata.modalities,
+        languages: info.languages.isNotEmpty
+            ? info.languages
+            : metadata.languages,
+        modalities: info.modalities.isNotEmpty
+            ? info.modalities
+            : metadata.modalities,
         parameterLabelOverride: info.totalParameters != null
             ? formatParameterSize(info.totalParameters!)
             : metadata.parameterLabelOverride,
@@ -1200,12 +1165,16 @@ class ImportedGgufModelRepository {
     }
   }
 
-
   Future<int> checkForUpdates({String? token}) async {
-    final models = load().where((m) =>
-        m.source == OnDeviceImportedSource.huggingFace &&
-        m.repoId != null &&
-        m.rfilename != null).toList();
+    final models = load()
+        .where(
+          (m) =>
+              m.source == OnDeviceImportedSource.huggingFace &&
+              m.repoId != null &&
+              m.rfilename != null &&
+              m.sourceUrl != null,
+        )
+        .toList();
     int updated = 0;
     for (final model in models) {
       try {
@@ -1213,31 +1182,27 @@ class ImportedGgufModelRepository {
         final info = await service.fetchModelInfo(
           model.repoId!,
           rfilename: model.rfilename,
+          revision: Uri.parse(model.sourceUrl!).pathSegments.elementAtOrNull(3),
           token: token,
         );
         if (info == null) continue;
         // Compare fileOid first, then sha.
-        bool changed = false;
-        if (model.latestFileOid != null && info.fileOid != null) {
-          changed = model.latestFileOid != info.fileOid;
-        } else if (model.fileOid != null && info.fileOid != null) {
-          changed = model.fileOid != info.fileOid;
-        } else if (model.revision != null && info.sha != null) {
-          changed = model.revision != info.sha;
-        } else if (info.sha != null && model.revision == null) {
-          changed = false; // no baseline
-        }
+        final changed = model.fileOid != null && info.fileOid != null
+            ? model.fileOid != info.fileOid
+            : model.revision != null &&
+                  info.sha != null &&
+                  model.revision != info.sha;
         await _mutex.run(() async {
           final fresh = load();
           final idx = fresh.indexWhere((m) => m.id == model.id);
-          if (idx < 0) return;
+          if (idx < 0 || fresh[idx].revision != model.revision) return;
           fresh[idx] = fresh[idx].copyWith(
             lastCheckedAt: DateTime.now(),
-            updateAvailable: changed ? true : fresh[idx].updateAvailable,
-            latestRevision: changed ? info.sha : fresh[idx].latestRevision,
+            updateAvailable: changed,
+            latestRevision: changed ? info.sha : null,
             // enrich metadata on change
-            latestFileOid: info.fileOid ?? fresh[idx].latestFileOid,
-            latestLastModified: info.lastModified ?? fresh[idx].latestLastModified,
+            latestFileOid: changed ? info.fileOid : null,
+            latestLastModified: changed ? info.lastModified : null,
             pipelineTag: info.pipelineTag ?? fresh[idx].pipelineTag,
             libraryName: info.libraryName ?? fresh[idx].libraryName,
             license: info.license ?? fresh[idx].license,
@@ -1245,8 +1210,12 @@ class ImportedGgufModelRepository {
             architecture: info.architecture ?? fresh[idx].architecture,
             contextLength: info.contextLength ?? fresh[idx].contextLength,
             quantization: info.quantization ?? fresh[idx].quantization,
-            languages: info.languages.isNotEmpty ? info.languages : fresh[idx].languages,
-            modalities: info.modalities.isNotEmpty ? info.modalities : fresh[idx].modalities,
+            languages: info.languages.isNotEmpty
+                ? info.languages
+                : fresh[idx].languages,
+            modalities: info.modalities.isNotEmpty
+                ? info.modalities
+                : fresh[idx].modalities,
           );
           await _saveAllUnlocked(fresh);
         });
@@ -1263,125 +1232,19 @@ class ImportedGgufModelRepository {
     String? token,
     void Function(int receivedBytes, int totalBytes)? onProgress,
   }) async {
-    try {
-      await _gateway
-          .requestPermission(PermissionType.notifications)
-          .timeout(const Duration(seconds: 10),
-              onTimeout: () => PermissionStatus.requestError);
-    } catch (_) {}
+    final model = _modelForDownload(modelId);
 
-      final models = load();
-      final index = models.indexWhere((model) => model.id == modelId);
-      if (index < 0) {
-        throw StateError('Imported GGUF model no longer exists');
-      }
-
-      final model = models[index];
-      if (model.filePath != null && model.filePath!.isNotEmpty) {
-        return TaskStatus.complete;
-      }
-      if (model.sourceUrl == null || model.sourceUrl!.isEmpty) {
-        throw const FormatException('Imported GGUF model has no source URL.');
-      }
-
-      await _modelsDirectory();
-
-      // Reuse an existing native task if present (avoids duplicate downloads
-      // on retry after pause/cancel/process-death). Fall back to creating a
-      // fresh task otherwise.
-      DownloadTask? task = await _gateway.taskForId(modelId) as DownloadTask?;
-      if (task == null) {
-        final originalName = _fileNameFromUri(Uri.parse(model.sourceUrl!));
-        task = DownloadTask(
-          taskId: modelId,
-          url: model.sourceUrl!,
-          filename: '$modelId-${_sanitizeFileName(originalName)}',
-          directory: _storageDirName,
-          baseDirectory: BaseDirectory.applicationSupport,
-          headers: {
-            if (token != null && token.isNotEmpty)
-              HttpHeaders.authorizationHeader: 'Bearer $token',
-          },
-          allowPause: true,
-          retries: 3,
-          updates: Updates.statusAndProgress,
-          group: 'localmind_gguf_downloads',
-          displayName: model.name,
-        );
-      }
-
-      _activeGgufTasks[modelId] = task;
-
-      var lastReceived = 0;
-      final result = await _gateway.download(
-        task,
-        onProgress: (progress) {
-          if (onProgress == null) return;
-          final total = model.fileSizeBytes > 0 ? model.fileSizeBytes : 0;
-          if (total > 0) {
-            final received = (progress.clamp(0.0, 1.0) * total).round().clamp(0, total);
-            if (received >= lastReceived) {
-              lastReceived = received;
-              onProgress(received, total);
-            }
-          } else {
-            onProgress(
-              (progress.clamp(0.0, 1.0) * 100).round().clamp(0, 100),
-              100,
-            );
-          }
-        },
-      );
-
-      if (result.status == TaskStatus.paused) {
-        _activeGgufTasks[modelId] = task;
-        return TaskStatus.paused;
-      }
-      if (result.status == TaskStatus.canceled) {
-        _activeGgufTasks.remove(modelId);
-        await _gateway.deleteRecord(modelId);
-        throw const HttpException('GGUF import canceled.');
-      }
-      if (result.status != TaskStatus.complete) {
-        _activeGgufTasks.remove(modelId);
-        await _gateway.deleteRecord(modelId);
-        throw HttpException(
-          result.exception?.description ?? 'GGUF download failed.',
-        );
-      }
-
-      final filePath = await task.filePath();
-      final file = File(filePath);
-      if (!await file.exists() || await file.length() <= 0) {
-        _activeGgufTasks.remove(modelId);
-        await _gateway.deleteRecord(modelId);
-        throw const FileSystemException(
-          'The downloaded GGUF file was empty or missing.',
-        );
-      }
-
-      await _validateGgufFile(file);
-
-      final fileSize = await file.length();
-      await _mutex.run(() async {
-        final freshModels = load();
-        final freshIndex = freshModels.indexWhere((m) => m.id == modelId);
-        if (freshIndex >= 0) {
-          freshModels[freshIndex] = freshModels[freshIndex].copyWith(
-            filePath: filePath,
-            fileSizeBytes: fileSize,
-          );
-          await _saveAllUnlocked(freshModels);
-        }
-      });
-
-      _activeGgufTasks.remove(modelId);
-      await _gateway.deleteRecord(modelId);
+    if (model.filePath != null && model.filePath!.isNotEmpty) {
       return TaskStatus.complete;
+    }
+    return _downloadModel(
+      model,
+      filename: '$modelId-${_sanitizeFileName(model.fileName)}',
+      token: token,
+      onProgress: onProgress,
+    );
   }
 
-
-  /// Download an update for an already-imported GGUF model.
   Future<TaskStatus> downloadUpdate(
     String modelId, {
     String? token,
@@ -1389,181 +1252,247 @@ class ImportedGgufModelRepository {
     void Function(int receivedBytes, int totalBytes)? onProgress,
     Future<void> Function()? onFinalizing,
   }) async {
-    try {
-      await _gateway
-          .requestPermission(PermissionType.notifications)
-          .timeout(const Duration(seconds: 10),
-              onTimeout: () => PermissionStatus.requestError);
-    } catch (_) {}
+    final model = _modelForDownload(modelId);
+    if (model.filePath == null) {
+      throw StateError('Install the model before updating it.');
+    }
+    return _downloadModel(
+      model,
+      filename:
+          '$modelId-update-${_createId('model')}-${_sanitizeFileName(model.fileName)}',
+      token: token,
+      isUpdate: true,
+      operationId: operationId,
+      onProgress: onProgress,
+      onFinalizing: onFinalizing,
+    );
+  }
 
-      // Write-ahead intent.
-      if (operations != null && operationId != null) {
-        await operations!.begin(DownloadOperation(
+  ImportedGgufModelMetadata _modelForDownload(String modelId) {
+    final model = load().where((entry) => entry.id == modelId).firstOrNull;
+    if (model == null) {
+      throw StateError('Imported GGUF model no longer exists.');
+    }
+    return model;
+  }
+
+  Future<TaskStatus> _downloadModel(
+    ImportedGgufModelMetadata model, {
+    required String filename,
+    required String? token,
+    bool isUpdate = false,
+    String? operationId,
+    void Function(int receivedBytes, int totalBytes)? onProgress,
+    Future<void> Function()? onFinalizing,
+  }) async {
+    final sourceUrl = model.sourceUrl;
+    if (sourceUrl == null || sourceUrl.isEmpty) {
+      throw const FormatException('Imported GGUF model has no source URL.');
+    }
+    final modelId = model.id;
+    final taskId = isUpdate ? '$modelId-update' : modelId;
+    final task = await _transfer.prepare(
+      id: taskId,
+      sourceUrl: sourceUrl,
+      filename: filename,
+      directory: _storageDirName,
+      group: _downloadGroup,
+      displayName: model.name,
+      token: token,
+      targetRevision: isUpdate ? model.latestRevision : null,
+      installedPath: model.filePath,
+    );
+    final artifact = ImportedModelArtifact.fromTask(task)!;
+    if (operationId != null && isUpdate) {
+      final now = DateTime.now();
+      await operations?.begin(
+        DownloadOperation(
           operationId: operationId,
           modelId: modelId,
           type: DownloadOperationType.update,
-          taskId: '$modelId-update',
-          phase: DownloadOperationPhase.downloading,
-          startedAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        ));
-      }
-
-      final models = load();
-      final index = models.indexWhere((model) => model.id == modelId);
-      if (index < 0) {
-        throw StateError('Imported GGUF model no longer exists');
-      }
-      final model = models[index];
-      final originalRevision = model.revision;
-      if (operations != null && operationId != null) {
-        await operations!.enrich(
-          operationId,
-          taskId: '$modelId-update',
+          taskId: taskId,
           baseRevision: model.revision,
-          targetRevision: model.latestRevision,
-        );
-      }
-      if (model.sourceUrl == null || model.sourceUrl!.isEmpty) {
-        throw const FormatException('Imported GGUF model has no source URL.');
-      }
-
-      final oldFilePath = model.filePath;
-      // NOTE: projector files (mmproj) are not updated here. If the repository
-      // publishes a new projector alongside the model, re-download it separately.
-      // See audit G-12.
-      final originalName = _fileNameFromUri(Uri.parse(model.sourceUrl!));
-      DownloadTask? task = await _gateway.taskForId('$modelId-update') as DownloadTask?;
-      if (task == null) {
-        task = DownloadTask(
-          taskId: '$modelId-update',
-          url: model.sourceUrl!,
-          filename: '$modelId-update-${_sanitizeFileName(originalName)}',
-          directory: _storageDirName,
-          baseDirectory: BaseDirectory.applicationSupport,
-          headers: {
-            if (token != null && token.isNotEmpty)
-              HttpHeaders.authorizationHeader: 'Bearer $token',
-          },
-          allowPause: true,
-          retries: 3,
-          updates: Updates.statusAndProgress,
-          group: 'localmind_gguf_downloads',
-          displayName: '${model.name} (update)',
-        );
-      }
-
-      _activeGgufTasks[modelId] = task;
-
-      var lastReceived = 0;
-      final result = await _gateway.download(
-        task,
-        onProgress: (progress) {
-          if (onProgress == null) return;
-          final total = model.fileSizeBytes > 0 ? model.fileSizeBytes : 0;
-          if (total > 0) {
-            final received = (progress.clamp(0.0, 1.0) * total).round().clamp(0, total);
-            if (received >= lastReceived) {
-              lastReceived = received;
-              onProgress(received, total);
-            }
-          } else {
-            onProgress(
-              (progress.clamp(0.0, 1.0) * 100).round().clamp(0, 100),
-              100,
-            );
-          }
-        },
+          targetRevision: artifact.revision,
+          phase: DownloadOperationPhase.downloading,
+          startedAt: now,
+          updatedAt: now,
+        ),
       );
+    }
 
+    try {
+      await _gateway
+          .requestPermission(PermissionType.notifications)
+          .timeout(const Duration(seconds: 10));
+    } catch (_) {
+      // A denial should not stop a download.
+    }
+    _activeGgufTasks[modelId] = task;
+    var paused = false;
+    try {
+      final total = model.fileSizeBytes > 0 ? model.fileSizeBytes : 100;
+      final result = await _transfer.download(
+        task,
+        token: token,
+        onProgress: (progress) =>
+            onProgress?.call((progress.clamp(0.0, 1.0) * total).round(), total),
+      );
       if (result.status == TaskStatus.paused) {
-        _activeGgufTasks[modelId] = task;
+        paused = true;
         return TaskStatus.paused;
       }
-      if (result.status == TaskStatus.canceled) {
-        _activeGgufTasks.remove(modelId);
-        await _gateway.deleteRecord('$modelId-update');
-        if (operations != null && operationId != null) {
-          await operations!.fail(operationId);
-        }
-        throw const HttpException('GGUF update canceled.');
-      }
       if (result.status != TaskStatus.complete) {
-        _activeGgufTasks.remove(modelId);
-        await _gateway.deleteRecord('$modelId-update');
-        if (operations != null && operationId != null) {
-          await operations!.fail(operationId);
-        }
-        // Clean up temp file.
-        try {
-          final tempPath = await task.filePath();
-          final tempFile = File(tempPath);
-          if (await tempFile.exists()) await tempFile.delete();
-        } catch (_) {}
         throw HttpException(
-          result.exception?.description ?? 'GGUF update failed.',
+          result.status == TaskStatus.canceled
+              ? 'GGUF download canceled.'
+              : result.exception?.description ?? 'GGUF download failed.',
         );
       }
+      if (operationId != null && isUpdate) {
+        if (operations?.forModel(modelId)?.phase ==
+            DownloadOperationPhase.cancelRequested) {
+          throw const HttpException('Model update canceled.');
+        }
+        await operations?.markPhase(
+          operationId,
+          DownloadOperationPhase.finalizing,
+        );
+      }
+      await _installDownloadedModel(
+        model,
+        task,
+        isUpdate: isUpdate,
+        onFinalizing: onFinalizing,
+        isCurrent: () => identical(_activeGgufTasks[modelId], task),
+      );
+      if (operationId != null && isUpdate) {
+        await operations?.complete(operationId);
+      }
+      return TaskStatus.complete;
+    } catch (_) {
+      await _discardUninstalledFile(task);
+      if (operationId != null && isUpdate) await operations?.fail(operationId);
+      rethrow;
+    } finally {
+      _activeGgufTasks.remove(modelId);
+      if (!paused) await _gateway.deleteRecord(taskId);
+    }
+  }
 
-      final filePath = await task.filePath();
-      final file = File(filePath);
-      if (!await file.exists() || await file.length() <= 0) {
-        _activeGgufTasks.remove(modelId);
-        await _gateway.deleteRecord('$modelId-update');
-        throw const FileSystemException('The downloaded GGUF file was empty or missing.');
+  Future<void> _installDownloadedModel(
+    ImportedGgufModelMetadata original,
+    DownloadTask task, {
+    required bool isUpdate,
+    Future<void> Function()? onFinalizing,
+    bool Function()? isCurrent,
+  }) async {
+    final artifact = ImportedModelArtifact.fromTask(task);
+    final source = original.sourceUrl;
+    if (artifact == null ||
+        source == null ||
+        !artifact.matchesSource(source) ||
+        task.group != _downloadGroup ||
+        task.directory != _storageDirName ||
+        task.baseDirectory != BaseDirectory.applicationSupport ||
+        p.basename(task.filename) != task.filename) {
+      throw const FormatException(
+        'The downloaded model has an invalid artifact identity.',
+      );
+    }
+    final path = await task.filePath();
+    if (original.filePath != null && p.equals(original.filePath!, path)) {
+      if (original.revision == artifact.revision) return;
+      throw const FileSystemException(
+        'The update would replace the installed model.',
+      );
+    }
+    final file = File(path);
+    await artifact.verify(file);
+    await _validateGgufFile(file);
+
+    await onFinalizing?.call();
+    await _mutex.run(() async {
+      final models = load();
+      final index = models.indexWhere((entry) => entry.id == original.id);
+      if (index < 0) {
+        throw StateError('The model was removed during the download.');
+      }
+      final current = models[index];
+      if (isCurrent?.call() == false) {
+        throw const HttpException('GGUF download canceled.');
+      }
+      final operation = operations?.forModel(original.id);
+      if (isUpdate &&
+          operation?.phase == DownloadOperationPhase.cancelRequested) {
+        throw const HttpException('Model update canceled.');
+      }
+      if (current.sourceUrl != source ||
+          current.filePath != original.filePath ||
+          current.revision != original.revision ||
+          (isUpdate && current.latestRevision != original.latestRevision)) {
+        throw const HttpException('The model update target changed.');
       }
 
-      await _validateGgufFile(file);
+      final taggedRevision = isUpdate
+          ? current.latestRevision
+          : current.revision;
+      final taggedFileOid = isUpdate ? current.latestFileOid : current.fileOid;
+      models[index] = current.copyWith(
+        filePath: path,
+        fileSizeBytes: await file.length(),
+        revision: artifact.revision,
+        fileOid:
+            artifact.digest ??
+            (taggedRevision == artifact.revision ? taggedFileOid : null),
+        lastModified: isUpdate
+            ? current.latestLastModified
+            : current.lastModified,
+        latestRevision: null,
+        latestFileOid: null,
+        latestLastModified: null,
+        updateAvailable: false,
+      );
+      await _saveAllUnlocked(models);
 
-      final fileSize = await file.length();
-      await _mutex.run(() async {
-        final freshModels = load();
-        final freshIndex = freshModels.indexWhere((m) => m.id == modelId);
-        if (freshIndex < 0) {
-          throw StateError('Model removed during update: $modelId');
+      final oldPath = original.filePath;
+      if (oldPath != null) {
+        try {
+          final oldFile = File(oldPath);
+          if (await oldFile.exists()) await oldFile.delete();
+        } on Exception {
+          // The new install is already recorded.
         }
-        // Revalidate revision.
-        if (freshModels[freshIndex].revision != originalRevision) {
-          Log.warning('Revision changed during GGUF update for $modelId; aborting finalization.');
-          // Clean up temp file (best-effort).
-          try { await File(filePath).delete(); } catch (_) {}
-          throw const HttpException('revision_changed');
-        }
-        // Unload inference engine just before swapping the underlying file (Phase 4).
-        if (onFinalizing != null) {
-          try { await onFinalizing(); } catch (_) {}
-        }
-        // Update metadata FIRST (crash-safe).
-        freshModels[freshIndex] = freshModels[freshIndex].copyWith(
-          filePath: filePath,
-          fileSizeBytes: fileSize,
-          revision: freshModels[freshIndex].latestRevision ?? freshModels[freshIndex].revision,
-          updateAvailable: false,
-          latestRevision: null,
-          lastCheckedAt: DateTime.now(),
-        );
-        await _saveAllUnlocked(freshModels);
+      }
+    });
+  }
 
-        // THEN delete old file (best-effort).
-        if (oldFilePath != null &&
-            oldFilePath != filePath &&
-            await File(oldFilePath).exists()) {
-          try {
-            await File(oldFilePath).delete();
-          } catch (_) {}
+  Future<void> _discardUninstalledFile(DownloadTask task) =>
+      _mutex.run(() async {
+        if (task.group != _downloadGroup ||
+            task.directory != _storageDirName ||
+            task.baseDirectory != BaseDirectory.applicationSupport ||
+            p.basename(task.filename) != task.filename) {
+          return;
+        }
+        try {
+          final path = await task.filePath();
+          if (load().any(
+            (entry) =>
+                (entry.filePath != null && p.equals(entry.filePath!, path)) ||
+                (entry.projectorPath != null &&
+                    p.equals(entry.projectorPath!, path)),
+          )) {
+            return;
+          }
+          final file = File(path);
+          if (await file.exists()) await file.delete();
+        } on Exception {
+          // Cleanup is best-effort and cannot affect the installed copy.
         }
       });
 
-      if (operations != null && operationId != null) {
-        await operations!.complete(operationId);
-      }
-      _activeGgufTasks.remove(modelId);
-      await _gateway.deleteRecord('$modelId-update');
-      return TaskStatus.complete;
-  }
-
-
   Future<bool> pauseDownload(String modelId) async {
+    if (_transfer.stop(modelId, TaskStatus.paused)) return true;
     final tasks = (await _gateway.allTasks(allGroups: true))
         .where((t) => t.taskId == modelId || t.taskId == '$modelId-update')
         .toList();
@@ -1576,7 +1505,7 @@ class ImportedGgufModelRepository {
     if (tasks.isEmpty) return false;
     bool any = false;
     for (final t in tasks) {
-      _activeGgufTasks[modelId] = t as DownloadTask;
+      if (t is! DownloadTask) continue;
       try {
         final ok = await _gateway.pause(t);
         if (ok) any = true;
@@ -1589,157 +1518,25 @@ class ImportedGgufModelRepository {
     String modelId, {
     String? token,
     void Function(int receivedBytes, int totalBytes)? onProgress,
-  }) async {
-    final models = load();
-    final idx = models.indexWhere((m) => m.id == modelId);
-    if (idx < 0) throw StateError('Imported GGUF model no longer exists');
-    final model = models[idx];
-    if (model.filePath != null && model.filePath!.isNotEmpty) return TaskStatus.complete;
-
-    var task = _activeGgufTasks[modelId];
-    if (task == null) {
-      final existing = await _gateway.taskForId(modelId);
-      task = existing as DownloadTask?;
-    }
-    if (task == null) {
-      await download(modelId, token: token, onProgress: onProgress);
-      return TaskStatus.complete;
-    }
-    _activeGgufTasks[modelId] = task;
-
-    final totalBytes = model.fileSizeBytes > 0 ? model.fileSizeBytes : 0;
-    final completer = Completer<void>();
-    var lastReceived = 0;
-    final sub = _gateway.statusUpdates.listen((update) {
-      if (update.task.taskId != modelId) return;
-      if (update is TaskProgressUpdate) {
-        final total = (update.hasExpectedFileSize && update.expectedFileSize > 0)
-            ? update.expectedFileSize
-            : totalBytes;
-        if (total > 0 && onProgress != null) {
-          final received = (update.progress.clamp(0.0, 1.0) * total).round();
-          if (received >= lastReceived) {
-            lastReceived = received;
-            onProgress(received, total);
-          }
-        }
-        if (update.progress >= 1.0 && !completer.isCompleted) {
-          completer.complete();
-        }
-      } else if (update is TaskStatusUpdate) {
-        if (update.status == TaskStatus.complete ||
-            update.status == TaskStatus.canceled ||
-            update.status == TaskStatus.failed ||
-            update.status == TaskStatus.paused ||
-            update.status == TaskStatus.notFound) {
-          if (!completer.isCompleted) completer.complete();
-        }
-      }
-    });
-
-    // If the surviving task is already running/complete, don't re-enqueue.
-    bool ok = true;
-    TaskStatus? dbStatus;
-    try {
-      dbStatus = (await _gateway.recordForId(modelId))?.status;
-      if (dbStatus != null &&
-          (dbStatus == TaskStatus.running || dbStatus == TaskStatus.enqueued)) {
-        ok = true;
-      } else if (dbStatus == TaskStatus.paused) {
-        ok = await _gateway.resume(task);
-      } else {
-        ok = true;
-      }
-    } catch (_) {
-      ok = await _gateway.resume(task);
-    }
-    if (!ok) {
-      await sub.cancel();
-      if (dbStatus == TaskStatus.paused) {
-        try { await _gateway.cancel(task); } catch (_) {}
-        try { await _gateway.deleteRecord(modelId); } catch (_) {}
-        await download(modelId, token: token, onProgress: onProgress);
-        return TaskStatus.complete;
-      }
-      _activeGgufTasks.remove(modelId);
-      return TaskStatus.running;
-    }
-
-    if (dbStatus == TaskStatus.complete) {
-      await sub.cancel();
-      return TaskStatus.complete;
-    }
-
-    await completer.future.timeout(
-      const Duration(seconds: 120),
-      onTimeout: () {},
-    );
-    await sub.cancel();
-
-    TaskStatus status;
-    try {
-      status = (await _gateway.recordForId(modelId))?.status ?? TaskStatus.running;
-    } catch (_) {
-      status = TaskStatus.running;
-    }
-
-    if (status == TaskStatus.complete) {
-      final filePath = await task.filePath();
-      final file = File(filePath);
-      if (await file.exists() && await file.length() > 0) {
-        try {
-          await _validateGgufFile(file);
-          final fileSize = await file.length();
-          await _mutex.run(() async {
-            final freshModels = load();
-            final freshIndex = freshModels.indexWhere((m) => m.id == modelId);
-            if (freshIndex >= 0) {
-              freshModels[freshIndex] = freshModels[freshIndex].copyWith(
-                filePath: filePath,
-                fileSizeBytes: fileSize,
-              );
-              await _saveAllUnlocked(freshModels);
-            }
-          });
-        } catch (_) {}
-      }
-    } else if (status == TaskStatus.paused || status == TaskStatus.canceled || status == TaskStatus.failed) {
-      _activeGgufTasks.remove(modelId);
-    }
-    return status == TaskStatus.running ? TaskStatus.paused : status;
-  }
+  }) => download(modelId, token: token, onProgress: onProgress);
 
   Future<void> cancelDownload(String modelId) async {
-    for (final taskId in [modelId, '$modelId-update']) {
-      try {
-        final tasks = (await _gateway
-                .allTasks(allGroups: true)
-                .timeout(const Duration(seconds: 2)))
-            .where((t) => t.taskId == taskId)
-            .toList();
-        for (final t in tasks) {
-          try {
-            await _gateway.cancel(t as DownloadTask).timeout(const Duration(seconds: 2));
-          } catch (_) {}
-        }
-      } catch (_) {}
-      try {
-        await _gateway
-            .cancelTaskWithId(taskId)
-            .timeout(const Duration(seconds: 2));
-      } catch (_) {}
-    }
+    _transfer.stop(modelId, TaskStatus.canceled);
     _activeGgufTasks.remove(modelId);
+    await Future.wait([
+      for (final taskId in [modelId, '$modelId-update'])
+        _cancelNativeTask(taskId),
+    ]);
+  }
+
+  Future<void> _cancelNativeTask(String taskId) async {
     try {
-      final t = await _gateway
-          .taskForId('$modelId-update')
+      await _gateway
+          .cancelTaskWithId(taskId)
           .timeout(const Duration(seconds: 2));
-      if (t != null) {
-        final tp = await t.filePath();
-        final tf = File(tp);
-        if (await tf.exists()) await tf.delete();
-      }
-    } catch (_) {}
+    } on Exception {
+      // Recovery cleans up a canceled download once the downloader reports it.
+    }
   }
 
   Future<void> deleteFile(String modelId) async {
@@ -1821,19 +1618,8 @@ class ImportedGgufModelRepository {
     }
   }
 
-  /// Remove all persisted downloader task records for this group, so that
-  /// (possibly token-bearing) headers do not linger after the credential is
-  /// cleared or replaced.
-  Future<void> scrubDownloadTaskRecords() async {
-    try {
-      final records = await _gateway.allRecords(group: 'localmind_gguf_downloads');
-      await _gateway.deleteRecordsWithIds(
-        records.map((r) => r.taskId),
-      );
-    } catch (_) {
-      // Best-effort.
-    }
-  }
+  void cancelAuthenticatedTransfers() =>
+      _transfer.cancelAuthenticatedTransfers();
 
   Future<Directory> _modelsDirectory() async {
     final provided = modelsDirectoryProvider;
@@ -1908,7 +1694,7 @@ class ImportedGgufModelRepository {
       throw const FormatException('Unable to determine the GGUF file name.');
     }
 
-    final fileName = Uri.decodeComponent(segments.last);
+    final fileName = segments.last;
     if (!fileName.toLowerCase().endsWith('.gguf')) {
       throw const FormatException('Unable to determine the GGUF file name.');
     }

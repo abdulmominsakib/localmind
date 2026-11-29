@@ -134,6 +134,47 @@ void main() {
       );
     });
 
+    test(
+      'imports OpenViking authentication and reuses it on restart',
+      () async {
+        const json = '''
+{
+  "mcpServers": {
+    "openviking": {
+      "url": "https://example.com/mcp",
+      "headers": {"Authorization": "Bearer example", "X-Test-Header": "test"}
+    }
+  }
+}
+''';
+        const headers = {
+          'Authorization': 'Bearer example',
+          'X-Test-Header': 'test',
+        };
+        final notifier = container.read(chatMcpConfigProvider.notifier);
+
+        expect(notifier.importIntegrationsFromJson(json), 1);
+        await notifier.connectionsReady;
+        expect(mcpServerManager.addedServers.single.headers, headers);
+
+        final restartedManager = RecordingMcpServerManager();
+        final restartedContainer = ProviderContainer(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(
+              await SharedPreferences.getInstance(),
+            ),
+            mcpServerManagerProvider.overrideWithValue(restartedManager),
+          ],
+        );
+        addTearDown(restartedContainer.dispose);
+        await restartedContainer
+            .read(chatMcpConfigProvider.notifier)
+            .connectionsReady;
+
+        expect(restartedManager.addedServers.single.headers, headers);
+      },
+    );
+
     test('addIntegrationFromInput connects an HTTPS MCP server', () {
       final notifier = container.read(chatMcpConfigProvider.notifier);
 

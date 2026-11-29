@@ -1,0 +1,102 @@
+{
+  "checkedAt": "2026-10-21T07:38:51.023Z",
+  "appId": "6777025480",
+  "appInfoId": "6034d985-5384-4b3a-bced-bc98e90b806e",
+  "version": "1.9.1",
+  "versionId": "8476afb9-81e1-41e7-9eb1-80d40e677717",
+  "versionState": "PREPARE_FOR_SUBMISSION",
+  "metadataFieldsChecked": 153,
+  "localeCount": 17,
+  "screenshotCount": 357,
+  "displaySetCount": 51,
+  "capturedInterfaceLanguage": "English",
+  "locales": [
+    {
+      "locale": "en-GB",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "en-US",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "es-ES",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "es-MX",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "pt-BR",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "fr-FR",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "de-DE",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "hi",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "bn-BD",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "ar-SA",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "ja",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "ko",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "ru",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "zh-Hans",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "zh-Hant",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "it",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    },
+    {
+      "locale": "tr",
+      "screenshots": 21,
+      "comparedScreenshots": 21
+    }
+  ],
+  "valid": true,
+  "errors": []
+}

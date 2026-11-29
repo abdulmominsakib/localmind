@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/features/on_device/data/download_task_gateway.dart';
 import 'package:localmind/features/on_device/data/imported_gguf_model_repository.dart';
 import 'package:localmind/features/on_device/data/models/on_device_model.dart';
-import 'package:localmind/features/on_device/data/models/on_device_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_download_task_gateway.dart';
@@ -47,10 +46,13 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  test('Gateway facade is injectable and defaults to FileDownloaderGateway', () {
-    SharedPreferences.setMockInitialValues({});
-    // Just ensure the type resolves.
-    final g = FileDownloaderGateway();
-    expect(g, isA<DownloadTaskGateway>());
-  });
+  test(
+    'Gateway facade is injectable and defaults to FileDownloaderGateway',
+    () {
+      SharedPreferences.setMockInitialValues({});
+      // Just ensure the type resolves.
+      final g = FileDownloaderGateway();
+      expect(g, isA<DownloadTaskGateway>());
+    },
+  );
 }

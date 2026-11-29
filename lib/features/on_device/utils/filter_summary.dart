@@ -1,5 +1,3 @@
-/// Pure helper for the filter bar summary text. Extracted for unit testing.
-
 enum FilterFramework { litert, gguf, both, none }
 
 String formatFilterSummary({

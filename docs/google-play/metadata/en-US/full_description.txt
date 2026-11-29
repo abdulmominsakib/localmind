@@ -1,0 +1,20 @@
+Your AI. Your choice.
+
+LocalMind brings Ollama, LM Studio and on-device AI models to your Android phone. Choose where your AI runs and keep control of your conversations.
+
+CONNECT OR RUN LOCALLY
+Connect your Ollama or LM Studio server, use OpenRouter, Requesty or an OpenAI-compatible endpoint, or download a supported model to run on your device. On-device chat works offline after the model is downloaded.
+
+TOOLS FOR EVERYDAY WORK
+• Voice conversations, dictation and text-to-speech.
+• Markdown, highlighted code, tables and LaTeX math.
+• Custom AI personas and adjustable generation settings.
+• Temporary chats, saved messages and searchable chat history.
+• Optional MCP tools and end-to-end encrypted sync to your own S3-compatible storage.
+
+PRIVACY YOU CONTROL
+Chat history is stored on your device. LocalMind has no analytics or ad trackers. When you use a remote server or cloud provider, your messages go directly to that service. Optional cloud sync uses storage you control.
+
+Model availability, speed and features depend on your device and the selected model or server. Cloud services may require your own API key and charge their own fees.
+
+Open source: https://github.com/abdulmominsakib/localmind

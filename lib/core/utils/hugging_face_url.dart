@@ -6,7 +6,7 @@
 /// - the `/blob/` action segment is rewritten to `/resolve/`
 /// - query strings and fragments are dropped
 /// - trailing slashes are removed
-/// - path segments are percent-decoded for comparison stability
+/// - path segments are decoded and re-encoded once
 Uri canonicalizeHuggingFaceUrl(String input, {String? emptyMessage}) {
   final trimmed = input.trim();
   if (trimmed.isEmpty) {
@@ -28,21 +28,25 @@ Uri canonicalizeHuggingFaceUrl(String input, {String? emptyMessage}) {
     );
   }
 
-  if (uri.scheme.toLowerCase() != 'https') {
+  if (uri.scheme.toLowerCase() != 'https' ||
+      uri.userInfo.isNotEmpty ||
+      uri.port != 443) {
     throw const FormatException('Use an HTTPS Hugging Face URL.');
   }
 
   final segments = uri.pathSegments
       .where((segment) => segment.isNotEmpty)
-      .map((segment) => Uri.decodeComponent(segment))
       .toList();
 
   if (segments.length >= 3 && segments[2].toLowerCase() == 'blob') {
     segments[2] = 'resolve';
   }
 
-  final path = segments.isEmpty ? '/' : '/${segments.join('/')}';
-  return Uri(scheme: 'https', host: 'huggingface.co', path: path);
+  return Uri(
+    scheme: 'https',
+    host: 'huggingface.co',
+    pathSegments: ['', ...segments],
+  );
 }
 
 /// Parsed Hugging Face repository metadata extracted from a file URL.
@@ -63,17 +67,15 @@ HuggingFaceUrlMetadata parseHuggingFaceUrlMetadata(String url) {
   } catch (_) {
     return const HuggingFaceUrlMetadata();
   }
-  final segs = uri.pathSegments
-      .where((s) => s.isNotEmpty)
-      .map(Uri.decodeComponent)
-      .toList();
+  final segs = uri.pathSegments.where((s) => s.isNotEmpty).toList();
   if (segs.length < 2) return const HuggingFaceUrlMetadata();
 
   final repoId = '${segs[0]}/${segs[1]}';
 
   // Find the action marker (resolve/blob/raw).
   final markerIdx = segs.indexWhere(
-    (s) => s.toLowerCase() == 'resolve' ||
+    (s) =>
+        s.toLowerCase() == 'resolve' ||
         s.toLowerCase() == 'blob' ||
         s.toLowerCase() == 'raw',
   );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -92,13 +94,57 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+
+  testWidgets(
+    'importing from device dismisses the spinner when the screen sits in a '
+    'nested shell navigator (#157)',
+    (tester) async {
+      const channel = MethodChannel('miguelruivo.flutter.plugins.filepicker');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        return [
+          {'name': 'first.gguf', 'path': '/tmp/first.gguf', 'size': 4096},
+        ];
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      final importGate = Completer<void>();
+      await _pumpModelManager(
+        tester,
+        models: OnDeviceModel.curatedModels,
+        importedGgufNotifier: () => _FakeImportedGgufModelsNotifier(importGate),
+        inShellNavigator: true,
+      );
+
+      final importButton = find.text('Import from device').last;
+      await tester.ensureVisible(importButton);
+      await tester.tap(importButton);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      importGate.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      // The shell page must survive: the old code popped it instead of the
+      // root-navigator spinner, leaving a dark barrier over an empty shell.
+      expect(find.byType(OnDeviceModelManagerScreen), findsOneWidget);
+      expect(find.textContaining('first.gguf'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 }
 
 Future<void> _pumpModelManager(
   WidgetTester tester, {
   required List<OnDeviceModel> models,
   Set<String> downloadedModelIds = const {},
+  ImportedGgufModelsNotifier Function()? importedGgufNotifier,
+  bool inShellNavigator = false,
 }) async {
+  const screen = Scaffold(body: OnDeviceModelManagerScreen());
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
 
@@ -109,7 +155,13 @@ Future<void> _pumpModelManager(
         onDeviceGemmaServiceProvider.overrideWithValue(
           _FakeOnDeviceGemmaService(),
         ),
-        onDeviceModelsProvider.overrideWith((ref) => models),
+        if (importedGgufNotifier != null)
+          importedGgufModelsProvider.overrideWith(importedGgufNotifier),
+        onDeviceModelsProvider.overrideWith(
+          (ref) => importedGgufNotifier == null
+              ? models
+              : [...models, ...ref.watch(importedGgufModelsProvider)],
+        ),
         downloadedModelsProvider.overrideWith(
           (ref) async => downloadedModelIds,
         ),
@@ -126,7 +178,14 @@ Future<void> _pumpModelManager(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(body: OnDeviceModelManagerScreen()),
+          // The app hosts this screen in a go_router ShellRoute, which has
+          // its own Navigator below the root one.
+          home: inShellNavigator
+              ? Navigator(
+                  onGenerateRoute: (_) =>
+                      MaterialPageRoute<void>(builder: (_) => screen),
+                )
+              : screen,
         ),
       ),
     ),
@@ -139,5 +198,44 @@ class _FakeOnDeviceGemmaService extends OnDeviceGemmaService {
   @override
   Future<List<String>> getInstalledModelIds() async {
     return [];
+  }
+}
+
+class _FakeImportedGgufModelsNotifier extends ImportedGgufModelsNotifier {
+  _FakeImportedGgufModelsNotifier(this._gate);
+
+  final Completer<void> _gate;
+
+  @override
+  List<OnDeviceModel> build() => const [];
+
+  @override
+  Future<OnDeviceModel> importModel(
+    String sourcePath, {
+    String? projectorPath,
+  }) async {
+    await _gate.future;
+    final model = OnDeviceModel(
+      id: 'first-gguf',
+      name: 'First GGUF',
+      huggingFaceUrl: '',
+      fileSizeBytes: 4096,
+      license: 'Local file',
+      description: 'Imported GGUF model.',
+      minRamMb: 2048,
+      parameterLabel: 'GGUF',
+      bestFor: 'Local GGUF inference',
+      languagesLabel: 'Local',
+      backendNote: 'llama.cpp',
+      isCpuOnly: true,
+      runtime: OnDeviceModelRuntime.llamaCpp,
+      format: OnDeviceModelFormat.gguf,
+      localPath: sourcePath,
+      importedAt: DateTime.utc(2026, 11, 29),
+      isImported: true,
+      importedSource: OnDeviceImportedSource.localFile,
+    );
+    state = [...state, model];
+    return model;
   }
 }

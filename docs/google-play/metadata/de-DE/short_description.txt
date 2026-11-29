@@ -1,0 +1,1 @@
+Privater KI-Chat mit Ollama, LM Studio, lokalen Modellen und Sprache.

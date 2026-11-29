@@ -169,6 +169,25 @@ fvm flutter run
 
 When running Ollama or LM Studio on your computer, use its LAN IP (for example `http://192.168.1.20:11434`), not `localhost`, and make sure the server listens on all interfaces. For Ollama, set `OLLAMA_HOST=0.0.0.0`. In LM Studio, turn on "Serve on Local Network".
 
+### Using OpenViking for Memory Across Chats
+
+In **MCP Tools**, enable MCP and choose **Import JSON** under **Active Integrations**. Paste the configuration below with your OpenViking server URL and API key. If you previously added the same server by URL alone, remove that entry before importing it with credentials. [OpenViking MCP setup](https://docs.openviking.ai/en/agent-integrations/06-mcp-clients)
+
+```json
+{
+  "mcpServers": {
+    "openviking": {
+      "url": "https://your-openviking-server.example/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_OPENVIKING_API_KEY"
+      }
+    }
+  }
+}
+```
+
+Use a model that supports tool calls and enable MCP in that chat. Ask it to remember a preference with OpenViking, then ask it to look up that preference in a new chat with MCP enabled. OpenViking extracts memories in the background and makes them available through its MCP search tools. LocalMind sends the tool arguments supplied by your model to OpenViking. [OpenViking tools](https://github.com/volcengine/OpenViking/blob/main/docs/en/guides/06-mcp-integration.md)
+
 ## Contributing
 
 Contributions are welcome. Read [AGENTS.md](AGENTS.md) for the project structure, architecture rules, and commit conventions, then open an issue or pull request. Please run `fvm flutter analyze` and `fvm flutter test` before submitting.

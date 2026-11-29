@@ -77,6 +77,8 @@ final importedGgufModelRepositoryProvider =
         ref.read(dioProvider),
         operations: ref.read(downloadOperationStoreProvider),
         gateway: FileDownloaderGateway(),
+        wifiOnly: () => ref.read(settingsProvider).downloadOverWifiOnly,
+        currentToken: () => ref.read(settingsProvider).huggingFaceToken,
       );
     });
 
@@ -87,6 +89,8 @@ final importedLitertModelRepositoryProvider =
         ref.read(dioProvider),
         operations: ref.read(downloadOperationStoreProvider),
         gateway: FileDownloaderGateway(),
+        wifiOnly: () => ref.read(settingsProvider).downloadOverWifiOnly,
+        currentToken: () => ref.read(settingsProvider).huggingFaceToken,
       );
     });
 

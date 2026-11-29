@@ -7,6 +7,7 @@ import 'package:localmind/l10n/app_localizations.dart';
 import 'package:localmind/core/providers/storage_providers.dart';
 import 'package:localmind/core/services/data_backup_service.dart';
 import 'package:localmind/core/services/export_choice_dialog.dart';
+import 'package:localmind/core/services/share_service.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../chat/providers/chat_providers.dart';
 import '../../data/models/conversation.dart';
@@ -214,6 +215,7 @@ class ConversationList extends ConsumerWidget {
       context,
       content: json,
       subject: conversation.title,
+      format: ShareTextFormat.json,
     );
   }
 }
@@ -328,6 +330,7 @@ Future<void> runBulkExportConversations(
     context,
     content: json,
     subject: l10n.bulk_export_conversations_success(conversationIds.length),
+    format: ShareTextFormat.json,
   );
 }
 

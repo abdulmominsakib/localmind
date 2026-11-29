@@ -13,6 +13,7 @@ import '../../../core/providers/review_prompt_providers.dart';
 import '../../../core/providers/storage_providers.dart';
 import '../data/models/download_progress_info.dart';
 import '../data/download_operation_store.dart';
+import '../data/models/download_operation.dart';
 import '../data/models/download_status.dart';
 import '../data/models/on_device_model.dart';
 import '../utils/on_device_error_formatter.dart';
@@ -53,19 +54,24 @@ class ForegroundDownloadNotifier
     ref.onDispose(() => _hydrationPollTimer?.cancel());
     _operations = ref.read(downloadOperationStoreProvider);
     _operations!.loadSync();
-    ref.listen(settingsProvider.select((s) => s.huggingFaceToken), (prev, next) {
+    ref.listen(settingsProvider.select((s) => s.huggingFaceToken), (
+      prev,
+      next,
+    ) {
       if (prev == next) return;
-      // Scrub persisted downloader task records so a cleared/replaced
-      // credential does not linger in the task database.
-      ref.read(importedLitertModelRepositoryProvider).scrubDownloadTaskRecords();
-      ref.read(importedGgufModelRepositoryProvider).scrubDownloadTaskRecords();
+      ref
+          .read(importedLitertModelRepositoryProvider)
+          .cancelAuthenticatedTransfers();
+      ref
+          .read(importedGgufModelRepositoryProvider)
+          .cancelAuthenticatedTransfers();
     });
     return _loadState();
   }
 
-
   String _beginOperation(String modelId, {int baselineBytes = 0}) {
-    final opId = '$modelId:${DateTime.now().microsecondsSinceEpoch}:${++_opCounter}';
+    final opId =
+        '$modelId:${DateTime.now().microsecondsSinceEpoch}:${++_opCounter}';
     _activeOperationIds[modelId] = opId;
     _activeDownloads[modelId] = true;
     _downloadStartTimes[modelId] = DateTime.now();
@@ -100,14 +106,16 @@ class ForegroundDownloadNotifier
       final allRecords = <TaskRecord>[];
       for (final g in groups) {
         try {
-          allRecords.addAll(await FileDownloader().database.allRecords(group: g));
+          allRecords.addAll(
+            await FileDownloader().database.allRecords(group: g),
+          );
         } catch (_) {}
       }
 
       // Dedupe by (group, taskId) — pick highest progress for same id.
       final byKey = <String, TaskRecord>{};
       for (final r in allRecords) {
-        final key = '${r.task.group ?? ''}:${r.task.taskId}';
+        final key = '${r.task.group}:${r.task.taskId}';
         final existing = byKey[key];
         if (existing == null || r.progress > existing.progress) {
           byKey[key] = r;
@@ -173,7 +181,8 @@ class ForegroundDownloadNotifier
             ? (progress * total).round().clamp(0, total)
             : 0;
 
-        final isBg = r.status == TaskStatus.running ||
+        final isBg =
+            r.status == TaskStatus.running ||
             r.status == TaskStatus.enqueued ||
             r.status == TaskStatus.waitingToRetry;
 
@@ -221,8 +230,10 @@ class ForegroundDownloadNotifier
       if (!ref.mounted) return;
       // Collect active model IDs.
       final activeIds = state.entries
-          .where((e) =>
-              e.value.status == DownloadStatus.running && e.value.isResumed)
+          .where(
+            (e) =>
+                e.value.status == DownloadStatus.running && e.value.isResumed,
+          )
           .map((e) => e.key)
           .toList();
       if (activeIds.isEmpty) {
@@ -233,7 +244,10 @@ class ForegroundDownloadNotifier
 
       // Query records.
       final records = <TaskRecord>[];
-      for (final g in ['localmind_litert_downloads', 'localmind_gguf_downloads']) {
+      for (final g in [
+        'localmind_litert_downloads',
+        'localmind_gguf_downloads',
+      ]) {
         try {
           records.addAll(await FileDownloader().database.allRecords(group: g));
         } catch (_) {}
@@ -258,7 +272,10 @@ class ForegroundDownloadNotifier
           if (r.status == TaskStatus.complete) {
             next.remove(id);
           } else if (r.status == TaskStatus.failed) {
-            final model = ref.read(onDeviceModelsProvider).where((m) => m.id == id).firstOrNull;
+            final model = ref
+                .read(onDeviceModelsProvider)
+                .where((m) => m.id == id)
+                .firstOrNull;
             next[id] = DownloadProgressInfo(
               modelId: id,
               status: DownloadStatus.failed,
@@ -271,6 +288,7 @@ class ForegroundDownloadNotifier
             next.remove(id);
           }
           _activeDownloads.remove(id);
+          _updateInProgress.remove(id);
           changed = true;
           continue;
         }
@@ -366,13 +384,19 @@ class ForegroundDownloadNotifier
     if (existing != null) return existing;
     final future = _startDownloadImpl(modelId);
     _inFlightDownloads[modelId] = future;
-    future.whenComplete(() {
-      if (identical(_inFlightDownloads[modelId], future)) _inFlightDownloads.remove(modelId);
-    }).catchError((Object e, StackTrace st) {
-      Log.error('startDownload failed for $modelId: $e');
-      if (identical(_inFlightDownloads[modelId], future)) _inFlightDownloads.remove(modelId);
-      return null;
-    });
+    future
+        .whenComplete(() {
+          if (identical(_inFlightDownloads[modelId], future)) {
+            _inFlightDownloads.remove(modelId);
+          }
+        })
+        .catchError((Object e, StackTrace st) {
+          Log.error('startDownload failed for $modelId: $e');
+          if (identical(_inFlightDownloads[modelId], future)) {
+            _inFlightDownloads.remove(modelId);
+          }
+          return null;
+        });
     return future;
   }
 
@@ -388,23 +412,25 @@ class ForegroundDownloadNotifier
     _updateInProgress.add(modelId);
     final future = _startUpdateDownloadImpl(modelId);
     _inFlightDownloads[modelId] = future;
-    future.whenComplete(() {
-      if (identical(_inFlightDownloads[modelId], future)) _inFlightDownloads.remove(modelId);
-      _updateInProgress.remove(modelId);
-    }).catchError((Object e, StackTrace st) {
-      Log.error('startUpdateDownload failed for $modelId: $e');
-      if (identical(_inFlightDownloads[modelId], future)) _inFlightDownloads.remove(modelId);
-      _updateInProgress.remove(modelId);
-      return null;
-    });
+    future
+        .whenComplete(() {
+          if (identical(_inFlightDownloads[modelId], future)) {
+            _inFlightDownloads.remove(modelId);
+          }
+          _updateInProgress.remove(modelId);
+        })
+        .catchError((Object e, StackTrace st) {
+          Log.error('startUpdateDownload failed for $modelId: $e');
+          if (identical(_inFlightDownloads[modelId], future)) {
+            _inFlightDownloads.remove(modelId);
+          }
+          _updateInProgress.remove(modelId);
+          return null;
+        });
     return future;
   }
 
   Future<String?> _startUpdateDownloadImpl(String modelId) async {
-    if (_activeDownloads[modelId] == true && _updateInProgress.contains(modelId)) {
-      // Already running; don't start a duplicate.
-      return null;
-    }
     final models = ref.read(onDeviceModelsProvider);
     final model = models.firstWhere(
       (m) => m.id == modelId,
@@ -429,8 +455,6 @@ class ForegroundDownloadNotifier
     // Allocate operation token (generation guard).
     final baselineBytes = state[modelId]?.receivedBytes ?? 0;
     final opId = _beginOperation(modelId, baselineBytes: baselineBytes);
-    final opStart = DateTime.now();
-
     final existingInfo = state[modelId];
     state = {
       ...state,
@@ -459,9 +483,7 @@ class ForegroundDownloadNotifier
           operationId: opId,
           onFinalizing: () async {
             if (wasLoaded) {
-              try {
-                await ref.read(onDeviceEngineProvider.notifier).unloadModel();
-              } catch (_) {}
+              await ref.read(onDeviceEngineProvider.notifier).unloadModel();
             }
           },
           onProgress: (received, total) {
@@ -490,9 +512,7 @@ class ForegroundDownloadNotifier
           operationId: opId,
           onFinalizing: () async {
             if (wasLoaded) {
-              try {
-                await ref.read(onDeviceEngineProvider.notifier).unloadModel();
-              } catch (_) {}
+              await ref.read(onDeviceEngineProvider.notifier).unloadModel();
             }
           },
           onProgress: (received, total) {
@@ -518,6 +538,7 @@ class ForegroundDownloadNotifier
       }
 
       if (status == TaskStatus.paused) {
+        _endOperation(modelId, opId);
         if (ref.mounted) {
           final info = state[modelId];
           if (info != null) {
@@ -542,7 +563,9 @@ class ForegroundDownloadNotifier
         if (wasLoaded && ref.mounted) {
           try {
             final settings = ref.read(settingsProvider);
-            await ref.read(onDeviceEngineProvider.notifier).loadModel(modelId, settings.preferredBackend);
+            await ref
+                .read(onDeviceEngineProvider.notifier)
+                .loadModel(modelId, settings.preferredBackend);
           } catch (_) {}
         }
       }
@@ -558,9 +581,8 @@ class ForegroundDownloadNotifier
         if (isPaused) {
           state = {
             ...state,
-            modelId: (state[modelId] ?? DownloadProgressInfo(modelId: modelId)).copyWith(
-              status: DownloadStatus.paused,
-            ),
+            modelId: (state[modelId] ?? DownloadProgressInfo(modelId: modelId))
+                .copyWith(status: DownloadStatus.paused),
           };
         } else if (isCanceled) {
           _cancelled.remove(modelId);
@@ -582,7 +604,9 @@ class ForegroundDownloadNotifier
       if (wasLoaded && ref.mounted) {
         try {
           final settings = ref.read(settingsProvider);
-          await ref.read(onDeviceEngineProvider.notifier).loadModel(modelId, settings.preferredBackend);
+          await ref
+              .read(onDeviceEngineProvider.notifier)
+              .loadModel(modelId, settings.preferredBackend);
         } catch (_) {}
       }
       if (wasCurrent) _endOperation(modelId, opId);
@@ -645,12 +669,21 @@ class ForegroundDownloadNotifier
             if (_pausedOperations.contains(opId)) return;
             if (_cancelRequested.contains(opId)) return;
 
-            final clampedReceived = received.clamp(0, total > 0 ? total : received);
+            final clampedReceived = received.clamp(
+              0,
+              total > 0 ? total : received,
+            );
             final startTime = opStart;
-            final elapsedMs = DateTime.now().difference(startTime).inMilliseconds;
+            final elapsedMs = DateTime.now()
+                .difference(startTime)
+                .inMilliseconds;
             int? bytesPerSecond;
             if (elapsedMs >= 2000 && clampedReceived > 0 && total > 0) {
-              bytesPerSecond = ((clampedReceived - baselineBytes).clamp(0, clampedReceived) * 1000 / elapsedMs).round();
+              bytesPerSecond =
+                  ((clampedReceived - baselineBytes).clamp(0, clampedReceived) *
+                          1000 /
+                          elapsedMs)
+                      .round();
             }
             int? etaSeconds;
             if (bytesPerSecond != null &&
@@ -688,10 +721,16 @@ class ForegroundDownloadNotifier
             if (_pausedOperations.contains(opId)) return;
 
             final startTime = opStart;
-            final elapsedMs = DateTime.now().difference(startTime).inMilliseconds;
+            final elapsedMs = DateTime.now()
+                .difference(startTime)
+                .inMilliseconds;
             int? bytesPerSecond;
             if (elapsedMs >= 2000 && received > 0 && total > 0) {
-              bytesPerSecond = ((received - baselineBytes).clamp(0, received) * 1000 / elapsedMs).round();
+              bytesPerSecond =
+                  ((received - baselineBytes).clamp(0, received) *
+                          1000 /
+                          elapsedMs)
+                      .round();
             }
             int? etaSeconds;
             if (bytesPerSecond != null &&
@@ -732,12 +771,21 @@ class ForegroundDownloadNotifier
             if (!_isActiveOp(modelId, opId)) return;
             if (_pausedOperations.contains(opId)) return;
 
-            final clampedReceived = received.clamp(0, total > 0 ? total : received);
+            final clampedReceived = received.clamp(
+              0,
+              total > 0 ? total : received,
+            );
             final startTime = opStart;
-            final elapsedMs = DateTime.now().difference(startTime).inMilliseconds;
+            final elapsedMs = DateTime.now()
+                .difference(startTime)
+                .inMilliseconds;
             int? bytesPerSecond;
             if (elapsedMs >= 2000 && clampedReceived > 0 && total > 0) {
-              bytesPerSecond = ((clampedReceived - baselineBytes).clamp(0, clampedReceived) * 1000 / elapsedMs).round();
+              bytesPerSecond =
+                  ((clampedReceived - baselineBytes).clamp(0, clampedReceived) *
+                          1000 /
+                          elapsedMs)
+                      .round();
             }
             int? etaSeconds;
             if (bytesPerSecond != null &&
@@ -786,7 +834,9 @@ class ForegroundDownloadNotifier
             if (_cancelRequested.contains(opId)) return;
 
             final startTime = opStart;
-            final elapsedMs = DateTime.now().difference(startTime).inMilliseconds;
+            final elapsedMs = DateTime.now()
+                .difference(startTime)
+                .inMilliseconds;
             final total = model.fileSizeBytes > 0 ? model.fileSizeBytes : 100;
             final received = model.fileSizeBytes > 0
                 ? ((progress / 100.0) * total).round()
@@ -794,7 +844,11 @@ class ForegroundDownloadNotifier
 
             int? bytesPerSecond;
             if (elapsedMs >= 2000 && received > 0) {
-              bytesPerSecond = ((received - baselineBytes).clamp(0, received) * 1000 / elapsedMs).round();
+              bytesPerSecond =
+                  ((received - baselineBytes).clamp(0, received) *
+                          1000 /
+                          elapsedMs)
+                      .round();
             }
             int? etaSeconds;
             if (bytesPerSecond != null &&
@@ -828,10 +882,14 @@ class ForegroundDownloadNotifier
             if (model.runtime == OnDeviceModelRuntime.mlx) {
               await ref.read(onDeviceMlxServiceProvider).deleteModel(modelId);
             } else if (model.isImported && model.isLlamaCpp) {
-              await ref.read(importedGgufModelsProvider.notifier).deleteFile(modelId);
+              await ref
+                  .read(importedGgufModelsProvider.notifier)
+                  .deleteFile(modelId);
             } else if (model.isImported &&
                 model.runtime == OnDeviceModelRuntime.gemma) {
-              await ref.read(importedLitertModelsProvider.notifier).deleteFile(modelId);
+              await ref
+                  .read(importedLitertModelsProvider.notifier)
+                  .deleteFile(modelId);
             } else {
               await gemmaService.deleteModel(modelId);
             }
@@ -874,7 +932,8 @@ class ForegroundDownloadNotifier
       }
     } catch (e) {
       final msg = e.toString().toLowerCase();
-      final isCancel = gemma.CancelToken.isCancel(e) ||
+      final isCancel =
+          gemma.CancelToken.isCancel(e) ||
           e is gemma.DownloadCancelledException ||
           msg.contains('canceled') ||
           msg.contains('cancelled');
@@ -888,9 +947,8 @@ class ForegroundDownloadNotifier
         if (isPaused) {
           state = {
             ...state,
-            modelId: (current ?? DownloadProgressInfo(modelId: modelId)).copyWith(
-              status: DownloadStatus.paused,
-            ),
+            modelId: (current ?? DownloadProgressInfo(modelId: modelId))
+                .copyWith(status: DownloadStatus.paused),
           };
         } else if (isCanceled) {
           // Transient: remove entry; do not persist canceled.
@@ -946,6 +1004,13 @@ class ForegroundDownloadNotifier
     _cancelled.add(modelId);
     final opId = _activeOperationIds[modelId];
     if (opId != null) _cancelRequested.add(opId);
+    final operation = _operations?.forModel(modelId);
+    if (operation?.type == DownloadOperationType.update) {
+      await _operations?.markPhase(
+        operation!.operationId,
+        DownloadOperationPhase.cancelRequested,
+      );
+    }
     final mlxService = ref.read(onDeviceMlxServiceProvider);
     mlxService.cancelDownload(modelId);
     final cancelToken = _cancelTokens.remove(modelId);
@@ -1013,7 +1078,10 @@ class ForegroundDownloadNotifier
     }
   }
 
-  Future<void> pauseDownload(String modelId, {DownloadPauseReason reason = DownloadPauseReason.user}) async {
+  Future<void> pauseDownload(
+    String modelId, {
+    DownloadPauseReason reason = DownloadPauseReason.user,
+  }) async {
     if (!ref.mounted) return;
     final opId = _activeOperationIds[modelId];
     final info = state[modelId];
@@ -1024,7 +1092,10 @@ class ForegroundDownloadNotifier
     if (opId != null) _pausedOperations.add(opId);
     state = {
       ...state,
-      modelId: info.copyWith(status: DownloadStatus.paused, pauseReason: reason),
+      modelId: info.copyWith(
+        status: DownloadStatus.paused,
+        pauseReason: reason,
+      ),
     };
     await _persistState();
 
@@ -1050,7 +1121,10 @@ class ForegroundDownloadNotifier
       if (cur != null) {
         state = {
           ...state,
-          modelId: cur.copyWith(status: DownloadStatus.running, pauseReason: null),
+          modelId: cur.copyWith(
+            status: DownloadStatus.running,
+            pauseReason: null,
+          ),
         };
         _saveState();
       }
@@ -1067,6 +1141,16 @@ class ForegroundDownloadNotifier
     final model = models.where((m) => m.id == modelId).firstOrNull;
     if (model == null) return;
 
+    final operation = _operations?.forModel(modelId);
+    if (operation?.type == DownloadOperationType.update &&
+        operation?.phase != DownloadOperationPhase.cancelRequested) {
+      await _inFlightDownloads[modelId];
+      if (ref.mounted && state[modelId]?.status == DownloadStatus.paused) {
+        await startUpdateDownload(modelId);
+      }
+      return;
+    }
+
     final prevOpId = _activeOperationIds[modelId];
     if (prevOpId != null) _pausedOperations.remove(prevOpId);
 
@@ -1077,7 +1161,10 @@ class ForegroundDownloadNotifier
       if (info != null) {
         state = {
           ...state,
-          modelId: info.copyWith(status: DownloadStatus.running, pauseReason: null),
+          modelId: info.copyWith(
+            status: DownloadStatus.running,
+            pauseReason: null,
+          ),
         };
         _saveState();
       }
@@ -1090,7 +1177,8 @@ class ForegroundDownloadNotifier
 
     final baselineBytes = state[modelId]?.receivedBytes ?? 0;
     // Reuse existing op if present, otherwise allocate new.
-    final opId = prevOpId ?? _beginOperation(modelId, baselineBytes: baselineBytes);
+    final opId =
+        prevOpId ?? _beginOperation(modelId, baselineBytes: baselineBytes);
     if (prevOpId == null) {
       _sessionBaselineBytes[modelId] = baselineBytes;
     }
@@ -1106,45 +1194,57 @@ class ForegroundDownloadNotifier
           modelId,
           token: token,
           onProgress: (received, total) {
-          if (!ref.mounted) return;
-          if (!_isActiveOp(modelId, opId)) return;
-          if (_pausedOperations.contains(opId)) return;
-          final clampedReceived = received.clamp(0, total > 0 ? total : received);
-          final startTime = opStart;
-          final elapsedMs = DateTime.now().difference(startTime).inMilliseconds;
-          int? bytesPerSecond;
-          if (elapsedMs >= 2000 && clampedReceived > 0 && total > 0) {
-            bytesPerSecond = ((clampedReceived - baselineBytes).clamp(0, clampedReceived) * 1000 / elapsedMs).round();
-          }
-          int? etaSeconds;
-          if (bytesPerSecond != null &&
-              bytesPerSecond > 0 &&
-              total > clampedReceived) {
-            etaSeconds = ((total - clampedReceived) / bytesPerSecond).round();
-          }
-          final progress = total > 0 ? (clampedReceived / total) : 0.0;
-          state = {
-            ...state,
-            modelId: DownloadProgressInfo(
-              modelId: modelId,
-              status: DownloadStatus.running,
-              progress: progress.clamp(0.0, 1.0),
-              receivedBytes: clampedReceived,
-              totalBytes: total > 0 ? total : model.fileSizeBytes,
-              bytesPerSecond: bytesPerSecond,
-              etaSeconds: etaSeconds,
-            ),
-          };
-          _saveState();
-        },
-      );
+            if (!ref.mounted) return;
+            if (!_isActiveOp(modelId, opId)) return;
+            if (_pausedOperations.contains(opId)) return;
+            final clampedReceived = received.clamp(
+              0,
+              total > 0 ? total : received,
+            );
+            final startTime = opStart;
+            final elapsedMs = DateTime.now()
+                .difference(startTime)
+                .inMilliseconds;
+            int? bytesPerSecond;
+            if (elapsedMs >= 2000 && clampedReceived > 0 && total > 0) {
+              bytesPerSecond =
+                  ((clampedReceived - baselineBytes).clamp(0, clampedReceived) *
+                          1000 /
+                          elapsedMs)
+                      .round();
+            }
+            int? etaSeconds;
+            if (bytesPerSecond != null &&
+                bytesPerSecond > 0 &&
+                total > clampedReceived) {
+              etaSeconds = ((total - clampedReceived) / bytesPerSecond).round();
+            }
+            final progress = total > 0 ? (clampedReceived / total) : 0.0;
+            state = {
+              ...state,
+              modelId: DownloadProgressInfo(
+                modelId: modelId,
+                status: DownloadStatus.running,
+                progress: progress.clamp(0.0, 1.0),
+                receivedBytes: clampedReceived,
+                totalBytes: total > 0 ? total : model.fileSizeBytes,
+                bytesPerSecond: bytesPerSecond,
+                etaSeconds: etaSeconds,
+              ),
+            };
+            _saveState();
+          },
+        );
       } catch (e) {
         final msg = e.toString().toLowerCase();
         if (msg.contains('paused')) {
           if (ref.mounted) {
             final cur = state[modelId];
             if (cur != null) {
-              state = {...state, modelId: cur.copyWith(status: DownloadStatus.paused)};
+              state = {
+                ...state,
+                modelId: cur.copyWith(status: DownloadStatus.paused),
+              };
               _saveState();
             }
           }
@@ -1179,44 +1279,53 @@ class ForegroundDownloadNotifier
           modelId,
           token: token,
           onProgress: (received, total) {
-          if (!ref.mounted) return;
-          if (!_isActiveOp(modelId, opId)) return;
-          if (_pausedOperations.contains(opId)) return;
-          final startTime = opStart;
-          final elapsedMs = DateTime.now().difference(startTime).inMilliseconds;
-          int? bytesPerSecond;
-          if (elapsedMs >= 2000 && received > 0 && total > 0) {
-            bytesPerSecond = ((received - baselineBytes).clamp(0, received) * 1000 / elapsedMs).round();
-          }
-          int? etaSeconds;
-          if (bytesPerSecond != null &&
-              bytesPerSecond > 0 &&
-              total > received) {
-            etaSeconds = ((total - received) / bytesPerSecond).round();
-          }
-          final progress = total > 0 ? (received / total) : 0.0;
-          state = {
-            ...state,
-            modelId: DownloadProgressInfo(
-              modelId: modelId,
-              status: DownloadStatus.running,
-              progress: progress.clamp(0.0, 1.0),
-              receivedBytes: received.clamp(0, total > 0 ? total : received),
-              totalBytes: total > 0 ? total : model.fileSizeBytes,
-              bytesPerSecond: bytesPerSecond,
-              etaSeconds: etaSeconds,
-            ),
-          };
-          _saveState();
-        },
-      );
+            if (!ref.mounted) return;
+            if (!_isActiveOp(modelId, opId)) return;
+            if (_pausedOperations.contains(opId)) return;
+            final startTime = opStart;
+            final elapsedMs = DateTime.now()
+                .difference(startTime)
+                .inMilliseconds;
+            int? bytesPerSecond;
+            if (elapsedMs >= 2000 && received > 0 && total > 0) {
+              bytesPerSecond =
+                  ((received - baselineBytes).clamp(0, received) *
+                          1000 /
+                          elapsedMs)
+                      .round();
+            }
+            int? etaSeconds;
+            if (bytesPerSecond != null &&
+                bytesPerSecond > 0 &&
+                total > received) {
+              etaSeconds = ((total - received) / bytesPerSecond).round();
+            }
+            final progress = total > 0 ? (received / total) : 0.0;
+            state = {
+              ...state,
+              modelId: DownloadProgressInfo(
+                modelId: modelId,
+                status: DownloadStatus.running,
+                progress: progress.clamp(0.0, 1.0),
+                receivedBytes: received.clamp(0, total > 0 ? total : received),
+                totalBytes: total > 0 ? total : model.fileSizeBytes,
+                bytesPerSecond: bytesPerSecond,
+                etaSeconds: etaSeconds,
+              ),
+            };
+            _saveState();
+          },
+        );
       } catch (e) {
         final msg = e.toString().toLowerCase();
         if (msg.contains('paused')) {
           if (ref.mounted) {
             final cur = state[modelId];
             if (cur != null) {
-              state = {...state, modelId: cur.copyWith(status: DownloadStatus.paused)};
+              state = {
+                ...state,
+                modelId: cur.copyWith(status: DownloadStatus.paused),
+              };
               _saveState();
             }
           }

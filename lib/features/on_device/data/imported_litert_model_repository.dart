@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -12,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/async_mutex.dart';
 import 'download_operation_store.dart';
 import 'download_task_gateway.dart';
+import 'imported_model_artifact.dart';
+import 'imported_model_transfer.dart';
 import 'models/download_operation.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../../core/utils/hugging_face_url.dart';
@@ -171,8 +172,12 @@ class ImportedLitertModelMetadata {
           : projectorPath as String?,
       reasoningEnabled: reasoningEnabled ?? this.reasoningEnabled,
       repoId: identical(repoId, _unset) ? this.repoId : repoId as String?,
-      rfilename: identical(rfilename, _unset) ? this.rfilename : rfilename as String?,
-      revision: identical(revision, _unset) ? this.revision : revision as String?,
+      rfilename: identical(rfilename, _unset)
+          ? this.rfilename
+          : rfilename as String?,
+      revision: identical(revision, _unset)
+          ? this.revision
+          : revision as String?,
       fileOid: identical(fileOid, _unset) ? this.fileOid : fileOid as String?,
       lastModified: identical(lastModified, _unset)
           ? this.lastModified
@@ -186,15 +191,25 @@ class ImportedLitertModelMetadata {
       lastCheckedAt: identical(lastCheckedAt, _unset)
           ? this.lastCheckedAt
           : lastCheckedAt as DateTime?,
-      pipelineTag: identical(pipelineTag, _unset) ? this.pipelineTag : pipelineTag as String?,
-      libraryName: identical(libraryName, _unset) ? this.libraryName : libraryName as String?,
+      pipelineTag: identical(pipelineTag, _unset)
+          ? this.pipelineTag
+          : pipelineTag as String?,
+      libraryName: identical(libraryName, _unset)
+          ? this.libraryName
+          : libraryName as String?,
       license: identical(license, _unset) ? this.license : license as String?,
-      baseModel: identical(baseModel, _unset) ? this.baseModel : baseModel as String?,
-      architecture: identical(architecture, _unset) ? this.architecture : architecture as String?,
+      baseModel: identical(baseModel, _unset)
+          ? this.baseModel
+          : baseModel as String?,
+      architecture: identical(architecture, _unset)
+          ? this.architecture
+          : architecture as String?,
       contextLength: identical(contextLength, _unset)
           ? this.contextLength
           : contextLength as int?,
-      quantization: identical(quantization, _unset) ? this.quantization : quantization as String?,
+      quantization: identical(quantization, _unset)
+          ? this.quantization
+          : quantization as String?,
       languages: languages ?? this.languages,
       modalities: modalities ?? this.modalities,
       parameterLabelOverride: identical(parameterLabelOverride, _unset)
@@ -213,7 +228,9 @@ class ImportedLitertModelMetadata {
     final isHuggingFace = source == OnDeviceImportedSource.huggingFace;
     final langs = languages.isNotEmpty ? languages.join(', ') : 'Local';
     // modality from pipeline/tags heuristic: vision if projector or vision modalities
-    final mod = modalities.contains('vision') || (projectorPath != null && projectorPath!.isNotEmpty)
+    final mod =
+        modalities.contains('vision') ||
+            (projectorPath != null && projectorPath!.isNotEmpty)
         ? 'vision'
         : (modalities.isNotEmpty ? modalities.first : 'text');
     return OnDeviceModel(
@@ -343,6 +360,7 @@ class ImportedLitertModelMetadata {
 class ImportedLitertModelRepository {
   static const _storageKey = 'imported_litert_models_v1';
   static const _storageDirName = 'imported_litert_models';
+  static const _downloadGroup = 'localmind_litert_downloads';
 
   final SharedPreferences _prefs;
   final Dio _dio;
@@ -350,7 +368,15 @@ class ImportedLitertModelRepository {
   final Future<Directory> Function()? modelsDirectoryProvider;
   final DownloadOperationStore? operations;
   final DownloadTaskGateway? gateway;
-  DownloadTaskGateway get _gateway => gateway ?? FileDownloaderGateway();
+  late final _gateway = gateway ?? FileDownloaderGateway();
+  late final _transfer = ImportedModelTransfer(
+    _dio,
+    _gateway,
+    wifiOnly: wifiOnly,
+    currentToken: currentToken,
+  );
+  final bool Function()? wifiOnly;
+  final String? Function()? currentToken;
   final AsyncMutex _mutex = AsyncMutex();
   Future<void>? _reconcileFuture;
   final Set<String> _registeredLocalModels = <String>{};
@@ -363,6 +389,8 @@ class ImportedLitertModelRepository {
     this.modelsDirectoryProvider,
     this.operations,
     this.gateway,
+    this.wifiOnly,
+    this.currentToken,
   }) : _random = random ?? Random.secure();
 
   List<ImportedLitertModelMetadata> load() {
@@ -392,19 +420,8 @@ class ImportedLitertModelRepository {
     }
   }
 
-  /// Remove all persisted downloader task records for this group, so that
-  /// (possibly token-bearing) headers do not linger after the credential is
-  /// cleared or replaced.
-  Future<void> scrubDownloadTaskRecords() async {
-    try {
-      final records = await _gateway.allRecords(group: 'localmind_litert_downloads');
-      await _gateway.deleteRecordsWithIds(
-        records.map((r) => r.taskId),
-      );
-    } catch (_) {
-      // Best-effort.
-    }
-  }
+  void cancelAuthenticatedTransfers() =>
+      _transfer.cancelAuthenticatedTransfers();
 
   Future<Directory> _modelsDirectory() async {
     final provided = modelsDirectoryProvider;
@@ -444,8 +461,11 @@ class ImportedLitertModelRepository {
       for (final model in models) {
         // Backfill repo metadata from sourceUrl when missing (best-effort).
         var working = model;
-        if (working.sourceUrl != null && working.sourceUrl!.isNotEmpty &&
-            (working.repoId == null || working.rfilename == null || working.revision == null)) {
+        if (working.sourceUrl != null &&
+            working.sourceUrl!.isNotEmpty &&
+            (working.repoId == null ||
+                working.rfilename == null ||
+                working.revision == null)) {
           try {
             final parsed = parseHuggingFaceUrlMetadata(working.sourceUrl!);
             working = working.copyWith(
@@ -510,182 +530,67 @@ class ImportedLitertModelRepository {
   }
 
   Future<void> _reconcileOnce() async {
-    List<TaskRecord> records;
+    final List<TaskRecord> records;
     try {
-      records = await _gateway.allRecords(
-        group: 'localmind_litert_downloads',
-      );
+      records = await _gateway.allRecords(group: _downloadGroup);
     } catch (_) {
       return;
     }
 
-    // Clean up canceled/failed update tasks.
     for (final record in records) {
-      final rawId = record.task.taskId;
-      if (!rawId.endsWith('-update')) continue;
-      if (record.status == TaskStatus.canceled || record.status == TaskStatus.failed) {
-        try { await _gateway.deleteRecord(rawId); } catch (_) {}
-        try {
-          final tempPath = await record.task.filePath();
-          final tempFile = File(tempPath);
-          if (await tempFile.exists()) await tempFile.delete();
-        } catch (_) {}
-      }
-    }
+      final task = record.task;
+      if (task is! DownloadTask) continue;
+      final isUpdate = task.taskId.endsWith('-update');
+      final modelId = isUpdate
+          ? task.taskId.substring(0, task.taskId.length - '-update'.length)
+          : task.taskId;
+      if (_activeLitertTasks.containsKey(modelId)) continue;
 
-    // Dedupe: if multiple unfinished tasks share a taskId (process-death
-    // duplicate), cancel all but the first before reconciling.
-    final byId = <String, List<TaskRecord>>{};
-    for (final r in records) {
-      byId.putIfAbsent(r.task.taskId, () => []).add(r);
-    }
-    for (final entry in byId.entries) {
-      if (entry.value.length <= 1) continue;
-      for (final r in entry.value.skip(1)) {
-        try { await _gateway.cancel(r.task as DownloadTask); } catch (_) {}
-        try { await _gateway.deleteRecord(r.task.taskId); } catch (_) {}
+      if (isUpdate &&
+          (record.status == TaskStatus.canceled ||
+              record.status == TaskStatus.failed)) {
+        await _discardUninstalledFile(task);
+        await _gateway.deleteRecord(task.taskId);
+        continue;
       }
-    }
-
-    for (final record in records) {
       if (record.status != TaskStatus.complete) continue;
-      final rawId = record.task.taskId;
 
-      // Handle update tasks ($modelId-update).
-      if (rawId.endsWith('-update')) {
-        final modelId = rawId.substring(0, rawId.length - '-update'.length);
-        final models = load();
-        final index = models.indexWhere((m) => m.id == modelId);
-        if (index < 0) continue;
-
-        // Revision revalidation: if a newer revision is targeted now, discard.
-        final op = operations?.forModel(modelId);
-        if (op != null && op.type == DownloadOperationType.update &&
-            op.targetRevision != null &&
-            models[index].latestRevision != null &&
-            op.targetRevision != models[index].latestRevision) {
-          // Stale artifact — quarantine.
-          try { await _gateway.deleteRecord(rawId); } catch (_) {}
-          try {
-            final tp = await record.task.filePath();
-            final tf = File(tp);
-            if (await tf.exists()) await tf.delete();
-          } catch (_) {}
-          if (operations != null) await operations!.fail(op.operationId);
-          continue;
-        }
-
-        String? filePath;
-        try {
-          filePath = await record.task.filePath();
-        } catch (_) {
-          continue;
-        }
-        if (filePath == null || filePath.isEmpty) {
-          try { await _gateway.deleteRecord(rawId); } catch (_) {}
-          continue;
-        }
-        final file = File(filePath);
-        if (!await file.exists() || await file.length() <= 0) {
-          try { await _gateway.deleteRecord(rawId); } catch (_) {}
-          continue;
-        }
-
-        try {
-          await FlutterEdgeAi.installModel(
-            modelType: ModelType.general,
-            fileType: ModelFileType.litertlm,
-          ).fromFile(filePath).install(activate: false);
-        } catch (_) {
-          // Quarantine: delete record and temp file.
-          try { await _gateway.deleteRecord(rawId); } catch (_) {}
-          try {
-            final tp = await record.task.filePath();
-            final tf = File(tp);
-            if (await tf.exists()) await tf.delete();
-          } catch (_) {}
-          continue;
-        }
-
-        await _mutex.run(() async {
-          final fresh = load();
-          final i = fresh.indexWhere((m) => m.id == modelId);
-          if (i >= 0) {
-            final oldInstallName = fresh[i].installFileName ?? fresh[i].fileName;
-            final oldPath = fresh[i].filePath;
-            // Save metadata FIRST (crash-safe).
-            fresh[i] = fresh[i].copyWith(
-              filePath: filePath,
-              installFileName: record.task.filename,
-              fileSizeBytes: await file.length(),
-              revision: fresh[i].latestRevision ?? fresh[i].revision,
-              updateAvailable: false,
-              latestRevision: null,
-              lastCheckedAt: DateTime.now(),
-            );
-            await _saveAllUnlocked(fresh);
-            // THEN uninstall/delete old (best-effort).
-            if (oldInstallName != record.task.filename) {
-              try {
-                await FlutterEdgeAi.uninstallModel(oldInstallName);
-              } catch (_) {}
-            }
-            if (oldPath != null && oldPath != filePath && await File(oldPath).exists()) {
-              try { await File(oldPath).delete(); } catch (_) {}
-            }
+      final model = load().where((entry) => entry.id == modelId).firstOrNull;
+      final operation = operations?.forModel(modelId);
+      try {
+        if (model == null ||
+            (isUpdate &&
+                (operation == null ||
+                    operation.type != DownloadOperationType.update ||
+                    operation.phase ==
+                        DownloadOperationPhase.cancelRequested))) {
+          await _discardUninstalledFile(task);
+        } else if (isUpdate) {
+          final artifact = ImportedModelArtifact.fromTask(task);
+          if (artifact == null ||
+              operation!.targetRevision != artifact.revision ||
+              (model.revision != operation.baseRevision &&
+                  model.revision != artifact.revision) ||
+              (model.latestRevision != null &&
+                  model.latestRevision != artifact.revision)) {
+            throw const HttpException('The model update target changed.');
           }
-        });
-
-        try { await _gateway.deleteRecord(rawId); } catch (_) {}
-        continue;
-      }
-
-      final modelId = rawId;
-      final models = load();
-      final index = models.indexWhere((m) => m.id == modelId);
-      if (index < 0) continue;
-      final model = models[index];
-      if (model.filePath != null &&
-          model.filePath!.isNotEmpty &&
-          await File(model.filePath!).exists()) {
-        continue;
-      }
-
-      String? filePath;
-      try {
-        filePath = await record.task.filePath();
-      } catch (_) {
-        continue;
-      }
-      if (filePath.isEmpty) continue;
-      final file = File(filePath);
-      if (!await file.exists() || await file.length() <= 0) continue;
-
-      try {
-        await FlutterEdgeAi.installModel(
-          modelType: ModelType.general,
-          fileType: ModelFileType.litertlm,
-        ).fromFile(filePath).install(activate: false);
-      } catch (_) {
-        continue;
-      }
-
-      await _mutex.run(() async {
-        final fresh = load();
-        final i = fresh.indexWhere((m) => m.id == modelId);
-        if (i >= 0) {
-          fresh[i] = fresh[i].copyWith(
-            filePath: filePath,
-            installFileName: fresh[i].installFileName ?? record.task.filename,
-            fileSizeBytes: await file.length(),
-          );
-          await _saveAllUnlocked(fresh);
+          await _installDownloadedModel(model, task, isUpdate: true);
+          await operations?.complete(operation.operationId);
+        } else if (model.filePath == null) {
+          await _installDownloadedModel(model, task, isUpdate: false);
         }
-      });
-      try { await _gateway.deleteRecord(modelId); } catch (_) {}
+      } catch (_) {
+        await _discardUninstalledFile(task);
+        if (isUpdate && operation != null) {
+          await operations?.fail(operation.operationId);
+        }
+        Log.warning('Could not recover downloaded LiteRT model $modelId.');
+      } finally {
+        await _gateway.deleteRecord(task.taskId);
+      }
     }
   }
-
 
   Future<ImportedLitertModelMetadata> _enrichLitertMetadata(
     ImportedLitertModelMetadata metadata,
@@ -711,8 +616,12 @@ class ImportedLitertModelRepository {
         architecture: info.architecture,
         contextLength: info.contextLength,
         quantization: info.quantization ?? parseQuantization(metadata.name),
-        languages: info.languages.isNotEmpty ? info.languages : metadata.languages,
-        modalities: info.modalities.isNotEmpty ? info.modalities : metadata.modalities,
+        languages: info.languages.isNotEmpty
+            ? info.languages
+            : metadata.languages,
+        modalities: info.modalities.isNotEmpty
+            ? info.modalities
+            : metadata.modalities,
         parameterLabelOverride: info.totalParameters != null
             ? formatParameterSize(info.totalParameters!)
             : metadata.parameterLabelOverride,
@@ -722,12 +631,16 @@ class ImportedLitertModelRepository {
     }
   }
 
-
   Future<int> checkForUpdates({String? token}) async {
-    final models = load().where((m) =>
-        m.source == OnDeviceImportedSource.huggingFace &&
-        m.repoId != null &&
-        m.rfilename != null).toList();
+    final models = load()
+        .where(
+          (m) =>
+              m.source == OnDeviceImportedSource.huggingFace &&
+              m.repoId != null &&
+              m.rfilename != null &&
+              m.sourceUrl != null,
+        )
+        .toList();
     int updated = 0;
     for (final model in models) {
       try {
@@ -735,27 +648,25 @@ class ImportedLitertModelRepository {
         final info = await service.fetchModelInfo(
           model.repoId!,
           rfilename: model.rfilename,
+          revision: Uri.parse(model.sourceUrl!).pathSegments.elementAtOrNull(3),
           token: token,
         );
         if (info == null) continue;
-        bool changed = false;
-        if (model.latestFileOid != null && info.fileOid != null) {
-          changed = model.latestFileOid != info.fileOid;
-        } else if (model.fileOid != null && info.fileOid != null) {
-          changed = model.fileOid != info.fileOid;
-        } else if (model.revision != null && info.sha != null) {
-          changed = model.revision != info.sha;
-        }
+        final changed = model.fileOid != null && info.fileOid != null
+            ? model.fileOid != info.fileOid
+            : model.revision != null &&
+                  info.sha != null &&
+                  model.revision != info.sha;
         await _mutex.run(() async {
           final fresh = load();
           final idx = fresh.indexWhere((m) => m.id == model.id);
-          if (idx < 0) return;
+          if (idx < 0 || fresh[idx].revision != model.revision) return;
           fresh[idx] = fresh[idx].copyWith(
             lastCheckedAt: DateTime.now(),
-            updateAvailable: changed ? true : fresh[idx].updateAvailable,
-            latestRevision: changed ? info.sha : fresh[idx].latestRevision,
-            latestFileOid: info.fileOid ?? fresh[idx].latestFileOid,
-            latestLastModified: info.lastModified ?? fresh[idx].latestLastModified,
+            updateAvailable: changed,
+            latestRevision: changed ? info.sha : null,
+            latestFileOid: changed ? info.fileOid : null,
+            latestLastModified: changed ? info.lastModified : null,
             pipelineTag: info.pipelineTag ?? fresh[idx].pipelineTag,
             libraryName: info.libraryName ?? fresh[idx].libraryName,
             license: info.license ?? fresh[idx].license,
@@ -763,8 +674,12 @@ class ImportedLitertModelRepository {
             architecture: info.architecture ?? fresh[idx].architecture,
             contextLength: info.contextLength ?? fresh[idx].contextLength,
             quantization: info.quantization ?? fresh[idx].quantization,
-            languages: info.languages.isNotEmpty ? info.languages : fresh[idx].languages,
-            modalities: info.modalities.isNotEmpty ? info.modalities : fresh[idx].modalities,
+            languages: info.languages.isNotEmpty
+                ? info.languages
+                : fresh[idx].languages,
+            modalities: info.modalities.isNotEmpty
+                ? info.modalities
+                : fresh[idx].modalities,
           );
           await _saveAllUnlocked(fresh);
         });
@@ -780,7 +695,9 @@ class ImportedLitertModelRepository {
     if (!_registeredLocalModels.add(model.id)) return;
     try {
       final installName = model.installFileName ?? model.fileName;
-      final alreadyInstalled = await FlutterEdgeAi.isModelInstalled(installName);
+      final alreadyInstalled = await FlutterEdgeAi.isModelInstalled(
+        installName,
+      );
       if (alreadyInstalled) return;
 
       await FlutterEdgeAi.installModel(
@@ -899,22 +816,31 @@ class ImportedLitertModelRepository {
       String parsedRfilename = originalName;
       final resolveIdx = segs.indexWhere((s) => s.toLowerCase() == 'resolve');
       if (resolveIdx >= 0 && resolveIdx + 2 < segs.length) {
-        parsedRfilename = segs.sublist(resolveIdx + 2).map(Uri.decodeComponent).join('/');
-      } else if (resolveIdx >= 0 && resolveIdx + 1 < segs.length && segs.length > resolveIdx + 1) {
+        parsedRfilename = segs.sublist(resolveIdx + 2).join('/');
+      } else if (resolveIdx >= 0 &&
+          resolveIdx + 1 < segs.length &&
+          segs.length > resolveIdx + 1) {
         // No explicit revision segment; treat the rest as the path.
-        parsedRfilename = segs.sublist(resolveIdx + 1).map(Uri.decodeComponent).join('/');
+        parsedRfilename = segs.sublist(resolveIdx + 1).join('/');
       }
       if (parsedRfilename.isEmpty) parsedRfilename = originalName;
       String? parsedRevision;
-      if (segs.length >= 5 && segs[2].toLowerCase() == 'resolve' &&
+      if (segs.length >= 5 &&
+          segs[2].toLowerCase() == 'resolve' &&
           segs[3].toLowerCase() != 'main') {
         parsedRevision = segs[3];
       }
 
       // Dedupe by (repoId, rfilename).
       if (parsedRepoId != null) {
-        final existing = load().where((m) =>
-            m.repoId == parsedRepoId && m.rfilename == parsedRfilename && m.revision == parsedRevision).firstOrNull;
+        final existing = load()
+            .where(
+              (m) =>
+                  m.repoId == parsedRepoId &&
+                  m.rfilename == parsedRfilename &&
+                  m.revision == parsedRevision,
+            )
+            .firstOrNull;
         if (existing != null) return existing;
       }
 
@@ -937,8 +863,14 @@ class ImportedLitertModelRepository {
 
       final current2 = load();
       if (metadata.repoId != null) {
-        final dup = current2.where((m) =>
-            m.repoId == metadata.repoId && m.rfilename == metadata.rfilename && m.revision == metadata.revision).firstOrNull;
+        final dup = current2
+            .where(
+              (m) =>
+                  m.repoId == metadata.repoId &&
+                  m.rfilename == metadata.rfilename &&
+                  m.revision == metadata.revision,
+            )
+            .firstOrNull;
         if (dup != null) return dup;
       }
       await _saveAllUnlocked([...current2, metadata]);
@@ -951,111 +883,20 @@ class ImportedLitertModelRepository {
     String? token,
     void Function(int receivedBytes, int totalBytes)? onProgress,
   }) async {
-    final model = await _mutex.run(() async {
-      final models = load();
-      final index = models.indexWhere((m) => m.id == modelId);
-      if (index < 0) {
-        throw StateError('Imported LiteRT model no longer exists');
-      }
-      return models[index];
-    });
+    final model = _modelForDownload(modelId);
 
     if (model.filePath != null && model.filePath!.isNotEmpty) {
-      await FlutterEdgeAi.installModel(
-        modelType: ModelType.general,
-        fileType: ModelFileType.litertlm,
-      ).fromFile(model.filePath!).install(activate: false);
+      await _ensureRegistered(model);
       return TaskStatus.complete;
     }
-
-    if (model.sourceUrl == null || model.sourceUrl!.isEmpty) {
-      throw const FormatException('Imported LiteRT model has no source URL.');
-    }
-
-    final installName = model.installFileName ?? model.fileName;
-    final totalBytes = model.fileSizeBytes > 0 ? model.fileSizeBytes : 0;
-
-    // Best-effort POST_NOTIFICATIONS request on Android 13+ so the foreground
-    // service actually gets its exemption. Mirrors SmartDownloader.
-    try {
-      await _gateway
-          .requestPermission(PermissionType.notifications)
-          .timeout(
-            const Duration(seconds: 10),
-            onTimeout: () => PermissionStatus.requestError,
-          );
-    } catch (_) {
-      // Do not block the download on a denial or a thrown request.
-    }
-
-    // Dedupe: if a task with this id is already running/paused (e.g. after
-    // process death), reuse it instead of enqueuing a duplicate WorkSpec.
-    var task = await _gateway.taskForId(model.id);
-    if (task == null) {
-      task = DownloadTask(
-        taskId: model.id,
-        url: model.sourceUrl!,
-        filename: installName,
-        directory: _storageDirName,
-        baseDirectory: BaseDirectory.applicationSupport,
-        headers: {
-          if (token != null && token.isNotEmpty)
-            HttpHeaders.authorizationHeader: 'Bearer $token',
-        },
-        allowPause: true,
-        retries: 3,
-        updates: Updates.statusAndProgress,
-        group: 'localmind_litert_downloads',
-        displayName: model.name,
-      );
-    }
-    _activeLitertTasks[model.id] = task as DownloadTask;
-
-    // Do NOT call resume() here — it enqueues a second WorkSpec. download()
-    // already handles resume data internally when the task is paused.
-    var lastReceived = 0;
-    final result = await _gateway.download(
-      task,
-      onProgress: (progress) {
-        final clamped = progress.clamp(0.0, 1.0);
-        if (totalBytes > 0) {
-          final received = (clamped * totalBytes).round().clamp(0, totalBytes);
-          if (received >= lastReceived) {
-            lastReceived = received;
-            onProgress?.call(received, totalBytes);
-          }
-        } else {
-          onProgress?.call((clamped * 100).round().clamp(0, 100), 100);
-        }
-      },
+    return _downloadModel(
+      model,
+      filename: model.installFileName ?? model.fileName,
+      token: token,
+      onProgress: onProgress,
     );
-
-    if (result.status == TaskStatus.paused) {
-      // Keep the task reference for resume; do not throw.
-      return TaskStatus.paused;
-    }
-    if (result.status == TaskStatus.canceled) {
-      _activeLitertTasks.remove(model.id);
-      await _gateway.deleteRecord(model.id);
-      throw const HttpException('LiteRT import canceled.');
-    }
-    if (result.status != TaskStatus.complete) {
-      _activeLitertTasks.remove(model.id);
-      await _gateway.deleteRecord(model.id);
-      throw HttpException(
-        result.exception?.description ?? 'LiteRT download failed.',
-      );
-    }
-    final status = await _finalizeLitertDownload(modelId, task as DownloadTask, installName);
-    // Remove the persisted task record so the (possibly token-bearing) headers
-    // do not linger in the downloader's database.
-    await _gateway.deleteRecord(model.id);
-    return status;
   }
 
-
-  /// Download an update for an already-imported LiteRT model.
-  /// Downloads to a temp path, then on success swaps metadata and cleans up old.
   Future<TaskStatus> downloadUpdate(
     String modelId, {
     String? token,
@@ -1063,281 +904,284 @@ class ImportedLitertModelRepository {
     void Function(int receivedBytes, int totalBytes)? onProgress,
     Future<void> Function()? onFinalizing,
   }) async {
-    // Write-ahead intent.
-    if (operations != null && operationId != null) {
-      await operations!.begin(DownloadOperation(
-        operationId: operationId,
-        modelId: modelId,
-        type: DownloadOperationType.update,
-        taskId: '$modelId-update',
-        phase: DownloadOperationPhase.downloading,
-        startedAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ));
+    final model = _modelForDownload(modelId);
+    if (model.filePath == null) {
+      throw StateError('Install the model before updating it.');
     }
+    return _downloadModel(
+      model,
+      filename: '$modelId-update-${_createId('model')}.litertlm',
+      token: token,
+      isUpdate: true,
+      operationId: operationId,
+      onProgress: onProgress,
+      onFinalizing: onFinalizing,
+    );
+  }
 
-    final model = await _mutex.run(() async {
-      final models = load();
-      final index = models.indexWhere((m) => m.id == modelId);
-      if (index < 0) {
-        throw StateError('Imported LiteRT model no longer exists');
-      }
-      return models[index];
-    });
+  ImportedLitertModelMetadata _modelForDownload(String modelId) {
+    final model = load().where((entry) => entry.id == modelId).firstOrNull;
+    if (model == null) {
+      throw StateError('Imported LiteRT model no longer exists.');
+    }
+    return model;
+  }
 
-    if (model.sourceUrl == null || model.sourceUrl!.isEmpty) {
+  Future<TaskStatus> _downloadModel(
+    ImportedLitertModelMetadata model, {
+    required String filename,
+    required String? token,
+    bool isUpdate = false,
+    String? operationId,
+    void Function(int receivedBytes, int totalBytes)? onProgress,
+    Future<void> Function()? onFinalizing,
+  }) async {
+    final sourceUrl = model.sourceUrl;
+    if (sourceUrl == null || sourceUrl.isEmpty) {
       throw const FormatException('Imported LiteRT model has no source URL.');
     }
-
-    if (operations != null && operationId != null) {
-      await operations!.enrich(
-        operationId,
-        taskId: '$modelId-update',
-        baseRevision: model.revision,
-        targetRevision: model.latestRevision,
+    final modelId = model.id;
+    final taskId = isUpdate ? '$modelId-update' : modelId;
+    final task = await _transfer.prepare(
+      id: taskId,
+      sourceUrl: sourceUrl,
+      filename: filename,
+      directory: _storageDirName,
+      group: _downloadGroup,
+      displayName: model.name,
+      token: token,
+      targetRevision: isUpdate ? model.latestRevision : null,
+      installedPath: model.filePath,
+    );
+    final artifact = ImportedModelArtifact.fromTask(task)!;
+    if (operationId != null && isUpdate) {
+      final now = DateTime.now();
+      await operations?.begin(
+        DownloadOperation(
+          operationId: operationId,
+          modelId: modelId,
+          type: DownloadOperationType.update,
+          taskId: taskId,
+          baseRevision: model.revision,
+          targetRevision: artifact.revision,
+          phase: DownloadOperationPhase.downloading,
+          startedAt: now,
+          updatedAt: now,
+        ),
       );
     }
 
-    final updateTaskId = '$modelId-update';
-    final updateInstallName = '$modelId-update.litertlm';
-    final oldFilePath = model.filePath;
-    final oldInstallName = model.installFileName ?? model.fileName;
-    final totalBytes = model.fileSizeBytes > 0 ? model.fileSizeBytes : 0;
-
-    // Best-effort notification permission.
     try {
       await _gateway
           .requestPermission(PermissionType.notifications)
-          .timeout(
-            const Duration(seconds: 10),
-            onTimeout: () => PermissionStatus.requestError,
-          );
-    } catch (_) {}
-
-    var task = await _gateway.taskForId(updateTaskId);
-    if (task == null) {
-      task = DownloadTask(
-        taskId: updateTaskId,
-        url: model.sourceUrl!,
-        filename: updateInstallName,
-        directory: _storageDirName,
-        baseDirectory: BaseDirectory.applicationSupport,
-        headers: {
-          if (token != null && token.isNotEmpty)
-            HttpHeaders.authorizationHeader: 'Bearer $token',
-        },
-        allowPause: true,
-        retries: 3,
-        updates: Updates.statusAndProgress,
-        group: 'localmind_litert_downloads',
-        displayName: '${model.name} (update)',
-      );
+          .timeout(const Duration(seconds: 10));
+    } catch (_) {
+      // A denial should not stop a download.
     }
-    _activeLitertTasks[modelId] = task as DownloadTask;
-
-    var lastReceived = 0;
-    final result = await _gateway.download(
-      task,
-      onProgress: (progress) {
-        final clamped = progress.clamp(0.0, 1.0);
-        if (totalBytes > 0) {
-          final received = (clamped * totalBytes).round().clamp(0, totalBytes);
-          if (received >= lastReceived) {
-            lastReceived = received;
-            onProgress?.call(received, totalBytes);
-          }
-        } else {
-          onProgress?.call((clamped * 100).round().clamp(0, 100), 100);
-        }
-      },
-    );
-
-    if (result.status == TaskStatus.paused) {
-      return TaskStatus.paused;
-    }
-    if (result.status == TaskStatus.canceled) {
-      _activeLitertTasks.remove(modelId);
-      await _gateway.deleteRecord(updateTaskId);
-      if (operations != null && operationId != null) {
-        await operations!.fail(operationId);
-      }
-      throw const HttpException('LiteRT update canceled.');
-    }
-    if (result.status != TaskStatus.complete) {
-      _activeLitertTasks.remove(modelId);
-      await _gateway.deleteRecord(updateTaskId);
-      if (operations != null && operationId != null) {
-        await operations!.fail(operationId);
-      }
-      // Clean up temp file.
-      try {
-        final tempPath = await task.filePath();
-        final tempFile = File(tempPath);
-        if (await tempFile.exists()) await tempFile.delete();
-      } catch (_) {}
-      throw HttpException(
-        result.exception?.description ?? 'LiteRT update failed.',
-      );
-    }
-
-    // Unload inference engine just before finalization (file swap) — Phase 4.
-    if (onFinalizing != null) {
-      try { await onFinalizing(); } catch (_) {}
-    }
-    // Finalize: register new install, swap metadata, clean up old.
-    if (operations != null && operationId != null) {
-      await operations!.markPhase(operationId, DownloadOperationPhase.finalizing);
-    }
+    _activeLitertTasks[modelId] = task;
+    var paused = false;
     try {
-      final status = await _finalizeLitertUpdate(
-        modelId,
+      final total = model.fileSizeBytes > 0 ? model.fileSizeBytes : 100;
+      final result = await _transfer.download(
         task,
-        updateInstallName,
+        token: token,
+        onProgress: (progress) =>
+            onProgress?.call((progress.clamp(0.0, 1.0) * total).round(), total),
+      );
+      if (result.status == TaskStatus.paused) {
+        paused = true;
+        return TaskStatus.paused;
+      }
+      if (result.status != TaskStatus.complete) {
+        throw HttpException(
+          result.status == TaskStatus.canceled
+              ? 'LiteRT download canceled.'
+              : result.exception?.description ?? 'LiteRT download failed.',
+        );
+      }
+      if (operationId != null && isUpdate) {
+        if (operations?.forModel(modelId)?.phase ==
+            DownloadOperationPhase.cancelRequested) {
+          throw const HttpException('Model update canceled.');
+        }
+        await operations?.markPhase(
+          operationId,
+          DownloadOperationPhase.finalizing,
+        );
+      }
+      await _installDownloadedModel(
         model,
-        oldFilePath,
-        oldInstallName,
+        task,
+        isUpdate: isUpdate,
+        onFinalizing: onFinalizing,
+        isCurrent: () => identical(_activeLitertTasks[modelId], task),
       );
-      await _gateway.deleteRecord(updateTaskId);
-      if (operations != null && operationId != null) {
-        await operations!.complete(operationId);
+      if (operationId != null && isUpdate) {
+        await operations?.complete(operationId);
       }
-      return status;
-    } catch (e) {
-      _activeLitertTasks.remove(modelId);
-      await _gateway.deleteRecord(updateTaskId);
-      if (operations != null && operationId != null) {
-        await operations!.fail(operationId);
-      }
-      // Clean up temp file.
-      try {
-        final tempPath = await task.filePath();
-        final tempFile = File(tempPath);
-        if (await tempFile.exists()) await tempFile.delete();
-      } catch (_) {}
+      return TaskStatus.complete;
+    } catch (_) {
+      await _discardUninstalledFile(task);
+      if (operationId != null && isUpdate) await operations?.fail(operationId);
       rethrow;
-    }
-  }
-
-  Future<TaskStatus> _finalizeLitertUpdate(
-    String modelId,
-    DownloadTask task,
-    String installName,
-    ImportedLitertModelMetadata oldModel,
-    String? oldFilePath,
-    String oldInstallName,
-  ) async {
-    final filePath = await task.filePath();
-    final file = File(filePath);
-    if (!await file.exists() || await file.length() <= 0) {
-      throw const FileSystemException('The downloaded LiteRT file was empty or missing.');
-    }
-
-    // Register new install.
-    await FlutterEdgeAi.installModel(
-      modelType: ModelType.general,
-      fileType: ModelFileType.litertlm,
-    ).fromFile(filePath).install(activate: false);
-
-    await _mutex.run(() async {
-      final models = load();
-      final index = models.indexWhere((m) => m.id == modelId);
-      if (index < 0) {
-        // Model removed during download — don't overwrite.
-        throw StateError('Model removed during update: $modelId');
-      }
-      // Revalidate revision: if the model's revision changed since update
-      // started, abort to avoid clobbering newer metadata.
-      if (models[index].revision != oldModel.revision) {
-        Log.warning('Revision changed during update for $modelId; aborting finalization.');
-        // Clean up the orphan install + temp file (best-effort).
-        try { await FlutterEdgeAi.uninstallModel(installName); } catch (_) {}
-        try {
-          final tp = await task.filePath();
-          final tf = File(tp);
-          if (await tf.exists()) await tf.delete();
-        } catch (_) {}
-        throw const HttpException('revision_changed');
-      }
-      // Update metadata FIRST (crash-safe: if save fails, old file is still intact).
-      models[index] = models[index].copyWith(
-        filePath: filePath,
-        installFileName: installName,
-        fileSizeBytes: await file.length(),
-        revision: oldModel.latestRevision ?? oldModel.revision,
-        fileOid: oldModel.latestFileOid ?? oldModel.fileOid,
-        lastModified: oldModel.latestLastModified ?? oldModel.lastModified,
-        latestFileOid: null,
-        latestLastModified: null,
-        updateAvailable: false,
-        latestRevision: null,
-        lastCheckedAt: DateTime.now(),
-      );
-      await _saveAllUnlocked(models);
-
-        // THEN delete old install + file (best-effort; lingering old file is OK).
-        if (oldInstallName != installName) {
-          try {
-            await FlutterEdgeAi.uninstallModel(oldInstallName);
-          } catch (_) {}
-        }
-        if (oldFilePath != null &&
-            oldFilePath != filePath &&
-            await File(oldFilePath).exists()) {
-          try { await File(oldFilePath).delete(); } catch (_) {}
-        }
-    });
-
-    _activeLitertTasks.remove(modelId);
-    return TaskStatus.complete;
-  }
-
-
-  Future<TaskStatus> _finalizeLitertDownload(
-    String modelId,
-    DownloadTask task,
-    String installName,
-  ) async {
-    _activeLitertTasks.remove(modelId);
-
-    final filePath = await task.filePath();
-    final file = File(filePath);
-    if (!await file.exists() || await file.length() <= 0) {
+    } finally {
       _activeLitertTasks.remove(modelId);
-      throw const FileSystemException(
-        'The downloaded LiteRT file was empty or missing.',
+      if (!paused) await _gateway.deleteRecord(taskId);
+    }
+  }
+
+  Future<void> _installDownloadedModel(
+    ImportedLitertModelMetadata original,
+    DownloadTask task, {
+    required bool isUpdate,
+    Future<void> Function()? onFinalizing,
+    bool Function()? isCurrent,
+  }) async {
+    final artifact = ImportedModelArtifact.fromTask(task);
+    final source = original.sourceUrl;
+    if (artifact == null ||
+        source == null ||
+        !artifact.matchesSource(source) ||
+        task.group != _downloadGroup ||
+        task.directory != _storageDirName ||
+        task.baseDirectory != BaseDirectory.applicationSupport ||
+        p.basename(task.filename) != task.filename) {
+      throw const FormatException(
+        'The downloaded model has an invalid artifact identity.',
       );
     }
+    final path = await task.filePath();
+    if (original.filePath != null && p.equals(original.filePath!, path)) {
+      if (original.revision == artifact.revision) return;
+      throw const FileSystemException(
+        'The update would replace the installed model.',
+      );
+    }
+    final file = File(path);
+    await artifact.verify(file);
 
-    await FlutterEdgeAi.installModel(
-      modelType: ModelType.general,
-      fileType: ModelFileType.litertlm,
-    ).fromFile(filePath).install(activate: false);
-
+    await onFinalizing?.call();
     await _mutex.run(() async {
       final models = load();
-      final index = models.indexWhere((m) => m.id == modelId);
-      if (index >= 0) {
-        models[index] = models[index].copyWith(
-          filePath: filePath,
-          installFileName: installName,
+      final index = models.indexWhere((entry) => entry.id == original.id);
+      if (index < 0) {
+        throw StateError('The model was removed during the download.');
+      }
+      final current = models[index];
+      if (isCurrent?.call() == false) {
+        throw const HttpException('LiteRT download canceled.');
+      }
+      final operation = operations?.forModel(original.id);
+      if (isUpdate &&
+          operation?.phase == DownloadOperationPhase.cancelRequested) {
+        throw const HttpException('Model update canceled.');
+      }
+      if (current.sourceUrl != source ||
+          current.filePath != original.filePath ||
+          current.revision != original.revision ||
+          (isUpdate && current.latestRevision != original.latestRevision)) {
+        throw const HttpException('The model update target changed.');
+      }
+
+      try {
+        await FlutterEdgeAi.installModel(
+          modelType: ModelType.general,
+          fileType: ModelFileType.litertlm,
+        ).fromFile(path).install(activate: false);
+
+        if (isCurrent?.call() == false ||
+            (isUpdate &&
+                operations?.forModel(original.id)?.phase ==
+                    DownloadOperationPhase.cancelRequested)) {
+          throw const HttpException('LiteRT download canceled.');
+        }
+
+        final taggedRevision = isUpdate
+            ? current.latestRevision
+            : current.revision;
+        final taggedFileOid = isUpdate
+            ? current.latestFileOid
+            : current.fileOid;
+        models[index] = current.copyWith(
+          filePath: path,
+          installFileName: task.filename,
           fileSizeBytes: await file.length(),
+          revision: artifact.revision,
+          fileOid:
+              artifact.digest ??
+              (taggedRevision == artifact.revision ? taggedFileOid : null),
+          lastModified: isUpdate
+              ? current.latestLastModified
+              : current.lastModified,
+          latestRevision: null,
+          latestFileOid: null,
+          latestLastModified: null,
+          updateAvailable: false,
         );
         await _saveAllUnlocked(models);
+      } catch (_) {
+        // A canceled or failed install must leave the previous model registered.
+        final oldName = original.installFileName ?? original.fileName;
+        if (task.filename != oldName || original.filePath == null) {
+          try {
+            await FlutterEdgeAi.uninstallModel(task.filename);
+          } on Exception {
+            // File cleanup is also handled by the download failure path.
+          }
+        }
+        rethrow;
+      }
+      _registeredLocalModels.add(original.id);
+
+      final oldPath = original.filePath;
+      if (oldPath != null) {
+        try {
+          final oldName = original.installFileName ?? original.fileName;
+          if (oldName != task.filename) {
+            await FlutterEdgeAi.uninstallModel(oldName);
+          }
+          final oldFile = File(oldPath);
+          if (await oldFile.exists()) await oldFile.delete();
+        } on Exception {
+          // The new install is already recorded.
+        }
       }
     });
-
-    _activeLitertTasks.remove(modelId);
-    return TaskStatus.complete;
   }
 
+  Future<void> _discardUninstalledFile(DownloadTask task) =>
+      _mutex.run(() async {
+        if (task.group != _downloadGroup ||
+            task.directory != _storageDirName ||
+            task.baseDirectory != BaseDirectory.applicationSupport ||
+            p.basename(task.filename) != task.filename) {
+          return;
+        }
+        try {
+          final path = await task.filePath();
+          if (load().any(
+            (entry) =>
+                entry.filePath != null && p.equals(entry.filePath!, path),
+          )) {
+            return;
+          }
+          final file = File(path);
+          if (await file.exists()) await file.delete();
+        } on Exception {
+          // Cleanup is best-effort and cannot affect the installed copy.
+        }
+      });
+
   Future<bool> pauseDownload(String modelId) async {
+    if (_transfer.stop(modelId, TaskStatus.paused)) return true;
     // Pause every task sharing this id (handles duplicate WorkSpecs after
     // process death).
     final tasks = (await _gateway.allTasks(allGroups: true))
         .where((t) => t.taskId == modelId || t.taskId == '$modelId-update')
         .toList();
     if (tasks.isEmpty) {
-      final t = _activeLitertTasks[modelId] ?? await _gateway.taskForId(modelId);
+      final t =
+          _activeLitertTasks[modelId] ?? await _gateway.taskForId(modelId);
       if (t != null) tasks.add(t);
       final ut = await _gateway.taskForId('$modelId-update');
       if (ut != null) tasks.add(ut);
@@ -1345,9 +1189,9 @@ class ImportedLitertModelRepository {
     if (tasks.isEmpty) return false;
     bool any = false;
     for (final t in tasks) {
-      _activeLitertTasks[modelId] = t;
+      if (t is! DownloadTask) continue;
       try {
-        final ok = await _gateway.pause(t as DownloadTask);
+        final ok = await _gateway.pause(t);
         if (ok) any = true;
       } catch (_) {}
     }
@@ -1358,167 +1202,25 @@ class ImportedLitertModelRepository {
     String modelId, {
     String? token,
     void Function(int receivedBytes, int totalBytes)? onProgress,
-  }) async {
-    final models = load();
-    final modelIdx = models.indexWhere((m) => m.id == modelId);
-    final totalBytes = (modelIdx >= 0 && models[modelIdx].fileSizeBytes > 0)
-        ? models[modelIdx].fileSizeBytes
-        : 0;
-    final task =
-        _activeLitertTasks[modelId] ??
-        await _gateway.taskForId(modelId);
-    if (task == null) {
-      final st = await download(modelId, token: token, onProgress: onProgress);
-      return st;
-    }
-    _activeLitertTasks[modelId] = task;
-
-    // Subscribe BEFORE resume() so we capture every progress update.
-    final completer = Completer<TaskStatus>();
-    var lastReceived = 0;
-    // Progress from the updates stream.
-    final sub = _gateway.statusUpdates.listen((update) {
-      if (update.task.taskId != modelId) return;
-      if (update is TaskProgressUpdate) {
-        final total = (update.hasExpectedFileSize && update.expectedFileSize > 0)
-            ? update.expectedFileSize
-            : totalBytes;
-        if (total > 0 && onProgress != null) {
-          final received = (update.progress.clamp(0.0, 1.0) * total).round();
-          // Monotonic guard: ignore stale lower-progress updates from a
-          // duplicate background task after process death.
-          if (received >= lastReceived) {
-            lastReceived = received;
-            onProgress(received, total);
-          }
-        }
-        if (update.progress >= 1.0 && !completer.isCompleted) {
-          completer.complete(TaskStatus.complete);
-        }
-      } else if (update is TaskStatusUpdate) {
-        if (update.status == TaskStatus.complete ||
-            update.status == TaskStatus.canceled ||
-            update.status == TaskStatus.failed ||
-            update.status == TaskStatus.paused ||
-            update.status == TaskStatus.notFound) {
-          if (!completer.isCompleted) completer.complete(update.status);
-        }
-      }
-    });
-
-    final ok = await _gateway.resume(task as DownloadTask);
-    if (!ok) {
-      // resume() returns false if no resume data (task already running or
-      // completed). Check DB status before deciding.
-      await sub.cancel();
-      TaskStatus? dbStatus;
-      try {
-        dbStatus = (await _gateway.recordForId(modelId))?.status;
-      } catch (_) {}
-      if (dbStatus == TaskStatus.paused) {
-        // Paused but no resume data — retire stale attempt, start fresh.
-        try { await _gateway.cancel(task as DownloadTask); } catch (_) {}
-        try { await _gateway.deleteRecord(modelId); } catch (_) {}
-        final st = await download(modelId, token: token, onProgress: onProgress);
-        return st;
-      }
-      // Running/enqueued/complete/unknown — attach (no enqueue).
-      _activeLitertTasks[modelId] = task as DownloadTask;
-      if (dbStatus == TaskStatus.complete) {
-        return TaskStatus.complete;
-      }
-      // Wait for terminal via DB polling (longer timeout, no fabricated failure).
-      TaskStatus status = TaskStatus.running;
-      for (int i = 0; i < 300 && status == TaskStatus.running; i++) {
-        await Future.delayed(const Duration(seconds: 1));
-        if (completer.isCompleted) break;
-        try {
-          final s = (await _gateway.recordForId(modelId))?.status;
-          if (s != null) status = s;
-        } catch (_) {}
-      }
-      await sub.cancel();
-      if (status == TaskStatus.complete) {
-        if (onProgress != null && totalBytes > 0) onProgress(totalBytes, totalBytes);
-        try {
-          final t = _activeLitertTasks[modelId] ?? await _gateway.taskForId(modelId);
-          if (t != null) {
-            final models2 = load();
-            final idx = models2.indexWhere((m) => m.id == modelId);
-            final installName = (idx >= 0 ? models2[idx].installFileName : null) ?? modelId;
-            await _finalizeLitertDownload(modelId, t as DownloadTask, installName);
-          }
-        } catch (_) {}
-      } else if (status == TaskStatus.paused || status == TaskStatus.canceled || status == TaskStatus.failed) {
-        _activeLitertTasks.remove(modelId);
-      }
-      return status == TaskStatus.running ? TaskStatus.paused : status;
-    }
-
-    TaskStatus status;
-    try {
-      status = await completer.future.timeout(const Duration(seconds: 120));
-    } catch (_) {
-      // Timeout is NOT a failure — keep the task alive.
-      status = TaskStatus.running;
-    }
-    await sub.cancel();
-
-    if (status == TaskStatus.complete) {
-      if (onProgress != null && totalBytes > 0) onProgress(totalBytes, totalBytes);
-      try {
-        final t = _activeLitertTasks[modelId] ?? await _gateway.taskForId(modelId);
-        if (t != null) {
-          final models2 = load();
-          final idx = models2.indexWhere((m) => m.id == modelId);
-          final installName = (idx >= 0 ? models2[idx].installFileName : null) ?? modelId;
-          await _finalizeLitertDownload(modelId, t as DownloadTask, installName);
-        }
-      } catch (_) {}
-    } else if (status == TaskStatus.paused || status == TaskStatus.canceled || status == TaskStatus.failed) {
-      _activeLitertTasks.remove(modelId);
-    }
-    return status == TaskStatus.running ? TaskStatus.paused : status;
-  }
+  }) => download(modelId, token: token, onProgress: onProgress);
 
   Future<void> cancelDownload(String modelId) async {
-    // Cancel both normal and update tasks.
-    for (final taskId in [modelId, '$modelId-update']) {
-      try {
-        final tasks = (await _gateway
-                .allTasks(allGroups: true)
-                .timeout(const Duration(seconds: 2)))
-            .where((t) => t.taskId == taskId)
-            .toList();
-        if (tasks.isEmpty) {
-          final t = _activeLitertTasks[modelId] ??
-              await _gateway.taskForId(taskId).timeout(const Duration(seconds: 2));
-          if (t != null) tasks.add(t);
-        }
-        for (final t in tasks) {
-          try {
-            await _gateway.cancel(t as DownloadTask).timeout(const Duration(seconds: 2));
-          } catch (_) {}
-        }
-      } catch (_) {}
-      try {
-        await _gateway
-            .cancelTaskWithId(taskId)
-            .timeout(const Duration(seconds: 2));
-      } catch (_) {}
-    }
+    _transfer.stop(modelId, TaskStatus.canceled);
     _activeLitertTasks.remove(modelId);
-    // Clean up partial update temp file (best-effort).
+    await Future.wait([
+      for (final taskId in [modelId, '$modelId-update'])
+        _cancelNativeTask(taskId),
+    ]);
+  }
+
+  Future<void> _cancelNativeTask(String taskId) async {
     try {
-      final t = await _gateway
-          .taskForId('$modelId-update')
+      await _gateway
+          .cancelTaskWithId(taskId)
           .timeout(const Duration(seconds: 2));
-      if (t != null) {
-        final tp = await t.filePath();
-        final tf = File(tp);
-        if (await tf.exists()) await tf.delete();
-      }
-    } catch (_) {}
+    } on Exception {
+      // Recovery cleans up a canceled download once the downloader reports it.
+    }
   }
 
   Future<void> deleteFile(String modelId) async {
@@ -1625,7 +1327,7 @@ class ImportedLitertModelRepository {
     if (segments.isEmpty) {
       throw const FormatException('Unable to determine the LiteRT file name.');
     }
-    final fileName = Uri.decodeComponent(segments.last);
+    final fileName = segments.last;
     if (!fileName.toLowerCase().endsWith('.litertlm')) {
       throw const FormatException('Unable to determine the LiteRT file name.');
     }

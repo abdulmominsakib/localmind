@@ -102,7 +102,8 @@ class HuggingFaceModelSearchService {
             repoId: (json['modelId'] ?? json['id'] ?? '').toString(),
             downloads: (json['downloads'] as num?)?.toInt() ?? 0,
             likes: (json['likes'] as num?)?.toInt() ?? 0,
-            tags: (json['tags'] as List<dynamic>?)
+            tags:
+                (json['tags'] as List<dynamic>?)
                     ?.map((tag) => tag.toString())
                     .toList() ??
                 const <String>[],
@@ -149,32 +150,42 @@ class HuggingFaceModelSearchService {
         .toList();
   }
 
-  final Map<String, HuggingFaceModelInfo> _infoCache = <String, HuggingFaceModelInfo>{};
-
-  /// Best-effort fetch of extended model metadata. Returns cached result for
-  /// the session when available. Never throws; returns null on failure.
+  /// Best-effort fetch of extended metadata for a specific repository ref.
   Future<HuggingFaceModelInfo?> fetchModelInfo(
     String repoId, {
     String? rfilename,
+    String? revision,
     String? token,
   }) async {
-    if (_infoCache.containsKey(repoId)) {
-      return _infoCache[repoId];
-    }
     try {
-      final response = await _dio.get(
-        'https://huggingface.co/api/models/$repoId',
-        queryParameters: const {'blobs': 'true'},
-        options: _options(token).copyWith(
-          receiveTimeout: const Duration(seconds: 15),
-        ),
-        cancelToken: null,
+      final repository = repoId.split('/');
+      if (repository.isEmpty ||
+          repository.length > 2 ||
+          repository.any(
+            (segment) =>
+                !RegExp(r'^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$').hasMatch(segment),
+          )) {
+        return null;
+      }
+      final uri = Uri(
+        scheme: 'https',
+        host: 'huggingface.co',
+        pathSegments: [
+          'api',
+          'models',
+          ...repository,
+          if (revision != null) ...['revision', revision],
+        ],
+      );
+      final response = await _dio.getUri(
+        uri.replace(queryParameters: const {'blobs': 'true'}),
+        options: _options(
+          token,
+        ).copyWith(receiveTimeout: const Duration(seconds: 15)),
       );
       final data = response.data;
       if (data is! Map<String, dynamic>) return null;
-      final info = HuggingFaceModelInfo.fromJson(data, rfilename: rfilename);
-      _infoCache[repoId] = info;
-      return info;
+      return HuggingFaceModelInfo.fromJson(data, rfilename: rfilename);
     } catch (_) {
       return null;
     }
@@ -188,7 +199,8 @@ class HuggingFaceModelSearchService {
       },
       followRedirects: true,
       receiveTimeout: const Duration(minutes: 2),
-      validateStatus: (status) => status != null && status >= 200 && status < 400,
+      validateStatus: (status) =>
+          status != null && status >= 200 && status < 400,
     );
   }
 }

@@ -146,6 +146,13 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
       _selectedType = type;
       _testResult = null;
 
+      if (type != previousType &&
+          (type == ServerType.standardCompute ||
+              previousType == ServerType.standardCompute)) {
+        // A Standard Compute key belongs to its fixed endpoint.
+        _apiKeyController.clear();
+      }
+
       final host = hostAfterServerTypeChange(
         from: previousType,
         to: type,

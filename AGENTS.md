@@ -26,11 +26,7 @@ Use two-space indentation and `dart format`. Name files `snake_case.dart`, types
 
 ## Implementation Plans
 
-Local implementation plans live in `.agents/plans/` and are intentionally ignored by git. Move finished or superseded plans to `.agents/plans/archive/` instead of deleting them. Before changing an area that has a plan, read the active plan and follow its phase order, file scope, and exit criteria. Do not skip ahead to later phases.
-
-- Imported on-device models (LiteRT/GGUF add, download, delete, cancel, restore): read `.agents/plans/on-device-imported-model-fixes-remediation.md` first (consolidates the original plan and device QA checklist).
-
-If a referenced plan is missing, ask the user for the current plan before inferring the design from the code alone.
+Keep implementation requirements and verification steps in tracked files or in the issue or pull request. Treat ignored local plans as personal notes.
 
 ## Testing Guidelines
 

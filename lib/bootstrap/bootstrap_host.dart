@@ -16,6 +16,7 @@ import '../core/storage/objectbox_store.dart';
 import '../features/on_device/data/on_device_gemma_service.dart';
 import '../features/on_device/providers/foreground_download_providers.dart';
 import '../features/on_device/data/download_operation_store.dart';
+import '../features/on_device/data/download_task_gateway.dart';
 import '../features/on_device/providers/on_device_providers.dart';
 import '../core/models/enums.dart';
 import '../features/personas/providers/personas_providers.dart';
@@ -28,6 +29,11 @@ import '../core/utils/locale_utils.dart';
 import 'bootstrap_screen.dart';
 import 'bootstrap_state.dart';
 import 'safe_riverpod_scope_host.dart';
+
+final _downloadStorage = LocalStorePersistentStorage();
+final _backgroundDownloader = FileDownloader(
+  persistentStorage: _downloadStorage,
+);
 
 class BootstrapHost extends StatefulWidget {
   const BootstrapHost({super.key});
@@ -96,7 +102,9 @@ class _BootstrapHostState extends State<BootstrapHost> {
       final container = ProviderContainer(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          downloadOperationStoreProvider.overrideWithValue(DownloadOperationStore(prefs)),
+          downloadOperationStoreProvider.overrideWithValue(
+            DownloadOperationStore(prefs),
+          ),
           databaseProvider.overrideWithValue(database),
           localInferenceProvider.overrideWith(
             (ref) => ref.watch(externalInferenceProvider),
@@ -116,6 +124,11 @@ class _BootstrapHostState extends State<BootstrapHost> {
       final hfToken = container.read(
         settingsProvider.select((s) => s.huggingFaceToken),
       );
+      await purgeLegacyImportedDownloads(
+        _backgroundDownloader,
+        _downloadStorage,
+      );
+      container.read(downloadOperationStoreProvider).loadSync();
       await OnDeviceGemmaService.initialize(huggingFaceToken: hfToken);
 
       // Read download policy settings.
@@ -151,11 +164,13 @@ class _BootstrapHostState extends State<BootstrapHost> {
           // Defer reconcile to avoid racing inline downloadUpdate finalization.
           // Single-flight guard in reconcile prevents duplicate work.
           if (update.status == TaskStatus.complete) {
-            unawaited(Future.delayed(const Duration(milliseconds: 500), () {
-              container
-                  .read(importedLitertModelRepositoryProvider)
-                  .reconcileCompletedDownloads();
-            }));
+            unawaited(
+              Future.delayed(const Duration(milliseconds: 500), () {
+                container
+                    .read(importedLitertModelRepositoryProvider)
+                    .reconcileCompletedDownloads();
+              }),
+            );
           }
         },
       );
@@ -165,11 +180,13 @@ class _BootstrapHostState extends State<BootstrapHost> {
       // Reschedule tasks that were killed before completion, per package docs.
       // Run after reconcile to avoid racing resumeFromBackground with a second
       // WorkSpec for the same taskId (process-death duplicate bug).
-      unawaited(Future.delayed(const Duration(seconds: 5), () async {
-        await container
-            .read(importedLitertModelRepositoryProvider)
-            .reconcileCompletedDownloads();
-      }));
+      unawaited(
+        Future.delayed(const Duration(seconds: 5), () async {
+          await container
+              .read(importedLitertModelRepositoryProvider)
+              .reconcileCompletedDownloads();
+        }),
+      );
 
       // Reconcile any completed tasks that finished while the app was dead.
       unawaited(
@@ -200,22 +217,26 @@ class _BootstrapHostState extends State<BootstrapHost> {
         group: 'localmind_gguf_downloads',
         taskStatusCallback: (update) {
           if (update.status == TaskStatus.complete) {
-            unawaited(Future.delayed(const Duration(milliseconds: 500), () {
-              container
-                  .read(importedGgufModelRepositoryProvider)
-                  .reconcileCompletedDownloads();
-            }));
+            unawaited(
+              Future.delayed(const Duration(milliseconds: 500), () {
+                container
+                    .read(importedGgufModelRepositoryProvider)
+                    .reconcileCompletedDownloads();
+              }),
+            );
           }
         },
       );
       await ggufDownloader.trackTasksInGroup('localmind_gguf_downloads');
       await ggufDownloader.resumeFromBackground();
+      await purgeLegacyImportedDownloads(
+        _backgroundDownloader,
+        _downloadStorage,
+      );
 
       // Apply WiFi policy (global, covers imported + FlutterEdgeAi downloads).
       await FileDownloader().requireWiFi(
-        downloadOverWifiOnly
-            ? RequireWiFi.forAllTasks
-            : RequireWiFi.forNoTasks,
+        downloadOverWifiOnly ? RequireWiFi.forAllTasks : RequireWiFi.forNoTasks,
       );
 
       // Await first reconcile for both groups so hydration sees final state.

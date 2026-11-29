@@ -1362,6 +1362,25 @@ void main() {
       expect(standardComputeServer.displayAddress, 'api.stdcmpt.com');
     });
 
+    test('connection check requires a key for the public catalog', () async {
+      final interceptor = RequestRecordingInterceptor();
+      final service = ServerApiService(Dio()..interceptors.add(interceptor));
+
+      expect(
+        await service.testConnection(
+          standardComputeServer.copyWith(apiKey: ''),
+        ),
+        isFalse,
+      );
+      expect(interceptor.requests, isEmpty);
+
+      expect(await service.testConnection(standardComputeServer), isTrue);
+      expect(
+        interceptor.requests.single.headers['Authorization'],
+        'Bearer test-key',
+      );
+    });
+
     test('lists the routed model first and maps capabilities', () async {
       final service = ServerApiService(
         Dio()
@@ -1415,6 +1434,7 @@ void main() {
       expect(routed.name, 'StandardCompute');
       expect(routed.serverType, ServerType.standardCompute);
       expect(routed.contextLength, 1000000);
+      expect(routed.supportsVision, isTrue);
       expect(routed.supportsToolUse, isTrue);
       expect(routed.supportsReasoning, isTrue);
       expect(routed.pricingLabel, isNull);

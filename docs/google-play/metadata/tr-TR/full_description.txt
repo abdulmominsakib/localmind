@@ -1,0 +1,20 @@
+Yapay zekânız. Sizin seçiminiz.
+
+LocalMind, Ollama, LM Studio ve yerel yapay zekâ modellerini Android telefonunuza getirir. Yapay zekânızın nerede çalışacağını seçin ve sohbetlerinizin kontrolünü elinizde tutun.
+
+BAĞLANIN VEYA CİHAZINIZDA ÇALIŞTIRIN
+Ollama ya da LM Studio sunucunuza bağlanın; OpenRouter, Requesty veya OpenAI uyumlu bir hizmet kullanın ya da desteklenen bir modeli indirip cihazınızda çalıştırın. Model indirildikten sonra cihaz içi sohbet çevrimdışı çalışır.
+
+GÜNLÜK İŞLER İÇİN ARAÇLAR
+• Sesli sohbet, dikte ve metni sesli okuma.
+• Markdown, sözdizimi vurgulu kod, tablolar ve LaTeX formülleri.
+• Özel yapay zekâ karakterleri ve ayarlanabilir üretim parametreleri.
+• Geçici sohbetler, kaydedilen mesajlar ve sohbet geçmişinde arama.
+• İsteğe bağlı MCP araçları ve kendi S3 uyumlu depolamanıza uçtan uca şifreli eşitleme.
+
+GİZLİLİĞİNİZ SİZİN KONTROLÜNÜZDE
+Sohbet geçmişi cihazınızda saklanır. LocalMind kullanım analizi veya reklam izleyicisi içermez. Uzak bir sunucu ya da bulut sağlayıcısı kullandığınızda mesajlarınız doğrudan o hizmete gönderilir. İsteğe bağlı bulut eşitleme, sizin yönettiğiniz depolamayı kullanır.
+
+Modellerin kullanılabilirliği, hız ve özellikler cihazınıza ve seçilen model ya da sunucuya bağlıdır. Bulut hizmetleri kendi API anahtarınızı gerektirebilir ve ayrı ücretler uygulayabilir.
+
+Açık kaynak: https://github.com/abdulmominsakib/localmind

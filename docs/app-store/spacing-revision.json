@@ -1,0 +1,25 @@
+{
+  "version": "1.9.1",
+  "localeCount": 17,
+  "screenshotsChanged": 357,
+  "iphone": {
+    "headlineScaleBefore": 0.9,
+    "headlineScaleAfter": 1.15,
+    "heroGapBeforeApprox": 480,
+    "heroGapAfterApprox": 80,
+    "deviceWidthBefore": 850,
+    "deviceWidthAfter": 1020
+  },
+  "ipad": {
+    "headlineScaleBefore": 0.86,
+    "headlineScaleAfter": 1.1,
+    "deviceWidthBefore": 1324,
+    "deviceWidthAfter": 1544
+  },
+  "preview": "docs/store-assets/app-store-localized/spacing-comparison.png",
+  "backups": "docs/store-assets/app-store-before-spacing",
+  "uploaded": true,
+  "verifiedAt": "2026-10-21T07:38:51.023Z",
+  "verifiedScreenshots": 357,
+  "consecutiveValidReads": 2
+}

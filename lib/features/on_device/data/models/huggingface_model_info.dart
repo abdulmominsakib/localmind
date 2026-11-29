@@ -1,4 +1,3 @@
-
 class HuggingFaceModelInfo {
   const HuggingFaceModelInfo({
     this.repoId,
@@ -32,7 +31,10 @@ class HuggingFaceModelInfo {
   final String? fileOid;
   final double? totalParameters;
 
-  factory HuggingFaceModelInfo.fromJson(Map<String, dynamic> json, {String? rfilename}) {
+  factory HuggingFaceModelInfo.fromJson(
+    Map<String, dynamic> json, {
+    String? rfilename,
+  }) {
     final cardData = json['cardData'] as Map<String, dynamic>?;
     // languages
     final langRaw = cardData?['language'];
@@ -71,7 +73,9 @@ class HuggingFaceModelInfo {
           if (s is Map<String, dynamic>) {
             final name = (s['rfilename'] ?? s['path'])?.toString();
             if (name == rfilename) {
-              fileOid = (s['blobId'] ?? s['lfs']?['sha256'])?.toString();
+              final lfs = s['lfs'];
+              fileOid = ((lfs is Map ? lfs['sha256'] : null) ?? s['blobId'])
+                  ?.toString();
               break;
             }
           }
@@ -80,9 +84,8 @@ class HuggingFaceModelInfo {
     }
 
     // modalities from tags
-    final tags = (json['tags'] as List<dynamic>?)
-            ?.map((t) => t.toString())
-            .toList() ??
+    final tags =
+        (json['tags'] as List<dynamic>?)?.map((t) => t.toString()).toList() ??
         const <String>[];
     final modalities = <String>[];
     for (final t in tags) {
@@ -120,19 +123,19 @@ class HuggingFaceModelInfo {
   }
 
   Map<String, dynamic> toJson() => {
-        'repoId': repoId,
-        'sha': sha,
-        'lastModified': lastModified?.toIso8601String(),
-        'pipelineTag': pipelineTag,
-        'libraryName': libraryName,
-        'license': license,
-        'baseModel': baseModel,
-        'architecture': architecture,
-        'contextLength': contextLength,
-        'quantization': quantization,
-        'languages': languages,
-        'modalities': modalities,
-        'fileOid': fileOid,
-        'totalParameters': totalParameters,
-      };
+    'repoId': repoId,
+    'sha': sha,
+    'lastModified': lastModified?.toIso8601String(),
+    'pipelineTag': pipelineTag,
+    'libraryName': libraryName,
+    'license': license,
+    'baseModel': baseModel,
+    'architecture': architecture,
+    'contextLength': contextLength,
+    'quantization': quantization,
+    'languages': languages,
+    'modalities': modalities,
+    'fileOid': fileOid,
+    'totalParameters': totalParameters,
+  };
 }

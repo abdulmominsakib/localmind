@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
@@ -102,7 +104,9 @@ class _OnDeviceModelManagerScreenState
                     Expanded(
                       child: _SectionHeader(
                         title: l10n.curated_models_title,
-                        subtitle: l10n.curated_models_count(curatedModels.length),
+                        subtitle: l10n.curated_models_count(
+                          curatedModels.length,
+                        ),
                       ),
                     ),
                     HugeIcon(
@@ -138,7 +142,9 @@ class _OnDeviceModelManagerScreenState
                       Expanded(
                         child: _SectionHeader(
                           title: l10n.your_models_title,
-                          subtitle: l10n.your_models_count(importedModels.length),
+                          subtitle: l10n.your_models_count(
+                            importedModels.length,
+                          ),
                         ),
                       ),
                       Consumer(
@@ -149,13 +155,17 @@ class _OnDeviceModelManagerScreenState
                             onPressed: async.isLoading
                                 ? null
                                 : () => ref
-                                    .read(importedModelUpdateProvider.notifier)
-                                    .checkForUpdates(),
+                                      .read(
+                                        importedModelUpdateProvider.notifier,
+                                      )
+                                      .checkForUpdates(),
                             icon: async.isLoading
                                 ? const SizedBox(
                                     width: 18,
                                     height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
                                   )
                                 : const HugeIcon(
                                     icon: HugeIcons.strokeRoundedRefresh,
@@ -428,9 +438,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _EmptyImportedModelsCard extends ConsumerWidget {
-  const _EmptyImportedModelsCard({
-    required this.onAddModels,
-  });
+  const _EmptyImportedModelsCard({required this.onAddModels});
 
   final VoidCallback onAddModels;
 
@@ -1300,41 +1308,43 @@ Future<void> _importFromDevice(
     allowedExtensions: const ['gguf', 'litertlm'],
     context: context,
   );
-  if (result == null || result.files.isEmpty) return;
+  if (!context.mounted || result == null || result.files.isEmpty) return;
   final path = result.files.single.path;
   final name = result.files.single.name;
   if (path == null) return;
 
-  // Show a blocking spinner while importing.
-  showDialog<void>(
+  // The button that started this import can be unmounted before it finishes:
+  // importing the first model swaps the empty-state card for the model list.
+  // Capture what's needed up front so the spinner is always dismissed, since
+  // a leftover non-dismissible barrier leaves the app dark (#157).
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final messenger = ScaffoldMessenger.of(context);
+  final spinner = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
   );
+  unawaited(navigator.push(spinner));
 
+  String message;
   try {
     if (name.toLowerCase().endsWith('.gguf')) {
       await ref.read(importedGgufModelsProvider.notifier).importModel(path);
     } else {
       await ref.read(importedLitertModelsProvider.notifier).addFromPath(path);
     }
-    if (!context.mounted) return;
-    Navigator.of(context).pop(); // dismiss spinner
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.add_model_file_added(name))),
-    );
+    message = l10n.add_model_file_added(name);
   } catch (e) {
-    if (context.mounted) {
-      Navigator.of(context).pop(); // dismiss spinner
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e is UnsupportedGgufException
-                ? l10n.gguf_mtp_only_file
-                : 'Import failed. Please check the file and try again.',
-          ),
-        ),
-      );
-    }
+    message = e is UnsupportedGgufException
+        ? l10n.gguf_mtp_only_file
+        : 'Import failed. Please check the file and try again.';
+  } finally {
+    if (navigator.mounted && spinner.isActive) navigator.removeRoute(spinner);
+  }
+  if (messenger.mounted) {
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }

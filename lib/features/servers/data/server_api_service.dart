@@ -1096,17 +1096,20 @@ class ServerApiService {
         continue;
       }
       final capabilities = _parseOpenRouterCapabilities(item);
+      final isRoutedModel = id == AppConstants.standardComputeRoutedModelId;
       final model = ModelInfo(
         id: id,
         name: item['display_name']?.toString() ?? id,
         contextLength: _toInt(item['context_length']),
         serverType: server.type,
         serverId: server.id,
-        supportsVision: capabilities.supportsVision,
+        // The router accepts images even though its catalog entry omits
+        // input modalities.
+        supportsVision: isRoutedModel || capabilities.supportsVision,
         supportsReasoning: capabilities.supportsReasoning,
         supportsToolUse: capabilities.supportsToolUse,
       );
-      if (id == AppConstants.standardComputeRoutedModelId) {
+      if (isRoutedModel) {
         models.insert(0, model);
       } else {
         models.add(model);
