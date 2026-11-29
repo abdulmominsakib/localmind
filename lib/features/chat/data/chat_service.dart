@@ -283,19 +283,40 @@ class LMStudioChatService implements ChatService {
       body['integrations'] = integrations.map((i) => i.toApiJson()).toList();
     }
 
+    Future<Response<ResponseBody>> post() => _dio.post<ResponseBody>(
+      server.chatEndpoint,
+      data: body,
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: {
+          'Content-Type': 'application/json',
+          ...buildServerAuthHeaders(server),
+        },
+      ),
+      cancelToken: _cancelToken,
+    );
+
     try {
-      final response = await _dio.post<ResponseBody>(
-        server.chatEndpoint,
-        data: body,
-        options: Options(
-          responseType: ResponseType.stream,
-          headers: {
-            'Content-Type': 'application/json',
-            ...buildServerAuthHeaders(server),
-          },
-        ),
-        cancelToken: _cancelToken,
-      );
+      Response<ResponseBody> response;
+      try {
+        response = await post();
+      } on DioException catch (e) {
+        // A context_length that differs from the loaded instance makes LM
+        // Studio load a new instance. With Just-In-Time loading disabled that
+        // fails ("model not found"), so retry once against the model that is
+        // already loaded, keeping its context (#159).
+        final status = e.response?.statusCode;
+        if (!body.containsKey('context_length') ||
+            (status != 400 && status != 404)) {
+          rethrow;
+        }
+        Log.warning(
+          'LM Studio rejected context_length=${body['context_length']} '
+          '(HTTP $status); retrying with the loaded context.',
+        );
+        body.remove('context_length');
+        response = await post();
+      }
 
       final stream = response.data!.stream.cast<List<int>>().transform(
         utf8.decoder,

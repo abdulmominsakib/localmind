@@ -1,5 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/core/models/enums.dart';
+import 'package:localmind/features/chat/data/chat_service.dart';
 import 'package:localmind/features/chat/data/models/chat_parameters.dart';
 import 'package:localmind/features/chat/data/models/message.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
@@ -83,6 +89,26 @@ void main() {
       expect(body['context_length'], 4096);
     });
 
+    test('retries without context_length when the server cannot load a '
+        'new instance (#159)', () async {
+      final interceptor = _RejectContextLengthInterceptor();
+      final service = LMStudioChatService(Dio()..interceptors.add(interceptor));
+      final responses = await service
+          .sendMessage(
+            server: server,
+            modelId: 'test-model',
+            messages: [message],
+            params: base.copyWith(contextLength: 16384),
+          )
+          .toList();
+
+      expect(interceptor.bodies, hasLength(2));
+      expect(interceptor.bodies.first['context_length'], 16384);
+      expect(interceptor.bodies.last.containsKey('context_length'), isFalse);
+      expect(responses.where((r) => r.type == ChatResponseType.error), isEmpty);
+      expect(responses.map((r) => r.content).join(), contains('Hello'));
+    });
+
     test('requestedContextLength is null only in server-default mode', () {
       expect(base.requestedContextLength, 4096);
       expect(
@@ -91,4 +117,50 @@ void main() {
       );
     });
   });
+}
+
+/// Rejects any request carrying `context_length` the way LM Studio does when
+/// Just-In-Time loading is off, and streams a reply to the rest.
+class _RejectContextLengthInterceptor extends Interceptor {
+  final bodies = <Map<String, dynamic>>[];
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final body = Map<String, dynamic>.from(options.data as Map);
+    bodies.add(body);
+    if (body.containsKey('context_length')) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.badResponse,
+          response: Response(
+            requestOptions: options,
+            statusCode: 404,
+            data: {'error': 'model not found'},
+          ),
+        ),
+      );
+      return;
+    }
+    const lines = [
+      'event: message.delta',
+      'data: {"type":"message.delta","content":"Hello"}',
+      '',
+      'event: chat.end',
+      'data: {"type":"chat.end","result":{}}',
+      '',
+    ];
+    handler.resolve(
+      Response(
+        requestOptions: options,
+        statusCode: 200,
+        data: ResponseBody(
+          Stream.value(
+            Uint8List.fromList(utf8.encode('${lines.join('\n')}\n')),
+          ),
+          200,
+        ),
+      ),
+    );
+  }
 }
