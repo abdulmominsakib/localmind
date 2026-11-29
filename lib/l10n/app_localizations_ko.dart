@@ -3885,4 +3885,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       '이 GGUF에는 전체 모델이 아닌 멀티 토큰 예측(MTP) 초안 레이어만 들어 있어 단독으로 실행할 수 없습니다. 대신 같은 저장소에서 기본 모델 파일을 다운로드하세요.';
+
+  @override
+  String get app_update_ready => '업데이트를 다운로드했습니다. 설치하려면 LocalMind를 다시 시작하세요.';
+
+  @override
+  String get app_update_restart => '다시 시작';
 }

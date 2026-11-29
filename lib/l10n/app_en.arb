@@ -3893,5 +3893,9 @@
   "web_search_next_off": "Turn off web search",
   "@web_search_next_off": {"description": "Web search UI: web_search_next_off"},
   "gguf_mtp_only_file": "This GGUF holds only the multi-token prediction (MTP) draft layers, not the full model, so it cannot run on its own. Download the main model file from the same repository instead.",
-  "@gguf_mtp_only_file": {"description": "Error shown when a GGUF file contains only MTP draft layers and cannot run as a model"}
+  "@gguf_mtp_only_file": {"description": "Error shown when a GGUF file contains only MTP draft layers and cannot run as a model"},
+  "app_update_ready": "An update has been downloaded. Restart LocalMind to install it.",
+  "@app_update_ready": {"description": "Snackbar shown when a Google Play update finished downloading in the background"},
+  "app_update_restart": "Restart",
+  "@app_update_restart": {"description": "Snackbar action that restarts the app to install a downloaded update"}
 }

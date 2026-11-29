@@ -3966,4 +3966,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       'يحتوي ملف GGUF هذا على طبقات المسودة الخاصة بالتنبؤ متعدد الرموز (MTP) فقط، وليس على النموذج الكامل، لذا لا يمكن تشغيله بمفرده. نزّل ملف النموذج الرئيسي من المستودع نفسه بدلاً منه.';
+
+  @override
+  String get app_update_ready => 'تم تنزيل تحديث. أعد تشغيل LocalMind لتثبيته.';
+
+  @override
+  String get app_update_restart => 'إعادة التشغيل';
 }

@@ -7298,6 +7298,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This GGUF holds only the multi-token prediction (MTP) draft layers, not the full model, so it cannot run on its own. Download the main model file from the same repository instead.'**
   String get gguf_mtp_only_file;
+
+  /// Snackbar shown when a Google Play update finished downloading in the background
+  ///
+  /// In en, this message translates to:
+  /// **'An update has been downloaded. Restart LocalMind to install it.'**
+  String get app_update_ready;
+
+  /// Snackbar action that restarts the app to install a downloaded update
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get app_update_restart;
 }
 
 class _AppLocalizationsDelegate

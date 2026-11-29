@@ -3981,4 +3981,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       'इस GGUF में केवल मल्टी-टोकन प्रेडिक्शन (MTP) ड्राफ़्ट लेयर हैं, पूरा मॉडल नहीं, इसलिए यह अकेले नहीं चल सकता। इसके बजाय उसी रिपॉज़िटरी से मुख्य मॉडल फ़ाइल डाउनलोड करें।';
+
+  @override
+  String get app_update_ready =>
+      'एक अपडेट डाउनलोड हो गया है। इसे इंस्टॉल करने के लिए LocalMind को फिर से शुरू करें।';
+
+  @override
+  String get app_update_restart => 'फिर से शुरू करें';
 }

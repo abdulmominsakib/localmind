@@ -3995,4 +3995,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       'Este GGUF solo contiene las capas de borrador de predicción multitoken (MTP), no el modelo completo, por lo que no puede ejecutarse por sí solo. Descarga en su lugar el archivo del modelo principal del mismo repositorio.';
+
+  @override
+  String get app_update_ready =>
+      'Se ha descargado una actualización. Reinicia LocalMind para instalarla.';
+
+  @override
+  String get app_update_restart => 'Reiniciar';
 }

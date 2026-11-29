@@ -3992,4 +3992,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       'Tệp GGUF này chỉ chứa các lớp nháp dự đoán đa token (MTP), không phải mô hình đầy đủ, nên không thể chạy độc lập. Hãy tải tệp mô hình chính từ cùng kho lưu trữ.';
+
+  @override
+  String get app_update_ready =>
+      'Đã tải xuống bản cập nhật. Khởi động lại LocalMind để cài đặt.';
+
+  @override
+  String get app_update_restart => 'Khởi động lại';
 }

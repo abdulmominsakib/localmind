@@ -1064,5 +1064,7 @@
   "attach_search_web_desc": "Pesquisar esta mensagem na internet antes de responder",
   "web_search_next_chip": "Pesquisa na web ativa para esta mensagem",
   "web_search_next_off": "Desativar pesquisa na web",
-  "gguf_mtp_only_file": "Este GGUF contém apenas as camadas de rascunho de previsão multitoken (MTP), não o modelo completo, por isso não pode ser executado sozinho. Em vez disso, baixe o arquivo do modelo principal do mesmo repositório."
+  "gguf_mtp_only_file": "Este GGUF contém apenas as camadas de rascunho de previsão multitoken (MTP), não o modelo completo, por isso não pode ser executado sozinho. Em vez disso, baixe o arquivo do modelo principal do mesmo repositório.",
+  "app_update_ready": "Uma atualização foi baixada. Reinicie o LocalMind para instalá-la.",
+  "app_update_restart": "Reiniciar"
 }

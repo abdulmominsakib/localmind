@@ -1053,5 +1053,7 @@
   "attach_search_web_desc": "回复前先在网上查找这条消息",
   "web_search_next_chip": "此消息已开启网页搜索",
   "web_search_next_off": "关闭网页搜索",
-  "gguf_mtp_only_file": "此 GGUF 仅包含多 token 预测（MTP）草稿层，并非完整模型，因此无法单独运行。请从同一仓库下载主模型文件。"
+  "gguf_mtp_only_file": "此 GGUF 仅包含多 token 预测（MTP）草稿层，并非完整模型，因此无法单独运行。请从同一仓库下载主模型文件。",
+  "app_update_ready": "更新已下载。重启 LocalMind 即可安装。",
+  "app_update_restart": "重启"
 }

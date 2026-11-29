@@ -3992,4 +3992,11 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       'এই GGUF-এ শুধু মাল্টি-টোকেন প্রেডিকশন (MTP) ড্রাফট লেয়ার আছে, পুরো মডেল নেই, তাই এটি একা চলতে পারে না। এর বদলে একই রিপোজিটরি থেকে মূল মডেল ফাইলটি ডাউনলোড করুন।';
+
+  @override
+  String get app_update_ready =>
+      'একটি আপডেট ডাউনলোড হয়েছে। ইনস্টল করতে LocalMind আবার চালু করুন।';
+
+  @override
+  String get app_update_restart => 'আবার চালু করুন';
 }

@@ -3903,4 +3903,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       'この GGUF にはマルチトークン予測（MTP）のドラフト層しか含まれておらず、モデル本体がないため単独では実行できません。同じリポジトリからメインのモデルファイルをダウンロードしてください。';
+
+  @override
+  String get app_update_ready =>
+      'アップデートをダウンロードしました。インストールするには LocalMind を再起動してください。';
+
+  @override
+  String get app_update_restart => '再起動';
 }

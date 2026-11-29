@@ -1050,5 +1050,7 @@
   "attach_search_web_desc": "Yanıtlamadan önce bu mesajı internette ara",
   "web_search_next_chip": "Bu mesaj için web araması açık",
   "web_search_next_off": "Web aramasını kapat",
-  "gguf_mtp_only_file": "Bu GGUF tam modeli değil, yalnızca çoklu belirteç tahmini (MTP) taslak katmanlarını içerdiği için tek başına çalışamaz. Bunun yerine aynı depodan ana model dosyasını indirin."
+  "gguf_mtp_only_file": "Bu GGUF tam modeli değil, yalnızca çoklu belirteç tahmini (MTP) taslak katmanlarını içerdiği için tek başına çalışamaz. Bunun yerine aynı depodan ana model dosyasını indirin.",
+  "app_update_ready": "Bir güncelleme indirildi. Yüklemek için LocalMind'ı yeniden başlatın.",
+  "app_update_restart": "Yeniden başlat"
 }

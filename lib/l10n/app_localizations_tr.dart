@@ -4002,4 +4002,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       'Bu GGUF tam modeli değil, yalnızca çoklu belirteç tahmini (MTP) taslak katmanlarını içerdiği için tek başına çalışamaz. Bunun yerine aynı depodan ana model dosyasını indirin.';
+
+  @override
+  String get app_update_ready =>
+      'Bir güncelleme indirildi. Yüklemek için LocalMind\'ı yeniden başlatın.';
+
+  @override
+  String get app_update_restart => 'Yeniden başlat';
 }

@@ -4016,4 +4016,11 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get gguf_mtp_only_file =>
       'Acest GGUF conține doar straturile de schiță pentru predicția multi-token (MTP), nu modelul complet, așa că nu poate rula singur. Descarcă în schimb fișierul modelului principal din același depozit.';
+
+  @override
+  String get app_update_ready =>
+      'A fost descărcată o actualizare. Repornește LocalMind pentru a o instala.';
+
+  @override
+  String get app_update_restart => 'Repornește';
 }
