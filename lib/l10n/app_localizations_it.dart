@@ -4116,4 +4116,86 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'Eliminare il profilo e tutti i ricordi salvati? L\'operazione non può essere annullata.';
+
+  @override
+  String get nav_library => 'Libreria';
+
+  @override
+  String get library_title => 'Libreria';
+
+  @override
+  String get library_add => 'Aggiungi documenti';
+
+  @override
+  String get library_empty_title => 'La tua libreria di documenti';
+
+  @override
+  String get library_empty_body =>
+      'Aggiungi PDF, note e file di testo. LocalMind li indicizza su questo dispositivo così ogni chat può usarli.';
+
+  @override
+  String get library_search_hint => 'Cerca nella libreria';
+
+  @override
+  String get library_indexing => 'Indicizzazione dei documenti…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passaggi',
+      one: '1 passaggio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'Parte $number';
+  }
+
+  @override
+  String get library_delete_title => 'Rimuovere il documento?';
+
+  @override
+  String library_delete_body(String name) {
+    return '\"$name\" verrà rimosso dalla libreria ed eliminato da questo dispositivo.';
+  }
+
+  @override
+  String get library_remove => 'Rimuovi';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documenti aggiunti',
+      one: '1 documento aggiunto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'Impossibile aggiungere: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'I documenti vengono indicizzati e salvati solo su questo dispositivo. Quando una chat usa la libreria, i passaggi corrispondenti vengono inviati al modello di quella chat, che può essere in esecuzione su un server.';
+
+  @override
+  String get library_use_in_chat => 'Usa la mia libreria';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'Cerca nei tuoi documenti a ogni messaggio di questa chat';
+
+  @override
+  String get library_chip => 'Libreria attiva in questa chat';
+
+  @override
+  String get library_chip_off => 'Smetti di usare la libreria';
 }

@@ -25,6 +25,8 @@ Future<AttachAction?> showAttachSheet(
   String? turnInstruction,
   bool? searchWeb,
   ValueChanged<bool>? onSearchWebChanged,
+  bool? useLibrary,
+  ValueChanged<bool>? onUseLibraryChanged,
 }) {
   return showModalBottomSheet<AttachAction>(
     context: context,
@@ -40,6 +42,8 @@ Future<AttachAction?> showAttachSheet(
       turnInstruction: turnInstruction,
       searchWeb: searchWeb,
       onSearchWebChanged: onSearchWebChanged,
+      useLibrary: useLibrary,
+      onUseLibraryChanged: onUseLibraryChanged,
     ),
   );
 }
@@ -53,6 +57,8 @@ class AttachSheet extends StatefulWidget {
     this.turnInstruction,
     this.searchWeb,
     this.onSearchWebChanged,
+    this.useLibrary,
+    this.onUseLibraryChanged,
   });
 
   final ModelInfo? model;
@@ -67,6 +73,11 @@ class AttachSheet extends StatefulWidget {
   final bool? searchWeb;
   final ValueChanged<bool>? onSearchWebChanged;
 
+  /// "Use my library" for this chat; the switch is shown only when non-null
+  /// (the library has documents).
+  final bool? useLibrary;
+  final ValueChanged<bool>? onUseLibraryChanged;
+
   @override
   State<AttachSheet> createState() => _AttachSheetState();
 }
@@ -74,6 +85,7 @@ class AttachSheet extends StatefulWidget {
 class _AttachSheetState extends State<AttachSheet> {
   late bool? _sendAsAssistant = widget.sendAsAssistant;
   late bool? _searchWeb = widget.searchWeb;
+  late bool? _useLibrary = widget.useLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -166,6 +178,14 @@ class _AttachSheetState extends State<AttachSheet> {
                   onChanged: (value) {
                     setState(() => _searchWeb = value);
                     widget.onSearchWebChanged?.call(value);
+                  },
+                ),
+              if (_useLibrary != null)
+                UseLibraryOption(
+                  value: _useLibrary!,
+                  onChanged: (value) {
+                    setState(() => _useLibrary = value);
+                    widget.onUseLibraryChanged?.call(value);
                   },
                 ),
               if (showThinking) ThinkingOption(model: widget.model!),
@@ -435,6 +455,33 @@ class SearchWebOption extends StatelessWidget {
       subtitle: l10n.attach_search_web_desc,
       trailing: Switch.adaptive(
         key: const ValueKey('attach_search_web'),
+        value: value,
+        onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+/// Searches the document library for every message in this chat.
+class UseLibraryOption extends StatelessWidget {
+  const UseLibraryOption({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AttachOptionRow(
+      icon: HugeIcons.strokeRoundedLibrary,
+      title: l10n.library_use_in_chat,
+      subtitle: l10n.library_use_in_chat_desc,
+      trailing: Switch.adaptive(
+        key: const ValueKey('attach_use_library'),
         value: value,
         onChanged: onChanged,
       ),

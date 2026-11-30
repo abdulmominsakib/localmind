@@ -3947,5 +3947,68 @@
   "memory_edit": "Edit memory",
   "memory_hint": "For example: I'm vegetarian",
   "memory_clear_all": "Forget everything",
-  "memory_clear_all_confirm": "Delete your profile and all saved memories? This can't be undone."
+  "memory_clear_all_confirm": "Delete your profile and all saved memories? This can't be undone.",
+  "nav_library": "Library",
+  "@nav_library": {
+    "description": "Sidebar item for the document library"
+  },
+  "library_title": "Library",
+  "library_add": "Add documents",
+  "library_empty_title": "Your document library",
+  "library_empty_body": "Add PDFs, notes and text files. LocalMind indexes them on this device so any chat can draw on them.",
+  "library_search_hint": "Search your library",
+  "library_indexing": "Indexing documents…",
+  "library_passages": "{count, plural, =1{1 passage} other{{count} passages}}",
+  "@library_passages": {
+    "description": "How many searchable passages a document was split into",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "library_part": "Part {number}",
+  "@library_part": {
+    "description": "Label for one passage of a document",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "library_delete_title": "Remove document?",
+  "library_delete_body": "\"{name}\" will be removed from your library and deleted from this device.",
+  "@library_delete_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "library_remove": "Remove",
+  "library_added": "{count, plural, =1{Added 1 document} other{Added {count} documents}}",
+  "@library_added": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "library_not_added": "Couldn't add: {names}",
+  "@library_not_added": {
+    "description": "File names that could not be added",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "library_privacy_note": "Documents are indexed and stored only on this device. When a chat uses your library, the matching passages are sent to that chat's model, which may run on a server.",
+  "@library_privacy_note": {
+    "description": "Footer on the library screen about where documents and passages go"
+  },
+  "library_use_in_chat": "Use my library",
+  "library_use_in_chat_desc": "Search your documents for every message in this chat",
+  "library_chip": "Library on for this chat",
+  "library_chip_off": "Stop using library"
 }

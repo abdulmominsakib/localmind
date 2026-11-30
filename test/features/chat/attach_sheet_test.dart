@@ -29,6 +29,8 @@ Future<ProviderContainer> _pump(
   ValueChanged<bool>? onSendAsAssistantChanged,
   bool? searchWeb,
   ValueChanged<bool>? onSearchWebChanged,
+  bool? useLibrary,
+  ValueChanged<bool>? onUseLibraryChanged,
 }) async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
@@ -53,6 +55,8 @@ Future<ProviderContainer> _pump(
               onSendAsAssistantChanged: onSendAsAssistantChanged,
               searchWeb: searchWeb,
               onSearchWebChanged: onSearchWebChanged,
+              useLibrary: useLibrary,
+              onUseLibraryChanged: onUseLibraryChanged,
             ),
           ),
         ),
@@ -185,6 +189,26 @@ void main() {
     );
     expect(find.text('Search the web'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('attach_search_web')));
+    await tester.pump();
+    expect(changed, isTrue);
+  });
+
+  testWidgets('library switch is hidden without library documents', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.byKey(const ValueKey('attach_use_library')), findsNothing);
+  });
+
+  testWidgets('use my library switch reports its toggle', (tester) async {
+    bool? changed;
+    await _pump(
+      tester,
+      useLibrary: false,
+      onUseLibraryChanged: (v) => changed = v,
+    );
+    expect(find.text('Use my library'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('attach_use_library')));
     await tester.pump();
     expect(changed, isTrue);
   });

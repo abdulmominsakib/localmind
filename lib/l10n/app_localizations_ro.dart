@@ -4131,4 +4131,88 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'Ștergi profilul și toate amintirile salvate? Acțiunea nu poate fi anulată.';
+
+  @override
+  String get nav_library => 'Bibliotecă';
+
+  @override
+  String get library_title => 'Bibliotecă';
+
+  @override
+  String get library_add => 'Adaugă documente';
+
+  @override
+  String get library_empty_title => 'Biblioteca ta de documente';
+
+  @override
+  String get library_empty_body =>
+      'Adaugă PDF-uri, notițe și fișiere text. LocalMind le indexează pe acest dispozitiv, ca orice chat să le poată folosi.';
+
+  @override
+  String get library_search_hint => 'Caută în bibliotecă';
+
+  @override
+  String get library_indexing => 'Se indexează documentele…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de pasaje',
+      few: '$count pasaje',
+      one: '1 pasaj',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'Partea $number';
+  }
+
+  @override
+  String get library_delete_title => 'Elimini documentul?';
+
+  @override
+  String library_delete_body(String name) {
+    return '„$name” va fi eliminat din bibliotecă și șters de pe acest dispozitiv.';
+  }
+
+  @override
+  String get library_remove => 'Elimină';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Au fost adăugate $count de documente',
+      few: 'Au fost adăugate $count documente',
+      one: 'A fost adăugat 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'Nu s-a putut adăuga: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'Documentele sunt indexate și stocate doar pe acest dispozitiv. Când un chat folosește biblioteca, pasajele potrivite sunt trimise modelului acelui chat, care poate rula pe un server.';
+
+  @override
+  String get library_use_in_chat => 'Folosește biblioteca mea';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'Caută în documentele tale la fiecare mesaj din acest chat';
+
+  @override
+  String get library_chip => 'Bibliotecă activă în acest chat';
+
+  @override
+  String get library_chip_off => 'Nu mai folosi biblioteca';
 }

@@ -7502,6 +7502,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete your profile and all saved memories? This can\'t be undone.'**
   String get memory_clear_all_confirm;
+
+  /// Sidebar item for the document library
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get nav_library;
+
+  /// No description provided for @library_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get library_title;
+
+  /// No description provided for @library_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add documents'**
+  String get library_add;
+
+  /// No description provided for @library_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your document library'**
+  String get library_empty_title;
+
+  /// No description provided for @library_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Add PDFs, notes and text files. LocalMind indexes them on this device so any chat can draw on them.'**
+  String get library_empty_body;
+
+  /// No description provided for @library_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your library'**
+  String get library_search_hint;
+
+  /// No description provided for @library_indexing.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexing documents…'**
+  String get library_indexing;
+
+  /// How many searchable passages a document was split into
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 passage} other{{count} passages}}'**
+  String library_passages(int count);
+
+  /// Label for one passage of a document
+  ///
+  /// In en, this message translates to:
+  /// **'Part {number}'**
+  String library_part(int number);
+
+  /// No description provided for @library_delete_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove document?'**
+  String get library_delete_title;
+
+  /// No description provided for @library_delete_body.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed from your library and deleted from this device.'**
+  String library_delete_body(String name);
+
+  /// No description provided for @library_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get library_remove;
+
+  /// No description provided for @library_added.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 document} other{Added {count} documents}}'**
+  String library_added(int count);
+
+  /// File names that could not be added
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add: {names}'**
+  String library_not_added(String names);
+
+  /// Footer on the library screen about where documents and passages go
+  ///
+  /// In en, this message translates to:
+  /// **'Documents are indexed and stored only on this device. When a chat uses your library, the matching passages are sent to that chat\'s model, which may run on a server.'**
+  String get library_privacy_note;
+
+  /// No description provided for @library_use_in_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my library'**
+  String get library_use_in_chat;
+
+  /// No description provided for @library_use_in_chat_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your documents for every message in this chat'**
+  String get library_use_in_chat_desc;
+
+  /// No description provided for @library_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Library on for this chat'**
+  String get library_chip;
+
+  /// No description provided for @library_chip_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop using library'**
+  String get library_chip_off;
 }
 
 class _AppLocalizationsDelegate

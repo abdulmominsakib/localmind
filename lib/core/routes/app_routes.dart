@@ -25,5 +25,6 @@ class AppRoutes {
   static const String addOnDeviceModel = '/on-device-models/add';
   static const String ttsModels = '/tts-models';
   static const String savedMessages = '/saved-messages';
+  static const String library = '/library';
   static const String lmStudioModelBrowser = '/lm-studio-models';
 }

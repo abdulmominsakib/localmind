@@ -63,6 +63,10 @@ class GenerationSession {
   /// [turnInstruction].
   String? webContext;
 
+  /// Document library passages for this turn, when "Use my library" is on.
+  /// Kept for tool follow-ups like [webContext].
+  String? libraryContext;
+
   bool get isOnDevice => server.isOnDevice;
 
   StreamSubscription<ChatResponse>? subscription;

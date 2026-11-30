@@ -31,6 +31,9 @@ import '../../../os_widget/providers/os_widget_providers.dart';
 import 'attach_sheet.dart';
 import 'turn_instruction_chip.dart';
 import 'web_search_next_chip.dart';
+import 'library_in_chat_chip.dart';
+import '../../providers/library_in_chat_provider.dart';
+import '../../../library/providers/library_providers.dart';
 import 'image_preview_dialog.dart';
 import '../../../voice_mode/views/voice_mode_overlay.dart';
 
@@ -371,6 +374,11 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
       searchWeb: webSearchReady ? ref.read(webSearchNextProvider) : null,
       onSearchWebChanged: (value) =>
           ref.read(webSearchNextProvider.notifier).set(value),
+      useLibrary: ref.read(libraryDocumentCountProvider) > 0
+          ? ref.read(useLibraryInChatProvider)
+          : null,
+      onUseLibraryChanged: (value) =>
+          ref.read(useLibraryInChatProvider.notifier).set(value),
       onSendAsAssistantChanged: (value) {
         ref.read(appHapticsProvider).light();
         setState(() => _sendAsAssistant = value);
@@ -1078,6 +1086,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
           children: [
             const TurnInstructionChip(),
             const WebSearchNextChip(),
+            const LibraryInChatChip(),
             if (imageNotice != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),

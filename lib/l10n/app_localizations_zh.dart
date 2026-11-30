@@ -3952,6 +3952,85 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get memory_clear_all_confirm => '删除你的资料和所有已保存的记忆？此操作无法撤销。';
+
+  @override
+  String get nav_library => '资料库';
+
+  @override
+  String get library_title => '资料库';
+
+  @override
+  String get library_add => '添加文档';
+
+  @override
+  String get library_empty_title => '你的文档资料库';
+
+  @override
+  String get library_empty_body =>
+      '添加 PDF、笔记和文本文件。LocalMind 会在本设备上为它们建立索引，任何对话都可以使用。';
+
+  @override
+  String get library_search_hint => '搜索资料库';
+
+  @override
+  String get library_indexing => '正在为文档建立索引…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个段落',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return '第 $number 部分';
+  }
+
+  @override
+  String get library_delete_title => '移除文档？';
+
+  @override
+  String library_delete_body(String name) {
+    return '“$name”将从资料库中移除，并从本设备删除。';
+  }
+
+  @override
+  String get library_remove => '移除';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $count 个文档',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return '无法添加：$names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      '文档仅在本设备上建立索引和存储。当对话使用资料库时，匹配的段落会发送给该对话的模型，该模型可能运行在服务器上。';
+
+  @override
+  String get library_use_in_chat => '使用我的资料库';
+
+  @override
+  String get library_use_in_chat_desc => '在此对话中每条消息都搜索你的文档';
+
+  @override
+  String get library_chip => '此对话已启用资料库';
+
+  @override
+  String get library_chip_off => '停止使用资料库';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -7903,4 +7982,83 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get memory_clear_all_confirm => '刪除你的資料和所有已儲存的記憶？此動作無法復原。';
+
+  @override
+  String get nav_library => '資料庫';
+
+  @override
+  String get library_title => '資料庫';
+
+  @override
+  String get library_add => '新增文件';
+
+  @override
+  String get library_empty_title => '你的文件資料庫';
+
+  @override
+  String get library_empty_body =>
+      '新增 PDF、筆記和文字檔。LocalMind 會在這台裝置上為它們建立索引，任何對話都能使用。';
+
+  @override
+  String get library_search_hint => '搜尋資料庫';
+
+  @override
+  String get library_indexing => '正在為文件建立索引…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個段落',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return '第 $number 部分';
+  }
+
+  @override
+  String get library_delete_title => '移除文件？';
+
+  @override
+  String library_delete_body(String name) {
+    return '「$name」將從資料庫中移除，並從這台裝置刪除。';
+  }
+
+  @override
+  String get library_remove => '移除';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已新增 $count 份文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return '無法新增：$names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      '文件只會在這台裝置上建立索引和儲存。當對話使用資料庫時，相符的段落會傳送給該對話的模型，而該模型可能在伺服器上執行。';
+
+  @override
+  String get library_use_in_chat => '使用我的資料庫';
+
+  @override
+  String get library_use_in_chat_desc => '在此對話中每則訊息都搜尋你的文件';
+
+  @override
+  String get library_chip => '此對話已啟用資料庫';
+
+  @override
+  String get library_chip_off => '停止使用資料庫';
 }

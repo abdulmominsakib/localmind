@@ -4002,4 +4002,83 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memory_clear_all_confirm => 'プロフィールと保存したすべてのメモリーを削除しますか？元に戻せません。';
+
+  @override
+  String get nav_library => 'ライブラリ';
+
+  @override
+  String get library_title => 'ライブラリ';
+
+  @override
+  String get library_add => 'ドキュメントを追加';
+
+  @override
+  String get library_empty_title => 'ドキュメントライブラリ';
+
+  @override
+  String get library_empty_body =>
+      'PDF、メモ、テキストファイルを追加しましょう。LocalMind がこの端末上でインデックスを作成し、どのチャットからも活用できます。';
+
+  @override
+  String get library_search_hint => 'ライブラリを検索';
+
+  @override
+  String get library_indexing => 'ドキュメントをインデックス中…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の段落',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'パート $number';
+  }
+
+  @override
+  String get library_delete_title => 'ドキュメントを削除しますか？';
+
+  @override
+  String library_delete_body(String name) {
+    return '「$name」をライブラリから外し、この端末から削除します。';
+  }
+
+  @override
+  String get library_remove => '削除';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のドキュメントを追加しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return '追加できませんでした: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'ドキュメントはこの端末上でのみインデックス化・保存されます。チャットでライブラリを使うと、一致した段落がそのチャットのモデル（サーバー上で動作する場合があります）に送信されます。';
+
+  @override
+  String get library_use_in_chat => 'ライブラリを使う';
+
+  @override
+  String get library_use_in_chat_desc => 'このチャットのメッセージごとにドキュメントを検索します';
+
+  @override
+  String get library_chip => 'このチャットでライブラリを使用中';
+
+  @override
+  String get library_chip_off => 'ライブラリの使用をやめる';
 }

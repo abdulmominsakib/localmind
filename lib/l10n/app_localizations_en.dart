@@ -4084,4 +4084,86 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'Delete your profile and all saved memories? This can\'t be undone.';
+
+  @override
+  String get nav_library => 'Library';
+
+  @override
+  String get library_title => 'Library';
+
+  @override
+  String get library_add => 'Add documents';
+
+  @override
+  String get library_empty_title => 'Your document library';
+
+  @override
+  String get library_empty_body =>
+      'Add PDFs, notes and text files. LocalMind indexes them on this device so any chat can draw on them.';
+
+  @override
+  String get library_search_hint => 'Search your library';
+
+  @override
+  String get library_indexing => 'Indexing documents…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passages',
+      one: '1 passage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'Part $number';
+  }
+
+  @override
+  String get library_delete_title => 'Remove document?';
+
+  @override
+  String library_delete_body(String name) {
+    return '\"$name\" will be removed from your library and deleted from this device.';
+  }
+
+  @override
+  String get library_remove => 'Remove';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count documents',
+      one: 'Added 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'Couldn\'t add: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'Documents are indexed and stored only on this device. When a chat uses your library, the matching passages are sent to that chat\'s model, which may run on a server.';
+
+  @override
+  String get library_use_in_chat => 'Use my library';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'Search your documents for every message in this chat';
+
+  @override
+  String get library_chip => 'Library on for this chat';
+
+  @override
+  String get library_chip_off => 'Stop using library';
 }

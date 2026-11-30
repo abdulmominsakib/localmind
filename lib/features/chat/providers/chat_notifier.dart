@@ -24,6 +24,8 @@ import 'package:localmind/features/on_device/providers/on_device_providers.dart'
 import 'package:localmind/features/personas/providers/personas_providers.dart';
 import 'package:localmind/features/personas/utils/persona_prompt_utils.dart';
 import 'package:localmind/features/memory/utils/memory_prompt_builder.dart';
+import 'package:localmind/features/library/providers/library_providers.dart';
+import 'package:localmind/features/library/utils/library_context_builder.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
 import 'package:localmind/features/servers/data/models/stable_diffusion_options.dart';
 import 'package:localmind/features/settings/data/models/app_settings.dart';
@@ -53,6 +55,7 @@ import 'image_reading_providers.dart';
 import 'message_selection_provider.dart';
 import 'model_selection_providers.dart';
 import 'tooling_providers.dart';
+import 'library_in_chat_provider.dart';
 import 'turn_instruction_provider.dart';
 import 'web_search_next_provider.dart';
 import '../utils/message_variants.dart';
@@ -1288,6 +1291,10 @@ class ChatNotifier extends Notifier<ChatState> {
         !target.isImageGeneration &&
         ref.read(webSearchNextProvider.notifier).take() &&
         content.trim().isNotEmpty;
+    final searchLibrary =
+        !target.isImageGeneration &&
+        ref.read(useLibraryInChatProvider) &&
+        content.trim().isNotEmpty;
 
     await _abortStreamImmediately();
     if (!ref.mounted) return;
@@ -1454,11 +1461,16 @@ class ChatNotifier extends Notifier<ChatState> {
       session.webContext = await _webContextFor(trimmedContent);
       if (!ref.mounted || session.cancelled) return;
     }
+    if (searchLibrary) {
+      session.libraryContext = await buildLibraryContext(ref, trimmedContent);
+      if (!ref.mounted || session.cancelled) return;
+    }
 
     final messagesForApi = _buildMessagesForApi(
       selectedModel,
       turnInstruction: session.turnInstruction,
       webContext: session.webContext,
+      libraryContext: session.libraryContext,
     );
 
     try {
@@ -1957,6 +1969,7 @@ class ChatNotifier extends Notifier<ChatState> {
     ModelInfo? selectedModel, {
     String? turnInstruction,
     String? webContext,
+    String? libraryContext,
   }) {
     final settings = ref.read(settingsProvider);
     final messages = <Message>[];
@@ -2038,6 +2051,21 @@ class ChatNotifier extends Notifier<ChatState> {
       }
       if (message.role != MessageRole.system || settings.showSystemMessages) {
         messages.add(message);
+      }
+    }
+
+    // Library passages ride on this turn's user message (in the request
+    // only, never saved) rather than the system prompt, so the prompt stays
+    // the same from turn to turn and backends can reuse their prompt cache.
+    if (libraryContext != null && libraryContext.trim().isNotEmpty) {
+      final last = messages.lastIndexWhere((m) => m.role == MessageRole.user);
+      if (last != -1) {
+        messages[last] = messages[last].copyWith(
+          content: LibraryContextBuilder.withMessage(
+            libraryContext,
+            messages[last].content,
+          ),
+        );
       }
     }
 
@@ -2681,6 +2709,15 @@ class ChatNotifier extends Notifier<ChatState> {
     session.resetCheckpointMetrics();
     session.updateSavedMetrics(assistantMessage);
 
+    if (ref.read(useLibraryInChatProvider) &&
+        userMessage.content.trim().isNotEmpty) {
+      session.libraryContext = await buildLibraryContext(
+        ref,
+        userMessage.content.trim(),
+      );
+      if (!ref.mounted || session.cancelled) return;
+    }
+
     await _runAssistantStream(
       session,
       assistantMessage,
@@ -2913,6 +2950,7 @@ class ChatNotifier extends Notifier<ChatState> {
       origin.chatService,
       countsAsPrompt: origin.countsAsPrompt && !origin.promptCounted,
     );
+    session.libraryContext = origin.libraryContext;
     await _runAssistantStream(
       session,
       continuationMessage,
@@ -2940,6 +2978,7 @@ class ChatNotifier extends Notifier<ChatState> {
             selectedModel,
             turnInstruction: isToolFollowup ? session.turnInstruction : null,
             webContext: isToolFollowup ? session.webContext : null,
+            libraryContext: session.libraryContext,
           );
 
     if (!isToolFollowup &&

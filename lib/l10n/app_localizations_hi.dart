@@ -4098,4 +4098,85 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'अपनी प्रोफ़ाइल और सभी सहेजी गई यादें हटाएँ? इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get nav_library => 'लाइब्रेरी';
+
+  @override
+  String get library_title => 'लाइब्रेरी';
+
+  @override
+  String get library_add => 'दस्तावेज़ जोड़ें';
+
+  @override
+  String get library_empty_title => 'आपकी दस्तावेज़ लाइब्रेरी';
+
+  @override
+  String get library_empty_body =>
+      'PDF, नोट्स और टेक्स्ट फ़ाइलें जोड़ें। LocalMind उन्हें इसी डिवाइस पर इंडेक्स करता है ताकि कोई भी चैट उनका उपयोग कर सके।';
+
+  @override
+  String get library_search_hint => 'अपनी लाइब्रेरी में खोजें';
+
+  @override
+  String get library_indexing => 'दस्तावेज़ इंडेक्स हो रहे हैं…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अंश',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'भाग $number';
+  }
+
+  @override
+  String get library_delete_title => 'दस्तावेज़ हटाएँ?';
+
+  @override
+  String library_delete_body(String name) {
+    return '\"$name\" आपकी लाइब्रेरी से हटा दिया जाएगा और इस डिवाइस से मिटा दिया जाएगा।';
+  }
+
+  @override
+  String get library_remove => 'हटाएँ';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दस्तावेज़ जोड़े गए',
+      one: '1 दस्तावेज़ जोड़ा गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'नहीं जोड़ा जा सका: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'दस्तावेज़ केवल इसी डिवाइस पर इंडेक्स और सहेजे जाते हैं। जब कोई चैट आपकी लाइब्रेरी का उपयोग करती है, तो मिलते-जुलते अंश उस चैट के मॉडल को भेजे जाते हैं, जो किसी सर्वर पर चल सकता है।';
+
+  @override
+  String get library_use_in_chat => 'मेरी लाइब्रेरी उपयोग करें';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'इस चैट के हर संदेश के लिए अपने दस्तावेज़ों में खोजें';
+
+  @override
+  String get library_chip => 'इस चैट के लिए लाइब्रेरी चालू';
+
+  @override
+  String get library_chip_off => 'लाइब्रेरी का उपयोग बंद करें';
 }

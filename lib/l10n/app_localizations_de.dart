@@ -4100,4 +4100,86 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'Dein Profil und alle gespeicherten Erinnerungen löschen? Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get nav_library => 'Bibliothek';
+
+  @override
+  String get library_title => 'Bibliothek';
+
+  @override
+  String get library_add => 'Dokumente hinzufügen';
+
+  @override
+  String get library_empty_title => 'Deine Dokumentbibliothek';
+
+  @override
+  String get library_empty_body =>
+      'Füge PDFs, Notizen und Textdateien hinzu. LocalMind indexiert sie auf diesem Gerät, damit jeder Chat darauf zugreifen kann.';
+
+  @override
+  String get library_search_hint => 'Bibliothek durchsuchen';
+
+  @override
+  String get library_indexing => 'Dokumente werden indexiert…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Abschnitte',
+      one: '1 Abschnitt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'Teil $number';
+  }
+
+  @override
+  String get library_delete_title => 'Dokument entfernen?';
+
+  @override
+  String library_delete_body(String name) {
+    return '„$name“ wird aus deiner Bibliothek entfernt und von diesem Gerät gelöscht.';
+  }
+
+  @override
+  String get library_remove => 'Entfernen';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dokumente hinzugefügt',
+      one: '1 Dokument hinzugefügt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'Nicht hinzugefügt: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'Dokumente werden nur auf diesem Gerät indexiert und gespeichert. Nutzt ein Chat deine Bibliothek, werden die passenden Abschnitte an das Modell dieses Chats gesendet, das auf einem Server laufen kann.';
+
+  @override
+  String get library_use_in_chat => 'Meine Bibliothek nutzen';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'Bei jeder Nachricht in diesem Chat deine Dokumente durchsuchen';
+
+  @override
+  String get library_chip => 'Bibliothek für diesen Chat aktiv';
+
+  @override
+  String get library_chip_off => 'Bibliothek nicht mehr nutzen';
 }

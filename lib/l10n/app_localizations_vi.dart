@@ -4107,4 +4107,84 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'Xóa hồ sơ và tất cả ký ức đã lưu? Không thể hoàn tác.';
+
+  @override
+  String get nav_library => 'Thư viện';
+
+  @override
+  String get library_title => 'Thư viện';
+
+  @override
+  String get library_add => 'Thêm tài liệu';
+
+  @override
+  String get library_empty_title => 'Thư viện tài liệu của bạn';
+
+  @override
+  String get library_empty_body =>
+      'Thêm PDF, ghi chú và tệp văn bản. LocalMind lập chỉ mục chúng ngay trên thiết bị này để mọi cuộc trò chuyện đều dùng được.';
+
+  @override
+  String get library_search_hint => 'Tìm trong thư viện';
+
+  @override
+  String get library_indexing => 'Đang lập chỉ mục tài liệu…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đoạn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'Phần $number';
+  }
+
+  @override
+  String get library_delete_title => 'Gỡ tài liệu?';
+
+  @override
+  String library_delete_body(String name) {
+    return '\"$name\" sẽ bị gỡ khỏi thư viện và xóa khỏi thiết bị này.';
+  }
+
+  @override
+  String get library_remove => 'Gỡ';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã thêm $count tài liệu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'Không thể thêm: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'Tài liệu chỉ được lập chỉ mục và lưu trên thiết bị này. Khi một cuộc trò chuyện dùng thư viện, các đoạn phù hợp sẽ được gửi tới mô hình của cuộc trò chuyện đó, có thể chạy trên máy chủ.';
+
+  @override
+  String get library_use_in_chat => 'Dùng thư viện của tôi';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'Tìm trong tài liệu của bạn với mỗi tin nhắn trong cuộc trò chuyện này';
+
+  @override
+  String get library_chip => 'Đang dùng thư viện cho cuộc trò chuyện này';
+
+  @override
+  String get library_chip_off => 'Ngừng dùng thư viện';
 }

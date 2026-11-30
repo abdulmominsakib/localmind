@@ -4119,4 +4119,90 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'Удалить профиль и все сохранённые воспоминания? Это действие нельзя отменить.';
+
+  @override
+  String get nav_library => 'Библиотека';
+
+  @override
+  String get library_title => 'Библиотека';
+
+  @override
+  String get library_add => 'Добавить документы';
+
+  @override
+  String get library_empty_title => 'Ваша библиотека документов';
+
+  @override
+  String get library_empty_body =>
+      'Добавляйте PDF, заметки и текстовые файлы. LocalMind индексирует их на этом устройстве, чтобы любой чат мог ими пользоваться.';
+
+  @override
+  String get library_search_hint => 'Поиск по библиотеке';
+
+  @override
+  String get library_indexing => 'Индексация документов…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фрагмента',
+      many: '$count фрагментов',
+      few: '$count фрагмента',
+      one: '$count фрагмент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'Часть $number';
+  }
+
+  @override
+  String get library_delete_title => 'Удалить документ?';
+
+  @override
+  String library_delete_body(String name) {
+    return '«$name» будет удалён из библиотеки и с этого устройства.';
+  }
+
+  @override
+  String get library_remove => 'Удалить';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено $count документа',
+      many: 'Добавлено $count документов',
+      few: 'Добавлено $count документа',
+      one: 'Добавлен $count документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'Не удалось добавить: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'Документы индексируются и хранятся только на этом устройстве. Когда чат использует библиотеку, подходящие фрагменты отправляются модели этого чата, которая может работать на сервере.';
+
+  @override
+  String get library_use_in_chat => 'Использовать мою библиотеку';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'Искать в документах при каждом сообщении в этом чате';
+
+  @override
+  String get library_chip => 'Библиотека включена для этого чата';
+
+  @override
+  String get library_chip_off => 'Не использовать библиотеку';
 }

@@ -16,6 +16,8 @@ class ObjectBoxStore {
   late final Box<ConversationFolderEntity> conversationFolderBox;
   late final Box<SavedMessageEntity> savedMessageBox;
   late final Box<SavedMessageFolderEntity> savedMessageFolderBox;
+  late final Box<LibraryDocumentEntity> libraryDocumentBox;
+  late final Box<LibraryChunkEntity> libraryChunkBox;
 
   ObjectBoxStore.fromStore(this.store) {
     serverBox = Box<ServerEntity>(store);
@@ -25,6 +27,8 @@ class ObjectBoxStore {
     conversationFolderBox = Box<ConversationFolderEntity>(store);
     savedMessageBox = Box<SavedMessageEntity>(store);
     savedMessageFolderBox = Box<SavedMessageFolderEntity>(store);
+    libraryDocumentBox = Box<LibraryDocumentEntity>(store);
+    libraryChunkBox = Box<LibraryChunkEntity>(store);
   }
 
   /// Create an instance of ObjectBox storage.

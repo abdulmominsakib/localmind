@@ -4079,4 +4079,84 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'حذف ملفك الشخصي وجميع الذكريات المحفوظة؟ لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get nav_library => 'المكتبة';
+
+  @override
+  String get library_title => 'المكتبة';
+
+  @override
+  String get library_add => 'إضافة مستندات';
+
+  @override
+  String get library_empty_title => 'مكتبة مستنداتك';
+
+  @override
+  String get library_empty_body =>
+      'أضف ملفات PDF والملاحظات والملفات النصية. يفهرسها LocalMind على هذا الجهاز لتستفيد منها أي محادثة.';
+
+  @override
+  String get library_search_hint => 'ابحث في مكتبتك';
+
+  @override
+  String get library_indexing => 'جارٍ فهرسة المستندات…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'الجزء $number';
+  }
+
+  @override
+  String get library_delete_title => 'إزالة المستند؟';
+
+  @override
+  String library_delete_body(String name) {
+    return 'ستتم إزالة \"$name\" من مكتبتك وحذفه من هذا الجهاز.';
+  }
+
+  @override
+  String get library_remove => 'إزالة';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إضافة $count مستند',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'تعذّرت الإضافة: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'تُفهرس المستندات وتُخزَّن على هذا الجهاز فقط. عندما تستخدم محادثة مكتبتك، تُرسل المقاطع المطابقة إلى نموذج تلك المحادثة، وقد يعمل على خادم.';
+
+  @override
+  String get library_use_in_chat => 'استخدم مكتبتي';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'ابحث في مستنداتك مع كل رسالة في هذه المحادثة';
+
+  @override
+  String get library_chip => 'المكتبة مفعّلة لهذه المحادثة';
+
+  @override
+  String get library_chip_off => 'إيقاف استخدام المكتبة';
 }

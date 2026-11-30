@@ -689,3 +689,59 @@ class MessageEntity {
     );
   }
 }
+
+/// A file the user added to their document library.
+@Entity()
+class LibraryDocumentEntity {
+  @Id()
+  int internalId = 0;
+
+  @Index()
+  String id;
+  String name;
+
+  /// Lowercase extension without the dot, e.g. `pdf` or `md`.
+  String extension;
+
+  /// The app's own copy of the file, under the documents directory.
+  String storedPath;
+  int sizeBytes;
+  int characterCount;
+  int chunkCount;
+
+  @Property(type: PropertyType.date)
+  DateTime addedAt;
+
+  LibraryDocumentEntity({
+    this.internalId = 0,
+    required this.id,
+    required this.name,
+    required this.extension,
+    required this.storedPath,
+    required this.sizeBytes,
+    required this.characterCount,
+    required this.chunkCount,
+    required this.addedAt,
+  });
+}
+
+/// One searchable passage of a [LibraryDocumentEntity].
+@Entity()
+class LibraryChunkEntity {
+  @Id()
+  int internalId = 0;
+
+  @Index()
+  String documentId;
+
+  /// Position of the passage within its document, from 0.
+  int ordinal;
+  String text;
+
+  LibraryChunkEntity({
+    this.internalId = 0,
+    required this.documentId,
+    required this.ordinal,
+    required this.text,
+  });
+}

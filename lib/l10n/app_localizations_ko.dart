@@ -3987,4 +3987,83 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get memory_clear_all_confirm => '프로필과 저장된 모든 메모리를 삭제할까요? 되돌릴 수 없습니다.';
+
+  @override
+  String get nav_library => '라이브러리';
+
+  @override
+  String get library_title => '라이브러리';
+
+  @override
+  String get library_add => '문서 추가';
+
+  @override
+  String get library_empty_title => '내 문서 라이브러리';
+
+  @override
+  String get library_empty_body =>
+      'PDF, 메모, 텍스트 파일을 추가하세요. LocalMind가 이 기기에서 색인해 어떤 채팅에서든 활용할 수 있습니다.';
+
+  @override
+  String get library_search_hint => '라이브러리 검색';
+
+  @override
+  String get library_indexing => '문서 색인 중…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 단락',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return '파트 $number';
+  }
+
+  @override
+  String get library_delete_title => '문서를 제거할까요?';
+
+  @override
+  String library_delete_body(String name) {
+    return '\"$name\" 문서가 라이브러리에서 제거되고 이 기기에서 삭제됩니다.';
+  }
+
+  @override
+  String get library_remove => '제거';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '문서 $count개를 추가했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return '추가하지 못함: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      '문서는 이 기기에서만 색인되고 저장됩니다. 채팅에서 라이브러리를 사용하면 일치하는 단락이 해당 채팅의 모델로 전송되며, 이 모델은 서버에서 실행될 수 있습니다.';
+
+  @override
+  String get library_use_in_chat => '내 라이브러리 사용';
+
+  @override
+  String get library_use_in_chat_desc => '이 채팅의 모든 메시지마다 문서를 검색합니다';
+
+  @override
+  String get library_chip => '이 채팅에서 라이브러리 사용 중';
+
+  @override
+  String get library_chip_off => '라이브러리 사용 중지';
 }

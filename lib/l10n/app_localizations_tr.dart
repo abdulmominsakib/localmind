@@ -4118,4 +4118,84 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'Profiliniz ve tüm kayıtlı anılar silinsin mi? Bu işlem geri alınamaz.';
+
+  @override
+  String get nav_library => 'Kitaplık';
+
+  @override
+  String get library_title => 'Kitaplık';
+
+  @override
+  String get library_add => 'Belge ekle';
+
+  @override
+  String get library_empty_title => 'Belge kitaplığın';
+
+  @override
+  String get library_empty_body =>
+      'PDF\'ler, notlar ve metin dosyaları ekle. LocalMind bunları bu cihazda dizinler, böylece her sohbet onlardan yararlanabilir.';
+
+  @override
+  String get library_search_hint => 'Kitaplığında ara';
+
+  @override
+  String get library_indexing => 'Belgeler dizinleniyor…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bölüm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'Bölüm $number';
+  }
+
+  @override
+  String get library_delete_title => 'Belge kaldırılsın mı?';
+
+  @override
+  String library_delete_body(String name) {
+    return '\"$name\" kitaplığından kaldırılacak ve bu cihazdan silinecek.';
+  }
+
+  @override
+  String get library_remove => 'Kaldır';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count belge eklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'Eklenemedi: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'Belgeler yalnızca bu cihazda dizinlenir ve saklanır. Bir sohbet kitaplığını kullandığında eşleşen bölümler o sohbetin modeline gönderilir; bu model bir sunucuda çalışıyor olabilir.';
+
+  @override
+  String get library_use_in_chat => 'Kitaplığımı kullan';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'Bu sohbetteki her mesajda belgelerinde ara';
+
+  @override
+  String get library_chip => 'Bu sohbette kitaplık açık';
+
+  @override
+  String get library_chip_off => 'Kitaplığı kullanmayı bırak';
 }

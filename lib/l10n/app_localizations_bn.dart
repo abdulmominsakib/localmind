@@ -4107,4 +4107,84 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get memory_clear_all_confirm =>
       'আপনার প্রোফাইল ও সব সংরক্ষিত স্মৃতি মুছবেন? এটি আর ফেরানো যাবে না।';
+
+  @override
+  String get nav_library => 'লাইব্রেরি';
+
+  @override
+  String get library_title => 'লাইব্রেরি';
+
+  @override
+  String get library_add => 'ডকুমেন্ট যোগ করুন';
+
+  @override
+  String get library_empty_title => 'আপনার ডকুমেন্ট লাইব্রেরি';
+
+  @override
+  String get library_empty_body =>
+      'PDF, নোট ও টেক্সট ফাইল যোগ করুন। LocalMind এগুলো এই ডিভাইসেই ইনডেক্স করে, যাতে যেকোনো চ্যাট এগুলো কাজে লাগাতে পারে।';
+
+  @override
+  String get library_search_hint => 'আপনার লাইব্রেরিতে খুঁজুন';
+
+  @override
+  String get library_indexing => 'ডকুমেন্ট ইনডেক্স করা হচ্ছে…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি অংশ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return 'অংশ $number';
+  }
+
+  @override
+  String get library_delete_title => 'ডকুমেন্ট সরাবেন?';
+
+  @override
+  String library_delete_body(String name) {
+    return '\"$name\" আপনার লাইব্রেরি থেকে সরানো হবে এবং এই ডিভাইস থেকে মুছে ফেলা হবে।';
+  }
+
+  @override
+  String get library_remove => 'সরান';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ডকুমেন্ট যোগ হয়েছে',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return 'যোগ করা যায়নি: $names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      'ডকুমেন্ট শুধু এই ডিভাইসেই ইনডেক্স ও সংরক্ষণ করা হয়। কোনো চ্যাট আপনার লাইব্রেরি ব্যবহার করলে মিলে যাওয়া অংশগুলো সেই চ্যাটের মডেলে পাঠানো হয়, যা কোনো সার্ভারে চলতে পারে।';
+
+  @override
+  String get library_use_in_chat => 'আমার লাইব্রেরি ব্যবহার করুন';
+
+  @override
+  String get library_use_in_chat_desc =>
+      'এই চ্যাটের প্রতিটি মেসেজের জন্য আপনার ডকুমেন্টে খুঁজুন';
+
+  @override
+  String get library_chip => 'এই চ্যাটে লাইব্রেরি চালু';
+
+  @override
+  String get library_chip_off => 'লাইব্রেরি ব্যবহার বন্ধ করুন';
 }
