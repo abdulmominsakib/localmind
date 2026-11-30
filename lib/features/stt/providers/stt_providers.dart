@@ -45,9 +45,9 @@ class SttNotifier extends Notifier<SttState> {
   SttNotifier({SpeechToText Function()? speechFactory})
     : _speechFactory = speechFactory ?? SpeechToText.new;
 
-  /// Delay before re-listening after an `error_client`, giving the platform
+  /// Delay before re-listening after a recognizer error, giving the platform
   /// recognizer time to release the previous session.
-  static const clientErrorRetryDelay = Duration(milliseconds: 300);
+  static const recognizerRetryDelay = Duration(milliseconds: 300);
 
   final SpeechToText Function() _speechFactory;
   late SpeechToText _speech;
@@ -62,10 +62,12 @@ class SttNotifier extends Notifier<SttState> {
   // Re-issues the current listen() with the same callbacks. Null when no
   // listen is in flight.
   Future<void> Function()? _relisten;
-  bool _retriedClientError = false;
+  bool _retriedRecognizerError = false;
   // Android: use the on-device recognizer instead of the default service.
   // Flipped after an `error_client`, which is what devices without Google
-  // speech services (e.g. GrapheneOS) report for the default one (#100).
+  // speech services (e.g. GrapheneOS) report for the default one (#100),
+  // or after a permission error, which some OEM recognizers (e.g. on Xiaomi
+  // HyperOS) report even though LocalMind holds RECORD_AUDIO (#155).
   bool _useOnDeviceRecognizer = false;
   bool _switchedRecognizerForRetry = false;
 
@@ -93,7 +95,8 @@ class SttNotifier extends Notifier<SttState> {
         onError: (val) {
           if (!ref.mounted) return;
           Log.error('STT error: ${val.errorMsg} - permanent: ${val.permanent}');
-          if (val.errorMsg == 'error_client' && _retryAfterClientError()) {
+          if (_isRecognizerRetryable(val.errorMsg) &&
+              _retryWithOtherRecognizer(val.errorMsg)) {
             return;
           }
           if (_switchedRecognizerForRetry) {
@@ -159,7 +162,7 @@ class SttNotifier extends Notifier<SttState> {
       recognizedWords: '',
       clearError: true,
     );
-    _retriedClientError = false;
+    _retriedRecognizerError = false;
     _switchedRecognizerForRetry = false;
     _relisten = () => _listen(
       onResult: onResult,
@@ -209,19 +212,30 @@ class SttNotifier extends Notifier<SttState> {
     }
   }
 
-  /// Retries the current listen once after an `error_client`. On Android the
-  /// retry switches between the default and the on-device recognizer.
+  /// Whether [error] may go away by retrying with the other recognizer.
+  /// `error_client` is retried everywhere. Permission errors are retried only
+  /// on Android, where the error can come from the default recognizer service
+  /// itself rather than from LocalMind's own microphone permission.
+  bool _isRecognizerRetryable(String error) {
+    if (error == 'error_client') return true;
+    return defaultTargetPlatform == TargetPlatform.android &&
+        (error == 'error_permission' ||
+            error == 'error_insufficient_permissions');
+  }
+
+  /// Retries the current listen once after a recognizer error. On Android
+  /// the retry switches between the default and the on-device recognizer.
   /// Returns false when the error should be surfaced instead.
-  bool _retryAfterClientError() {
+  bool _retryWithOtherRecognizer(String error) {
     final relisten = _relisten;
-    if (relisten == null || _retriedClientError) return false;
-    _retriedClientError = true;
+    if (relisten == null || _retriedRecognizerError) return false;
+    _retriedRecognizerError = true;
     if (defaultTargetPlatform == TargetPlatform.android) {
       _useOnDeviceRecognizer = !_useOnDeviceRecognizer;
       _switchedRecognizerForRetry = true;
     }
     Log.warning(
-      'STT error_client, retrying once '
+      'STT $error, retrying once '
       '(onDevice: $_useOnDeviceRecognizer)',
     );
     final session = _session;
@@ -231,7 +245,7 @@ class SttNotifier extends Notifier<SttState> {
       } catch (e) {
         Log.error('STT cancel before retry failed: $e');
       }
-      await Future<void>.delayed(clientErrorRetryDelay);
+      await Future<void>.delayed(recognizerRetryDelay);
       // Bail if the caller stopped or restarted listening meanwhile.
       if (!ref.mounted || _session != session || _relisten != relisten) {
         return;
