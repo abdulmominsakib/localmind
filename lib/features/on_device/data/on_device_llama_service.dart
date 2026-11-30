@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:llamadart/llamadart.dart' as llama;
 
 import '../../../core/inference/local_inference.dart';
@@ -39,14 +40,9 @@ class OnDeviceLlamaService {
   int? _currentContextLength;
   bool? _currentUseGpu;
   final _lifecycle = AsyncOperationQueue();
-  String? _currentSystemPrompt;
   bool _isDisposed = false;
   Object? _retirementError;
 
-  /// Tracks the most recent user message we processed, so we can detect
-  /// out-of-band edits or regenerations and rebuild the chat history.
-  String? _lastUserMessageId;
-  int _userMessageCount = 0;
   Future<void>? _activeGenerationFuture;
 
   String? get currentModelId => _currentModelId;
@@ -161,9 +157,6 @@ class OnDeviceLlamaService {
     _currentProjectorPath = model.projectorPath;
     _currentContextLength = contextLength;
     _session = null;
-    _currentSystemPrompt = null;
-    _lastUserMessageId = null;
-    _userMessageCount = 0;
     Log.info('GGUF model ${model.id} loaded successfully');
   }
 
@@ -172,9 +165,6 @@ class OnDeviceLlamaService {
   /// edited or regenerated outside of this service.
   void resetSession() {
     _session = null;
-    _currentSystemPrompt = null;
-    _lastUserMessageId = null;
-    _userMessageCount = 0;
   }
 
   Stream<ChatResponse> sendMessage({
@@ -234,54 +224,47 @@ class OnDeviceLlamaService {
       }
 
       final latestUserMessage = userMessages.last;
-      final systemPrompt = params.systemPrompt?.isNotEmpty == true
-          ? params.systemPrompt
-          : null;
-      final sessionContextChanged =
-          _session != null && _currentContextLength != params.contextLength;
-
-      if (_session == null ||
-          _currentSystemPrompt != systemPrompt ||
-          sessionContextChanged) {
+      if (_session == null || _currentContextLength != params.contextLength) {
         _session = llama.ChatSession(
           engine,
           maxContextTokens: params.contextLength,
-          systemPrompt: systemPrompt,
         );
-        _currentSystemPrompt = systemPrompt;
         _currentContextLength = params.contextLength;
-        _userMessageCount = 0;
-        _lastUserMessageId = null;
-      } else if (userMessages.length < _userMessageCount ||
-          (_lastUserMessageId != null &&
-              latestUserMessage.id != _lastUserMessageId)) {
-        // Upstream history diverged from our internal tracking (edit, retry,
-        // regeneration). Discard the cached history and rebuild it from the
-        // caller-supplied messages on the next create() call.
-        _session!.reset(keepSystemPrompt: true);
-        _userMessageCount = 0;
-        _lastUserMessageId = null;
       }
 
-      var text = latestUserMessage.content;
-      final paths = latestUserMessage.attachmentPaths;
-      final imagePaths = <String>[];
-      if (paths != null && paths.isNotEmpty) {
-        for (final path in paths) {
-          if (AttachmentHelpers.isDocumentPath(path)) {
-            final docText = await AttachmentHelpers.readDocumentFile(path);
-            if (docText != null && docText.trim().isNotEmpty) {
-              text = AttachmentHelpers.appendTextAttachment(
-                text,
-                AttachmentHelpers.fileNameOf(path),
-                docText,
-              );
-            }
-          } else if (AttachmentHelpers.isImagePath(path)) {
-            imagePaths.add(path);
-          }
-        }
+      // The caller's messages are the source of truth for the conversation:
+      // they already reflect edits, regenerations, chat switches and context
+      // truncation. Rebuild the session from them on every turn instead of
+      // trusting what the session kept from an earlier call.
+      final session = _session!;
+      session.systemPrompt = systemPromptFor(messages, params);
+      session.reset(keepSystemPrompt: true);
+      final latestIndex = messages.lastIndexOf(latestUserMessage);
+      for (final message in messages.take(latestIndex)) {
+        final role = switch (message.role) {
+          MessageRole.user => llama.LlamaChatRole.user,
+          MessageRole.assistant => llama.LlamaChatRole.assistant,
+          _ => null,
+        };
+        if (role == null) continue;
+        final text = role == llama.LlamaChatRole.user
+            ? await _withDocuments(message.content, message.attachmentPaths)
+            : message.content.trim();
+        if (text.isEmpty) continue;
+        session.addMessage(
+          llama.LlamaChatMessage.fromText(role: role, text: text),
+        );
       }
+
+      final text = await _withDocuments(
+        latestUserMessage.content,
+        latestUserMessage.attachmentPaths,
+      );
+      final imagePaths = [
+        for (final path
+            in latestUserMessage.attachmentPaths ?? const <String>[])
+          if (AttachmentHelpers.isImagePath(path)) path,
+      ];
 
       if (imagePaths.isNotEmpty) {
         final supportsVision = await engine.supportsVision;
@@ -300,7 +283,6 @@ class OnDeviceLlamaService {
         }
       }
 
-      text = text.trim();
       if (text.isEmpty && imagePaths.isEmpty) {
         yield const ChatResponse(
           type: ChatResponseType.error,
@@ -353,8 +335,6 @@ class OnDeviceLlamaService {
             );
           }
         }
-        _userMessageCount = userMessages.length;
-        _lastUserMessageId = latestUserMessage.id;
         yield const ChatResponse(type: ChatResponseType.done);
       } catch (e) {
         Log.error('GGUF inference error: $e');
@@ -373,6 +353,44 @@ class OnDeviceLlamaService {
         _activeGenerationFuture = null;
       }
     }
+  }
+
+  /// The system prompt for a chat turn: the system message the chat built
+  /// (which carries memory, web results and one-reply instructions on top of
+  /// the chat's own prompt), or the chat's saved prompt when there is none.
+  @visibleForTesting
+  static String? systemPromptFor(
+    List<Message> messages,
+    ChatParameters params,
+  ) {
+    final fromChat = [
+      for (final m in messages)
+        if (m.role == MessageRole.system && m.content.trim().isNotEmpty)
+          m.content.trim(),
+    ].join('\n\n');
+    if (fromChat.isNotEmpty) return fromChat;
+    final saved = params.systemPrompt?.trim();
+    return (saved == null || saved.isEmpty) ? null : saved;
+  }
+
+  /// [content] with the text of any attached documents appended.
+  static Future<String> _withDocuments(
+    String content,
+    List<String>? paths,
+  ) async {
+    var text = content;
+    for (final path in paths ?? const <String>[]) {
+      if (!AttachmentHelpers.isDocumentPath(path)) continue;
+      final docText = await AttachmentHelpers.readDocumentFile(path);
+      if (docText != null && docText.trim().isNotEmpty) {
+        text = AttachmentHelpers.appendTextAttachment(
+          text,
+          AttachmentHelpers.fileNameOf(path),
+          docText,
+        );
+      }
+    }
+    return text.trim();
   }
 
   /// Uses the model without touching the retained in-app ChatSession.
@@ -445,9 +463,6 @@ class OnDeviceLlamaService {
     _currentUseGpu = null;
     _currentProjectorPath = null;
     _currentContextLength = null;
-    _currentSystemPrompt = null;
-    _lastUserMessageId = null;
-    _userMessageCount = 0;
     if (engine != null) {
       try {
         await engine.dispose();
