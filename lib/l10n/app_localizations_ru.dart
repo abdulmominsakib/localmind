@@ -4071,4 +4071,52 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Чтобы создать изображение, выберите модель изображений в разделе «Настройки › Теги для изображений».';
+
+  @override
+  String get memory_title => 'Память';
+
+  @override
+  String get memory_intro =>
+      'Расскажите LocalMind о себе один раз, и это будет известно в каждом чате. Память хранится на этом устройстве и добавляется в системный промпт каждого чата, поэтому её получает сервер, с которым вы общаетесь.';
+
+  @override
+  String get memory_enabled => 'Использовать память в чатах';
+
+  @override
+  String get memory_enabled_desc =>
+      'Добавляет ваш профиль и сохранённые воспоминания в каждый чат, вместе с любой персоной. Временные чаты её не используют.';
+
+  @override
+  String get memory_about_you => 'О вас';
+
+  @override
+  String get memory_about_you_hint =>
+      'Ваше имя, работа, интересы, какие ответы вам нравятся…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Пока ничего. Нажмите, чтобы написать пару строк о себе.';
+
+  @override
+  String get memory_saved => 'Сохранённые воспоминания';
+
+  @override
+  String get memory_empty =>
+      'Воспоминаний пока нет. Добавьте факты, которые должен помнить каждый чат.';
+
+  @override
+  String get memory_add => 'Добавить воспоминание';
+
+  @override
+  String get memory_edit => 'Изменить воспоминание';
+
+  @override
+  String get memory_hint => 'Например: я вегетарианец';
+
+  @override
+  String get memory_clear_all => 'Забыть всё';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Удалить профиль и все сохранённые воспоминания? Это действие нельзя отменить.';
 }

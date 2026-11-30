@@ -17,6 +17,7 @@ class AppRoutes {
   static bool get supportsLocalApi =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   static const String cloudSync = '/settings/cloud-sync';
+  static const String memory = '/settings/memory';
   static const String models = '/models';
   static const String mcpTools = '/mcp-tools';
   static const String chatHistory = '/history';

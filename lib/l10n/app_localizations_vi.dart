@@ -4059,4 +4059,52 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Để tạo ảnh này, hãy chọn mô hình ảnh trong Cài đặt › Thẻ ảnh.';
+
+  @override
+  String get memory_title => 'Bộ nhớ';
+
+  @override
+  String get memory_intro =>
+      'Kể cho LocalMind về bạn một lần và mọi cuộc trò chuyện đều biết. Bộ nhớ được lưu trên thiết bị này và thêm vào lời nhắc hệ thống của mỗi cuộc trò chuyện, nên máy chủ bạn trò chuyện sẽ nhận được nó.';
+
+  @override
+  String get memory_enabled => 'Dùng bộ nhớ trong trò chuyện';
+
+  @override
+  String get memory_enabled_desc =>
+      'Thêm hồ sơ và ký ức đã lưu của bạn vào mọi cuộc trò chuyện, cùng với bất kỳ persona nào. Trò chuyện tạm thời không bao giờ dùng.';
+
+  @override
+  String get memory_about_you => 'Về bạn';
+
+  @override
+  String get memory_about_you_hint =>
+      'Tên, công việc, sở thích của bạn, cách bạn muốn được trả lời…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Chưa có gì. Chạm để viết vài dòng về bạn.';
+
+  @override
+  String get memory_saved => 'Ký ức đã lưu';
+
+  @override
+  String get memory_empty =>
+      'Chưa có ký ức nào. Thêm những điều bạn muốn mọi cuộc trò chuyện ghi nhớ.';
+
+  @override
+  String get memory_add => 'Thêm ký ức';
+
+  @override
+  String get memory_edit => 'Sửa ký ức';
+
+  @override
+  String get memory_hint => 'Ví dụ: Tôi ăn chay';
+
+  @override
+  String get memory_clear_all => 'Quên tất cả';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Xóa hồ sơ và tất cả ký ức đã lưu? Không thể hoàn tác.';
 }

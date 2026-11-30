@@ -1214,5 +1214,19 @@
   "picture_tags_model_missing": "Wybrany model obrazów jest już niedostępny. Wybierz inny.",
   "picture_tag_drawing": "Generowanie obrazu…",
   "picture_tag_failed": "Nie udało się wygenerować tego obrazu.",
-  "picture_tag_no_model": "Aby wygenerować ten obraz, wybierz model obrazów w Ustawienia › Tagi [picture]."
+  "picture_tag_no_model": "Aby wygenerować ten obraz, wybierz model obrazów w Ustawienia › Tagi [picture].",
+  "memory_title": "Pamięć",
+  "memory_intro": "Opowiedz LocalMind o sobie raz, a każdy czat będzie to wiedział. Pamięć jest zapisana na tym urządzeniu i dodawana do promptu systemowego każdego czatu, więc otrzymuje ją serwer, z którym rozmawiasz.",
+  "memory_enabled": "Używaj pamięci w czatach",
+  "memory_enabled_desc": "Dodaje Twój profil i zapisane wspomnienia do każdego czatu, oprócz persony. Czaty tymczasowe nigdy z niej nie korzystają.",
+  "memory_about_you": "O Tobie",
+  "memory_about_you_hint": "Twoje imię, praca, zainteresowania, jakie odpowiedzi lubisz…",
+  "memory_about_you_empty": "Jeszcze nic. Stuknij, aby napisać kilka zdań o sobie.",
+  "memory_saved": "Zapisane wspomnienia",
+  "memory_empty": "Brak wspomnień. Dodaj fakty, które każdy czat ma pamiętać.",
+  "memory_add": "Dodaj wspomnienie",
+  "memory_edit": "Edytuj wspomnienie",
+  "memory_hint": "Na przykład: jestem wegetarianinem",
+  "memory_clear_all": "Zapomnij wszystko",
+  "memory_clear_all_confirm": "Usunąć profil i wszystkie zapisane wspomnienia? Tej operacji nie można cofnąć."
 }

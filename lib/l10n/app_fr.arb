@@ -1214,5 +1214,19 @@
   "picture_tags_model_missing": "Le modèle d’image choisi n’est plus disponible. Choisissez-en un autre.",
   "picture_tag_drawing": "Création de l’image…",
   "picture_tag_failed": "Impossible de créer cette image.",
-  "picture_tag_no_model": "Choisissez un modèle d’image dans Paramètres › Balises [picture] pour créer cette image."
+  "picture_tag_no_model": "Choisissez un modèle d’image dans Paramètres › Balises [picture] pour créer cette image.",
+  "memory_title": "Mémoire",
+  "memory_intro": "Présentez-vous une fois à LocalMind et chaque discussion le saura. La mémoire est enregistrée sur cet appareil et ajoutée au prompt système de chaque discussion : le serveur avec lequel vous discutez la reçoit donc.",
+  "memory_enabled": "Utiliser la mémoire dans les discussions",
+  "memory_enabled_desc": "Ajoute votre profil et vos souvenirs enregistrés à chaque discussion, en plus de toute persona. Les discussions temporaires ne l'utilisent jamais.",
+  "memory_about_you": "À propos de vous",
+  "memory_about_you_hint": "Votre nom, métier, centres d'intérêt, le style de réponse que vous préférez…",
+  "memory_about_you_empty": "Rien pour l'instant. Touchez pour écrire quelques lignes sur vous.",
+  "memory_saved": "Souvenirs enregistrés",
+  "memory_empty": "Aucun souvenir pour l'instant. Ajoutez des faits que chaque discussion doit retenir.",
+  "memory_add": "Ajouter un souvenir",
+  "memory_edit": "Modifier le souvenir",
+  "memory_hint": "Par exemple : je suis végétarien",
+  "memory_clear_all": "Tout oublier",
+  "memory_clear_all_confirm": "Supprimer votre profil et tous les souvenirs enregistrés ? Cette action est irréversible."
 }

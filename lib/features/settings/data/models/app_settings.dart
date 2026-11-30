@@ -6,6 +6,7 @@ import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import '../../../../core/models/enums.dart';
 import '../../../../features/chat/data/models/mcp_integration.dart';
 import '../../../../features/chat/utils/image_upload_utils.dart';
+import '../../../../features/memory/data/models/user_memory.dart';
 import '../../../../features/tts/data/kitten_tts_model.dart';
 
 enum SyntaxThemeName { light, dark }
@@ -104,6 +105,13 @@ class AppSettings {
   /// Fallback system prompt used when a chat has neither its own prompt nor
   /// a persona.
   final String defaultSystemPrompt;
+
+  /// Whether the profile and saved memories are added to every chat (#114).
+  final bool memoryEnabled;
+
+  /// Free-form "About you" text the user wrote.
+  final String memoryProfile;
+  final List<UserMemory> memories;
   final List<McpIntegration> savedMcpIntegrations;
 
   AppSettings({
@@ -168,6 +176,9 @@ class AppSettings {
     this.allowBackgroundDownloads = false,
     this.downloadOverWifiOnly = true,
     this.defaultSystemPrompt = '',
+    this.memoryEnabled = true,
+    this.memoryProfile = '',
+    this.memories = const [],
     this.savedMcpIntegrations = const [],
   });
 
@@ -233,6 +244,9 @@ class AppSettings {
     bool? allowBackgroundDownloads,
     bool? downloadOverWifiOnly,
     String? defaultSystemPrompt,
+    bool? memoryEnabled,
+    String? memoryProfile,
+    List<UserMemory>? memories,
     List<McpIntegration>? savedMcpIntegrations,
   }) {
     return AppSettings(
@@ -323,6 +337,9 @@ class AppSettings {
           allowBackgroundDownloads ?? this.allowBackgroundDownloads,
       downloadOverWifiOnly: downloadOverWifiOnly ?? this.downloadOverWifiOnly,
       defaultSystemPrompt: defaultSystemPrompt ?? this.defaultSystemPrompt,
+      memoryEnabled: memoryEnabled ?? this.memoryEnabled,
+      memoryProfile: memoryProfile ?? this.memoryProfile,
+      memories: memories ?? this.memories,
       savedMcpIntegrations: savedMcpIntegrations ?? this.savedMcpIntegrations,
     );
   }
@@ -390,6 +407,9 @@ class AppSettings {
       'allowBackgroundDownloads': allowBackgroundDownloads,
       'downloadOverWifiOnly': downloadOverWifiOnly,
       'defaultSystemPrompt': defaultSystemPrompt,
+      'memoryEnabled': memoryEnabled,
+      'memoryProfile': memoryProfile,
+      'memories': memories.map((m) => m.toJson()).toList(),
       'savedMcpIntegrations': savedMcpIntegrations
           .map((i) => i.toJson())
           .toList(),
@@ -466,6 +486,9 @@ class AppSettings {
       allowBackgroundDownloads: map['allowBackgroundDownloads'] ?? false,
       downloadOverWifiOnly: map['downloadOverWifiOnly'] ?? true,
       defaultSystemPrompt: map['defaultSystemPrompt'] as String? ?? '',
+      memoryEnabled: map['memoryEnabled'] as bool? ?? true,
+      memoryProfile: map['memoryProfile'] as String? ?? '',
+      memories: UserMemory.listFromJson(map['memories']),
       savedMcpIntegrations: _parseSavedMcpIntegrations(
         map['savedMcpIntegrations'],
       ),

@@ -731,6 +731,12 @@ class _MoreChatOptionsPage extends ConsumerWidget {
                 currentPrompt: settings.defaultSystemPrompt,
                 onSave: notifier.setDefaultSystemPrompt,
               ),
+              _SectionActionButton(
+                icon: HugeIcons.strokeRoundedAiBrain02,
+                label: l10n.memory_title,
+                keywords: [l10n.memory_about_you, l10n.memory_saved],
+                onPressed: () => context.push(AppRoutes.memory),
+              ),
               _ToggleSetting(
                 label: l10n.send_temperature_to_api,
                 value: settings.sendTemperature,

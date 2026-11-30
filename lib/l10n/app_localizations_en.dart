@@ -4036,4 +4036,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Choose an image model in Settings › Picture tags to draw this picture.';
+
+  @override
+  String get memory_title => 'Memory';
+
+  @override
+  String get memory_intro =>
+      'Tell LocalMind about yourself once and every chat will know it. Memory is saved on this device and added to each chat\'s system prompt, so the server you chat with receives it.';
+
+  @override
+  String get memory_enabled => 'Use memory in chats';
+
+  @override
+  String get memory_enabled_desc =>
+      'Adds your profile and saved memories to every chat, on top of any persona. Temporary chats never use it.';
+
+  @override
+  String get memory_about_you => 'About you';
+
+  @override
+  String get memory_about_you_hint =>
+      'Your name, work, interests, how you like replies…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Nothing yet. Tap to write a few lines about yourself.';
+
+  @override
+  String get memory_saved => 'Saved memories';
+
+  @override
+  String get memory_empty =>
+      'No saved memories yet. Add facts you want every chat to remember.';
+
+  @override
+  String get memory_add => 'Add memory';
+
+  @override
+  String get memory_edit => 'Edit memory';
+
+  @override
+  String get memory_hint => 'For example: I\'m vegetarian';
+
+  @override
+  String get memory_clear_all => 'Forget everything';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Delete your profile and all saved memories? This can\'t be undone.';
 }

@@ -4032,4 +4032,51 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'اختر نموذج صور من الإعدادات › وسوم الصور لرسم هذه الصورة.';
+
+  @override
+  String get memory_title => 'الذاكرة';
+
+  @override
+  String get memory_intro =>
+      'عرّف LocalMind بنفسك مرة واحدة وستعرفه كل محادثة. تُحفظ الذاكرة على هذا الجهاز وتُضاف إلى موجّه النظام في كل محادثة، لذا يتلقاها الخادم الذي تتحدث معه.';
+
+  @override
+  String get memory_enabled => 'استخدام الذاكرة في المحادثات';
+
+  @override
+  String get memory_enabled_desc =>
+      'تضيف ملفك الشخصي وذكرياتك المحفوظة إلى كل محادثة، إلى جانب أي شخصية. المحادثات المؤقتة لا تستخدمها أبدًا.';
+
+  @override
+  String get memory_about_you => 'عنك';
+
+  @override
+  String get memory_about_you_hint => 'اسمك، عملك، اهتماماتك، كيف تحب الردود…';
+
+  @override
+  String get memory_about_you_empty =>
+      'لا شيء بعد. اضغط لكتابة بضعة أسطر عن نفسك.';
+
+  @override
+  String get memory_saved => 'الذكريات المحفوظة';
+
+  @override
+  String get memory_empty =>
+      'لا توجد ذكريات بعد. أضف حقائق تريد أن تتذكرها كل محادثة.';
+
+  @override
+  String get memory_add => 'إضافة ذكرى';
+
+  @override
+  String get memory_edit => 'تعديل الذكرى';
+
+  @override
+  String get memory_hint => 'مثال: أنا نباتي';
+
+  @override
+  String get memory_clear_all => 'نسيان كل شيء';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'حذف ملفك الشخصي وجميع الذكريات المحفوظة؟ لا يمكن التراجع عن ذلك.';
 }

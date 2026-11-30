@@ -4058,4 +4058,52 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Choisissez un modèle d’image dans Paramètres › Balises [picture] pour créer cette image.';
+
+  @override
+  String get memory_title => 'Mémoire';
+
+  @override
+  String get memory_intro =>
+      'Présentez-vous une fois à LocalMind et chaque discussion le saura. La mémoire est enregistrée sur cet appareil et ajoutée au prompt système de chaque discussion : le serveur avec lequel vous discutez la reçoit donc.';
+
+  @override
+  String get memory_enabled => 'Utiliser la mémoire dans les discussions';
+
+  @override
+  String get memory_enabled_desc =>
+      'Ajoute votre profil et vos souvenirs enregistrés à chaque discussion, en plus de toute persona. Les discussions temporaires ne l\'utilisent jamais.';
+
+  @override
+  String get memory_about_you => 'À propos de vous';
+
+  @override
+  String get memory_about_you_hint =>
+      'Votre nom, métier, centres d\'intérêt, le style de réponse que vous préférez…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Rien pour l\'instant. Touchez pour écrire quelques lignes sur vous.';
+
+  @override
+  String get memory_saved => 'Souvenirs enregistrés';
+
+  @override
+  String get memory_empty =>
+      'Aucun souvenir pour l\'instant. Ajoutez des faits que chaque discussion doit retenir.';
+
+  @override
+  String get memory_add => 'Ajouter un souvenir';
+
+  @override
+  String get memory_edit => 'Modifier le souvenir';
+
+  @override
+  String get memory_hint => 'Par exemple : je suis végétarien';
+
+  @override
+  String get memory_clear_all => 'Tout oublier';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Supprimer votre profil et tous les souvenirs enregistrés ? Cette action est irréversible.';
 }

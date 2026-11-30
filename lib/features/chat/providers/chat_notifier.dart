@@ -23,6 +23,7 @@ import 'package:localmind/features/models/data/models/model_info.dart';
 import 'package:localmind/features/on_device/providers/on_device_providers.dart';
 import 'package:localmind/features/personas/providers/personas_providers.dart';
 import 'package:localmind/features/personas/utils/persona_prompt_utils.dart';
+import 'package:localmind/features/memory/utils/memory_prompt_builder.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
 import 'package:localmind/features/servers/data/models/stable_diffusion_options.dart';
 import 'package:localmind/features/settings/data/models/app_settings.dart';
@@ -1973,6 +1974,17 @@ class ChatNotifier extends Notifier<ChatState> {
         (settings.showSystemMessages
             ? 'You are LocalMind, a helpful AI assistant. Provide clear, accurate, and concise responses.'
             : null);
+
+    // Temporary chats stay unpersonalised, like an incognito tab (#114).
+    if (settings.memoryEnabled && !_isInMemoryChat) {
+      systemContent = MemoryPromptBuilder.append(
+        systemContent,
+        MemoryPromptBuilder.build(
+          profile: settings.memoryProfile,
+          memories: settings.memories,
+        ),
+      );
+    }
 
     systemContent = withTurnInstruction(systemContent, turnInstruction);
     if (webContext != null && webContext.trim().isNotEmpty) {

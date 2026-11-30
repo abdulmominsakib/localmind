@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../features/chat/data/models/mcp_integration.dart';
 import '../../features/chat/utils/image_upload_utils.dart';
+import '../../features/memory/data/models/user_memory.dart';
 import '../../features/settings/data/models/app_settings.dart';
 import '../models/enums.dart';
 import '../../features/tts/data/kitten_tts_model.dart';
@@ -199,6 +200,44 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(downloadOverWifiOnly: value));
   void setDefaultSystemPrompt(String value) =>
       _update(state.copyWith(defaultSystemPrompt: value.trim()));
+
+  // -- Memory (#114) --
+  void setMemoryEnabled(bool value) =>
+      _update(state.copyWith(memoryEnabled: value));
+  void setMemoryProfile(String value) =>
+      _update(state.copyWith(memoryProfile: value.trim()));
+
+  void addMemory(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    final now = DateTime.now();
+    final memory = UserMemory(
+      id: 'mem-${now.microsecondsSinceEpoch}',
+      text: trimmed,
+      createdAt: now,
+    );
+    _update(state.copyWith(memories: [...state.memories, memory]));
+  }
+
+  void updateMemory(String id, String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return removeMemory(id);
+    _update(
+      state.copyWith(
+        memories: [
+          for (final m in state.memories)
+            m.id == id ? m.copyWith(text: trimmed) : m,
+        ],
+      ),
+    );
+  }
+
+  void removeMemory(String id) => _update(
+    state.copyWith(memories: state.memories.where((m) => m.id != id).toList()),
+  );
+
+  void clearMemory() =>
+      _update(state.copyWith(memoryProfile: '', memories: const []));
 
   void addSavedMcpIntegration(McpIntegration integration) {
     final current = List<McpIntegration>.from(state.savedMcpIntegrations);

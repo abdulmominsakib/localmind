@@ -1214,5 +1214,19 @@
   "picture_tags_model_missing": "Modelul de imagini ales nu mai este disponibil. Alege altul.",
   "picture_tag_drawing": "Se generează imaginea…",
   "picture_tag_failed": "Nu s-a putut genera această imagine.",
-  "picture_tag_no_model": "Pentru a genera această imagine, alege un model de imagini din Setări › Etichete pentru imagini."
+  "picture_tag_no_model": "Pentru a genera această imagine, alege un model de imagini din Setări › Etichete pentru imagini.",
+  "memory_title": "Memorie",
+  "memory_intro": "Spune-i o dată lui LocalMind despre tine și fiecare chat va ști. Memoria este salvată pe acest dispozitiv și adăugată la promptul de sistem al fiecărui chat, deci serverul cu care vorbești o primește.",
+  "memory_enabled": "Folosește memoria în chaturi",
+  "memory_enabled_desc": "Adaugă profilul și amintirile salvate la fiecare chat, pe lângă orice persona. Chaturile temporare nu o folosesc niciodată.",
+  "memory_about_you": "Despre tine",
+  "memory_about_you_hint": "Numele, munca, interesele tale, cum îți plac răspunsurile…",
+  "memory_about_you_empty": "Nimic încă. Atinge pentru a scrie câteva rânduri despre tine.",
+  "memory_saved": "Amintiri salvate",
+  "memory_empty": "Nicio amintire încă. Adaugă fapte pe care vrei să le rețină fiecare chat.",
+  "memory_add": "Adaugă amintire",
+  "memory_edit": "Editează amintirea",
+  "memory_hint": "De exemplu: sunt vegetarian",
+  "memory_clear_all": "Uită tot",
+  "memory_clear_all_confirm": "Ștergi profilul și toate amintirile salvate? Acțiunea nu poate fi anulată."
 }

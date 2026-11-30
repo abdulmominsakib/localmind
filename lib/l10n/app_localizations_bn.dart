@@ -4059,4 +4059,52 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'এই ছবি আঁকতে সেটিংস › ছবির ট্যাগ-এ একটি ছবি মডেল বেছে নিন।';
+
+  @override
+  String get memory_title => 'মেমরি';
+
+  @override
+  String get memory_intro =>
+      'LocalMind-কে একবার নিজের সম্পর্কে বলুন, প্রতিটি চ্যাট তা জানবে। মেমরি এই ডিভাইসে সংরক্ষিত থাকে এবং প্রতিটি চ্যাটের সিস্টেম প্রম্পটে যোগ হয়, তাই আপনি যে সার্ভারের সাথে চ্যাট করেন সেটি তা পায়।';
+
+  @override
+  String get memory_enabled => 'চ্যাটে মেমরি ব্যবহার করুন';
+
+  @override
+  String get memory_enabled_desc =>
+      'যেকোনো পারসোনার পাশাপাশি প্রতিটি চ্যাটে আপনার প্রোফাইল ও সংরক্ষিত স্মৃতি যোগ করে। অস্থায়ী চ্যাট কখনো এটি ব্যবহার করে না।';
+
+  @override
+  String get memory_about_you => 'আপনার সম্পর্কে';
+
+  @override
+  String get memory_about_you_hint =>
+      'আপনার নাম, কাজ, আগ্রহ, কেমন উত্তর পছন্দ করেন…';
+
+  @override
+  String get memory_about_you_empty =>
+      'এখনো কিছু নেই। নিজের সম্পর্কে কয়েক লাইন লিখতে ট্যাপ করুন।';
+
+  @override
+  String get memory_saved => 'সংরক্ষিত স্মৃতি';
+
+  @override
+  String get memory_empty =>
+      'এখনো কোনো স্মৃতি নেই। প্রতিটি চ্যাট যা মনে রাখবে এমন তথ্য যোগ করুন।';
+
+  @override
+  String get memory_add => 'স্মৃতি যোগ করুন';
+
+  @override
+  String get memory_edit => 'স্মৃতি সম্পাদনা';
+
+  @override
+  String get memory_hint => 'যেমন: আমি নিরামিষভোজী';
+
+  @override
+  String get memory_clear_all => 'সব ভুলে যান';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'আপনার প্রোফাইল ও সব সংরক্ষিত স্মৃতি মুছবেন? এটি আর ফেরানো যাবে না।';
 }

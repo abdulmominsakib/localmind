@@ -4080,4 +4080,52 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Aby wygenerować ten obraz, wybierz model obrazów w Ustawienia › Tagi [picture].';
+
+  @override
+  String get memory_title => 'Pamięć';
+
+  @override
+  String get memory_intro =>
+      'Opowiedz LocalMind o sobie raz, a każdy czat będzie to wiedział. Pamięć jest zapisana na tym urządzeniu i dodawana do promptu systemowego każdego czatu, więc otrzymuje ją serwer, z którym rozmawiasz.';
+
+  @override
+  String get memory_enabled => 'Używaj pamięci w czatach';
+
+  @override
+  String get memory_enabled_desc =>
+      'Dodaje Twój profil i zapisane wspomnienia do każdego czatu, oprócz persony. Czaty tymczasowe nigdy z niej nie korzystają.';
+
+  @override
+  String get memory_about_you => 'O Tobie';
+
+  @override
+  String get memory_about_you_hint =>
+      'Twoje imię, praca, zainteresowania, jakie odpowiedzi lubisz…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Jeszcze nic. Stuknij, aby napisać kilka zdań o sobie.';
+
+  @override
+  String get memory_saved => 'Zapisane wspomnienia';
+
+  @override
+  String get memory_empty =>
+      'Brak wspomnień. Dodaj fakty, które każdy czat ma pamiętać.';
+
+  @override
+  String get memory_add => 'Dodaj wspomnienie';
+
+  @override
+  String get memory_edit => 'Edytuj wspomnienie';
+
+  @override
+  String get memory_hint => 'Na przykład: jestem wegetarianinem';
+
+  @override
+  String get memory_clear_all => 'Zapomnij wszystko';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Usunąć profil i wszystkie zapisane wspomnienia? Tej operacji nie można cofnąć.';
 }

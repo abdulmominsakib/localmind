@@ -1217,5 +1217,19 @@
   "picture_tags_model_missing": "Il modello di immagini scelto non è più disponibile. Scegline un altro.",
   "picture_tag_drawing": "Generazione dell'immagine…",
   "picture_tag_failed": "Impossibile generare questa immagine.",
-  "picture_tag_no_model": "Scegli un modello di immagini in Impostazioni › Tag immagine per generare questa immagine."
+  "picture_tag_no_model": "Scegli un modello di immagini in Impostazioni › Tag immagine per generare questa immagine.",
+  "memory_title": "Memoria",
+  "memory_intro": "Racconta a LocalMind di te una volta e ogni chat lo saprà. La memoria è salvata su questo dispositivo e aggiunta al prompt di sistema di ogni chat, quindi il server con cui chatti la riceve.",
+  "memory_enabled": "Usa la memoria nelle chat",
+  "memory_enabled_desc": "Aggiunge il tuo profilo e i ricordi salvati a ogni chat, oltre a qualsiasi persona. Le chat temporanee non la usano mai.",
+  "memory_about_you": "Su di te",
+  "memory_about_you_hint": "Il tuo nome, lavoro, interessi, come preferisci le risposte…",
+  "memory_about_you_empty": "Ancora niente. Tocca per scrivere qualche riga su di te.",
+  "memory_saved": "Ricordi salvati",
+  "memory_empty": "Ancora nessun ricordo. Aggiungi fatti che vuoi che ogni chat ricordi.",
+  "memory_add": "Aggiungi ricordo",
+  "memory_edit": "Modifica ricordo",
+  "memory_hint": "Per esempio: sono vegetariano",
+  "memory_clear_all": "Dimentica tutto",
+  "memory_clear_all_confirm": "Eliminare il profilo e tutti i ricordi salvati? L'operazione non può essere annullata."
 }

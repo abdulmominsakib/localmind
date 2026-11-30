@@ -1214,5 +1214,19 @@
   "picture_tags_model_missing": "Seçilen görsel modeli artık kullanılamıyor. Başka bir model seçin.",
   "picture_tag_drawing": "Görsel oluşturuluyor…",
   "picture_tag_failed": "Bu görsel oluşturulamadı.",
-  "picture_tag_no_model": "Bu görseli oluşturmak için Ayarlar › Görsel etiketleri bölümünden bir görsel modeli seçin."
+  "picture_tag_no_model": "Bu görseli oluşturmak için Ayarlar › Görsel etiketleri bölümünden bir görsel modeli seçin.",
+  "memory_title": "Hafıza",
+  "memory_intro": "Kendinizi LocalMind'a bir kez anlatın, her sohbet bunu bilsin. Hafıza bu cihazda saklanır ve her sohbetin sistem istemine eklenir; bu yüzden sohbet ettiğiniz sunucu da onu alır.",
+  "memory_enabled": "Sohbetlerde hafızayı kullan",
+  "memory_enabled_desc": "Profilinizi ve kayıtlı anılarınızı her sohbete, varsa personaya ek olarak ekler. Geçici sohbetler asla kullanmaz.",
+  "memory_about_you": "Hakkınızda",
+  "memory_about_you_hint": "Adınız, işiniz, ilgi alanlarınız, nasıl yanıtlar istediğiniz…",
+  "memory_about_you_empty": "Henüz bir şey yok. Kendiniz hakkında birkaç satır yazmak için dokunun.",
+  "memory_saved": "Kayıtlı anılar",
+  "memory_empty": "Henüz anı yok. Her sohbetin hatırlamasını istediğiniz bilgileri ekleyin.",
+  "memory_add": "Anı ekle",
+  "memory_edit": "Anıyı düzenle",
+  "memory_hint": "Örneğin: Vejetaryenim",
+  "memory_clear_all": "Her şeyi unut",
+  "memory_clear_all_confirm": "Profiliniz ve tüm kayıtlı anılar silinsin mi? Bu işlem geri alınamaz."
 }

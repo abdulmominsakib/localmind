@@ -1217,5 +1217,19 @@
   "picture_tags_model_missing": "所选图像模型已不可用。请选择其他模型。",
   "picture_tag_drawing": "正在绘制图片…",
   "picture_tag_failed": "无法绘制此图片。",
-  "picture_tag_no_model": "请在“设置 › 图片标签”中选择图像模型，以绘制此图片。"
+  "picture_tag_no_model": "请在“设置 › 图片标签”中选择图像模型，以绘制此图片。",
+  "memory_title": "记忆",
+  "memory_intro": "只需向 LocalMind 介绍一次自己，每个对话都会知道。记忆保存在此设备上，并添加到每个对话的系统提示词中，因此你所对话的服务器会收到它。",
+  "memory_enabled": "在对话中使用记忆",
+  "memory_enabled_desc": "在任何人设之外，将你的资料和已保存的记忆添加到每个对话。临时对话从不使用。",
+  "memory_about_you": "关于你",
+  "memory_about_you_hint": "你的名字、工作、兴趣、喜欢的回复方式…",
+  "memory_about_you_empty": "还没有内容。点按写几句关于你自己的话。",
+  "memory_saved": "已保存的记忆",
+  "memory_empty": "还没有记忆。添加你希望每个对话都记住的事情。",
+  "memory_add": "添加记忆",
+  "memory_edit": "编辑记忆",
+  "memory_hint": "例如：我是素食者",
+  "memory_clear_all": "全部忘记",
+  "memory_clear_all_confirm": "删除你的资料和所有已保存的记忆？此操作无法撤销。"
 }

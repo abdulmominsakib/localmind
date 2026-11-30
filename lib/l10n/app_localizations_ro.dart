@@ -4083,4 +4083,52 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Pentru a genera această imagine, alege un model de imagini din Setări › Etichete pentru imagini.';
+
+  @override
+  String get memory_title => 'Memorie';
+
+  @override
+  String get memory_intro =>
+      'Spune-i o dată lui LocalMind despre tine și fiecare chat va ști. Memoria este salvată pe acest dispozitiv și adăugată la promptul de sistem al fiecărui chat, deci serverul cu care vorbești o primește.';
+
+  @override
+  String get memory_enabled => 'Folosește memoria în chaturi';
+
+  @override
+  String get memory_enabled_desc =>
+      'Adaugă profilul și amintirile salvate la fiecare chat, pe lângă orice persona. Chaturile temporare nu o folosesc niciodată.';
+
+  @override
+  String get memory_about_you => 'Despre tine';
+
+  @override
+  String get memory_about_you_hint =>
+      'Numele, munca, interesele tale, cum îți plac răspunsurile…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Nimic încă. Atinge pentru a scrie câteva rânduri despre tine.';
+
+  @override
+  String get memory_saved => 'Amintiri salvate';
+
+  @override
+  String get memory_empty =>
+      'Nicio amintire încă. Adaugă fapte pe care vrei să le rețină fiecare chat.';
+
+  @override
+  String get memory_add => 'Adaugă amintire';
+
+  @override
+  String get memory_edit => 'Editează amintirea';
+
+  @override
+  String get memory_hint => 'De exemplu: sunt vegetarian';
+
+  @override
+  String get memory_clear_all => 'Uită tot';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Ștergi profilul și toate amintirile salvate? Acțiunea nu poate fi anulată.';
 }

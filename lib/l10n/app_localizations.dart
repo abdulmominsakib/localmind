@@ -7418,6 +7418,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose an image model in Settings › Picture tags to draw this picture.'**
   String get picture_tag_no_model;
+
+  /// No description provided for @memory_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get memory_title;
+
+  /// No description provided for @memory_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell LocalMind about yourself once and every chat will know it. Memory is saved on this device and added to each chat\'s system prompt, so the server you chat with receives it.'**
+  String get memory_intro;
+
+  /// No description provided for @memory_enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Use memory in chats'**
+  String get memory_enabled;
+
+  /// No description provided for @memory_enabled_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds your profile and saved memories to every chat, on top of any persona. Temporary chats never use it.'**
+  String get memory_enabled_desc;
+
+  /// No description provided for @memory_about_you.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get memory_about_you;
+
+  /// No description provided for @memory_about_you_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, work, interests, how you like replies…'**
+  String get memory_about_you_hint;
+
+  /// No description provided for @memory_about_you_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. Tap to write a few lines about yourself.'**
+  String get memory_about_you_empty;
+
+  /// No description provided for @memory_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved memories'**
+  String get memory_saved;
+
+  /// No description provided for @memory_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved memories yet. Add facts you want every chat to remember.'**
+  String get memory_empty;
+
+  /// No description provided for @memory_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add memory'**
+  String get memory_add;
+
+  /// No description provided for @memory_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit memory'**
+  String get memory_edit;
+
+  /// No description provided for @memory_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: I\'m vegetarian'**
+  String get memory_hint;
+
+  /// No description provided for @memory_clear_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget everything'**
+  String get memory_clear_all;
+
+  /// No description provided for @memory_clear_all_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your profile and all saved memories? This can\'t be undone.'**
+  String get memory_clear_all_confirm;
 }
 
 class _AppLocalizationsDelegate

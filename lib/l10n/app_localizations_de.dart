@@ -4052,4 +4052,52 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Wähle unter Einstellungen › Bild-Tags ein Bildmodell aus, um dieses Bild zu erstellen.';
+
+  @override
+  String get memory_title => 'Gedächtnis';
+
+  @override
+  String get memory_intro =>
+      'Erzähl LocalMind einmal von dir, und jeder Chat weiß es. Das Gedächtnis wird auf diesem Gerät gespeichert und dem Systemprompt jedes Chats hinzugefügt, daher erhält es der Server, mit dem du chattest.';
+
+  @override
+  String get memory_enabled => 'Gedächtnis in Chats verwenden';
+
+  @override
+  String get memory_enabled_desc =>
+      'Fügt dein Profil und gespeicherte Erinnerungen jedem Chat hinzu, zusätzlich zu einer Persona. Temporäre Chats nutzen es nie.';
+
+  @override
+  String get memory_about_you => 'Über dich';
+
+  @override
+  String get memory_about_you_hint =>
+      'Dein Name, Beruf, Interessen, wie du Antworten magst…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Noch nichts. Tippe, um ein paar Zeilen über dich zu schreiben.';
+
+  @override
+  String get memory_saved => 'Gespeicherte Erinnerungen';
+
+  @override
+  String get memory_empty =>
+      'Noch keine Erinnerungen. Füge Fakten hinzu, die sich jeder Chat merken soll.';
+
+  @override
+  String get memory_add => 'Erinnerung hinzufügen';
+
+  @override
+  String get memory_edit => 'Erinnerung bearbeiten';
+
+  @override
+  String get memory_hint => 'Zum Beispiel: Ich bin Vegetarier';
+
+  @override
+  String get memory_clear_all => 'Alles vergessen';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Dein Profil und alle gespeicherten Erinnerungen löschen? Das kann nicht rückgängig gemacht werden.';
 }

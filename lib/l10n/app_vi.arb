@@ -1214,5 +1214,19 @@
   "picture_tags_model_missing": "Mô hình ảnh đã chọn không còn khả dụng. Hãy chọn mô hình khác.",
   "picture_tag_drawing": "Đang tạo ảnh…",
   "picture_tag_failed": "Không thể tạo ảnh này.",
-  "picture_tag_no_model": "Để tạo ảnh này, hãy chọn mô hình ảnh trong Cài đặt › Thẻ ảnh."
+  "picture_tag_no_model": "Để tạo ảnh này, hãy chọn mô hình ảnh trong Cài đặt › Thẻ ảnh.",
+  "memory_title": "Bộ nhớ",
+  "memory_intro": "Kể cho LocalMind về bạn một lần và mọi cuộc trò chuyện đều biết. Bộ nhớ được lưu trên thiết bị này và thêm vào lời nhắc hệ thống của mỗi cuộc trò chuyện, nên máy chủ bạn trò chuyện sẽ nhận được nó.",
+  "memory_enabled": "Dùng bộ nhớ trong trò chuyện",
+  "memory_enabled_desc": "Thêm hồ sơ và ký ức đã lưu của bạn vào mọi cuộc trò chuyện, cùng với bất kỳ persona nào. Trò chuyện tạm thời không bao giờ dùng.",
+  "memory_about_you": "Về bạn",
+  "memory_about_you_hint": "Tên, công việc, sở thích của bạn, cách bạn muốn được trả lời…",
+  "memory_about_you_empty": "Chưa có gì. Chạm để viết vài dòng về bạn.",
+  "memory_saved": "Ký ức đã lưu",
+  "memory_empty": "Chưa có ký ức nào. Thêm những điều bạn muốn mọi cuộc trò chuyện ghi nhớ.",
+  "memory_add": "Thêm ký ức",
+  "memory_edit": "Sửa ký ức",
+  "memory_hint": "Ví dụ: Tôi ăn chay",
+  "memory_clear_all": "Quên tất cả",
+  "memory_clear_all_confirm": "Xóa hồ sơ và tất cả ký ức đã lưu? Không thể hoàn tác."
 }

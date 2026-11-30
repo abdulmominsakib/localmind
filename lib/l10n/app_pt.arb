@@ -1214,5 +1214,19 @@
   "picture_tags_model_missing": "O modelo de imagem escolhido não está mais disponível. Escolha outro.",
   "picture_tag_drawing": "Gerando imagem…",
   "picture_tag_failed": "Não foi possível gerar esta imagem.",
-  "picture_tag_no_model": "Escolha um modelo de imagem em Configurações › Tags de imagem para gerar esta imagem."
+  "picture_tag_no_model": "Escolha um modelo de imagem em Configurações › Tags de imagem para gerar esta imagem.",
+  "memory_title": "Memória",
+  "memory_intro": "Conte ao LocalMind sobre você uma vez e todas as conversas saberão. A memória fica salva neste dispositivo e é adicionada ao prompt de sistema de cada conversa, então o servidor com que você conversa a recebe.",
+  "memory_enabled": "Usar memória nas conversas",
+  "memory_enabled_desc": "Adiciona seu perfil e memórias salvas a todas as conversas, além de qualquer persona. Conversas temporárias nunca a usam.",
+  "memory_about_you": "Sobre você",
+  "memory_about_you_hint": "Seu nome, trabalho, interesses, como você gosta das respostas…",
+  "memory_about_you_empty": "Nada ainda. Toque para escrever algumas linhas sobre você.",
+  "memory_saved": "Memórias salvas",
+  "memory_empty": "Nenhuma memória ainda. Adicione fatos que você quer que todas as conversas lembrem.",
+  "memory_add": "Adicionar memória",
+  "memory_edit": "Editar memória",
+  "memory_hint": "Por exemplo: sou vegetariano",
+  "memory_clear_all": "Esquecer tudo",
+  "memory_clear_all_confirm": "Excluir seu perfil e todas as memórias salvas? Isso não pode ser desfeito."
 }

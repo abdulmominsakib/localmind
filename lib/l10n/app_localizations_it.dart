@@ -4068,4 +4068,52 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Scegli un modello di immagini in Impostazioni › Tag immagine per generare questa immagine.';
+
+  @override
+  String get memory_title => 'Memoria';
+
+  @override
+  String get memory_intro =>
+      'Racconta a LocalMind di te una volta e ogni chat lo saprà. La memoria è salvata su questo dispositivo e aggiunta al prompt di sistema di ogni chat, quindi il server con cui chatti la riceve.';
+
+  @override
+  String get memory_enabled => 'Usa la memoria nelle chat';
+
+  @override
+  String get memory_enabled_desc =>
+      'Aggiunge il tuo profilo e i ricordi salvati a ogni chat, oltre a qualsiasi persona. Le chat temporanee non la usano mai.';
+
+  @override
+  String get memory_about_you => 'Su di te';
+
+  @override
+  String get memory_about_you_hint =>
+      'Il tuo nome, lavoro, interessi, come preferisci le risposte…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Ancora niente. Tocca per scrivere qualche riga su di te.';
+
+  @override
+  String get memory_saved => 'Ricordi salvati';
+
+  @override
+  String get memory_empty =>
+      'Ancora nessun ricordo. Aggiungi fatti che vuoi che ogni chat ricordi.';
+
+  @override
+  String get memory_add => 'Aggiungi ricordo';
+
+  @override
+  String get memory_edit => 'Modifica ricordo';
+
+  @override
+  String get memory_hint => 'Per esempio: sono vegetariano';
+
+  @override
+  String get memory_clear_all => 'Dimentica tutto';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Eliminare il profilo e tutti i ricordi salvati? L\'operazione non può essere annullata.';
 }

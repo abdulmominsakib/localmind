@@ -4070,4 +4070,52 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Bu görseli oluşturmak için Ayarlar › Görsel etiketleri bölümünden bir görsel modeli seçin.';
+
+  @override
+  String get memory_title => 'Hafıza';
+
+  @override
+  String get memory_intro =>
+      'Kendinizi LocalMind\'a bir kez anlatın, her sohbet bunu bilsin. Hafıza bu cihazda saklanır ve her sohbetin sistem istemine eklenir; bu yüzden sohbet ettiğiniz sunucu da onu alır.';
+
+  @override
+  String get memory_enabled => 'Sohbetlerde hafızayı kullan';
+
+  @override
+  String get memory_enabled_desc =>
+      'Profilinizi ve kayıtlı anılarınızı her sohbete, varsa personaya ek olarak ekler. Geçici sohbetler asla kullanmaz.';
+
+  @override
+  String get memory_about_you => 'Hakkınızda';
+
+  @override
+  String get memory_about_you_hint =>
+      'Adınız, işiniz, ilgi alanlarınız, nasıl yanıtlar istediğiniz…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Henüz bir şey yok. Kendiniz hakkında birkaç satır yazmak için dokunun.';
+
+  @override
+  String get memory_saved => 'Kayıtlı anılar';
+
+  @override
+  String get memory_empty =>
+      'Henüz anı yok. Her sohbetin hatırlamasını istediğiniz bilgileri ekleyin.';
+
+  @override
+  String get memory_add => 'Anı ekle';
+
+  @override
+  String get memory_edit => 'Anıyı düzenle';
+
+  @override
+  String get memory_hint => 'Örneğin: Vejetaryenim';
+
+  @override
+  String get memory_clear_all => 'Her şeyi unut';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Profiliniz ve tüm kayıtlı anılar silinsin mi? Bu işlem geri alınamaz.';
 }

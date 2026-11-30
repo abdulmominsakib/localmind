@@ -3909,6 +3909,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get picture_tag_no_model => '请在“设置 › 图片标签”中选择图像模型，以绘制此图片。';
+
+  @override
+  String get memory_title => '记忆';
+
+  @override
+  String get memory_intro =>
+      '只需向 LocalMind 介绍一次自己，每个对话都会知道。记忆保存在此设备上，并添加到每个对话的系统提示词中，因此你所对话的服务器会收到它。';
+
+  @override
+  String get memory_enabled => '在对话中使用记忆';
+
+  @override
+  String get memory_enabled_desc => '在任何人设之外，将你的资料和已保存的记忆添加到每个对话。临时对话从不使用。';
+
+  @override
+  String get memory_about_you => '关于你';
+
+  @override
+  String get memory_about_you_hint => '你的名字、工作、兴趣、喜欢的回复方式…';
+
+  @override
+  String get memory_about_you_empty => '还没有内容。点按写几句关于你自己的话。';
+
+  @override
+  String get memory_saved => '已保存的记忆';
+
+  @override
+  String get memory_empty => '还没有记忆。添加你希望每个对话都记住的事情。';
+
+  @override
+  String get memory_add => '添加记忆';
+
+  @override
+  String get memory_edit => '编辑记忆';
+
+  @override
+  String get memory_hint => '例如：我是素食者';
+
+  @override
+  String get memory_clear_all => '全部忘记';
+
+  @override
+  String get memory_clear_all_confirm => '删除你的资料和所有已保存的记忆？此操作无法撤销。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -7817,4 +7860,47 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get picture_tag_no_model => '請前往「設定 › 圖片標籤」選擇圖片模型，以繪製此圖片。';
+
+  @override
+  String get memory_title => '記憶';
+
+  @override
+  String get memory_intro =>
+      '只要向 LocalMind 介紹一次自己，每個對話都會知道。記憶儲存在此裝置上，並加入每個對話的系統提示詞，因此你對話的伺服器會收到它。';
+
+  @override
+  String get memory_enabled => '在對話中使用記憶';
+
+  @override
+  String get memory_enabled_desc => '在任何角色之外，將你的資料和已儲存的記憶加入每個對話。臨時對話從不使用。';
+
+  @override
+  String get memory_about_you => '關於你';
+
+  @override
+  String get memory_about_you_hint => '你的名字、工作、興趣、喜歡的回覆方式…';
+
+  @override
+  String get memory_about_you_empty => '尚無內容。點一下寫幾句關於你自己的話。';
+
+  @override
+  String get memory_saved => '已儲存的記憶';
+
+  @override
+  String get memory_empty => '尚無記憶。加入你希望每個對話都記得的事情。';
+
+  @override
+  String get memory_add => '新增記憶';
+
+  @override
+  String get memory_edit => '編輯記憶';
+
+  @override
+  String get memory_hint => '例如：我吃素';
+
+  @override
+  String get memory_clear_all => '全部忘記';
+
+  @override
+  String get memory_clear_all_confirm => '刪除你的資料和所有已儲存的記憶？此動作無法復原。';
 }

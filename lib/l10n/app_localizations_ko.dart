@@ -3943,4 +3943,48 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get picture_tag_no_model => '이 그림을 그리려면 설정 › 그림 태그에서 이미지 모델을 선택하세요.';
+
+  @override
+  String get memory_title => '메모리';
+
+  @override
+  String get memory_intro =>
+      'LocalMind에 자신에 대해 한 번만 알려 주면 모든 채팅이 기억합니다. 메모리는 이 기기에 저장되고 각 채팅의 시스템 프롬프트에 추가되므로 대화하는 서버로 전송됩니다.';
+
+  @override
+  String get memory_enabled => '채팅에서 메모리 사용';
+
+  @override
+  String get memory_enabled_desc =>
+      '페르소나와 함께 프로필과 저장된 메모리를 모든 채팅에 추가합니다. 임시 채팅에서는 사용하지 않습니다.';
+
+  @override
+  String get memory_about_you => '나에 대해';
+
+  @override
+  String get memory_about_you_hint => '이름, 직업, 관심사, 선호하는 답변 방식…';
+
+  @override
+  String get memory_about_you_empty => '아직 없습니다. 탭하여 자신에 대해 몇 줄 적어 보세요.';
+
+  @override
+  String get memory_saved => '저장된 메모리';
+
+  @override
+  String get memory_empty => '아직 메모리가 없습니다. 모든 채팅이 기억할 사실을 추가하세요.';
+
+  @override
+  String get memory_add => '메모리 추가';
+
+  @override
+  String get memory_edit => '메모리 편집';
+
+  @override
+  String get memory_hint => '예: 저는 채식주의자입니다';
+
+  @override
+  String get memory_clear_all => '모두 잊기';
+
+  @override
+  String get memory_clear_all_confirm => '프로필과 저장된 모든 메모리를 삭제할까요? 되돌릴 수 없습니다.';
 }

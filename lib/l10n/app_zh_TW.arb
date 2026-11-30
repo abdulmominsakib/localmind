@@ -1217,5 +1217,19 @@
   "picture_tags_model_missing": "所選的圖片模型已無法使用。請選擇其他模型。",
   "picture_tag_drawing": "正在繪製圖片…",
   "picture_tag_failed": "無法繪製此圖片。",
-  "picture_tag_no_model": "請前往「設定 › 圖片標籤」選擇圖片模型，以繪製此圖片。"
+  "picture_tag_no_model": "請前往「設定 › 圖片標籤」選擇圖片模型，以繪製此圖片。",
+  "memory_title": "記憶",
+  "memory_intro": "只要向 LocalMind 介紹一次自己，每個對話都會知道。記憶儲存在此裝置上，並加入每個對話的系統提示詞，因此你對話的伺服器會收到它。",
+  "memory_enabled": "在對話中使用記憶",
+  "memory_enabled_desc": "在任何角色之外，將你的資料和已儲存的記憶加入每個對話。臨時對話從不使用。",
+  "memory_about_you": "關於你",
+  "memory_about_you_hint": "你的名字、工作、興趣、喜歡的回覆方式…",
+  "memory_about_you_empty": "尚無內容。點一下寫幾句關於你自己的話。",
+  "memory_saved": "已儲存的記憶",
+  "memory_empty": "尚無記憶。加入你希望每個對話都記得的事情。",
+  "memory_add": "新增記憶",
+  "memory_edit": "編輯記憶",
+  "memory_hint": "例如：我吃素",
+  "memory_clear_all": "全部忘記",
+  "memory_clear_all_confirm": "刪除你的資料和所有已儲存的記憶？此動作無法復原。"
 }

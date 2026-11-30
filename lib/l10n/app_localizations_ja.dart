@@ -3958,4 +3958,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get picture_tag_no_model => 'この画像を生成するには、設定 › 画像タグで画像モデルを選択してください。';
+
+  @override
+  String get memory_title => 'メモリー';
+
+  @override
+  String get memory_intro =>
+      '一度 LocalMind に自分のことを伝えれば、すべてのチャットがそれを把握します。メモリーはこの端末に保存され、各チャットのシステムプロンプトに追加されるため、チャット相手のサーバーにも送信されます。';
+
+  @override
+  String get memory_enabled => 'チャットでメモリーを使う';
+
+  @override
+  String get memory_enabled_desc =>
+      'ペルソナに加えて、プロフィールと保存したメモリーをすべてのチャットに追加します。一時チャットでは使われません。';
+
+  @override
+  String get memory_about_you => 'あなたについて';
+
+  @override
+  String get memory_about_you_hint => '名前、仕事、興味、好みの返答スタイルなど…';
+
+  @override
+  String get memory_about_you_empty => 'まだ何もありません。タップして自己紹介を書きましょう。';
+
+  @override
+  String get memory_saved => '保存したメモリー';
+
+  @override
+  String get memory_empty => 'まだメモリーはありません。すべてのチャットに覚えてほしいことを追加しましょう。';
+
+  @override
+  String get memory_add => 'メモリーを追加';
+
+  @override
+  String get memory_edit => 'メモリーを編集';
+
+  @override
+  String get memory_hint => '例：私はベジタリアンです';
+
+  @override
+  String get memory_clear_all => 'すべて忘れる';
+
+  @override
+  String get memory_clear_all_confirm => 'プロフィールと保存したすべてのメモリーを削除しますか？元に戻せません。';
 }

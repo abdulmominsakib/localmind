@@ -1214,5 +1214,19 @@
   "picture_tags_model_missing": "Das ausgewählte Bildmodell ist nicht mehr verfügbar. Wähle ein anderes aus.",
   "picture_tag_drawing": "Bild wird erstellt…",
   "picture_tag_failed": "Dieses Bild konnte nicht erstellt werden.",
-  "picture_tag_no_model": "Wähle unter Einstellungen › Bild-Tags ein Bildmodell aus, um dieses Bild zu erstellen."
+  "picture_tag_no_model": "Wähle unter Einstellungen › Bild-Tags ein Bildmodell aus, um dieses Bild zu erstellen.",
+  "memory_title": "Gedächtnis",
+  "memory_intro": "Erzähl LocalMind einmal von dir, und jeder Chat weiß es. Das Gedächtnis wird auf diesem Gerät gespeichert und dem Systemprompt jedes Chats hinzugefügt, daher erhält es der Server, mit dem du chattest.",
+  "memory_enabled": "Gedächtnis in Chats verwenden",
+  "memory_enabled_desc": "Fügt dein Profil und gespeicherte Erinnerungen jedem Chat hinzu, zusätzlich zu einer Persona. Temporäre Chats nutzen es nie.",
+  "memory_about_you": "Über dich",
+  "memory_about_you_hint": "Dein Name, Beruf, Interessen, wie du Antworten magst…",
+  "memory_about_you_empty": "Noch nichts. Tippe, um ein paar Zeilen über dich zu schreiben.",
+  "memory_saved": "Gespeicherte Erinnerungen",
+  "memory_empty": "Noch keine Erinnerungen. Füge Fakten hinzu, die sich jeder Chat merken soll.",
+  "memory_add": "Erinnerung hinzufügen",
+  "memory_edit": "Erinnerung bearbeiten",
+  "memory_hint": "Zum Beispiel: Ich bin Vegetarier",
+  "memory_clear_all": "Alles vergessen",
+  "memory_clear_all_confirm": "Dein Profil und alle gespeicherten Erinnerungen löschen? Das kann nicht rückgängig gemacht werden."
 }

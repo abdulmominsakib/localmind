@@ -3933,5 +3933,19 @@
   "picture_tag_failed": "Could not draw this picture.",
   "@picture_tag_failed": {"description": "Shown in place of a picture tag that failed"},
   "picture_tag_no_model": "Choose an image model in Settings › Picture tags to draw this picture.",
-  "@picture_tag_no_model": {"description": "Shown in place of a picture tag when no image model is set"}
+  "@picture_tag_no_model": {"description": "Shown in place of a picture tag when no image model is set"},
+  "memory_title": "Memory",
+  "memory_intro": "Tell LocalMind about yourself once and every chat will know it. Memory is saved on this device and added to each chat's system prompt, so the server you chat with receives it.",
+  "memory_enabled": "Use memory in chats",
+  "memory_enabled_desc": "Adds your profile and saved memories to every chat, on top of any persona. Temporary chats never use it.",
+  "memory_about_you": "About you",
+  "memory_about_you_hint": "Your name, work, interests, how you like replies…",
+  "memory_about_you_empty": "Nothing yet. Tap to write a few lines about yourself.",
+  "memory_saved": "Saved memories",
+  "memory_empty": "No saved memories yet. Add facts you want every chat to remember.",
+  "memory_add": "Add memory",
+  "memory_edit": "Edit memory",
+  "memory_hint": "For example: I'm vegetarian",
+  "memory_clear_all": "Forget everything",
+  "memory_clear_all_confirm": "Delete your profile and all saved memories? This can't be undone."
 }

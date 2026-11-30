@@ -4081,4 +4081,52 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get picture_tag_no_model =>
       'Escolha um modelo de imagem em Configurações › Tags de imagem para gerar esta imagem.';
+
+  @override
+  String get memory_title => 'Memória';
+
+  @override
+  String get memory_intro =>
+      'Conte ao LocalMind sobre você uma vez e todas as conversas saberão. A memória fica salva neste dispositivo e é adicionada ao prompt de sistema de cada conversa, então o servidor com que você conversa a recebe.';
+
+  @override
+  String get memory_enabled => 'Usar memória nas conversas';
+
+  @override
+  String get memory_enabled_desc =>
+      'Adiciona seu perfil e memórias salvas a todas as conversas, além de qualquer persona. Conversas temporárias nunca a usam.';
+
+  @override
+  String get memory_about_you => 'Sobre você';
+
+  @override
+  String get memory_about_you_hint =>
+      'Seu nome, trabalho, interesses, como você gosta das respostas…';
+
+  @override
+  String get memory_about_you_empty =>
+      'Nada ainda. Toque para escrever algumas linhas sobre você.';
+
+  @override
+  String get memory_saved => 'Memórias salvas';
+
+  @override
+  String get memory_empty =>
+      'Nenhuma memória ainda. Adicione fatos que você quer que todas as conversas lembrem.';
+
+  @override
+  String get memory_add => 'Adicionar memória';
+
+  @override
+  String get memory_edit => 'Editar memória';
+
+  @override
+  String get memory_hint => 'Por exemplo: sou vegetariano';
+
+  @override
+  String get memory_clear_all => 'Esquecer tudo';
+
+  @override
+  String get memory_clear_all_confirm =>
+      'Excluir seu perfil e todas as memórias salvas? Isso não pode ser desfeito.';
 }

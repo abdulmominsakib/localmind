@@ -1217,5 +1217,19 @@
   "picture_tags_model_missing": "選択した画像モデルは利用できなくなりました。別のモデルを選択してください。",
   "picture_tag_drawing": "画像を生成中…",
   "picture_tag_failed": "この画像を生成できませんでした。",
-  "picture_tag_no_model": "この画像を生成するには、設定 › 画像タグで画像モデルを選択してください。"
+  "picture_tag_no_model": "この画像を生成するには、設定 › 画像タグで画像モデルを選択してください。",
+  "memory_title": "メモリー",
+  "memory_intro": "一度 LocalMind に自分のことを伝えれば、すべてのチャットがそれを把握します。メモリーはこの端末に保存され、各チャットのシステムプロンプトに追加されるため、チャット相手のサーバーにも送信されます。",
+  "memory_enabled": "チャットでメモリーを使う",
+  "memory_enabled_desc": "ペルソナに加えて、プロフィールと保存したメモリーをすべてのチャットに追加します。一時チャットでは使われません。",
+  "memory_about_you": "あなたについて",
+  "memory_about_you_hint": "名前、仕事、興味、好みの返答スタイルなど…",
+  "memory_about_you_empty": "まだ何もありません。タップして自己紹介を書きましょう。",
+  "memory_saved": "保存したメモリー",
+  "memory_empty": "まだメモリーはありません。すべてのチャットに覚えてほしいことを追加しましょう。",
+  "memory_add": "メモリーを追加",
+  "memory_edit": "メモリーを編集",
+  "memory_hint": "例：私はベジタリアンです",
+  "memory_clear_all": "すべて忘れる",
+  "memory_clear_all_confirm": "プロフィールと保存したすべてのメモリーを削除しますか？元に戻せません。"
 }
