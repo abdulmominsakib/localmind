@@ -135,6 +135,54 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+
+  testWidgets(
+    'importing from device still finishes when the screen is unmounted while '
+    'the picker is open (#161)',
+    (tester) async {
+      const channel = MethodChannel('miguelruivo.flutter.plugins.filepicker');
+      final pickerGate = Completer<void>();
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        await pickerGate.future;
+        return [
+          {'name': 'first.gguf', 'path': '/tmp/first.gguf', 'size': 4096},
+        ];
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      final importGate = Completer<void>()..complete();
+      final shellKey = GlobalKey<NavigatorState>();
+      await _pumpModelManager(
+        tester,
+        models: OnDeviceModel.curatedModels,
+        importedGgufNotifier: () => _FakeImportedGgufModelsNotifier(importGate),
+        inShellNavigator: true,
+        shellNavigatorKey: shellKey,
+      );
+
+      final importButton = find.text('Import from device').last;
+      await tester.ensureVisible(importButton);
+      await tester.tap(importButton);
+      await tester.pump();
+
+      // Android can rebuild the screen while the picker activity is in front;
+      // the old code then called showDialog with the dead context.
+      shellKey.currentState!.pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(OnDeviceModelManagerScreen), findsNothing);
+
+      pickerGate.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.textContaining('first.gguf'), findsWidgets);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 }
 
 Future<void> _pumpModelManager(
@@ -143,6 +191,7 @@ Future<void> _pumpModelManager(
   Set<String> downloadedModelIds = const {},
   ImportedGgufModelsNotifier Function()? importedGgufNotifier,
   bool inShellNavigator = false,
+  GlobalKey<NavigatorState>? shellNavigatorKey,
 }) async {
   const screen = Scaffold(body: OnDeviceModelManagerScreen());
   SharedPreferences.setMockInitialValues({});
@@ -182,6 +231,7 @@ Future<void> _pumpModelManager(
           // its own Navigator below the root one.
           home: inShellNavigator
               ? Navigator(
+                  key: shellNavigatorKey,
                   onGenerateRoute: (_) =>
                       MaterialPageRoute<void>(builder: (_) => screen),
                 )

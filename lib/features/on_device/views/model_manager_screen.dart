@@ -357,7 +357,7 @@ class _ImportOverviewCard extends ConsumerWidget {
                 label: Text(l10n.onDeviceImportFromUrl),
               ),
               OutlinedButton.icon(
-                onPressed: () => _importFromDevice(context, ref, l10n),
+                onPressed: () => _importFromDevice(context, l10n),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedFile01),
                 label: Text(l10n.onDeviceImportFromDevice),
               ),
@@ -493,7 +493,7 @@ class _EmptyImportedModelsCard extends ConsumerWidget {
                 label: Text(l10n.onDeviceImportFromUrl),
               ),
               OutlinedButton.icon(
-                onPressed: () => _importFromDevice(context, ref, l10n),
+                onPressed: () => _importFromDevice(context, l10n),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedFile01),
                 label: Text(l10n.onDeviceImportFromDevice),
               ),
@@ -1300,41 +1300,51 @@ class _EngineStatusCard extends StatelessWidget {
 
 Future<void> _importFromDevice(
   BuildContext context,
-  WidgetRef ref,
   AppLocalizations l10n,
 ) async {
+  // The button that started this import can be unmounted while the system
+  // picker is open or while the import runs: Android may rebuild the screen
+  // when the picker activity returns (#161), and importing the first model
+  // swaps the empty-state card for the model list (#157). Capture everything
+  // that needs this context before the first await, so neither a stale
+  // context nor a leftover non-dismissible barrier can follow.
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final messenger = ScaffoldMessenger.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+
   final result = await SafeFilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: const ['gguf', 'litertlm'],
     context: context,
   );
-  if (!context.mounted || result == null || result.files.isEmpty) return;
+  if (result == null || result.files.isEmpty) return;
   final path = result.files.single.path;
   final name = result.files.single.name;
   if (path == null) return;
 
-  // The button that started this import can be unmounted before it finishes:
-  // importing the first model swaps the empty-state card for the model list.
-  // Capture what's needed up front so the spinner is always dismissed, since
-  // a leftover non-dismissible barrier leaves the app dark (#157).
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final messenger = ScaffoldMessenger.of(context);
-  final spinner = DialogRoute<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => const PopScope(
-      canPop: false,
-      child: Center(child: CircularProgressIndicator()),
-    ),
-  );
-  unawaited(navigator.push(spinner));
+  DialogRoute<void>? spinner;
+  if (navigator.mounted) {
+    spinner = DialogRoute<void>(
+      context: navigator.context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    );
+    unawaited(navigator.push(spinner));
+  }
 
   String message;
   try {
     if (name.toLowerCase().endsWith('.gguf')) {
-      await ref.read(importedGgufModelsProvider.notifier).importModel(path);
+      await container
+          .read(importedGgufModelsProvider.notifier)
+          .importModel(path);
     } else {
-      await ref.read(importedLitertModelsProvider.notifier).addFromPath(path);
+      await container
+          .read(importedLitertModelsProvider.notifier)
+          .addFromPath(path);
     }
     message = l10n.add_model_file_added(name);
   } catch (e) {
@@ -1342,7 +1352,9 @@ Future<void> _importFromDevice(
         ? l10n.gguf_mtp_only_file
         : 'Import failed. Please check the file and try again.';
   } finally {
-    if (navigator.mounted && spinner.isActive) navigator.removeRoute(spinner);
+    if (spinner != null && navigator.mounted && spinner.isActive) {
+      navigator.removeRoute(spinner);
+    }
   }
   if (messenger.mounted) {
     messenger.showSnackBar(SnackBar(content: Text(message)));
