@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/server.dart';
+import '../data/models/stable_diffusion_options.dart';
 import '../../../core/models/enums.dart';
 import '../../../core/providers/storage_providers.dart';
 import '../../../core/providers/service_providers.dart';
@@ -169,6 +170,39 @@ class ManualImageModelIdsNotifier extends Notifier<List<String>> {
         : await prefs.setStringList(key, ids);
     if (!saved) throw StateError('Could not save image model IDs');
     if (ref.mounted) state = ids;
+  }
+}
+
+String _stableDiffusionOptionsKey(String serverId) =>
+    'stableDiffusionOptions.$serverId';
+
+final stableDiffusionOptionsProvider =
+    NotifierProvider.family<
+      StableDiffusionOptionsNotifier,
+      StableDiffusionOptions,
+      String
+    >(StableDiffusionOptionsNotifier.new);
+
+class StableDiffusionOptionsNotifier extends Notifier<StableDiffusionOptions> {
+  StableDiffusionOptionsNotifier(this.serverId);
+
+  final String serverId;
+
+  @override
+  StableDiffusionOptions build() => StableDiffusionOptions.decode(
+    ref
+        .watch(sharedPreferencesProvider)
+        .getString(_stableDiffusionOptionsKey(serverId)),
+  );
+
+  Future<void> save(StableDiffusionOptions options) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final key = _stableDiffusionOptionsKey(serverId);
+    final saved = options.isDefault
+        ? await prefs.remove(key)
+        : await prefs.setString(key, options.encode());
+    if (!saved) throw StateError('Could not save Stable Diffusion options');
+    if (ref.mounted) state = options;
   }
 }
 
@@ -367,8 +401,11 @@ class ServersNotifier extends AsyncNotifier<List<Server>> {
     final prefs = ref.read(sharedPreferencesProvider);
     final imageKey = _imageModelIdsKey(serverId);
     if (prefs.containsKey(imageKey)) await prefs.remove(imageKey);
+    final sdKey = _stableDiffusionOptionsKey(serverId);
+    if (prefs.containsKey(sdKey)) await prefs.remove(sdKey);
     if (!ref.mounted) return;
     ref.invalidate(manualImageModelIdsProvider(serverId));
+    ref.invalidate(stableDiffusionOptionsProvider(serverId));
     final data = await _loadAll();
     if (ref.mounted) {
       state = AsyncData(data);
@@ -527,3 +564,33 @@ class ConnectionStatusNotifier extends Notifier<ConnectionStatus> {
     }
   }
 }
+
+/// Every image model on every server, for pickers that are not tied to the
+/// active server (the picture-tag image model). A server that cannot be
+/// reached is skipped rather than failing the whole list.
+final allImageModelsProvider = FutureProvider.autoDispose<List<ModelInfo>>((
+  ref,
+) async {
+  final servers = (ref.watch(serversProvider).value ?? const <Server>[]).where(
+    (server) => !server.isOnDevice,
+  );
+  final models = <String, ModelInfo>{};
+  void addAll(Iterable<dynamic> items) {
+    for (final model in items.whereType<ModelInfo>()) {
+      if (!model.isImageGeneration) continue;
+      models.putIfAbsent('${model.serverId}\n${model.id}', () => model);
+    }
+  }
+
+  await Future.wait([
+    for (final server in servers) ...[
+      ref
+          .watch(availableModelsProvider(server.id).future)
+          .then(addAll, onError: (_) {}),
+      ref
+          .watch(additionalImageModelsProvider(server.id).future)
+          .then(addAll, onError: (_) {}),
+    ],
+  ]);
+  return models.values.toList();
+});

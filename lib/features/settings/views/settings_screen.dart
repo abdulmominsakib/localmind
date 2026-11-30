@@ -319,6 +319,19 @@ class _SettingsViewsState extends ConsumerState<SettingsViews> {
       ],
     );
 
+    final pictureTags = _SettingsSectionCard(
+      title: l10n.picture_tags_title,
+      footer: l10n.picture_tags_desc,
+      children: [
+        _ToggleSetting(
+          label: l10n.picture_tags_enable,
+          value: settings.pictureTagsEnabled,
+          onChanged: notifier.setPictureTagsEnabled,
+        ),
+        if (settings.pictureTagsEnabled) const _PictureTagModelSetting(),
+      ],
+    );
+
     final onDevice = _SettingsSectionCard(
       title: l10n.settings_on_device,
       children: [
@@ -462,6 +475,7 @@ class _SettingsViewsState extends ConsumerState<SettingsViews> {
                       voice,
                       ?assistant,
                       defaults,
+                      pictureTags,
                       onDevice,
                       data,
                       about,
@@ -1691,6 +1705,69 @@ class _DropdownSetting extends StatelessWidget implements _Searchable {
         (null, l10n.none, null),
         for (final item in items) (item.$1, item.$2, null),
       ],
+    );
+  }
+}
+
+/// The image model that draws picture tags, chosen from every server.
+class _PictureTagModelSetting extends ConsumerWidget implements _Searchable {
+  const _PictureTagModelSetting();
+
+  static const _separator = '\n';
+
+  @override
+  List<String> searchTerms(AppLocalizations l10n) => [
+    l10n.picture_tags_model,
+    l10n.picture_tags_title,
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final settings = ref.watch(settingsProvider);
+    final serverNames = {
+      for (final server in ref.watch(serversProvider).value ?? const [])
+        server.id: server.name,
+    };
+    final modelsAsync = ref.watch(allImageModelsProvider);
+    final models = modelsAsync.value ?? const <ModelInfo>[];
+    final current = settings.pictureTagModelId.isEmpty
+        ? null
+        : '${settings.pictureTagServerId}$_separator${settings.pictureTagModelId}';
+    final items = [
+      for (final model in models)
+        (
+          '${model.serverId}$_separator${model.id}',
+          '${model.displayName} · ${serverNames[model.serverId] ?? ''}',
+        ),
+    ];
+    final loaded = !modelsAsync.isLoading;
+    final missing =
+        loaded && current != null && !items.any((item) => item.$1 == current);
+
+    return _DropdownSetting(
+      label: l10n.picture_tags_model,
+      description: !loaded
+          ? null
+          : items.isEmpty
+          ? l10n.picture_tags_no_models
+          : missing
+          ? l10n.picture_tags_model_missing
+          : current == null
+          ? l10n.picture_tags_choose_model
+          : null,
+      currentValue: current,
+      items: items,
+      icon: HugeIcons.strokeRoundedImage02,
+      onChanged: (value) {
+        final parts = value?.split(_separator);
+        ref
+            .read(settingsProvider.notifier)
+            .setPictureTagModel(
+              serverId: parts?.first ?? '',
+              modelId: parts == null ? '' : parts.skip(1).join(_separator),
+            );
+      },
     );
   }
 }

@@ -149,42 +149,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connection_failed_unreachable =>
-      'Couldn\'t reach the server. Check the address and port, that the server listens on your network (not only localhost), and that Local Network access is allowed for LocalMind.';
+      'Не удалось подключиться к серверу. Проверьте адрес и порт, доступен ли сервер в вашей сети (а не только на localhost) и разрешён ли LocalMind доступ к локальной сети.';
 
   @override
   String get connection_failed_timeout =>
-      'The server didn\'t respond in time. Check that the device and the server are on the same network or VPN.';
+      'Сервер не ответил вовремя. Убедитесь, что устройство и сервер подключены к одной сети или VPN.';
 
   @override
   String get connection_failed_tls =>
-      'Secure connection failed. Check the server\'s certificate, or use http:// if it doesn\'t use HTTPS.';
+      'Не удалось установить защищённое соединение. Проверьте сертификат сервера или используйте http://, если сервер не поддерживает HTTPS.';
 
   @override
   String connection_failed_unauthorized(int status) {
-    return 'The server rejected the request (HTTP $status). Check the API key.';
+    return 'Сервер отклонил запрос (HTTP $status). Проверьте API-ключ.';
   }
 
   @override
   String get connection_failed_not_found =>
-      'The server answered, but not on the expected API routes. Check the server type, port, and path prefix.';
+      'Сервер ответил, но ожидаемые маршруты API не найдены. Проверьте тип сервера, порт и префикс пути.';
 
   @override
   String connection_failed_status(int status) {
-    return 'The server answered with HTTP $status.';
+    return 'Сервер ответил с кодом HTTP $status.';
   }
 
   @override
-  String get connection_failed_missing_key => 'This provider needs an API key.';
+  String get connection_failed_missing_key =>
+      'Для этого провайдера нужен API-ключ.';
 
   @override
   String get connection_warning_lmstudio_native =>
-      'Connected, but only through the OpenAI-compatible /v1 routes. Chat uses LM Studio\'s native /api/v1 routes, so make sure your proxy forwards them.';
+      'Подключение установлено, но доступны только совместимые с OpenAI маршруты /v1. Для чата используются собственные маршруты LM Studio /api/v1 — убедитесь, что прокси перенаправляет запросы и по ним.';
 
   @override
-  String get context_length_server_default => 'Server default';
+  String get context_length_server_default => 'По умолчанию на сервере';
 
   @override
-  String get context_length_use_server_default => 'Use server default';
+  String get context_length_use_server_default =>
+      'Использовать значение сервера по умолчанию';
 
   @override
   String get save_continue => 'Сохранить и продолжить';
@@ -409,21 +411,21 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывать кнопку в поле ввода чата для отправки сообщения от лица ассистента, а не пользователя (без генерации ответа)';
 
   @override
-  String get processing_prompt_label => 'Processing prompt…';
+  String get processing_prompt_label => 'Обработка запроса…';
 
   @override
-  String get generating_label => 'Generating…';
+  String get generating_label => 'Генерация…';
 
   @override
-  String get prompts_processed_label => 'Prompts processed';
+  String get prompts_processed_label => 'Обработано промптов';
 
   @override
   String get prompt_processing_indicator_enabled =>
-      'Show prompt processing indicator';
+      'Показывать индикатор обработки запроса';
 
   @override
   String get prompt_processing_indicator_enabled_desc =>
-      'Show live prompt-processing progress and the per-chat prompts-processed count above the chat input.';
+      'Показывать ход обработки запроса и число обработанных промптов для чата над полем ввода.';
 
   @override
   String get send_as_user_tooltip => 'Отправить от пользователя';
@@ -990,12 +992,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String mcp_connection_failed(String error) {
-    return 'Couldn\'t connect: $error';
+    return 'Не удалось подключиться: $error';
   }
 
   @override
   String get mcp_tools_unsupported_runtime =>
-      'This model\'s runtime can\'t call tools yet. Switch to a Gemma (LiteRT) model or a server model to use MCP tools.';
+      'Среда выполнения этой модели пока не поддерживает вызов инструментов. Переключитесь на модель Gemma (LiteRT) или серверную модель, чтобы использовать инструменты MCP.';
 
   @override
   String get auto_execute_tools => 'Инструменты автоматического выполнения';
@@ -1319,34 +1321,34 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите модель для загрузки.\nОн будет работать локально на вашем устройстве.';
 
   @override
-  String get no_model_downloaded_title => 'No Model Downloaded';
+  String get no_model_downloaded_title => 'Модель не загружена';
 
   @override
   String get no_model_downloaded_desc =>
-      'To use on-device AI, you need to download or select at least one model. You can choose a model now, or skip and download one later in settings.';
+      'Чтобы использовать ИИ на устройстве, загрузите или выберите хотя бы одну модель. Вы можете выбрать модель сейчас или пропустить этот шаг и загрузить её позже в настройках.';
 
   @override
-  String get choose_a_model => 'Choose Model';
+  String get choose_a_model => 'Выбрать модель';
 
   @override
-  String get skip_for_now => 'Skip for Now';
+  String get skip_for_now => 'Пока пропустить';
 
   @override
-  String get download_in_progress_title => 'Download in Progress';
+  String get download_in_progress_title => 'Идёт загрузка';
 
   @override
   String get download_in_progress_desc =>
-      'A model is currently downloading. You can wait for it to complete or continue in the background.';
+      'Сейчас загружается модель. Дождитесь завершения загрузки или продолжите работу в фоновом режиме.';
 
   @override
-  String get wait_for_download => 'Wait';
+  String get wait_for_download => 'Подождать';
 
   @override
-  String get continue_anyway => 'Continue Anyway';
+  String get continue_anyway => 'Всё равно продолжить';
 
   @override
   String get download_model_required_hint =>
-      'At least one downloaded model is required for on-device chat.';
+      'Для чата на устройстве нужно загрузить хотя бы одну модель.';
 
   @override
   String get on_device_android_only =>
@@ -2338,36 +2340,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gguf_curated_models_short => 'Кураторские модели на устройстве';
 
   @override
-  String get gguf_vision_projector => 'Vision Projector';
+  String get gguf_vision_projector => 'Проектор для обработки изображений';
 
   @override
-  String get gguf_attach_projector => 'Attach Vision Projector';
+  String get gguf_attach_projector =>
+      'Добавить проектор для обработки изображений';
 
   @override
-  String get gguf_change_projector => 'Change Vision Projector';
+  String get gguf_change_projector =>
+      'Изменить проектор для обработки изображений';
 
   @override
-  String get gguf_remove_projector => 'Remove Projector';
+  String get gguf_remove_projector => 'Удалить проектор';
 
   @override
   String get gguf_projector_attached =>
-      'Vision projector attached successfully';
+      'Проектор для обработки изображений успешно добавлен';
 
   @override
-  String get gguf_projector_removed => 'Vision projector removed';
+  String get gguf_projector_removed =>
+      'Проектор для обработки изображений удалён';
 
   @override
   String gguf_projector_auto_detected(String name) {
-    return 'Auto-detected and linked vision projector: $name';
+    return 'Автоматически обнаружен и подключён проектор для обработки изображений: $name';
   }
 
   @override
   String get gguf_is_projector_file =>
-      'The selected file is a vision projector (mmproj), not a standalone model.';
+      'Выбранный файл — проектор для обработки изображений (mmproj), а не самостоятельная модель.';
 
   @override
   String get gguf_projector_url_label =>
-      'Vision Projector URL (optional mmproj)';
+      'URL проектора для обработки изображений (необязательный mmproj)';
 
   @override
   String get gguf_projector_url_hint =>
@@ -2375,7 +2380,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gguf_vision_not_supported_error =>
-      'The active model does not support image attachments. Please attach a vision projector (mmproj) or select a vision-supported model.';
+      'Активная модель не поддерживает вложения изображений. Добавьте проектор для обработки изображений (mmproj) или выберите модель с поддержкой изображений.';
 
   @override
   String get execute_tool_title => 'Выполнить инструмент';
@@ -3253,58 +3258,58 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get file_explorer_not_found =>
-      'No file explorer found. Please make sure a file manager app is installed and enabled on your device.';
+      'Проводник не найден. Убедитесь, что на устройстве установлено и включено приложение для работы с файлами.';
 
   @override
   String export_data_failed(String error) {
-    return 'Failed to export backup: $error';
+    return 'Не удалось экспортировать резервную копию: $error';
   }
 
   @override
   String file_pick_failed(String error) {
-    return 'Failed to select file: $error';
+    return 'Не удалось выбрать файл: $error';
   }
 
   @override
   String image_pick_failed(String error) {
-    return 'Failed to select image: $error';
+    return 'Не удалось выбрать изображение: $error';
   }
 
   @override
-  String get calendar_access => 'Calendar Access';
+  String get calendar_access => 'Доступ к календарю';
 
   @override
   String get calendar_access_desc =>
-      'Allow AI to read and create calendar events';
+      'Разрешить ИИ читать календарь и создавать события';
 
   @override
   String get calendar_permission_denied =>
-      'Calendar permission denied. Please grant calendar access in your device settings.';
+      'Нет разрешения на доступ к календарю. Разрешите доступ в настройках устройства.';
 
   @override
-  String get location_access => 'Location Access';
+  String get location_access => 'Доступ к местоположению';
 
   @override
   String get location_access_desc =>
-      'Allow AI to get your current location with place name';
+      'Разрешить ИИ определять ваше текущее местоположение и название места';
 
   @override
   String get location_permission_denied =>
-      'Location permission denied. Please grant location access in your device settings.';
+      'Нет разрешения на доступ к местоположению. Разрешите доступ в настройках устройства.';
 
   @override
   String get builtin_ai_not_supported =>
-      'Built-in AI is not supported on this device.';
+      'Встроенный ИИ не поддерживается на этом устройстве.';
 
   @override
   String get builtin_ai_unsupported_desc =>
-      'Your device hardware or OS does not support on-device system AI (e.g. Gemini Nano / Apple Intelligence). Please choose a downloadable model instead.';
+      'Аппаратное обеспечение или ОС вашего устройства не поддерживает системный ИИ на устройстве (например, Gemini Nano или Apple Intelligence). Выберите модель для загрузки.';
 
   @override
-  String get builtin_ai_unsupported_chip => 'Not Supported';
+  String get builtin_ai_unsupported_chip => 'Не поддерживается';
 
   @override
-  String get builtin_ai_enable => 'Enable';
+  String get builtin_ai_enable => 'Включить';
 
   @override
   String get model_reasoning_default => 'По умолчанию для модели';
@@ -3513,32 +3518,32 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sidebar_section_app => 'Приложение';
 
   @override
-  String get add_models_button => 'Add models';
+  String get add_models_button => 'Добавить модели';
 
   @override
-  String get curated_models_title => 'Curated Models';
+  String get curated_models_title => 'Подборка моделей';
 
   @override
   String curated_models_count(Object count) {
-    return '$count models';
+    return 'Моделей: $count';
   }
 
   @override
-  String get your_models_title => 'Your models';
+  String get your_models_title => 'Ваши модели';
 
   @override
   String your_models_count(Object count) {
-    return '$count added';
+    return 'Добавлено: $count';
   }
 
   @override
-  String get remove_model_from_list => 'Remove from list';
+  String get remove_model_from_list => 'Убрать из списка';
 
   @override
-  String get delete_model_file_first => 'Delete model file first';
+  String get delete_model_file_first => 'Сначала удалите файл модели';
 
   @override
-  String get add_model_title => 'Add model';
+  String get add_model_title => 'Добавить модель';
 
   @override
   String get add_model_gguf_tab => 'GGUF';
@@ -3547,167 +3552,168 @@ class AppLocalizationsRu extends AppLocalizations {
   String get add_model_litert_tab => 'LiteRT';
 
   @override
-  String get add_model_gguf_url_label => 'Hugging Face GGUF URL';
+  String get add_model_gguf_url_label => 'URL GGUF на Hugging Face';
 
   @override
-  String get add_model_litert_url_label => 'Hugging Face LiteRT URL';
+  String get add_model_litert_url_label => 'URL LiteRT на Hugging Face';
 
   @override
-  String get add_model_add_from_url => 'Add from URL';
+  String get add_model_add_from_url => 'Добавить по URL';
 
   @override
-  String get add_model_pick_local_file => 'Pick local file';
+  String get add_model_pick_local_file => 'Выбрать локальный файл';
 
   @override
-  String get add_model_search_gguf => 'Search GGUF models';
+  String get add_model_search_gguf => 'Поиск моделей GGUF';
 
   @override
-  String get add_model_search_litert => 'Search LiteRT models';
+  String get add_model_search_litert => 'Поиск моделей LiteRT';
 
   @override
-  String get add_model_searching => 'Searching...';
+  String get add_model_searching => 'Поиск...';
 
   @override
-  String get add_model_search => 'Search';
+  String get add_model_search => 'Поиск';
 
   @override
-  String get add_model_loading_files => 'Loading files...';
+  String get add_model_loading_files => 'Загрузка файлов...';
 
   @override
-  String get add_model_cancel => 'Cancel';
+  String get add_model_cancel => 'Отмена';
 
   @override
   String add_model_files_in(Object repo) {
-    return 'Files in $repo';
+    return 'Файлы в $repo';
   }
 
   @override
-  String get add_model_no_gguf_files => 'No GGUF files found.';
+  String get add_model_no_gguf_files => 'Файлы GGUF не найдены.';
 
   @override
-  String get add_model_no_litert_files => 'No LiteRT files found.';
+  String get add_model_no_litert_files => 'Файлы LiteRT не найдены.';
 
   @override
-  String get add_model_added => 'Added';
+  String get add_model_added => 'Добавлено';
 
   @override
-  String get add_model_add => 'Add';
+  String get add_model_add => 'Добавить';
 
   @override
-  String get add_model_gguf_added => 'GGUF model added';
+  String get add_model_gguf_added => 'Модель GGUF добавлена';
 
   @override
-  String get add_model_litert_added => 'LiteRT model added';
+  String get add_model_litert_added => 'Модель LiteRT добавлена';
 
   @override
   String add_model_file_added(Object name) {
-    return '$name added';
+    return 'Добавлено: $name';
   }
 
   @override
-  String get add_model_already_added => 'Model already added';
+  String get add_model_already_added => 'Модель уже добавлена';
 
   @override
   String get model_still_stopping =>
       'Модель ещё останавливается. Подождите, прежде чем повторить попытку.';
 
   @override
-  String get localApiTitle => 'Local API';
+  String get localApiTitle => 'Локальный API';
 
   @override
   String get localApiIntro =>
-      'Use your loaded model in other apps with an OpenAI-compatible API. Start the server before switching apps.';
+      'Используйте загруженную модель в других приложениях через API, совместимый с OpenAI. Запустите сервер, прежде чем переключаться между приложениями.';
 
   @override
-  String get localApiRunning => 'Local API is running';
+  String get localApiRunning => 'Локальный API работает';
 
   @override
-  String get localApiStopped => 'Server stopped';
+  String get localApiStopped => 'Сервер остановлен';
 
   @override
-  String get localApiStarting => 'Starting server…';
+  String get localApiStarting => 'Запуск сервера…';
 
   @override
-  String get localApiStopping => 'Stopping server…';
+  String get localApiStopping => 'Остановка сервера…';
 
   @override
-  String get localApiRotating => 'Replacing API key…';
+  String get localApiRotating => 'Замена API-ключа…';
 
   @override
   String get localApiModelRequired =>
-      'Load a downloaded LiteRT or imported GGUF model first.';
+      'Сначала загрузите LiteRT-модель или импортируйте модель GGUF.';
 
   @override
-  String get localApiInvalidPort => 'Enter a port from 1024 to 65535.';
+  String get localApiInvalidPort => 'Укажите порт от 1024 до 65535.';
 
   @override
   String get localApiStartFailed =>
-      'Android could not start the server. Try again while LocalMind is open.';
+      'Android не удалось запустить сервер. Повторите попытку, пока LocalMind открыт.';
 
   @override
   String get localApiPortUnavailable =>
-      'Could not listen on this port. Try another port.';
+      'Не удалось запустить прослушивание на этом порту. Попробуйте другой порт.';
 
   @override
-  String get localApiKeyFailed => 'Could not access the API key.';
+  String get localApiKeyFailed => 'Не удалось получить доступ к API-ключу.';
 
   @override
-  String get localApiModelId => 'Model ID';
+  String get localApiModelId => 'ID модели';
 
   @override
-  String get localApiTextAndTools => 'Text and tool calls';
+  String get localApiTextAndTools => 'Текст и вызовы инструментов';
 
   @override
-  String get localApiTextOnly => 'Text only';
+  String get localApiTextOnly => 'Только текст';
 
   @override
-  String get localApiPort => 'Port';
+  String get localApiPort => 'Порт';
 
   @override
-  String get localApiLan => 'Allow other devices on the local network';
+  String get localApiLan =>
+      'Разрешить доступ другим устройствам в локальной сети';
 
   @override
   String get localApiLanHint =>
-      'Use this only on a trusted network. HTTP does not encrypt prompts or the API key.';
+      'Используйте только в доверенной сети. HTTP не шифрует запросы и API-ключ.';
 
   @override
-  String get localApiStart => 'Start server';
+  String get localApiStart => 'Запустить сервер';
 
   @override
-  String get localApiStop => 'Stop server';
+  String get localApiStop => 'Остановить сервер';
 
   @override
-  String get localApiUrl => 'Same-device base URL';
+  String get localApiUrl => 'Базовый URL на этом устройстве';
 
   @override
-  String get localApiLanUrl => 'Local network base URL';
+  String get localApiLanUrl => 'Базовый URL локальной сети';
 
   @override
-  String get localApiNoLan => 'No local network address is available.';
+  String get localApiNoLan => 'Адрес локальной сети недоступен.';
 
   @override
-  String get localApiKey => 'API key';
+  String get localApiKey => 'API-ключ';
 
   @override
-  String get localApiShowKey => 'Show API key';
+  String get localApiShowKey => 'Показать API-ключ';
 
   @override
-  String get localApiHideKey => 'Hide API key';
+  String get localApiHideKey => 'Скрыть API-ключ';
 
   @override
-  String get localApiRotateKey => 'Replace API key';
+  String get localApiRotateKey => 'Заменить API-ключ';
 
   @override
   String get localApiRotateHint =>
-      'The current key will stop working. Update your connected apps with the new key.';
+      'Текущий ключ перестанет работать. Обновите ключ в подключённых приложениях.';
 
   @override
   String localApiCopy(String label) {
-    return 'Copy $label';
+    return 'Скопировать: $label';
   }
 
   @override
-  String get localApiCopied => 'Copied to clipboard';
+  String get localApiCopied => 'Скопировано в буфер обмена';
 
   @override
   String get image_generation => 'Генерация изображений';
@@ -3733,50 +3739,50 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get image_generation_unavailable =>
-      'This server or model does not expose a compatible Images API. Check the server URL and model ID.';
+      'Этот сервер или модель не предоставляет совместимый API изображений. Проверьте URL сервера и ID модели.';
 
   @override
   String get image_generation_auth =>
-      'Check the API key and whether it can access this image model.';
+      'Проверьте API-ключ и доступ к этой модели изображений.';
 
   @override
   String get image_generation_quota =>
-      'The provider reached its rate limit or quota. Check your account before retrying.';
+      'Провайдер достиг лимита запросов или квоты. Проверьте свой аккаунт и повторите попытку.';
 
   @override
   String get image_generation_rejected =>
-      'The provider rejected the image request. Check the prompt and try again.';
+      'Провайдер отклонил запрос на создание изображения. Проверьте запрос и повторите попытку.';
 
   @override
   String get image_generation_timeout =>
-      'Image generation timed out. Try again when the provider is available.';
+      'Истекло время ожидания при создании изображения. Повторите попытку, когда провайдер будет доступен.';
 
   @override
   String get image_generation_invalid =>
-      'The provider returned an invalid or unsupported image.';
+      'Провайдер вернул недопустимое изображение или изображение неподдерживаемого формата.';
 
   @override
   String get image_generation_failed =>
-      'Could not generate an image. Check the connection and try again.';
+      'Не удалось создать изображение. Проверьте подключение и повторите попытку.';
 
   @override
   String get image_generation_save_failed =>
-      'Could not save the generated image. Check available storage and try again.';
+      'Не удалось сохранить созданное изображение. Проверьте, достаточно ли свободного места, и повторите попытку.';
 
   @override
   String get image_generation_share => 'Поделиться изображением';
 
   @override
-  String get onDeviceSearchModels => 'Search models';
+  String get onDeviceSearchModels => 'Поиск моделей';
 
   @override
-  String get onDeviceSearching => 'Searching...';
+  String get onDeviceSearching => 'Поиск...';
 
   @override
-  String get onDeviceSearch => 'Search';
+  String get onDeviceSearch => 'Поиск';
 
   @override
-  String get onDeviceModelTypeBoth => 'Both';
+  String get onDeviceModelTypeBoth => 'Оба типа';
 
   @override
   String get onDeviceModelTypeLitert => 'LiteRT';
@@ -3785,22 +3791,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onDeviceModelTypeGguf => 'Llama.cpp (GGUF)';
 
   @override
-  String get onDeviceModelTypeNone => 'None';
+  String get onDeviceModelTypeNone => 'Нет';
 
   @override
-  String get onDeviceModalityAll => 'All';
+  String get onDeviceModalityAll => 'Все';
 
   @override
-  String get onDeviceModalityText => 'Text';
+  String get onDeviceModalityText => 'Текст';
 
   @override
-  String get onDeviceModalityVision => 'Vision';
+  String get onDeviceModalityVision => 'Изображения';
 
   @override
-  String get onDeviceModalityAudio => 'Audio';
+  String get onDeviceModalityAudio => 'Аудио';
 
   @override
-  String get onDeviceModalityEmbedding => 'Embedding';
+  String get onDeviceModalityEmbedding => 'Эмбеддинги';
 
   @override
   String get onDeviceModalityOmni => 'Omni';
@@ -3837,50 +3843,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onDeviceParameterSize => 'Parameter size';
 
   @override
-  String get onDeviceMinParam => 'Min B';
+  String get onDeviceMinParam => 'Мин. млрд';
 
   @override
-  String get onDeviceMaxParam => 'Max B';
+  String get onDeviceMaxParam => 'Макс. млрд';
 
   @override
-  String get onDeviceIncludeUnknownSizes => 'Include unknown sizes';
+  String get onDeviceIncludeUnknownSizes =>
+      'Показывать модели неизвестного размера';
 
   @override
-  String get onDeviceSplitModels => 'Split models';
+  String get onDeviceSplitModels => 'Разбитые модели';
 
   @override
-  String get onDeviceImportFromUrl => 'Import from URL';
+  String get onDeviceImportFromUrl => 'Импортировать по URL';
 
   @override
   String get onDeviceImportFromDevice => 'Import from device';
 
   @override
-  String get onDeviceAddModelFromUrl => 'Add model from URL';
+  String get onDeviceAddModelFromUrl => 'Добавить модель по URL';
 
   @override
-  String get onDeviceHuggingFaceUrl => 'Hugging Face URL';
+  String get onDeviceHuggingFaceUrl => 'URL Hugging Face';
 
   @override
-  String get onDeviceUpdateAvailable => 'Update available';
+  String get onDeviceUpdateAvailable => 'Доступно обновление';
 
   @override
-  String get onDeviceCheckForUpdates => 'Check for updates';
+  String get onDeviceCheckForUpdates => 'Проверить обновления';
 
   @override
-  String get onDeviceAdded => 'Added';
+  String get onDeviceAdded => 'Добавлено';
 
   @override
-  String get onDeviceSplitModel => 'Split model';
+  String get onDeviceSplitModel => 'Разбить модель';
 
   @override
-  String get onDevicePickGguf => 'Pick GGUF';
+  String get onDevicePickGguf => 'Выбрать GGUF';
 
   @override
-  String get onDevicePickLitert => 'Pick LiteRT';
+  String get onDevicePickLitert => 'Выбрать LiteRT';
 
   @override
   String onDeviceUnknownSizeHidden(int count) {
-    return '$count models with unknown size hidden';
+    return 'Скрыто моделей неизвестного размера: $count';
   }
 
   @override
@@ -4004,4 +4011,64 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get app_update_restart => 'Перезапустить';
+
+  @override
+  String get server_type_stable_diffusion => 'Stable Diffusion';
+
+  @override
+  String get server_type_stable_diffusion_display => 'Stable Diffusion';
+
+  @override
+  String get add_server_stable_diffusion_subtitle =>
+      'Подключитесь к серверу Automatic1111, Forge или SD.Next, запущенному с флагом --api. Его модели создают изображения в чатах с изображениями и по тегам.';
+
+  @override
+  String get stable_diffusion_options => 'Параметры изображения';
+
+  @override
+  String get stable_diffusion_steps => 'Шаги';
+
+  @override
+  String get stable_diffusion_width => 'Ширина';
+
+  @override
+  String get stable_diffusion_height => 'Высота';
+
+  @override
+  String get stable_diffusion_options_hint =>
+      'Оставьте пустым, чтобы использовать 25 шагов и размер 512 × 512.';
+
+  @override
+  String get picture_tags_title => 'Теги для изображений';
+
+  @override
+  String get picture_tags_desc =>
+      'Разрешить моделям для чата добавлять изображения в ответы с помощью записи [picture]описание[/picture]. Выбранная модель изображений создаст каждое из них.';
+
+  @override
+  String get picture_tags_enable => 'Создавать изображения в ответах';
+
+  @override
+  String get picture_tags_model => 'Модель изображений';
+
+  @override
+  String get picture_tags_choose_model => 'Выберите модель изображений';
+
+  @override
+  String get picture_tags_no_models =>
+      'Модели изображений не найдены. Добавьте сервер Stable Diffusion или ID модели изображений на сервер, совместимый с OpenAI.';
+
+  @override
+  String get picture_tags_model_missing =>
+      'Выбранная модель изображений больше недоступна. Выберите другую.';
+
+  @override
+  String get picture_tag_drawing => 'Создание изображения…';
+
+  @override
+  String get picture_tag_failed => 'Не удалось создать это изображение.';
+
+  @override
+  String get picture_tag_no_model =>
+      'Чтобы создать изображение, выберите модель изображений в разделе «Настройки › Теги для изображений».';
 }

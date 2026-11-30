@@ -4023,4 +4023,64 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get app_update_restart => 'Repornește';
+
+  @override
+  String get server_type_stable_diffusion => 'Stable Diffusion';
+
+  @override
+  String get server_type_stable_diffusion_display => 'Stable Diffusion';
+
+  @override
+  String get add_server_stable_diffusion_subtitle =>
+      'Conectează-te la un server Automatic1111, Forge sau SD.Next pornit cu --api. Modelele sale generează imagini în conversațiile cu imagini și prin etichetele pentru imagini.';
+
+  @override
+  String get stable_diffusion_options => 'Opțiuni pentru imagini';
+
+  @override
+  String get stable_diffusion_steps => 'Pași';
+
+  @override
+  String get stable_diffusion_width => 'Lățime';
+
+  @override
+  String get stable_diffusion_height => 'Înălțime';
+
+  @override
+  String get stable_diffusion_options_hint =>
+      'Lasă necompletat pentru a folosi 25 de pași la 512 × 512.';
+
+  @override
+  String get picture_tags_title => 'Etichete pentru imagini';
+
+  @override
+  String get picture_tags_desc =>
+      'Permite modelelor de chat să adauge imagini în răspunsuri scriind [picture]o descriere[/picture]. Modelul de imagini ales generează fiecare imagine.';
+
+  @override
+  String get picture_tags_enable => 'Generează imagini în răspunsuri';
+
+  @override
+  String get picture_tags_model => 'Model de imagini';
+
+  @override
+  String get picture_tags_choose_model => 'Alege un model de imagini';
+
+  @override
+  String get picture_tags_no_models =>
+      'Nu s-au găsit modele de imagini. Adaugă un server Stable Diffusion sau un ID de model de imagini pe un server compatibil cu OpenAI.';
+
+  @override
+  String get picture_tags_model_missing =>
+      'Modelul de imagini ales nu mai este disponibil. Alege altul.';
+
+  @override
+  String get picture_tag_drawing => 'Se generează imaginea…';
+
+  @override
+  String get picture_tag_failed => 'Nu s-a putut genera această imagine.';
+
+  @override
+  String get picture_tag_no_model =>
+      'Pentru a genera această imagine, alege un model de imagini din Setări › Etichete pentru imagini.';
 }

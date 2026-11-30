@@ -48,6 +48,8 @@ class ServerCard extends StatelessWidget {
         return l10n.server_type_standard_compute_display;
       case ServerType.onDevice:
         return l10n.server_type_on_device_display;
+      case ServerType.stableDiffusion:
+        return l10n.server_type_stable_diffusion_display;
     }
   }
 
@@ -114,6 +116,8 @@ class ServerCard extends StatelessWidget {
         return HugeIcons.strokeRoundedCloudServer;
       case ServerType.onDevice:
         return HugeIcons.strokeRoundedHardDrive;
+      case ServerType.stableDiffusion:
+        return HugeIcons.strokeRoundedImage02;
     }
   }
 

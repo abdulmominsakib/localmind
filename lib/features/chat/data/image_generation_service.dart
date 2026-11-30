@@ -6,6 +6,19 @@ import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show compute;
 
+import '../../servers/data/models/stable_diffusion_options.dart';
+
+/// The wire format an image endpoint speaks.
+enum ImageApiFormat {
+  /// `POST /v1/images/generations` (OpenAI, OpenRouter and compatible
+  /// servers): `{model, prompt, n}` in, `data[0].b64_json` or `url` out.
+  openAI,
+
+  /// `POST /sdapi/v1/txt2img` (Automatic1111, Forge, SD.Next):
+  /// `{prompt, steps, width, height, override_settings}` in, `images[0]` out.
+  automatic1111,
+}
+
 enum ImageGenerationFailure implements Exception {
   unavailable,
   auth,
@@ -48,6 +61,8 @@ class ImageGenerationService {
     required String modelId,
     required String prompt,
     required CancelToken cancelToken,
+    ImageApiFormat format = ImageApiFormat.openAI,
+    StableDiffusionOptions stableDiffusion = const StableDiffusionOptions(),
   }) async {
     final timer = Timer(timeout, () {
       cancelToken.cancel(ImageGenerationFailure.timeout);
@@ -55,12 +70,32 @@ class ImageGenerationService {
     try {
       final response = await _dio.postUri<ResponseBody>(
         endpoint,
-        data: {'model': modelId, 'prompt': prompt, 'n': 1},
+        data: switch (format) {
+          ImageApiFormat.openAI => {'model': modelId, 'prompt': prompt, 'n': 1},
+          ImageApiFormat.automatic1111 => {
+            'prompt': prompt,
+            'steps': stableDiffusion.steps,
+            'width': stableDiffusion.width,
+            'height': stableDiffusion.height,
+            'batch_size': 1,
+            'n_iter': 1,
+            // Switches the checkpoint for this request only, so the server
+            // keeps whatever another client had loaded.
+            'override_settings': {'sd_model_checkpoint': modelId},
+            'override_settings_restore_afterwards': true,
+          },
+        },
         options: _options(headers: authHeaders),
         cancelToken: cancelToken,
       );
       final responseBytes = await _read(response, _maxJsonBytes);
-      final payload = await compute(_decode, (responseBytes, allowsUrlResults));
+      final payload = await compute(
+        switch (format) {
+          ImageApiFormat.openAI => _decode,
+          ImageApiFormat.automatic1111 => _decodeAutomatic1111,
+        },
+        (responseBytes, allowsUrlResults),
+      );
       final bytes =
           payload.bytes ?? await _download(endpoint, payload.url!, cancelToken);
       final image = await _validate(bytes);
@@ -106,6 +141,26 @@ class ImageGenerationService {
       return (bytes: null as Uint8List?, url: url);
     }
     throw ImageGenerationFailure.invalid;
+  }
+
+  static ({Uint8List? bytes, String? url}) _decodeAutomatic1111(
+    (Uint8List, bool) input,
+  ) {
+    final json = jsonDecode(utf8.decode(input.$1));
+    final images = json is Map ? json['images'] : null;
+    var base64 = images is List ? images.firstOrNull : null;
+    if (base64 is! String || base64.isEmpty) {
+      throw ImageGenerationFailure.invalid;
+    }
+    // Some forks return a data URI instead of bare base64.
+    final comma = base64.indexOf(',');
+    if (base64.startsWith('data:') && comma > 0) {
+      base64 = base64.substring(comma + 1);
+    }
+    if (base64.length > (_maxImageBytes * 4 ~/ 3) + 4) {
+      throw ImageGenerationFailure.invalid;
+    }
+    return (bytes: base64Decode(base64), url: null as String?);
   }
 
   // This client has no redirect interceptor. Never replay the request or send

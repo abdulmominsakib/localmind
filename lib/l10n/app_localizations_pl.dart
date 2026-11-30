@@ -4020,4 +4020,64 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get app_update_restart => 'Uruchom ponownie';
+
+  @override
+  String get server_type_stable_diffusion => 'Stable Diffusion';
+
+  @override
+  String get server_type_stable_diffusion_display => 'Stable Diffusion';
+
+  @override
+  String get add_server_stable_diffusion_subtitle =>
+      'Połącz z serwerem Automatic1111, Forge lub SD.Next uruchomionym z flagą --api. Jego modele generują obrazy w czatach z obrazami oraz przy użyciu tagów [picture].';
+
+  @override
+  String get stable_diffusion_options => 'Opcje obrazu';
+
+  @override
+  String get stable_diffusion_steps => 'Liczba kroków';
+
+  @override
+  String get stable_diffusion_width => 'Szerokość';
+
+  @override
+  String get stable_diffusion_height => 'Wysokość';
+
+  @override
+  String get stable_diffusion_options_hint =>
+      'Pozostaw puste, aby użyć 25 kroków i rozmiaru 512 × 512.';
+
+  @override
+  String get picture_tags_title => 'Tagi [picture]';
+
+  @override
+  String get picture_tags_desc =>
+      'Pozwól modelom czatu dodawać obrazy do odpowiedzi, wpisując [picture]opis[/picture]. Wybrany model obrazów wygeneruje każdy z nich.';
+
+  @override
+  String get picture_tags_enable => 'Generuj obrazy w odpowiedziach';
+
+  @override
+  String get picture_tags_model => 'Model obrazów';
+
+  @override
+  String get picture_tags_choose_model => 'Wybierz model obrazów';
+
+  @override
+  String get picture_tags_no_models =>
+      'Nie znaleziono modeli obrazów. Dodaj serwer Stable Diffusion lub identyfikator modelu obrazów do serwera zgodnego z OpenAI.';
+
+  @override
+  String get picture_tags_model_missing =>
+      'Wybrany model obrazów jest już niedostępny. Wybierz inny.';
+
+  @override
+  String get picture_tag_drawing => 'Generowanie obrazu…';
+
+  @override
+  String get picture_tag_failed => 'Nie udało się wygenerować tego obrazu.';
+
+  @override
+  String get picture_tag_no_model =>
+      'Aby wygenerować ten obraz, wybierz model obrazów w Ustawienia › Tagi [picture].';
 }

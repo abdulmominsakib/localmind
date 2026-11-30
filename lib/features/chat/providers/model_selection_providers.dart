@@ -97,6 +97,16 @@ final activeChatTargetProvider = Provider<ActiveChatTarget>((ref) {
     );
   }
 
+  // An image-only server has no "default" chat model to fall back on.
+  if (server.isImageOnly) {
+    return ActiveChatTarget(
+      server: server,
+      selectedModel: null,
+      effectiveModelId: null,
+      modelLabel: 'No model',
+    );
+  }
+
   return ActiveChatTarget(
     server: server,
     selectedModel: null,

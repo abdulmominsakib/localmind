@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/logger/app_logger.dart';
@@ -205,6 +206,9 @@ class ServerApiService {
         case ServerType.onDevice:
           models = [];
           break;
+        case ServerType.stableDiffusion:
+          models = parseStableDiffusionModels(response.data, server);
+          break;
       }
       return models;
     } catch (e) {
@@ -249,6 +253,7 @@ class ServerApiService {
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
         server.type == ServerType.openAICompatible ||
+        server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
       return {};
     }
@@ -272,6 +277,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
       return;
     }
@@ -300,6 +306,7 @@ class ServerApiService {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.onDevice:
+      case ServerType.stableDiffusion:
         break;
     }
   }
@@ -312,6 +319,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
       return null;
     }
@@ -363,6 +371,7 @@ class ServerApiService {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.onDevice:
+      case ServerType.stableDiffusion:
         return null;
     }
   }
@@ -397,6 +406,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
       return;
     }
@@ -429,6 +439,7 @@ class ServerApiService {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.onDevice:
+      case ServerType.stableDiffusion:
         break;
     }
   }
@@ -1078,6 +1089,37 @@ class ServerApiService {
   /// (`context_length`, `architecture.input_modalities`,
   /// `supported_parameters`) and uses `display_name` for labels. The routed
   /// `StandardCompute` id is listed first so it is the obvious pick.
+  /// Automatic1111's `/sdapi/v1/sd-models` returns a bare list of
+  /// checkpoints. `title` is what `override_settings.sd_model_checkpoint`
+  /// accepts, so it is the model id.
+  @visibleForTesting
+  static List<ModelInfo> parseStableDiffusionModels(
+    dynamic data,
+    Server server,
+  ) {
+    if (data is String && data.trim().startsWith('[')) {
+      data = jsonDecode(data);
+    }
+    if (data is! List) {
+      throw const FormatException('Invalid Stable Diffusion model list');
+    }
+    final models = <String, ModelInfo>{};
+    for (final item in data.whereType<Map>()) {
+      final title = item['title']?.toString().trim() ?? '';
+      final name = item['model_name']?.toString().trim() ?? '';
+      final id = title.isNotEmpty ? title : name;
+      if (id.isEmpty) continue;
+      models[id] = ModelInfo(
+        id: id,
+        name: name.isNotEmpty ? name : id,
+        serverType: server.type,
+        serverId: server.id,
+        isImageGeneration: true,
+      );
+    }
+    return models.values.toList();
+  }
+
   List<ModelInfo> _parseStandardComputeModels(dynamic data, Server server) {
     final List<ModelInfo> models = [];
     if (data is! Map) return models;

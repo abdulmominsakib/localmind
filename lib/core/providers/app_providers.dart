@@ -164,6 +164,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(webSearchProvider: value));
   void setWebSearchSearxngUrl(String value) =>
       _update(state.copyWith(webSearchSearxngUrl: value.trim()));
+  void setPictureTagsEnabled(bool value) =>
+      _update(state.copyWith(pictureTagsEnabled: value));
+  void setPictureTagModel({
+    required String serverId,
+    required String modelId,
+  }) => _update(
+    state.copyWith(pictureTagServerId: serverId, pictureTagModelId: modelId),
+  );
   void setImageCompressionLevel(ImageCompressionLevel value) =>
       _update(state.copyWith(imageCompressionLevel: value));
   void setSmartRepliesUsePersona(bool value) =>

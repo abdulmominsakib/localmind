@@ -85,6 +85,11 @@ class _OnboardingServerSetupScreenState
         defaultName = 'On-Device';
         defaultPort = '0';
         break;
+      case ServerType.stableDiffusion:
+        defaultName = 'Stable Diffusion';
+        defaultPort = AppConstants.stableDiffusionDefaultPort.toString();
+        defaultHost = Platform.isAndroid ? '192.168.0.0' : '127.0.0.1';
+        break;
     }
 
     _nameController = TextEditingController(text: defaultName);
@@ -107,6 +112,7 @@ class _OnboardingServerSetupScreenState
       ServerType.requesty => 443,
       ServerType.standardCompute => 443,
       ServerType.onDevice => 0,
+      ServerType.stableDiffusion => AppConstants.stableDiffusionDefaultPort,
     };
   }
 
@@ -331,6 +337,8 @@ class _OnboardingServerSetupScreenState
         return l10n.server_type_standard_compute;
       case ServerType.onDevice:
         return l10n.server_type_on_device;
+      case ServerType.stableDiffusion:
+        return l10n.server_type_stable_diffusion;
     }
   }
 

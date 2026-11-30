@@ -69,6 +69,14 @@ class AppSettings {
   /// A `WebSearchProviderKind` name.
   final String webSearchProvider;
   final String webSearchSearxngUrl;
+
+  /// Draw `[picture]…[/picture]` tags in chat replies. Off by default.
+  final bool pictureTagsEnabled;
+
+  /// The image model that draws picture tags, as a server id and model id.
+  /// Empty when none is chosen.
+  final String pictureTagServerId;
+  final String pictureTagModelId;
   final ImageCompressionLevel imageCompressionLevel;
   final bool smartRepliesUsePersona;
   final bool keepPersonaOnNewChat;
@@ -143,6 +151,9 @@ class AppSettings {
     this.webSearchEnabled = false,
     this.webSearchProvider = 'searxng',
     this.webSearchSearxngUrl = '',
+    this.pictureTagsEnabled = false,
+    this.pictureTagServerId = '',
+    this.pictureTagModelId = '',
     this.imageCompressionLevel = ImageCompressionLevel.medium,
     this.smartRepliesUsePersona = false,
     this.keepPersonaOnNewChat = false,
@@ -205,6 +216,9 @@ class AppSettings {
     bool? webSearchEnabled,
     String? webSearchProvider,
     String? webSearchSearxngUrl,
+    bool? pictureTagsEnabled,
+    String? pictureTagServerId,
+    String? pictureTagModelId,
     ImageCompressionLevel? imageCompressionLevel,
     bool? smartRepliesUsePersona,
     bool? keepPersonaOnNewChat,
@@ -286,6 +300,9 @@ class AppSettings {
       webSearchEnabled: webSearchEnabled ?? this.webSearchEnabled,
       webSearchProvider: webSearchProvider ?? this.webSearchProvider,
       webSearchSearxngUrl: webSearchSearxngUrl ?? this.webSearchSearxngUrl,
+      pictureTagsEnabled: pictureTagsEnabled ?? this.pictureTagsEnabled,
+      pictureTagServerId: pictureTagServerId ?? this.pictureTagServerId,
+      pictureTagModelId: pictureTagModelId ?? this.pictureTagModelId,
       imageCompressionLevel:
           imageCompressionLevel ?? this.imageCompressionLevel,
       smartRepliesUsePersona:
@@ -356,6 +373,9 @@ class AppSettings {
       'webSearchEnabled': webSearchEnabled,
       'webSearchProvider': webSearchProvider,
       'webSearchSearxngUrl': webSearchSearxngUrl,
+      'pictureTagsEnabled': pictureTagsEnabled,
+      'pictureTagServerId': pictureTagServerId,
+      'pictureTagModelId': pictureTagModelId,
       'imageCompressionLevel': imageCompressionLevel.name,
       'smartRepliesUsePersona': smartRepliesUsePersona,
       'keepPersonaOnNewChat': keepPersonaOnNewChat,
@@ -426,6 +446,9 @@ class AppSettings {
       webSearchEnabled: map['webSearchEnabled'] as bool? ?? false,
       webSearchProvider: map['webSearchProvider'] as String? ?? 'searxng',
       webSearchSearxngUrl: map['webSearchSearxngUrl'] as String? ?? '',
+      pictureTagsEnabled: map['pictureTagsEnabled'] as bool? ?? false,
+      pictureTagServerId: map['pictureTagServerId'] as String? ?? '',
+      pictureTagModelId: map['pictureTagModelId'] as String? ?? '',
       imageCompressionLevel: _parseImageCompressionLevel(
         map['imageCompressionLevel'],
       ),

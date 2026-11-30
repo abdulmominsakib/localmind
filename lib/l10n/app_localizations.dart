@@ -7310,6 +7310,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart'**
   String get app_update_restart;
+
+  /// Stable Diffusion (Automatic1111 API) server type card title
+  ///
+  /// In en, this message translates to:
+  /// **'Stable Diffusion'**
+  String get server_type_stable_diffusion;
+
+  /// Stable Diffusion server type display
+  ///
+  /// In en, this message translates to:
+  /// **'Stable Diffusion'**
+  String get server_type_stable_diffusion_display;
+
+  /// Add server screen subtitle for Stable Diffusion
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to an Automatic1111, Forge or SD.Next server started with --api. Its models draw images in image chats and picture tags.'**
+  String get add_server_stable_diffusion_subtitle;
+
+  /// Section title for Stable Diffusion steps and size on the add server screen
+  ///
+  /// In en, this message translates to:
+  /// **'Image options'**
+  String get stable_diffusion_options;
+
+  /// Label for the Stable Diffusion sampling steps field
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get stable_diffusion_steps;
+
+  /// Label for the Stable Diffusion image width field
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get stable_diffusion_width;
+
+  /// Label for the Stable Diffusion image height field
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get stable_diffusion_height;
+
+  /// Helper text under the Stable Diffusion image options
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use 25 steps at 512 × 512.'**
+  String get stable_diffusion_options_hint;
+
+  /// Settings card title for drawing [picture] tags in chat replies
+  ///
+  /// In en, this message translates to:
+  /// **'Picture tags'**
+  String get picture_tags_title;
+
+  /// Settings card description for picture tags
+  ///
+  /// In en, this message translates to:
+  /// **'Let chat models add pictures to replies by writing [picture]a description[/picture]. The image model you choose draws each one.'**
+  String get picture_tags_desc;
+
+  /// Switch label that turns picture tags on
+  ///
+  /// In en, this message translates to:
+  /// **'Draw pictures in replies'**
+  String get picture_tags_enable;
+
+  /// Label for the picture tag image model picker
+  ///
+  /// In en, this message translates to:
+  /// **'Image model'**
+  String get picture_tags_model;
+
+  /// Placeholder when no picture tag image model is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image model'**
+  String get picture_tags_choose_model;
+
+  /// Shown when no server lists image models
+  ///
+  /// In en, this message translates to:
+  /// **'No image models found. Add a Stable Diffusion server, or an image model ID to an OpenAI-compatible server.'**
+  String get picture_tags_no_models;
+
+  /// Warning when the saved picture tag model or its server was removed
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen image model is no longer available. Choose another one.'**
+  String get picture_tags_model_missing;
+
+  /// Placeholder shown while a picture tag is being drawn
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing picture…'**
+  String get picture_tag_drawing;
+
+  /// Shown in place of a picture tag that failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not draw this picture.'**
+  String get picture_tag_failed;
+
+  /// Shown in place of a picture tag when no image model is set
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image model in Settings › Picture tags to draw this picture.'**
+  String get picture_tag_no_model;
 }
 
 class _AppLocalizationsDelegate

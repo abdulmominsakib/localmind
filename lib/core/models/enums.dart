@@ -211,6 +211,10 @@ enum ServerType {
   onDevice,
   requesty,
   standardCompute,
+
+  /// Automatic1111-style Stable Diffusion API (`/sdapi/v1`). Image only:
+  /// it has no chat endpoint, and every model it lists draws images.
+  stableDiffusion,
 }
 
 extension ServerTypeLogoExtension on ServerType {
@@ -228,6 +232,7 @@ extension ServerTypeLogoExtension on ServerType {
       case ServerType.openAICompatible:
       case ServerType.onDevice:
       case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
         return null;
     }
   }

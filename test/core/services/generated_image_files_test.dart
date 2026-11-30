@@ -18,6 +18,39 @@ void main() {
     expect(storage.resolvePath(outsideAttachments), outsideAttachments);
   });
 
+  test('picture-tag images are stored files with a tag index', () async {
+    const id = '0f8b2c1e-9a7d-4c3b-8e2f-1a2b3c4d5e6f';
+    const tagged = '/docs/attachments/generated-image-$id-p2.png';
+    expect(GeneratedImageFiles.isStoredPath(tagged), isTrue);
+    expect(GeneratedImageFiles.pictureIndexOf(tagged, id), 2);
+    expect(
+      GeneratedImageFiles.pictureIndexOf(
+        '/docs/attachments/generated-image-$id.png',
+        id,
+      ),
+      isNull,
+    );
+    expect(
+      GeneratedImageFiles.pictureIndexOf(
+        '/docs/attachments/generated-image-other-p0.png',
+        id,
+      ),
+      isNull,
+    );
+
+    final directory = await Directory.systemTemp.createTemp('picture-tags-');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = await GeneratedImageFiles(directory).write(
+      messageId: id,
+      bytes: Uint8List.fromList([1]),
+      extension: 'webp',
+      pictureIndex: 0,
+      isCancelled: () => false,
+    );
+    expect(file?.path, endsWith('/attachments/generated-image-$id-p0.webp'));
+    expect(GeneratedImageFiles.isStoredPath(file!.path), isTrue);
+  });
+
   test('publishes a completed image under the attachment directory', () async {
     final directory = await Directory.systemTemp.createTemp(
       'generated-images-',

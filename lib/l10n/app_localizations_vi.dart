@@ -3999,4 +3999,64 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get app_update_restart => 'Khởi động lại';
+
+  @override
+  String get server_type_stable_diffusion => 'Stable Diffusion';
+
+  @override
+  String get server_type_stable_diffusion_display => 'Stable Diffusion';
+
+  @override
+  String get add_server_stable_diffusion_subtitle =>
+      'Kết nối với máy chủ Automatic1111, Forge hoặc SD.Next đã khởi chạy với --api. Các mô hình trên máy chủ này tạo ảnh trong cuộc trò chuyện có ảnh và qua thẻ ảnh.';
+
+  @override
+  String get stable_diffusion_options => 'Tùy chọn ảnh';
+
+  @override
+  String get stable_diffusion_steps => 'Số bước';
+
+  @override
+  String get stable_diffusion_width => 'Chiều rộng';
+
+  @override
+  String get stable_diffusion_height => 'Chiều cao';
+
+  @override
+  String get stable_diffusion_options_hint =>
+      'Để trống để dùng 25 bước ở kích thước 512 × 512.';
+
+  @override
+  String get picture_tags_title => 'Thẻ ảnh';
+
+  @override
+  String get picture_tags_desc =>
+      'Cho phép mô hình trò chuyện thêm ảnh vào câu trả lời bằng cách viết [picture]mô tả ảnh[/picture]. Mô hình ảnh bạn chọn sẽ tạo từng ảnh.';
+
+  @override
+  String get picture_tags_enable => 'Tạo ảnh trong câu trả lời';
+
+  @override
+  String get picture_tags_model => 'Mô hình ảnh';
+
+  @override
+  String get picture_tags_choose_model => 'Chọn mô hình ảnh';
+
+  @override
+  String get picture_tags_no_models =>
+      'Không tìm thấy mô hình ảnh. Hãy thêm máy chủ Stable Diffusion hoặc ID mô hình ảnh vào máy chủ tương thích với OpenAI.';
+
+  @override
+  String get picture_tags_model_missing =>
+      'Mô hình ảnh đã chọn không còn khả dụng. Hãy chọn mô hình khác.';
+
+  @override
+  String get picture_tag_drawing => 'Đang tạo ảnh…';
+
+  @override
+  String get picture_tag_failed => 'Không thể tạo ảnh này.';
+
+  @override
+  String get picture_tag_no_model =>
+      'Để tạo ảnh này, hãy chọn mô hình ảnh trong Cài đặt › Thẻ ảnh.';
 }

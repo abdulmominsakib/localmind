@@ -14,7 +14,8 @@ class GeneratedImageFiles {
   final Directory directory;
 
   static final _generatedName = RegExp(
-    r'^(?:[A-Za-z0-9_-]+-)?generated-image-[a-fA-F0-9-]+\.(?:png|jpg|webp)$',
+    r'^(?:[A-Za-z0-9_-]+-)?generated-image-[a-fA-F0-9-]+(?:-p\d{1,2})?'
+    r'\.(?:png|jpg|webp)$',
   );
 
   static bool isStoredPath(String path) =>
@@ -27,11 +28,26 @@ class GeneratedImageFiles {
   String resolvePath(String path) =>
       isStoredPath(path) ? p.join(directory.path, p.basename(path)) : path;
 
+  /// The picture tag a generated file belongs to, or null when [path] is
+  /// not a picture-tag image of [messageId]. Picture-tag images are named
+  /// `generated-image-<messageId>-p<index>.<ext>`.
+  static int? pictureIndexOf(String path, String messageId) {
+    final name = p.basename(path);
+    final prefix = 'generated-image-$messageId-p';
+    if (!name.startsWith(prefix)) return null;
+    final dot = name.lastIndexOf('.');
+    if (dot <= prefix.length) return null;
+    return int.tryParse(name.substring(prefix.length, dot));
+  }
+
+  /// Writes a generated image for [messageId]. With [pictureIndex], the file
+  /// is that picture tag's image; otherwise it is the message's only image.
   Future<File?> write({
     required String messageId,
     required Uint8List bytes,
     required String extension,
     required bool Function() isCancelled,
+    int? pictureIndex,
   }) async {
     await directory.create(recursive: true);
     final staging = await directory.createTemp('.generated-image-');
@@ -42,7 +58,12 @@ class GeneratedImageFiles {
       await pending.writeAsBytes(bytes, flush: true);
       if (isCancelled()) return null;
       result = await pending.rename(
-        p.join(directory.path, 'generated-image-$messageId.$extension'),
+        p.join(
+          directory.path,
+          pictureIndex == null
+              ? 'generated-image-$messageId.$extension'
+              : 'generated-image-$messageId-p$pictureIndex.$extension',
+        ),
       );
       if (isCancelled()) {
         await discard(result);

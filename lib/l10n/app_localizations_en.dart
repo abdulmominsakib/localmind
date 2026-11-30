@@ -3976,4 +3976,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get app_update_restart => 'Restart';
+
+  @override
+  String get server_type_stable_diffusion => 'Stable Diffusion';
+
+  @override
+  String get server_type_stable_diffusion_display => 'Stable Diffusion';
+
+  @override
+  String get add_server_stable_diffusion_subtitle =>
+      'Connect to an Automatic1111, Forge or SD.Next server started with --api. Its models draw images in image chats and picture tags.';
+
+  @override
+  String get stable_diffusion_options => 'Image options';
+
+  @override
+  String get stable_diffusion_steps => 'Steps';
+
+  @override
+  String get stable_diffusion_width => 'Width';
+
+  @override
+  String get stable_diffusion_height => 'Height';
+
+  @override
+  String get stable_diffusion_options_hint =>
+      'Leave empty to use 25 steps at 512 × 512.';
+
+  @override
+  String get picture_tags_title => 'Picture tags';
+
+  @override
+  String get picture_tags_desc =>
+      'Let chat models add pictures to replies by writing [picture]a description[/picture]. The image model you choose draws each one.';
+
+  @override
+  String get picture_tags_enable => 'Draw pictures in replies';
+
+  @override
+  String get picture_tags_model => 'Image model';
+
+  @override
+  String get picture_tags_choose_model => 'Choose an image model';
+
+  @override
+  String get picture_tags_no_models =>
+      'No image models found. Add a Stable Diffusion server, or an image model ID to an OpenAI-compatible server.';
+
+  @override
+  String get picture_tags_model_missing =>
+      'The chosen image model is no longer available. Choose another one.';
+
+  @override
+  String get picture_tag_drawing => 'Drawing picture…';
+
+  @override
+  String get picture_tag_failed => 'Could not draw this picture.';
+
+  @override
+  String get picture_tag_no_model =>
+      'Choose an image model in Settings › Picture tags to draw this picture.';
 }

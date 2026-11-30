@@ -1333,6 +1333,70 @@ void main() {
     });
   });
 
+  group('ServerApiService - Stable Diffusion (Automatic1111)', () {
+    final sdServer = Server(
+      id: 'sd',
+      name: 'Forge',
+      type: ServerType.stableDiffusion,
+      host: '192.168.1.20',
+      port: 7860,
+      createdAt: DateTime.utc(2026),
+      lastConnectedAt: DateTime.utc(2026),
+    );
+
+    test('uses the sdapi endpoints and has no chat endpoint', () {
+      expect(sdServer.isImageOnly, isTrue);
+      expect(sdServer.chatEndpoint, isEmpty);
+      expect(
+        sdServer.modelsEndpoint,
+        'http://192.168.1.20:7860/sdapi/v1/sd-models',
+      );
+      expect(
+        sdServer.imageGenerationEndpoint,
+        'http://192.168.1.20:7860/sdapi/v1/txt2img',
+      );
+    });
+
+    test('lists every checkpoint as an image model', () async {
+      final service = ServerApiService(
+        Dio()
+          ..interceptors.add(
+            TestInterceptor([
+              {
+                'title': 'sd_xl_base_1.0.safetensors [31e35c80fc]',
+                'model_name': 'sd_xl_base_1.0',
+                'hash': '31e35c80fc',
+              },
+              {'title': 'dreamshaper_8.safetensors', 'model_name': ''},
+              {'title': '', 'model_name': ''},
+              'not a model',
+            ]),
+          ),
+      );
+
+      final models = await service.fetchModels(sdServer);
+      expect(models.map((m) => m.id), [
+        'sd_xl_base_1.0.safetensors [31e35c80fc]',
+        'dreamshaper_8.safetensors',
+      ]);
+      expect(models.map((m) => m.name), [
+        'sd_xl_base_1.0',
+        'dreamshaper_8.safetensors',
+      ]);
+      expect(models.every((m) => m.isImageGeneration), isTrue);
+      expect(models.every((m) => m.serverId == 'sd'), isTrue);
+    });
+
+    test('a non-list response is rejected', () {
+      expect(
+        () => ServerApiService.parseStableDiffusionModels({
+          'detail': 'Not Found',
+        }, sdServer),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('ServerApiService - Standard Compute model parsing', () {
     late Server standardComputeServer;
 

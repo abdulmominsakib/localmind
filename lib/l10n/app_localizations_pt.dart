@@ -149,42 +149,43 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get connection_failed_unreachable =>
-      'Couldn\'t reach the server. Check the address and port, that the server listens on your network (not only localhost), and that Local Network access is allowed for LocalMind.';
+      'Não foi possível acessar o servidor. Verifique o endereço e a porta, se o servidor aceita conexões pela rede (e não apenas por localhost) e se o acesso à rede local está permitido para o LocalMind.';
 
   @override
   String get connection_failed_timeout =>
-      'The server didn\'t respond in time. Check that the device and the server are on the same network or VPN.';
+      'O servidor não respondeu a tempo. Verifique se o dispositivo e o servidor estão na mesma rede ou VPN.';
 
   @override
   String get connection_failed_tls =>
-      'Secure connection failed. Check the server\'s certificate, or use http:// if it doesn\'t use HTTPS.';
+      'Falha na conexão segura. Verifique o certificado do servidor ou use http:// se ele não usar HTTPS.';
 
   @override
   String connection_failed_unauthorized(int status) {
-    return 'The server rejected the request (HTTP $status). Check the API key.';
+    return 'O servidor rejeitou a solicitação (HTTP $status). Verifique a chave da API.';
   }
 
   @override
   String get connection_failed_not_found =>
-      'The server answered, but not on the expected API routes. Check the server type, port, and path prefix.';
+      'O servidor respondeu, mas não nos endpoints de API esperados. Verifique o tipo de servidor, a porta e o prefixo do caminho.';
 
   @override
   String connection_failed_status(int status) {
-    return 'The server answered with HTTP $status.';
+    return 'O servidor respondeu com HTTP $status.';
   }
 
   @override
-  String get connection_failed_missing_key => 'This provider needs an API key.';
+  String get connection_failed_missing_key =>
+      'Este provedor exige uma chave da API.';
 
   @override
   String get connection_warning_lmstudio_native =>
-      'Connected, but only through the OpenAI-compatible /v1 routes. Chat uses LM Studio\'s native /api/v1 routes, so make sure your proxy forwards them.';
+      'Conectado, mas apenas pelas rotas compatíveis com OpenAI /v1. O chat usa as rotas nativas /api/v1 do LM Studio. Verifique se o proxy encaminha essas rotas.';
 
   @override
-  String get context_length_server_default => 'Server default';
+  String get context_length_server_default => 'Padrão do servidor';
 
   @override
-  String get context_length_use_server_default => 'Use server default';
+  String get context_length_use_server_default => 'Usar padrão do servidor';
 
   @override
   String get save_continue => 'Salvar e continuar';
@@ -408,21 +409,21 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar um botão na entrada do chat para enviar sua mensagem como assistente em vez de usuário, sem gerar resposta';
 
   @override
-  String get processing_prompt_label => 'Processing prompt…';
+  String get processing_prompt_label => 'Processando prompt…';
 
   @override
-  String get generating_label => 'Generating…';
+  String get generating_label => 'Gerando…';
 
   @override
-  String get prompts_processed_label => 'Prompts processed';
+  String get prompts_processed_label => 'Prompts processados';
 
   @override
   String get prompt_processing_indicator_enabled =>
-      'Show prompt processing indicator';
+      'Mostrar indicador de processamento do prompt';
 
   @override
   String get prompt_processing_indicator_enabled_desc =>
-      'Show live prompt-processing progress and the per-chat prompts-processed count above the chat input.';
+      'Mostrar o progresso do processamento do prompt em tempo real e a contagem de prompts processados neste chat acima do campo de mensagem.';
 
   @override
   String get send_as_user_tooltip => 'Enviar como usuário';
@@ -986,12 +987,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String mcp_connection_failed(String error) {
-    return 'Couldn\'t connect: $error';
+    return 'Não foi possível conectar: $error';
   }
 
   @override
   String get mcp_tools_unsupported_runtime =>
-      'This model\'s runtime can\'t call tools yet. Switch to a Gemma (LiteRT) model or a server model to use MCP tools.';
+      'O ambiente de execução deste modelo ainda não aceita chamadas de ferramentas. Troque para um modelo Gemma (LiteRT) ou um modelo de servidor para usar ferramentas MCP.';
 
   @override
   String get auto_execute_tools => 'Ferramentas de execução automática';
@@ -1318,34 +1319,34 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escolha um modelo para baixar.\nEle será executado localmente no seu dispositivo.';
 
   @override
-  String get no_model_downloaded_title => 'No Model Downloaded';
+  String get no_model_downloaded_title => 'Nenhum modelo baixado';
 
   @override
   String get no_model_downloaded_desc =>
-      'To use on-device AI, you need to download or select at least one model. You can choose a model now, or skip and download one later in settings.';
+      'Para usar a IA no dispositivo, baixe ou selecione pelo menos um modelo. Você pode escolher um agora ou pular e baixar um depois nas configurações.';
 
   @override
-  String get choose_a_model => 'Choose Model';
+  String get choose_a_model => 'Escolher modelo';
 
   @override
-  String get skip_for_now => 'Skip for Now';
+  String get skip_for_now => 'Pular por enquanto';
 
   @override
-  String get download_in_progress_title => 'Download in Progress';
+  String get download_in_progress_title => 'Download em andamento';
 
   @override
   String get download_in_progress_desc =>
-      'A model is currently downloading. You can wait for it to complete or continue in the background.';
+      'Um modelo está sendo baixado. Você pode esperar a conclusão ou continuar em segundo plano.';
 
   @override
-  String get wait_for_download => 'Wait';
+  String get wait_for_download => 'Aguardar';
 
   @override
-  String get continue_anyway => 'Continue Anyway';
+  String get continue_anyway => 'Continuar mesmo assim';
 
   @override
   String get download_model_required_hint =>
-      'At least one downloaded model is required for on-device chat.';
+      'É necessário baixar pelo menos um modelo para conversar com a IA no dispositivo.';
 
   @override
   String get on_device_android_only =>
@@ -2341,36 +2342,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String get gguf_curated_models_short => 'Modelos selecionados no dispositivo';
 
   @override
-  String get gguf_vision_projector => 'Vision Projector';
+  String get gguf_vision_projector => 'Projetor de visão';
 
   @override
-  String get gguf_attach_projector => 'Attach Vision Projector';
+  String get gguf_attach_projector => 'Anexar projetor de visão';
 
   @override
-  String get gguf_change_projector => 'Change Vision Projector';
+  String get gguf_change_projector => 'Alterar projetor de visão';
 
   @override
-  String get gguf_remove_projector => 'Remove Projector';
+  String get gguf_remove_projector => 'Remover projetor';
 
   @override
-  String get gguf_projector_attached =>
-      'Vision projector attached successfully';
+  String get gguf_projector_attached => 'Projetor de visão anexado';
 
   @override
-  String get gguf_projector_removed => 'Vision projector removed';
+  String get gguf_projector_removed => 'Projetor de visão removido';
 
   @override
   String gguf_projector_auto_detected(String name) {
-    return 'Auto-detected and linked vision projector: $name';
+    return 'Projetor de visão detectado e vinculado automaticamente: $name';
   }
 
   @override
   String get gguf_is_projector_file =>
-      'The selected file is a vision projector (mmproj), not a standalone model.';
+      'O arquivo selecionado é um projetor de visão (mmproj), não um modelo independente.';
 
   @override
   String get gguf_projector_url_label =>
-      'Vision Projector URL (optional mmproj)';
+      'URL do projetor de visão (mmproj opcional)';
 
   @override
   String get gguf_projector_url_hint =>
@@ -2378,7 +2378,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gguf_vision_not_supported_error =>
-      'The active model does not support image attachments. Please attach a vision projector (mmproj) or select a vision-supported model.';
+      'O modelo ativo não aceita anexos de imagem. Anexe um projetor de visão (mmproj) ou selecione um modelo compatível com visão.';
 
   @override
   String get execute_tool_title => 'Executar ferramenta';
@@ -3531,32 +3531,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sidebar_section_app => 'App';
 
   @override
-  String get add_models_button => 'Add models';
+  String get add_models_button => 'Adicionar modelos';
 
   @override
-  String get curated_models_title => 'Curated Models';
+  String get curated_models_title => 'Modelos selecionados';
 
   @override
   String curated_models_count(Object count) {
-    return '$count models';
+    return '$count modelos';
   }
 
   @override
-  String get your_models_title => 'Your models';
+  String get your_models_title => 'Seus modelos';
 
   @override
   String your_models_count(Object count) {
-    return '$count added';
+    return '$count adicionados';
   }
 
   @override
-  String get remove_model_from_list => 'Remove from list';
+  String get remove_model_from_list => 'Remover da lista';
 
   @override
-  String get delete_model_file_first => 'Delete model file first';
+  String get delete_model_file_first => 'Exclua o arquivo do modelo primeiro';
 
   @override
-  String get add_model_title => 'Add model';
+  String get add_model_title => 'Adicionar modelo';
 
   @override
   String get add_model_gguf_tab => 'GGUF';
@@ -3565,167 +3565,168 @@ class AppLocalizationsPt extends AppLocalizations {
   String get add_model_litert_tab => 'LiteRT';
 
   @override
-  String get add_model_gguf_url_label => 'Hugging Face GGUF URL';
+  String get add_model_gguf_url_label => 'URL do GGUF no Hugging Face';
 
   @override
-  String get add_model_litert_url_label => 'Hugging Face LiteRT URL';
+  String get add_model_litert_url_label => 'URL do LiteRT no Hugging Face';
 
   @override
-  String get add_model_add_from_url => 'Add from URL';
+  String get add_model_add_from_url => 'Adicionar por URL';
 
   @override
-  String get add_model_pick_local_file => 'Pick local file';
+  String get add_model_pick_local_file => 'Selecionar arquivo local';
 
   @override
-  String get add_model_search_gguf => 'Search GGUF models';
+  String get add_model_search_gguf => 'Pesquisar modelos GGUF';
 
   @override
-  String get add_model_search_litert => 'Search LiteRT models';
+  String get add_model_search_litert => 'Pesquisar modelos LiteRT';
 
   @override
-  String get add_model_searching => 'Searching...';
+  String get add_model_searching => 'Pesquisando...';
 
   @override
-  String get add_model_search => 'Search';
+  String get add_model_search => 'Pesquisar';
 
   @override
-  String get add_model_loading_files => 'Loading files...';
+  String get add_model_loading_files => 'Carregando arquivos...';
 
   @override
-  String get add_model_cancel => 'Cancel';
+  String get add_model_cancel => 'Cancelar';
 
   @override
   String add_model_files_in(Object repo) {
-    return 'Files in $repo';
+    return 'Arquivos em $repo';
   }
 
   @override
-  String get add_model_no_gguf_files => 'No GGUF files found.';
+  String get add_model_no_gguf_files => 'Nenhum arquivo GGUF encontrado.';
 
   @override
-  String get add_model_no_litert_files => 'No LiteRT files found.';
+  String get add_model_no_litert_files => 'Nenhum arquivo LiteRT encontrado.';
 
   @override
-  String get add_model_added => 'Added';
+  String get add_model_added => 'Adicionado';
 
   @override
-  String get add_model_add => 'Add';
+  String get add_model_add => 'Adicionar';
 
   @override
-  String get add_model_gguf_added => 'GGUF model added';
+  String get add_model_gguf_added => 'Modelo GGUF adicionado';
 
   @override
-  String get add_model_litert_added => 'LiteRT model added';
+  String get add_model_litert_added => 'Modelo LiteRT adicionado';
 
   @override
   String add_model_file_added(Object name) {
-    return '$name added';
+    return '$name adicionado';
   }
 
   @override
-  String get add_model_already_added => 'Model already added';
+  String get add_model_already_added => 'Modelo já adicionado';
 
   @override
   String get model_still_stopping =>
       'O modelo ainda está parando. Aguarde antes de tentar novamente.';
 
   @override
-  String get localApiTitle => 'Local API';
+  String get localApiTitle => 'API local';
 
   @override
   String get localApiIntro =>
-      'Use your loaded model in other apps with an OpenAI-compatible API. Start the server before switching apps.';
+      'Use o modelo carregado em outros apps com uma API compatível com OpenAI. Inicie o servidor antes de trocar de app.';
 
   @override
-  String get localApiRunning => 'Local API is running';
+  String get localApiRunning => 'A API local está em execução';
 
   @override
-  String get localApiStopped => 'Server stopped';
+  String get localApiStopped => 'Servidor parado';
 
   @override
-  String get localApiStarting => 'Starting server…';
+  String get localApiStarting => 'Iniciando servidor…';
 
   @override
-  String get localApiStopping => 'Stopping server…';
+  String get localApiStopping => 'Parando servidor…';
 
   @override
-  String get localApiRotating => 'Replacing API key…';
+  String get localApiRotating => 'Trocando chave da API…';
 
   @override
   String get localApiModelRequired =>
-      'Load a downloaded LiteRT or imported GGUF model first.';
+      'Carregue primeiro um modelo LiteRT baixado ou um modelo GGUF importado.';
 
   @override
-  String get localApiInvalidPort => 'Enter a port from 1024 to 65535.';
+  String get localApiInvalidPort => 'Digite uma porta entre 1024 e 65535.';
 
   @override
   String get localApiStartFailed =>
-      'Android could not start the server. Try again while LocalMind is open.';
+      'O Android não conseguiu iniciar o servidor. Tente novamente com o LocalMind aberto.';
 
   @override
   String get localApiPortUnavailable =>
-      'Could not listen on this port. Try another port.';
+      'Não foi possível usar esta porta. Tente outra.';
 
   @override
-  String get localApiKeyFailed => 'Could not access the API key.';
+  String get localApiKeyFailed => 'Não foi possível acessar a chave da API.';
 
   @override
-  String get localApiModelId => 'Model ID';
+  String get localApiModelId => 'ID do modelo';
 
   @override
-  String get localApiTextAndTools => 'Text and tool calls';
+  String get localApiTextAndTools => 'Texto e chamadas de ferramentas';
 
   @override
-  String get localApiTextOnly => 'Text only';
+  String get localApiTextOnly => 'Somente texto';
 
   @override
-  String get localApiPort => 'Port';
+  String get localApiPort => 'Porta';
 
   @override
-  String get localApiLan => 'Allow other devices on the local network';
+  String get localApiLan =>
+      'Permitir acesso de outros dispositivos na rede local';
 
   @override
   String get localApiLanHint =>
-      'Use this only on a trusted network. HTTP does not encrypt prompts or the API key.';
+      'Use apenas em uma rede confiável. O HTTP não criptografa os prompts nem a chave da API.';
 
   @override
-  String get localApiStart => 'Start server';
+  String get localApiStart => 'Iniciar servidor';
 
   @override
-  String get localApiStop => 'Stop server';
+  String get localApiStop => 'Parar servidor';
 
   @override
-  String get localApiUrl => 'Same-device base URL';
+  String get localApiUrl => 'URL base neste dispositivo';
 
   @override
-  String get localApiLanUrl => 'Local network base URL';
+  String get localApiLanUrl => 'URL base na rede local';
 
   @override
-  String get localApiNoLan => 'No local network address is available.';
+  String get localApiNoLan => 'Nenhum endereço de rede local disponível.';
 
   @override
-  String get localApiKey => 'API key';
+  String get localApiKey => 'Chave da API';
 
   @override
-  String get localApiShowKey => 'Show API key';
+  String get localApiShowKey => 'Mostrar chave da API';
 
   @override
-  String get localApiHideKey => 'Hide API key';
+  String get localApiHideKey => 'Ocultar chave da API';
 
   @override
-  String get localApiRotateKey => 'Replace API key';
+  String get localApiRotateKey => 'Trocar chave da API';
 
   @override
   String get localApiRotateHint =>
-      'The current key will stop working. Update your connected apps with the new key.';
+      'A chave atual deixará de funcionar. Atualize a chave nos apps conectados.';
 
   @override
   String localApiCopy(String label) {
-    return 'Copy $label';
+    return 'Copiar $label';
   }
 
   @override
-  String get localApiCopied => 'Copied to clipboard';
+  String get localApiCopied => 'Copiado para a área de transferência';
 
   @override
   String get image_generation => 'Geração de imagens';
@@ -3750,71 +3751,71 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get image_generation_unavailable =>
-      'This server or model does not expose a compatible Images API. Check the server URL and model ID.';
+      'Este servidor ou modelo não oferece uma API de imagens compatível. Verifique a URL do servidor e o ID do modelo.';
 
   @override
   String get image_generation_auth =>
-      'Check the API key and whether it can access this image model.';
+      'Verifique a chave da API e se ela dá acesso a este modelo de imagem.';
 
   @override
   String get image_generation_quota =>
-      'The provider reached its rate limit or quota. Check your account before retrying.';
+      'O provedor atingiu o limite de solicitações ou de uso. Verifique sua conta antes de tentar novamente.';
 
   @override
   String get image_generation_rejected =>
-      'The provider rejected the image request. Check the prompt and try again.';
+      'O provedor rejeitou a solicitação de imagem. Verifique o prompt e tente novamente.';
 
   @override
   String get image_generation_timeout =>
-      'Image generation timed out. Try again when the provider is available.';
+      'O tempo para gerar a imagem esgotou. Tente novamente quando o provedor estiver disponível.';
 
   @override
   String get image_generation_invalid =>
-      'The provider returned an invalid or unsupported image.';
+      'O provedor retornou uma imagem inválida ou incompatível.';
 
   @override
   String get image_generation_failed =>
-      'Could not generate an image. Check the connection and try again.';
+      'Não foi possível gerar a imagem. Verifique a conexão e tente novamente.';
 
   @override
   String get image_generation_save_failed =>
-      'Could not save the generated image. Check available storage and try again.';
+      'Não foi possível salvar a imagem gerada. Verifique o espaço de armazenamento disponível e tente novamente.';
 
   @override
   String get image_generation_share => 'Compartilhar imagem';
 
   @override
-  String get onDeviceSearchModels => 'Search models';
+  String get onDeviceSearchModels => 'Pesquisar modelos';
 
   @override
-  String get onDeviceSearching => 'Searching...';
+  String get onDeviceSearching => 'Pesquisando...';
 
   @override
-  String get onDeviceSearch => 'Search';
+  String get onDeviceSearch => 'Pesquisar';
 
   @override
-  String get onDeviceModelTypeBoth => 'Both';
+  String get onDeviceModelTypeBoth => 'Ambos';
 
   @override
   String get onDeviceModelTypeLitert => 'LiteRT';
 
   @override
-  String get onDeviceModelTypeGguf => 'Llama.cpp (GGUF)';
+  String get onDeviceModelTypeGguf => 'llama.cpp (GGUF)';
 
   @override
-  String get onDeviceModelTypeNone => 'None';
+  String get onDeviceModelTypeNone => 'Nenhum';
 
   @override
-  String get onDeviceModalityAll => 'All';
+  String get onDeviceModalityAll => 'Todas';
 
   @override
-  String get onDeviceModalityText => 'Text';
+  String get onDeviceModalityText => 'Texto';
 
   @override
-  String get onDeviceModalityVision => 'Vision';
+  String get onDeviceModalityVision => 'Visão';
 
   @override
-  String get onDeviceModalityAudio => 'Audio';
+  String get onDeviceModalityAudio => 'Áudio';
 
   @override
   String get onDeviceModalityEmbedding => 'Embedding';
@@ -3854,50 +3855,50 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onDeviceParameterSize => 'Parameter size';
 
   @override
-  String get onDeviceMinParam => 'Min B';
+  String get onDeviceMinParam => 'Mín. (B)';
 
   @override
-  String get onDeviceMaxParam => 'Max B';
+  String get onDeviceMaxParam => 'Máx. (B)';
 
   @override
-  String get onDeviceIncludeUnknownSizes => 'Include unknown sizes';
+  String get onDeviceIncludeUnknownSizes => 'Incluir tamanhos desconhecidos';
 
   @override
-  String get onDeviceSplitModels => 'Split models';
+  String get onDeviceSplitModels => 'Modelos divididos';
 
   @override
-  String get onDeviceImportFromUrl => 'Import from URL';
+  String get onDeviceImportFromUrl => 'Importar por URL';
 
   @override
   String get onDeviceImportFromDevice => 'Import from device';
 
   @override
-  String get onDeviceAddModelFromUrl => 'Add model from URL';
+  String get onDeviceAddModelFromUrl => 'Adicionar modelo por URL';
 
   @override
-  String get onDeviceHuggingFaceUrl => 'Hugging Face URL';
+  String get onDeviceHuggingFaceUrl => 'URL do Hugging Face';
 
   @override
-  String get onDeviceUpdateAvailable => 'Update available';
+  String get onDeviceUpdateAvailable => 'Atualização disponível';
 
   @override
-  String get onDeviceCheckForUpdates => 'Check for updates';
+  String get onDeviceCheckForUpdates => 'Verificar atualizações';
 
   @override
-  String get onDeviceAdded => 'Added';
+  String get onDeviceAdded => 'Adicionado';
 
   @override
-  String get onDeviceSplitModel => 'Split model';
+  String get onDeviceSplitModel => 'Dividir modelo';
 
   @override
-  String get onDevicePickGguf => 'Pick GGUF';
+  String get onDevicePickGguf => 'Selecionar GGUF';
 
   @override
-  String get onDevicePickLitert => 'Pick LiteRT';
+  String get onDevicePickLitert => 'Selecionar LiteRT';
 
   @override
   String onDeviceUnknownSizeHidden(int count) {
-    return '$count models with unknown size hidden';
+    return '$count modelos com tamanho desconhecido ocultos';
   }
 
   @override
@@ -4020,4 +4021,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get app_update_restart => 'Reiniciar';
+
+  @override
+  String get server_type_stable_diffusion => 'Stable Diffusion';
+
+  @override
+  String get server_type_stable_diffusion_display => 'Stable Diffusion';
+
+  @override
+  String get add_server_stable_diffusion_subtitle =>
+      'Conecte-se a um servidor Automatic1111, Forge ou SD.Next iniciado com --api. Os modelos dele geram imagens em chats com imagens e em tags de imagem.';
+
+  @override
+  String get stable_diffusion_options => 'Opções de imagem';
+
+  @override
+  String get stable_diffusion_steps => 'Etapas';
+
+  @override
+  String get stable_diffusion_width => 'Largura';
+
+  @override
+  String get stable_diffusion_height => 'Altura';
+
+  @override
+  String get stable_diffusion_options_hint =>
+      'Deixe em branco para usar 25 etapas em 512 × 512.';
+
+  @override
+  String get picture_tags_title => 'Tags de imagem';
+
+  @override
+  String get picture_tags_desc =>
+      'Permita que os modelos de chat adicionem imagens às respostas escrevendo [picture]uma descrição[/picture]. O modelo de imagem escolhido gera cada uma.';
+
+  @override
+  String get picture_tags_enable => 'Gerar imagens nas respostas';
+
+  @override
+  String get picture_tags_model => 'Modelo de imagem';
+
+  @override
+  String get picture_tags_choose_model => 'Escolha um modelo de imagem';
+
+  @override
+  String get picture_tags_no_models =>
+      'Nenhum modelo de imagem encontrado. Adicione um servidor Stable Diffusion ou um ID de modelo de imagem a um servidor compatível com OpenAI.';
+
+  @override
+  String get picture_tags_model_missing =>
+      'O modelo de imagem escolhido não está mais disponível. Escolha outro.';
+
+  @override
+  String get picture_tag_drawing => 'Gerando imagem…';
+
+  @override
+  String get picture_tag_failed => 'Não foi possível gerar esta imagem.';
+
+  @override
+  String get picture_tag_no_model =>
+      'Escolha um modelo de imagem em Configurações › Tags de imagem para gerar esta imagem.';
 }

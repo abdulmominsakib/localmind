@@ -55,6 +55,9 @@ abstract class ChatService {
       case ServerType.openAICompatible:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      // Image-only: chat never routes here, image turns use
+      // ImageGenerationService instead.
+      case ServerType.stableDiffusion:
         return OpenAICompatibleChatService(
           dio,
           imageCompressionEnabled: imageCompressionEnabled,
@@ -1756,4 +1759,5 @@ ToolTransportAdapter createAdapterForServerType(ServerType type) =>
       ServerType.onDevice => OpenAiToolAdapter(),
       ServerType.ollama => OllamaToolAdapter(),
       ServerType.ollamaCloud => OllamaToolAdapter(),
+      ServerType.stableDiffusion => OpenAiToolAdapter(),
     };

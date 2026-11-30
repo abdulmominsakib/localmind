@@ -8,6 +8,7 @@ import '../../../core/components/server_logo.dart';
 import '../../../core/constants/app_constants.dart';
 import '../data/models/connection_diagnosis.dart';
 import '../data/models/server.dart';
+import '../data/models/stable_diffusion_options.dart';
 import '../../../core/models/enums.dart';
 import '../../../core/providers/service_providers.dart';
 import '../../../core/utils/system_insets.dart';
@@ -16,6 +17,7 @@ import '../utils/connection_diagnosis_message.dart';
 import 'components/https_scheme_hint.dart';
 import 'components/server_icon_picker.dart';
 import 'components/server_type_selector.dart';
+import 'components/stable_diffusion_options_fields.dart';
 
 class AddServerScreen extends ConsumerStatefulWidget {
   final Server? editServer;
@@ -36,6 +38,9 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
   late TextEditingController _ramGbController;
   late TextEditingController _vramGbController;
   late TextEditingController _imageModelIdsController;
+  late TextEditingController _sdStepsController;
+  late TextEditingController _sdWidthController;
+  late TextEditingController _sdHeightController;
 
   late ServerType _selectedType;
   String? _selectedIconName;
@@ -68,6 +73,7 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
       ServerType.requesty => 443,
       ServerType.standardCompute => 443,
       ServerType.onDevice => 0,
+      ServerType.stableDiffusion => AppConstants.stableDiffusionDefaultPort,
     };
   }
 
@@ -123,6 +129,20 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
           ? ''
           : ref.read(manualImageModelIdsProvider(server!.id)).join('\n'),
     );
+    final sdOptions = server?.type == ServerType.stableDiffusion
+        ? ref.read(stableDiffusionOptionsProvider(server!.id))
+        : null;
+    String sdText(int? value, int fallback) =>
+        value == null || value == fallback ? '' : '$value';
+    _sdStepsController = TextEditingController(
+      text: sdText(sdOptions?.steps, StableDiffusionOptions.defaultSteps),
+    );
+    _sdWidthController = TextEditingController(
+      text: sdText(sdOptions?.width, StableDiffusionOptions.defaultSize),
+    );
+    _sdHeightController = TextEditingController(
+      text: sdText(sdOptions?.height, StableDiffusionOptions.defaultSize),
+    );
     _hostController.addListener(_onHostChanged);
   }
 
@@ -137,6 +157,9 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
     _ramGbController.dispose();
     _vramGbController.dispose();
     _imageModelIdsController.dispose();
+    _sdStepsController.dispose();
+    _sdWidthController.dispose();
+    _sdHeightController.dispose();
     super.dispose();
   }
 
@@ -179,6 +202,9 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
             .toString();
       } else if (type == ServerType.ollama) {
         _portController.text = AppConstants.ollamaDefaultPort.toString();
+      } else if (type == ServerType.stableDiffusion) {
+        _portController.text = AppConstants.stableDiffusionDefaultPort
+            .toString();
       }
     });
   }
@@ -330,6 +356,18 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
         await ref
             .read(manualImageModelIdsProvider(server.id).notifier)
             .setIds(_imageModelIdsController.text);
+        if (!mounted) return;
+      }
+      if (server.type == ServerType.stableDiffusion) {
+        await ref
+            .read(stableDiffusionOptionsProvider(server.id).notifier)
+            .save(
+              StableDiffusionOptions.parse(
+                steps: _sdStepsController.text,
+                width: _sdWidthController.text,
+                height: _sdHeightController.text,
+              ),
+            );
         if (!mounted) return;
       }
       ref.invalidate(availableModelsProvider(server.id));
@@ -618,9 +656,13 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
                       controller: _portController,
                       decoration: InputDecoration(
                         labelText: l10n.port_label,
-                        hintText: _selectedType == ServerType.lmStudio
-                            ? AppConstants.lmStudioDefaultPort.toString()
-                            : AppConstants.ollamaDefaultPort.toString(),
+                        hintText: switch (_selectedType) {
+                          ServerType.lmStudio =>
+                            AppConstants.lmStudioDefaultPort.toString(),
+                          ServerType.stableDiffusion =>
+                            AppConstants.stableDiffusionDefaultPort.toString(),
+                          _ => AppConstants.ollamaDefaultPort.toString(),
+                        },
                       ),
                       validator: _validatePort,
                       keyboardType: TextInputType.number,
@@ -630,6 +672,12 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
                 ),
               ),
             ],
+            if (_selectedType == ServerType.stableDiffusion)
+              StableDiffusionOptionsFields(
+                stepsController: _sdStepsController,
+                widthController: _sdWidthController,
+                heightController: _sdHeightController,
+              ),
             if (_selectedType == ServerType.openAICompatible)
               ExpansionTile(
                 title: Text(l10n.image_generation),
@@ -1050,6 +1098,7 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
       ServerType.requesty => l10n.server_type_requesty,
       ServerType.standardCompute => l10n.server_type_standard_compute,
       ServerType.onDevice => l10n.server_type_on_device_display,
+      ServerType.stableDiffusion => l10n.server_type_stable_diffusion,
     };
   }
 
@@ -1060,6 +1109,8 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
       case ServerType.ollama:
       case ServerType.onDevice:
         return l10n.add_server_endpoint_subtitle;
+      case ServerType.stableDiffusion:
+        return l10n.add_server_stable_diffusion_subtitle;
       case ServerType.ollamaCloud:
         return l10n.add_server_ollama_cloud_subtitle;
       case ServerType.openRouter:

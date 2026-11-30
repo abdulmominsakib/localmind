@@ -240,6 +240,7 @@ class Server {
       case ServerType.standardCompute:
         return '$baseUrl/chat/completions';
       case ServerType.onDevice:
+      case ServerType.stableDiffusion:
         return '';
     }
   }
@@ -247,8 +248,12 @@ class Server {
   String? get imageGenerationEndpoint => switch (type) {
     ServerType.openRouter => '$baseUrl/images',
     ServerType.openAICompatible => '$baseUrl$_openAiPrefix/images/generations',
+    ServerType.stableDiffusion => '$baseUrl${_apiPath('/sdapi/v1/txt2img')}',
     _ => null,
   };
+
+  /// Whether this server can only draw images, never chat.
+  bool get isImageOnly => type == ServerType.stableDiffusion;
 
   String get modelsEndpoint {
     switch (type) {
@@ -265,6 +270,8 @@ class Server {
         return '$baseUrl/models';
       case ServerType.onDevice:
         return '';
+      case ServerType.stableDiffusion:
+        return '$baseUrl${_apiPath('/sdapi/v1/sd-models')}';
     }
   }
 
@@ -281,6 +288,7 @@ class Server {
       case ServerType.onDevice:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
         return '';
     }
   }
@@ -296,6 +304,7 @@ class Server {
       case ServerType.onDevice:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
         return '';
     }
   }
@@ -313,6 +322,7 @@ class Server {
       case ServerType.onDevice:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
         return '';
     }
   }
@@ -330,6 +340,7 @@ class Server {
       case ServerType.onDevice:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
         return '';
     }
   }

@@ -14,7 +14,10 @@ import 'markdown/themed_gpt_markdown.dart';
 import 'tool_bubble/tool_timeline.dart';
 import 'chat_error_display.dart';
 import 'attachment_list.dart';
+import 'picture_tag_content.dart';
+import 'package:localmind/core/services/generated_image_files.dart';
 import '../../../data/image_generation_service.dart';
+import '../../../utils/picture_tags.dart';
 
 class AssistantBubble extends StatelessWidget {
   const AssistantBubble({
@@ -55,6 +58,15 @@ class AssistantBubble extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final attachments = message.attachmentPaths ?? const <String>[];
+    final hasPictures = hasPictureTags(message.content);
+    // Picture-tag images render in place, so only the rest go at the end.
+    final trailingAttachments = hasPictures
+        ? [
+            for (final path in attachments)
+              if (GeneratedImageFiles.pictureIndexOf(path, message.id) == null)
+                path,
+          ]
+        : attachments;
     final imageOnly = message.content.trim().isEmpty && attachments.isNotEmpty;
     final imageError =
         ImageGenerationFailure.fromCode(message.errorMessage) != null;
@@ -78,7 +90,7 @@ class AssistantBubble extends StatelessWidget {
           else if (isStreaming && message.content.isEmpty)
             const TypingIndicator()
           else if (isStreaming)
-            _StreamingContent(content: message.content, isDark: isDark)
+            _StreamingContent(message: message, isDark: isDark)
           else if (message.content.isEmpty &&
               !imageOnly &&
               !imageError &&
@@ -92,10 +104,16 @@ class AssistantBubble extends StatelessWidget {
                 color: muted,
               ),
             )
+          else if (hasPictures)
+            PictureTagContent(
+              message: message,
+              content: message.content,
+              isDark: isDark,
+            )
           else if (message.content.trim().isNotEmpty)
             MarkdownContent(content: message.content, isDark: isDark),
-          if (attachments.isNotEmpty)
-            AttachmentList(paths: attachments, isUser: false),
+          if (trailingAttachments.isNotEmpty)
+            AttachmentList(paths: trailingAttachments, isUser: false),
           if (message.status == MessageStatus.error &&
               message.errorMessage != null &&
               message.errorMessage!.isNotEmpty)
@@ -136,7 +154,7 @@ class AssistantBubble extends StatelessWidget {
                             ? ''
                             : message.content.isEmpty
                             ? AppLocalizations.of(context)!.no_response
-                            : message.content,
+                            : stripPictureTags(message.content),
                         messageId: message.id,
                         conversationId: message.conversationId,
                         modelId: message.modelId,
@@ -180,10 +198,12 @@ class AssistantBubble extends StatelessWidget {
 }
 
 class _StreamingContent extends StatefulWidget {
-  const _StreamingContent({required this.content, required this.isDark});
+  const _StreamingContent({required this.message, required this.isDark});
 
-  final String content;
+  final Message message;
   final bool isDark;
+
+  String get content => message.content;
 
   @override
   State<_StreamingContent> createState() => _StreamingContentState();
@@ -231,6 +251,14 @@ class _StreamingContentState extends State<_StreamingContent> {
 
   @override
   Widget build(BuildContext context) {
+    if (hasPictureTags(_visibleContent, streaming: true)) {
+      return PictureTagContent(
+        message: widget.message,
+        content: _visibleContent,
+        isDark: widget.isDark,
+        streaming: true,
+      );
+    }
     return MarkdownBodyContent(
       content: _visibleContent,
       isDark: widget.isDark,

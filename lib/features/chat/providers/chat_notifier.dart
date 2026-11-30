@@ -24,10 +24,13 @@ import 'package:localmind/features/on_device/providers/on_device_providers.dart'
 import 'package:localmind/features/personas/providers/personas_providers.dart';
 import 'package:localmind/features/personas/utils/persona_prompt_utils.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
+import 'package:localmind/features/servers/data/models/stable_diffusion_options.dart';
+import 'package:localmind/features/settings/data/models/app_settings.dart';
 import 'package:localmind/features/servers/providers/server_providers.dart';
 import 'package:localmind/objectbox.g.dart';
 import '../data/chat_service.dart';
 import '../data/image_generation_service.dart';
+import '../utils/picture_tags.dart';
 import '../data/models/live_generation.dart';
 import '../data/models/message.dart' hide ToolCallData;
 import '../data/models/message.dart' as msg_model show ToolCallData;
@@ -44,6 +47,7 @@ import 'chat_params_providers.dart';
 import 'chat_reasoning_providers.dart';
 import 'chat_service_providers.dart';
 import 'generation_session.dart';
+import 'picture_tag_providers.dart';
 import 'image_reading_providers.dart';
 import 'message_selection_provider.dart';
 import 'model_selection_providers.dart';
@@ -155,6 +159,10 @@ class ChatNotifier extends Notifier<ChatState> {
   /// one on-device reply exists at a time.
   final Map<String, GenerationSession> _sessions = {};
   bool _backgroundServiceRunning = false;
+
+  /// Picture tags being drawn, by message id. Drawing runs after the reply
+  /// has finished, so it never holds the chat in a streaming state.
+  final Map<String, _PictureTagJob> _pictureTagJobs = {};
 
   String? get _activeConversationId =>
       _currentConversationId ?? _ephemeralConversationId;
@@ -515,6 +523,10 @@ class ChatNotifier extends Notifier<ChatState> {
         session.subscription = null;
       }
       _sessions.clear();
+      for (final job in _pictureTagJobs.values) {
+        job.cancel();
+      }
+      _pictureTagJobs.clear();
       _saveService?.dispose();
       final pending = _pendingToolApproval;
       _pendingToolApproval = null;
@@ -911,6 +923,216 @@ class ChatNotifier extends Notifier<ChatState> {
         prompt.trim().isNotEmpty;
   }
 
+  bool _pictureTagsConfigured(AppSettings settings) =>
+      settings.pictureTagsEnabled && settings.pictureTagModelId.isNotEmpty;
+
+  /// Draws the picture tags of message [messageId] that have no image yet,
+  /// such as after a failure. Does nothing while they are being drawn.
+  Future<void> redrawPictureTags(String messageId) async {
+    final message = state.allMessages
+        .where((candidate) => candidate.id == messageId)
+        .firstOrNull;
+    if (message == null) return;
+    await _drawPictureTags(message, persisted: !_isInMemoryChat);
+  }
+
+  /// Draws each picture tag in [message] that has no image yet, one after
+  /// another, and attaches every image to the message as soon as it is
+  /// saved. A failed tag is reported on its own; the reply itself is never
+  /// marked failed.
+  Future<void> _drawPictureTags(
+    Message message, {
+    required bool persisted,
+  }) async {
+    if (!ref.mounted || _pictureTagJobs.containsKey(message.id)) return;
+    final settings = ref.read(settingsProvider);
+    if (!settings.pictureTagsEnabled) return;
+    final drawn = {
+      for (final path in message.attachmentPaths ?? const <String>[])
+        ?GeneratedImageFiles.pictureIndexOf(path, message.id),
+    };
+    final pending = [
+      for (final tag in parsePictureTags(message.content))
+        if (tag.isDrawn && !drawn.contains(tag.index)) tag,
+    ];
+    if (pending.isEmpty) return;
+
+    final status = ref.read(pictureTagStatusProvider.notifier);
+    final indexes = pending.map((tag) => tag.index);
+    if (!persisted) {
+      status.set(
+        message.id,
+        indexes,
+        const PictureTagStatus(PictureTagState.temporary),
+      );
+      return;
+    }
+    final server = (ref.read(serversProvider).value ?? const <Server>[])
+        .where((server) => server.id == settings.pictureTagServerId)
+        .firstOrNull;
+    final modelId = settings.pictureTagModelId;
+    if (server == null || modelId.isEmpty) {
+      status.set(
+        message.id,
+        indexes,
+        const PictureTagStatus(PictureTagState.noModel),
+      );
+      return;
+    }
+
+    final job = _PictureTagJob();
+    _pictureTagJobs[message.id] = job;
+    status.set(
+      message.id,
+      indexes,
+      const PictureTagStatus(PictureTagState.drawing),
+    );
+    try {
+      for (final tag in pending) {
+        if (job.cancelled || !ref.mounted) return;
+        File? file;
+        try {
+          final image = await _generateImage(
+            server,
+            modelId,
+            tag.prompt,
+            job.next(),
+          );
+          if (job.cancelled || !ref.mounted) return;
+          final directory = await ref.read(storageDirectoryProvider.future);
+          file = await GeneratedImageFiles(directory).write(
+            messageId: message.id,
+            bytes: image.bytes,
+            extension: image.extension,
+            pictureIndex: tag.index,
+            isCancelled: () => job.cancelled || !ref.mounted,
+          );
+          if (file == null) return;
+          // Attach without yielding, so a delete cannot slip in between the
+          // finished file and the message that owns it.
+          if (!_attachPictureTagImage(message.id, file.path)) {
+            await GeneratedImageFiles.discard(file);
+            return;
+          }
+          file = null;
+          status.clear(message.id, tag.index);
+        } catch (error) {
+          if (file != null) await GeneratedImageFiles.discard(file);
+          if (job.cancelled || !ref.mounted) return;
+          if (error is DioException && CancelToken.isCancel(error)) return;
+          Log.warning('Could not draw picture tag ${tag.index}: $error');
+          status.set(
+            message.id,
+            [tag.index],
+            PictureTagStatus(
+              PictureTagState.failed,
+              failureCode: error is ImageGenerationFailure
+                  ? error.code
+                  : ImageGenerationFailure.failed.code,
+            ),
+          );
+        }
+      }
+    } finally {
+      if (identical(_pictureTagJobs[message.id], job)) {
+        _pictureTagJobs.remove(message.id);
+      }
+      if (ref.mounted) status.finish(message.id);
+    }
+  }
+
+  /// Adds a picture-tag image to the saved message [messageId], keeping the
+  /// paths in tag order. Returns false when the message no longer exists.
+  bool _attachPictureTagImage(String messageId, String path) {
+    if (persistPictureTagImage(messageId, path) == null) return false;
+    if (ref.mounted && state.allMessages.any((m) => m.id == messageId)) {
+      final updatedAll = [
+        for (final m in state.allMessages)
+          m.id == messageId
+              ? m.copyWith(
+                  attachmentPaths: withPictureTagPath(
+                    m.attachmentPaths,
+                    path,
+                    messageId,
+                  ),
+                )
+              : m,
+      ];
+      state = state.copyWith(
+        allMessages: updatedAll,
+        messages: MessageVariants.resolveActiveTimeline(updatedAll),
+      );
+    }
+    return true;
+  }
+
+  /// Adds [path] to the saved copy of message [messageId] in one write
+  /// transaction, starting from the saved row so edits made meanwhile are
+  /// kept. Returns the new paths, or null when the message is gone (it was
+  /// deleted while drawing). Overridden in tests.
+  @protected
+  @visibleForTesting
+  List<String>? persistPictureTagImage(String messageId, String path) {
+    final store = ref.read(databaseProvider).store;
+    return store.runInTransaction(TxMode.write, () {
+      final box = store.box<MessageEntity>();
+      final query = box.query(MessageEntity_.id.equals(messageId)).build();
+      final entity = query.findFirst();
+      query.close();
+      if (entity == null) return null;
+      final saved = entity.toDomain();
+      final paths = withPictureTagPath(saved.attachmentPaths, path, messageId);
+      _saveMessageInBackground(store, saved.copyWith(attachmentPaths: paths));
+      return paths;
+    });
+  }
+
+  /// [existing] with picture-tag image [path] added in tag order, replacing
+  /// any earlier image for the same tag.
+  @visibleForTesting
+  static List<String> withPictureTagPath(
+    List<String>? existing,
+    String path,
+    String messageId,
+  ) {
+    int order(String p) =>
+        GeneratedImageFiles.pictureIndexOf(p, messageId) ?? -1;
+    final index = order(path);
+    return [
+      for (final p in existing ?? const <String>[])
+        if (p != path && (index < 0 || order(p) != index)) p,
+      path,
+    ]..sort((a, b) => order(a).compareTo(order(b)));
+  }
+
+  /// Draws one image with [server]'s image endpoint in its own wire format.
+  Future<GeneratedImage> _generateImage(
+    Server server,
+    String modelId,
+    String prompt,
+    CancelToken cancelToken,
+  ) {
+    final endpoint = server.imageGenerationEndpoint;
+    if (endpoint == null) throw ImageGenerationFailure.unavailable;
+    final isStableDiffusion = server.type == ServerType.stableDiffusion;
+    return ref
+        .read(imageGenerationServiceProvider)
+        .generate(
+          endpoint: Uri.parse(endpoint),
+          authHeaders: server.authHeaders,
+          allowsUrlResults: server.type == ServerType.openAICompatible,
+          modelId: modelId,
+          prompt: prompt.trim(),
+          cancelToken: cancelToken,
+          format: isStableDiffusion
+              ? ImageApiFormat.automatic1111
+              : ImageApiFormat.openAI,
+          stableDiffusion: isStableDiffusion
+              ? ref.read(stableDiffusionOptionsProvider(server.id))
+              : const StableDiffusionOptions(),
+        );
+  }
+
   Future<void> _runImageGeneration(
     GenerationSession session,
     Message assistant,
@@ -932,19 +1154,12 @@ class ChatNotifier extends Notifier<ChatState> {
       persistImageTurn(assistant, user: newUser);
       started = true;
       failure = ImageGenerationFailure.failed;
-      final server = session.server;
-      final endpoint = server.imageGenerationEndpoint;
-      if (endpoint == null) throw ImageGenerationFailure.unavailable;
-      final image = await ref
-          .read(imageGenerationServiceProvider)
-          .generate(
-            endpoint: Uri.parse(endpoint),
-            authHeaders: server.authHeaders,
-            allowsUrlResults: server.type == ServerType.openAICompatible,
-            modelId: modelId,
-            prompt: prompt.trim(),
-            cancelToken: session.imageCancelToken!,
-          );
+      final image = await _generateImage(
+        session.server,
+        modelId,
+        prompt,
+        session.imageCancelToken!,
+      );
       if (!ref.mounted || session.cancelled) return;
       failure = ImageGenerationFailure.saveFailed;
       final directory = await ref.read(storageDirectoryProvider.future);
@@ -1505,6 +1720,12 @@ class ChatNotifier extends Notifier<ChatState> {
                   }
                   if (ref.mounted) {
                     _endSession(session);
+                    unawaited(
+                      _drawPictureTags(
+                        finalMessage,
+                        persisted: session.persisted,
+                      ),
+                    );
                   }
                   session.latestMessage = null;
 
@@ -1541,7 +1762,7 @@ class ChatNotifier extends Notifier<ChatState> {
                       ref
                           .read(ttsProvider.notifier)
                           .speak(
-                            finalMessage.content,
+                            stripPictureTags(finalMessage.content),
                             messageId: finalMessage.id,
                             conversationId: finalMessage.conversationId,
                           );
@@ -1761,6 +1982,13 @@ class ChatNotifier extends Notifier<ChatState> {
     }
 
     final isVoiceActive = ref.read(voiceModeProvider).isActive;
+    if (_pictureTagsConfigured(settings) &&
+        !isVoiceActive &&
+        !_isInMemoryChat) {
+      systemContent = (systemContent == null || systemContent.trim().isEmpty)
+          ? pictureTagInstruction
+          : '$systemContent\n\n$pictureTagInstruction';
+    }
     if (isVoiceActive && settings.conciseVoiceResponsesEnabled) {
       const conciseInstruction =
           'Respond concisely in a single short paragraph and end with a relevant follow-up question to keep the spoken conversation engaging.';
@@ -2947,6 +3175,14 @@ class ChatNotifier extends Notifier<ChatState> {
               }
               if (ref.mounted) {
                 _endSession(session);
+                if (finalMessage.status != MessageStatus.error) {
+                  unawaited(
+                    _drawPictureTags(
+                      finalMessage,
+                      persisted: session.persisted,
+                    ),
+                  );
+                }
               }
               await _syncConversationStatsAfterGeneration(
                 streamConvId,
@@ -2982,7 +3218,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   ref
                       .read(ttsProvider.notifier)
                       .speak(
-                        finalMessage.content,
+                        stripPictureTags(finalMessage.content),
                         messageId: finalMessage.id,
                         conversationId: finalMessage.conversationId,
                       );
@@ -3133,6 +3369,7 @@ class ChatNotifier extends Notifier<ChatState> {
   }
 
   Future<void> deleteMessage(String messageId) async {
+    _pictureTagJobs.remove(messageId)?.cancel();
     final session = _activeSession;
     if (session?.isImageGeneration == true &&
         session?.latestMessage?.id == messageId) {
@@ -3463,3 +3700,17 @@ final hasActiveChatSessionProvider = Provider<bool>((ref) {
   final activeConv = ref.watch(conv.activeConversationProvider);
   return chat.messages.isNotEmpty || chat.isStreaming || activeConv != null;
 });
+
+/// One message's picture-tag drawing. Each image gets its own [CancelToken],
+/// since the image service cancels its token when a request times out.
+class _PictureTagJob {
+  bool cancelled = false;
+  CancelToken _token = CancelToken();
+
+  CancelToken next() => _token = CancelToken();
+
+  void cancel() {
+    cancelled = true;
+    _token.cancel();
+  }
+}
