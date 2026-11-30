@@ -7616,6 +7616,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop using library'**
   String get library_chip_off;
+
+  /// Button on the on-device models screen that copies a GGUF performance report to the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy GGUF diagnostics'**
+  String get gguf_diagnostics_copy;
+
+  /// Explanation under the Copy GGUF diagnostics button
+  ///
+  /// In en, this message translates to:
+  /// **'Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.'**
+  String get gguf_diagnostics_copy_hint;
+
+  /// Snackbar after copying the GGUF diagnostics report
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics copied to the clipboard'**
+  String get gguf_diagnostics_copied;
 }
 
 class _AppLocalizationsDelegate

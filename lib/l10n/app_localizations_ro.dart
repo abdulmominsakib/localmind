@@ -4215,4 +4215,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get library_chip_off => 'Nu mai folosi biblioteca';
+
+  @override
+  String get gguf_diagnostics_copy => 'Copy GGUF diagnostics';
+
+  @override
+  String get gguf_diagnostics_copy_hint =>
+      'Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.';
+
+  @override
+  String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
 }

@@ -21,6 +21,7 @@ import 'package:localmind/features/on_device/components/memory_stats_panel.dart'
 import 'package:localmind/features/on_device/components/model_card.dart';
 import 'package:localmind/features/on_device/providers/imported_model_update_provider.dart';
 import 'package:localmind/features/on_device/views/components/add_model_from_url_dialog.dart';
+import 'package:localmind/features/on_device/views/components/gguf_diagnostics_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class OnDeviceModelManagerScreen extends ConsumerStatefulWidget {
@@ -185,6 +186,8 @@ class _OnDeviceModelManagerScreenState
                       engineState: engineState,
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  const GgufDiagnosticsButton(),
                 ],
               ],
               const SizedBox(height: 24),

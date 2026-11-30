@@ -1,1 +1,103 @@
-{}
+{
+  "ar": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "bn": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "de": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "es": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "fr": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "hi": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "it": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "ja": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "ko": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "pl": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "pt": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "ro": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "ru": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "tr": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "vi": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "zh": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ],
+
+  "zh_TW": [
+    "gguf_diagnostics_copy",
+    "gguf_diagnostics_copy_hint",
+    "gguf_diagnostics_copied"
+  ]
+}

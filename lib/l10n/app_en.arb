@@ -4010,5 +4010,11 @@
   "library_use_in_chat": "Use my library",
   "library_use_in_chat_desc": "Search your documents for every message in this chat",
   "library_chip": "Library on for this chat",
-  "library_chip_off": "Stop using library"
+  "library_chip_off": "Stop using library",
+  "gguf_diagnostics_copy": "Copy GGUF diagnostics",
+  "@gguf_diagnostics_copy": {"description": "Button on the on-device models screen that copies a GGUF performance report to the clipboard"},
+  "gguf_diagnostics_copy_hint": "Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.",
+  "@gguf_diagnostics_copy_hint": {"description": "Explanation under the Copy GGUF diagnostics button"},
+  "gguf_diagnostics_copied": "Diagnostics copied to the clipboard",
+  "@gguf_diagnostics_copied": {"description": "Snackbar after copying the GGUF diagnostics report"}
 }

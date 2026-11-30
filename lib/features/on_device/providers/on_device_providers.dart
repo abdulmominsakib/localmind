@@ -21,6 +21,7 @@ import '../data/imported_gguf_model_repository.dart';
 import '../data/imported_litert_model_repository.dart';
 import '../data/download_operation_store.dart';
 import '../data/download_task_gateway.dart';
+import '../data/gguf_diagnostics.dart';
 import '../data/models/on_device_model.dart';
 import '../data/notification_permission_service.dart';
 import '../data/on_device_gemma_service.dart';
@@ -47,6 +48,10 @@ final onDeviceGemmaServiceProvider = Provider<OnDeviceGemmaService>((ref) {
   ref.onDispose(() => service.dispose());
   return service;
 });
+
+final ggufDiagnosticsProvider = Provider<GgufDiagnostics>(
+  (ref) => ref.watch(onDeviceLlamaServiceProvider).diagnostics,
+);
 
 final onDeviceLlamaServiceProvider = Provider<OnDeviceLlamaService>((ref) {
   final service = OnDeviceLlamaService(

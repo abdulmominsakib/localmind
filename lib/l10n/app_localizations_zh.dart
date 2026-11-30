@@ -4031,6 +4031,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get library_chip_off => '停止使用资料库';
+
+  @override
+  String get gguf_diagnostics_copy => 'Copy GGUF diagnostics';
+
+  @override
+  String get gguf_diagnostics_copy_hint =>
+      'Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.';
+
+  @override
+  String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).

@@ -16,6 +16,7 @@ import '../../chat/data/models/message.dart' hide ToolCallData;
 import '../../chat/data/tools/tool_definition.dart';
 import '../../chat/utils/attachment_helpers.dart';
 import '../../servers/data/models/server.dart';
+import 'gguf_diagnostics.dart';
 import 'gguf_header_inspector.dart';
 import 'models/on_device_model.dart';
 
@@ -24,9 +25,13 @@ class OnDeviceLlamaService {
     this.reasoningPreference,
     this.engineFactory,
     this.coordinator,
-  });
+    GgufDiagnostics? diagnostics,
+  }) : diagnostics = diagnostics ?? GgufDiagnostics();
 
   final InferenceCoordinator? coordinator;
+
+  /// Engine and generation history a user can copy when generation is slow.
+  final GgufDiagnostics diagnostics;
 
   final llama.LlamaEngine Function()? engineFactory;
 
@@ -105,8 +110,14 @@ class OnDeviceLlamaService {
       'Loading GGUF model ${model.id} from ${model.localPath} '
       '(context=$contextLength, gpuLayers=$gpuLayers)',
     );
+    final loadStartedAt = diagnostics.loadStarted(
+      model.id,
+      contextLength: contextLength,
+      gpuLayers: gpuLayers,
+    );
     final engine =
         engineFactory?.call() ?? llama.LlamaEngine(llama.LlamaBackend());
+    diagnostics.engineCreated();
     try {
       final projectorPath = model.projectorPath;
       final hasProjector = projectorPath != null && projectorPath.isNotEmpty;
@@ -142,11 +153,14 @@ class OnDeviceLlamaService {
         }
         Log.info('Multimodal projector loaded (supportsVision=$hasVision)');
       }
-    } catch (_) {
+    } catch (loadError) {
+      diagnostics.loadFinished(model.id, loadStartedAt, error: loadError);
       try {
         await engine.dispose();
+        diagnostics.engineDisposed();
       } catch (error) {
         _retirementError = error;
+        diagnostics.engineDisposed(error: error);
       }
       rethrow;
     }
@@ -157,6 +171,7 @@ class OnDeviceLlamaService {
     _currentProjectorPath = model.projectorPath;
     _currentContextLength = contextLength;
     _session = null;
+    diagnostics.loadFinished(model.id, loadStartedAt);
     Log.info('GGUF model ${model.id} loaded successfully');
   }
 
@@ -181,11 +196,13 @@ class OnDeviceLlamaService {
       yield const ChatResponse(type: ChatResponseType.done);
       return;
     }
+    GgufGenerationTrace? trace;
     final prev = _activeGenerationFuture;
     final generationCompleter = Completer<void>();
     _activeGenerationFuture = generationCompleter.future;
 
     if (prev != null) {
+      diagnostics.record('chat generation waiting for the previous one');
       try {
         await prev;
       } catch (_) {}
@@ -302,6 +319,12 @@ class OnDeviceLlamaService {
         contentParts.add(llama.LlamaImageContent(path: imagePath));
       }
 
+      trace = diagnostics.startGeneration(
+        'chat',
+        modelId: modelId,
+        promptChars: text.length,
+        historyMessages: latestIndex,
+      );
       try {
         await for (final chunk in _session!.create(
           contentParts,
@@ -319,6 +342,7 @@ class OnDeviceLlamaService {
           ),
         )) {
           if (chunk.choices.isEmpty) continue;
+          trace.chunk();
           final delta = chunk.choices.first.delta;
           final reasoning = delta.thinking;
           if (reasoning != null && reasoning.isNotEmpty) {
@@ -335,8 +359,10 @@ class OnDeviceLlamaService {
             );
           }
         }
+        trace.finish('done');
         yield const ChatResponse(type: ChatResponseType.done);
       } catch (e) {
+        trace.finish('error');
         Log.error('GGUF inference error: $e');
         yield ChatResponse(
           type: ChatResponseType.error,
@@ -345,6 +371,8 @@ class OnDeviceLlamaService {
         yield const ChatResponse(type: ChatResponseType.done);
       }
     } finally {
+      // A listener that stops early (Stop, chat switch) lands here.
+      trace?.finish('cancelled');
       lease?.release();
       if (!generationCompleter.isCompleted) {
         generationCompleter.complete();
@@ -413,6 +441,11 @@ class OnDeviceLlamaService {
           text: message.text,
         ),
     ];
+    final trace = diagnostics.startGeneration(
+      'external',
+      modelId: request.model,
+      historyMessages: messages.length,
+    );
     final iterator = StreamIterator(
       engine.create(
         messages,
@@ -426,6 +459,7 @@ class OnDeviceLlamaService {
     );
     try {
       while (await cancellation.moveNext(iterator)) {
+        trace.chunk();
         for (final choice in iterator.current.choices) {
           final text = choice.delta.content;
           if (text != null && text.isNotEmpty) yield InferenceText(text);
@@ -434,7 +468,12 @@ class OnDeviceLlamaService {
           }
         }
       }
+      trace.finish('done');
+    } catch (_) {
+      trace.finish('error');
+      rethrow;
     } finally {
+      trace.finish('cancelled');
       if (cancellation.isCancelled) engine.cancelGeneration();
       await iterator.cancel();
     }
@@ -445,6 +484,9 @@ class OnDeviceLlamaService {
   void cancelGeneration() {
     final engine = _engine;
     if (engine == null) return;
+    diagnostics.record(
+      'cancel requested (active=${diagnostics.activeGenerations})',
+    );
     try {
       engine.backend.cancelGeneration();
     } catch (e) {
@@ -466,8 +508,10 @@ class OnDeviceLlamaService {
     if (engine != null) {
       try {
         await engine.dispose();
+        diagnostics.engineDisposed();
       } catch (e) {
         _retirementError = e;
+        diagnostics.engineDisposed(error: e);
         Log.error('Error disposing GGUF engine: $e');
         rethrow;
       }
