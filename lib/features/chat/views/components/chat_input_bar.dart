@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart' show ImageSource, XFile;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:localmind/features/chat/views/components/token_usage_indicator.dart';
@@ -642,6 +643,26 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
     });
   }
 
+  /// With "Send on Enter" on, a hardware Enter submits the message and
+  /// Shift+Enter still inserts a newline. Handling the key here, before the
+  /// field sees it, stops the platform from inserting the newline itself.
+  KeyEventResult _handleComposerKey(FocusNode node, KeyEvent event) {
+    if (!isSendOnEnterKey(
+      event: event,
+      sendOnEnter: ref.read(settingsProvider).sendOnEnter,
+      isShiftPressed: HardwareKeyboard.instance.isShiftPressed,
+      isComposing: _controller.value.composing.isValid,
+    )) {
+      return KeyEventResult.ignored;
+    }
+    // Repeats and key-ups are swallowed too, and so is Enter while a reply
+    // streams or the draft is empty, so Enter never falls back to a newline.
+    if (event is KeyDownEvent && widget.enabled && !widget.isStreaming) {
+      _handleSubmit();
+    }
+    return KeyEventResult.handled;
+  }
+
   /// Returns true when the active server has a usable model target. When it
   /// does not, prompts the user to choose an on-device model.
   bool _ensureChatTarget() {
@@ -1198,53 +1219,58 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                         ignoring: widget.keyboardIncognito,
                         child: Opacity(
                           opacity: widget.keyboardIncognito ? 0 : 1,
-                          child: TextField(
-                            key: const ValueKey('chat_input'),
-                            controller: _normalController,
-                            focusNode: _focusNode,
-                            enabled: widget.enabled,
-                            maxLines: 6,
-                            strutStyle: const StrutStyle(
-                              fontSize: 16,
-                              height: _inputLineHeight,
-                              forceStrutHeight: true,
-                            ),
-                            minLines: 1,
-                            textInputAction: TextInputAction.newline,
-                            keyboardType: TextInputType.multiline,
-                            enableSuggestions: true,
-                            autocorrect: true,
-                            enableIMEPersonalizedLearning: true,
-                            onChanged: (_) => setState(() {}),
-                            style: TextStyle(
-                              fontSize: 16,
-                              height: _inputLineHeight,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                            decoration: InputDecoration(
-                              filled: false,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              disabledBorder: InputBorder.none,
-                              hintText: hint,
-                              hintStyle: TextStyle(
-                                color: theme.colorScheme.onSurface.withValues(
-                                  alpha: 0.38,
-                                ),
+                          child: Focus(
+                            canRequestFocus: false,
+                            skipTraversal: true,
+                            onKeyEvent: _handleComposerKey,
+                            child: TextField(
+                              key: const ValueKey('chat_input'),
+                              controller: _normalController,
+                              focusNode: _focusNode,
+                              enabled: widget.enabled,
+                              maxLines: 6,
+                              strutStyle: const StrutStyle(
                                 fontSize: 16,
                                 height: _inputLineHeight,
+                                forceStrutHeight: true,
                               ),
-                              isDense: true,
-                              contentPadding: EdgeInsets.fromLTRB(
-                                8,
-                                8,
-                                // Room for the token-usage indicator, which
-                                // only shows while the field is empty.
-                                _controller.text.isEmpty
-                                    ? _tokenUsageReservedWidth
-                                    : 4,
-                                8,
+                              minLines: 1,
+                              textInputAction: TextInputAction.newline,
+                              keyboardType: TextInputType.multiline,
+                              enableSuggestions: true,
+                              autocorrect: true,
+                              enableIMEPersonalizedLearning: true,
+                              onChanged: (_) => setState(() {}),
+                              style: TextStyle(
+                                fontSize: 16,
+                                height: _inputLineHeight,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                              decoration: InputDecoration(
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                hintText: hint,
+                                hintStyle: TextStyle(
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.38,
+                                  ),
+                                  fontSize: 16,
+                                  height: _inputLineHeight,
+                                ),
+                                isDense: true,
+                                contentPadding: EdgeInsets.fromLTRB(
+                                  8,
+                                  8,
+                                  // Room for the token-usage indicator, which
+                                  // only shows while the field is empty.
+                                  _controller.text.isEmpty
+                                      ? _tokenUsageReservedWidth
+                                      : 4,
+                                  8,
+                                ),
                               ),
                             ),
                           ),
@@ -1254,57 +1280,62 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                         ignoring: !widget.keyboardIncognito,
                         child: Opacity(
                           opacity: widget.keyboardIncognito ? 1 : 0,
-                          child: TextField(
-                            key: const ValueKey('chat_input_incognito'),
-                            controller: _incognitoController,
-                            focusNode: _incognitoFocus,
-                            enabled: widget.enabled,
-                            maxLines: 6,
-                            strutStyle: const StrutStyle(
-                              fontSize: 16,
-                              height: _inputLineHeight,
-                              forceStrutHeight: true,
-                            ),
-                            minLines: 1,
-                            textInputAction: TextInputAction.newline,
-                            keyboardType: TextInputType.multiline,
-                            enableSuggestions: false,
-                            autocorrect: false,
-                            enableIMEPersonalizedLearning: false,
-                            spellCheckConfiguration:
-                                const SpellCheckConfiguration.disabled(),
-                            smartDashesType: SmartDashesType.disabled,
-                            smartQuotesType: SmartQuotesType.disabled,
-                            onChanged: (_) => setState(() {}),
-                            style: TextStyle(
-                              fontSize: 16,
-                              height: _inputLineHeight,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                            decoration: InputDecoration(
-                              filled: false,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              disabledBorder: InputBorder.none,
-                              hintText: hint,
-                              hintStyle: TextStyle(
-                                color: theme.colorScheme.onSurface.withValues(
-                                  alpha: 0.38,
-                                ),
+                          child: Focus(
+                            canRequestFocus: false,
+                            skipTraversal: true,
+                            onKeyEvent: _handleComposerKey,
+                            child: TextField(
+                              key: const ValueKey('chat_input_incognito'),
+                              controller: _incognitoController,
+                              focusNode: _incognitoFocus,
+                              enabled: widget.enabled,
+                              maxLines: 6,
+                              strutStyle: const StrutStyle(
                                 fontSize: 16,
                                 height: _inputLineHeight,
+                                forceStrutHeight: true,
                               ),
-                              isDense: true,
-                              contentPadding: EdgeInsets.fromLTRB(
-                                8,
-                                8,
-                                // Room for the token-usage indicator, which
-                                // only shows while the field is empty.
-                                _controller.text.isEmpty
-                                    ? _tokenUsageReservedWidth
-                                    : 4,
-                                8,
+                              minLines: 1,
+                              textInputAction: TextInputAction.newline,
+                              keyboardType: TextInputType.multiline,
+                              enableSuggestions: false,
+                              autocorrect: false,
+                              enableIMEPersonalizedLearning: false,
+                              spellCheckConfiguration:
+                                  const SpellCheckConfiguration.disabled(),
+                              smartDashesType: SmartDashesType.disabled,
+                              smartQuotesType: SmartQuotesType.disabled,
+                              onChanged: (_) => setState(() {}),
+                              style: TextStyle(
+                                fontSize: 16,
+                                height: _inputLineHeight,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                              decoration: InputDecoration(
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                hintText: hint,
+                                hintStyle: TextStyle(
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.38,
+                                  ),
+                                  fontSize: 16,
+                                  height: _inputLineHeight,
+                                ),
+                                isDense: true,
+                                contentPadding: EdgeInsets.fromLTRB(
+                                  8,
+                                  8,
+                                  // Room for the token-usage indicator, which
+                                  // only shows while the field is empty.
+                                  _controller.text.isEmpty
+                                      ? _tokenUsageReservedWidth
+                                      : 4,
+                                  8,
+                                ),
                               ),
                             ),
                           ),
@@ -1348,4 +1379,20 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
       ),
     );
   }
+}
+
+/// Whether [event] is an Enter that "Send on Enter" owns: Enter or numpad
+/// Enter without Shift, outside IME composition (where Enter confirms the
+/// candidate text instead).
+@visibleForTesting
+bool isSendOnEnterKey({
+  required KeyEvent event,
+  required bool sendOnEnter,
+  required bool isShiftPressed,
+  required bool isComposing,
+}) {
+  if (!sendOnEnter || isShiftPressed || isComposing) return false;
+  final key = event.logicalKey;
+  return key == LogicalKeyboardKey.enter ||
+      key == LogicalKeyboardKey.numpadEnter;
 }
