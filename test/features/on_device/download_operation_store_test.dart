@@ -72,31 +72,37 @@ void main() {
     final store = DownloadOperationStore(prefs);
     store.loadSync();
 
-    await store.begin(DownloadOperation(
-      operationId: 'op-4',
-      modelId: 'm4',
-      type: DownloadOperationType.download,
-      taskId: 'm4',
-      phase: DownloadOperationPhase.downloading,
-      startedAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    ));
-    await store.begin(DownloadOperation(
-      operationId: 'op-5',
-      modelId: 'm5',
-      type: DownloadOperationType.download,
-      taskId: 'm5',
-      phase: DownloadOperationPhase.downloading,
-      startedAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    ));
+    await store.begin(
+      DownloadOperation(
+        operationId: 'op-4',
+        modelId: 'm4',
+        type: DownloadOperationType.download,
+        taskId: 'm4',
+        phase: DownloadOperationPhase.downloading,
+        startedAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+    );
+    await store.begin(
+      DownloadOperation(
+        operationId: 'op-5',
+        modelId: 'm5',
+        type: DownloadOperationType.download,
+        taskId: 'm5',
+        phase: DownloadOperationPhase.downloading,
+        startedAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+    );
     await store.prune(liveModelIds: {'m4'});
     expect(store.forModel('m4'), isNotNull);
     expect(store.forModel('m5'), isNull);
   });
 
   test('loadSync tolerates corrupt JSON', () async {
-    SharedPreferences.setMockInitialValues({'model_download_operations_v1': '{bad'});
+    SharedPreferences.setMockInitialValues({
+      'model_download_operations_v1': '{bad',
+    });
     final prefs = await SharedPreferences.getInstance();
     final store = DownloadOperationStore(prefs);
     store.loadSync();

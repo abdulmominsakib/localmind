@@ -23,9 +23,10 @@ class FakeDownloadTaskGateway implements DownloadTaskGateway {
   Future<List<TaskRecord>> allRecords({String? group}) async => [];
 
   @override
-  Future<TaskStatusUpdate> download(DownloadTask task,
-          {void Function(double)? onProgress}) async =>
-      TaskStatusUpdate(task, TaskStatus.complete);
+  Future<TaskStatusUpdate> download(
+    DownloadTask task, {
+    void Function(double)? onProgress,
+  }) async => TaskStatusUpdate(task, TaskStatus.complete);
 
   @override
   Future<bool> pause(DownloadTask task) async => true;

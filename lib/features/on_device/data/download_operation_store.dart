@@ -136,7 +136,6 @@ class DownloadOperationStore {
   }
 }
 
-final downloadOperationStoreProvider =
-    Provider<DownloadOperationStore>((ref) {
+final downloadOperationStoreProvider = Provider<DownloadOperationStore>((ref) {
   return DownloadOperationStore(ref.read(sharedPreferencesProvider));
 });

@@ -28,19 +28,23 @@ void main() {
     );
   }
 
-  ImportedLitertModelMetadata meta(String id, {String? filePath, String? installFileName, String? sourceUrl}) =>
-      ImportedLitertModelMetadata(
-        id: id,
-        name: 'Test LiteRT',
-        filePath: filePath,
-        installFileName: installFileName,
-        sourceUrl: sourceUrl,
-        fileSizeBytes: 42,
-        importedAt: DateTime.utc(2026, 6, 21),
-        source: sourceUrl != null
-            ? OnDeviceImportedSource.huggingFace
-            : OnDeviceImportedSource.localFile,
-      );
+  ImportedLitertModelMetadata meta(
+    String id, {
+    String? filePath,
+    String? installFileName,
+    String? sourceUrl,
+  }) => ImportedLitertModelMetadata(
+    id: id,
+    name: 'Test LiteRT',
+    filePath: filePath,
+    installFileName: installFileName,
+    sourceUrl: sourceUrl,
+    fileSizeBytes: 42,
+    importedAt: DateTime.utc(2026, 6, 21),
+    source: sourceUrl != null
+        ? OnDeviceImportedSource.huggingFace
+        : OnDeviceImportedSource.localFile,
+  );
 
   test('loads saved metadata from versioned key', () async {
     final metadata = meta('l1', filePath: '/tmp/l1.litertlm');
@@ -56,9 +60,11 @@ void main() {
   });
 
   test('installFileName takes precedence over filePath basename', () async {
-    final metadata = meta('l2',
-        filePath: '/tmp/colliding.litertlm',
-        installFileName: 'unique-uuid.litertlm');
+    final metadata = meta(
+      'l2',
+      filePath: '/tmp/colliding.litertlm',
+      installFileName: 'unique-uuid.litertlm',
+    );
     final repo = await createRepository();
     await repo.saveAll([metadata]);
     expect(repo.load().single.fileName, 'unique-uuid.litertlm');
@@ -70,7 +76,10 @@ void main() {
     final repo = await createRepository();
     await repo.saveAll([
       meta('kept', filePath: file.path),
-      meta('stale', filePath: '${Directory.systemTemp.path}/stale_litert.litertlm'),
+      meta(
+        'stale',
+        filePath: '${Directory.systemTemp.path}/stale_litert.litertlm',
+      ),
     ]);
 
     final existing = await repo.loadExisting();

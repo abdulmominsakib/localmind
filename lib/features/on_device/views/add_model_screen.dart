@@ -47,14 +47,14 @@ class _AddOnDeviceModelScreenState
   }
 
   Set<String> get _registeredUrls => {
-        ...ref.read(importedGgufModelsProvider).map((m) => m.huggingFaceUrl),
-        ...ref.read(importedLitertModelsProvider).map((m) => m.huggingFaceUrl),
-      }..removeWhere((url) => url.trim().isEmpty);
+    ...ref.read(importedGgufModelsProvider).map((m) => m.huggingFaceUrl),
+    ...ref.read(importedLitertModelsProvider).map((m) => m.huggingFaceUrl),
+  }..removeWhere((url) => url.trim().isEmpty);
 
   Set<String> get _registeredFileNames => {
-        ...ref.read(importedGgufModelsProvider).map((m) => m.name),
-        ...ref.read(importedLitertModelsProvider).map((m) => m.name),
-      };
+    ...ref.read(importedGgufModelsProvider).map((m) => m.name),
+    ...ref.read(importedLitertModelsProvider).map((m) => m.name),
+  };
 
   Future<void> _openRepo(String repoId) async {
     CancelToken? cancelToken;
@@ -112,15 +112,13 @@ class _AddOnDeviceModelScreenState
     final isLitert = name.endsWith('.litertlm');
     try {
       if (isLitert) {
-        await ref.read(importedLitertModelsProvider.notifier).addFromUrl(
-              file.downloadUrl,
-              token: _token,
-            );
+        await ref
+            .read(importedLitertModelsProvider.notifier)
+            .addFromUrl(file.downloadUrl, token: _token);
       } else {
-        await ref.read(importedGgufModelsProvider.notifier).addFromUrl(
-              file.downloadUrl,
-              huggingFaceToken: _token,
-            );
+        await ref
+            .read(importedGgufModelsProvider.notifier)
+            .addFromUrl(file.downloadUrl, huggingFaceToken: _token);
       }
       if (!mounted) return;
       setState(() {
@@ -168,7 +166,10 @@ class _AddOnDeviceModelScreenState
                             labelText: _l10n.onDeviceSearchModels,
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
-                              icon: HugeIcon(icon: HugeIcons.strokeRoundedSearch01, size: 20),
+                              icon: HugeIcon(
+                                icon: HugeIcons.strokeRoundedSearch01,
+                                size: 20,
+                              ),
                               onPressed: _searchController.text.trim().isEmpty
                                   ? null
                                   : () {
@@ -200,18 +201,27 @@ class _AddOnDeviceModelScreenState
                                 notifier.setQuery(_searchController.text);
                                 notifier.search();
                               },
-                        child: Text(state.isLoading ? _l10n.onDeviceSearching : _l10n.onDeviceSearch),
+                        child: Text(
+                          state.isLoading
+                              ? _l10n.onDeviceSearching
+                              : _l10n.onDeviceSearch,
+                        ),
                       ),
                     ],
                   ),
                   if (state.error != null) ...[
                     const SizedBox(height: 8),
-                    Text(state.error!, style: const TextStyle(color: Colors.red)),
+                    Text(
+                      state.error!,
+                      style: const TextStyle(color: Colors.red),
+                    ),
                   ],
                   if (!state.hasSearched) ...[
                     const SizedBox(height: 8),
-                    Text(_l10n.onDeviceEnterSearchTerm,
-                        style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    Text(
+                      _l10n.onDeviceEnterSearchTerm,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
                   ],
                   if (state.hiddenUnknownCount > 0) ...[
                     const SizedBox(height: 4),
@@ -227,19 +237,17 @@ class _AddOnDeviceModelScreenState
           if (state.isLoading)
             const SliverToBoxAdapter(child: LinearProgressIndicator()),
           SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final result = state.results[index];
-                final already = _registeredUrls.contains(result.repoId) ||
-                    _addedFileUrls.contains(result.repoId);
-                return ModelSearchResultRow(
-                  result: result,
-                  alreadyAdded: already,
-                  onTap: () => _openRepo(result.repoId),
-                );
-              },
-              childCount: state.results.length,
-            ),
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final result = state.results[index];
+              final already =
+                  _registeredUrls.contains(result.repoId) ||
+                  _addedFileUrls.contains(result.repoId);
+              return ModelSearchResultRow(
+                result: result,
+                alreadyAdded: already,
+                onTap: () => _openRepo(result.repoId),
+              );
+            }, childCount: state.results.length),
           ),
           SliverToBoxAdapter(
             child: SizedBox(height: MediaQuery.of(context).padding.bottom + 24),

@@ -1,4 +1,3 @@
-
 /// Returns true for split/multi-part GGUF files such as
 /// `model-00001-of-00004.gguf`.
 bool isSplitModelFile(String nameOrPath) {

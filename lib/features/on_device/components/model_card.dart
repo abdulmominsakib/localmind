@@ -65,8 +65,8 @@ class ModelCard extends ConsumerWidget {
         (downloadProgress!.status == DownloadStatus.running ||
             downloadProgress!.status == DownloadStatus.pending);
 
-    final isPaused = model.isImported &&
-        downloadProgress?.status == DownloadStatus.paused;
+    final isPaused =
+        model.isImported && downloadProgress?.status == DownloadStatus.paused;
     final isCanceled = downloadProgress?.status == DownloadStatus.canceled;
 
     return Padding(
@@ -115,7 +115,9 @@ class ModelCard extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: Colors.orange.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: Colors.orange.withValues(alpha: 0.4),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -128,7 +130,11 @@ class ModelCard extends ConsumerWidget {
                     const SizedBox(width: 4),
                     Text(
                       'Update available',
-                      style: const TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.orange,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -775,7 +781,9 @@ class _DownloadingActions extends ConsumerWidget {
                         const SizedBox(width: 4),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 1),
+                            horizontal: 4,
+                            vertical: 1,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.blue.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(4),

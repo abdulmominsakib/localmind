@@ -8,12 +8,7 @@ enum DownloadStatus {
   undefined,
 }
 
-enum DownloadPauseReason {
-  user,
-  backgroundPolicy,
-  networkPolicy,
-  interrupted,
-}
+enum DownloadPauseReason { user, backgroundPolicy, networkPolicy, interrupted }
 
 enum DownloadErrorCategory {
   network,

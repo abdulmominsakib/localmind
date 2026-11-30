@@ -17,8 +17,7 @@ class AddModelFromUrlDialog extends ConsumerStatefulWidget {
       _AddModelFromUrlDialogState();
 }
 
-class _AddModelFromUrlDialogState
-    extends ConsumerState<AddModelFromUrlDialog> {
+class _AddModelFromUrlDialogState extends ConsumerState<AddModelFromUrlDialog> {
   final TextEditingController _urlController = TextEditingController();
   bool _isImporting = false;
   String? _error;
@@ -97,7 +96,8 @@ class _AddModelFromUrlDialogState
       if (status == 401 || status == 403) {
         setState(() {
           _isImporting = false;
-          _error = 'Access denied. Provide a Hugging Face token for gated models.';
+          _error =
+              'Access denied. Provide a Hugging Face token for gated models.';
         });
         return;
       }
@@ -116,15 +116,13 @@ class _AddModelFromUrlDialogState
     final lower = canonicalUrl.toLowerCase();
     try {
       if (lower.endsWith('.litertlm')) {
-        await ref.read(importedLitertModelsProvider.notifier).addFromUrl(
-              canonicalUrl,
-              token: token,
-            );
+        await ref
+            .read(importedLitertModelsProvider.notifier)
+            .addFromUrl(canonicalUrl, token: token);
       } else {
-        await ref.read(importedGgufModelsProvider.notifier).addFromUrl(
-              canonicalUrl,
-              huggingFaceToken: token,
-            );
+        await ref
+            .read(importedGgufModelsProvider.notifier)
+            .addFromUrl(canonicalUrl, huggingFaceToken: token);
       }
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -169,7 +167,9 @@ class _AddModelFromUrlDialogState
       ),
       actions: [
         TextButton(
-          onPressed: _isImporting ? null : () => Navigator.of(context).pop(false),
+          onPressed: _isImporting
+              ? null
+              : () => Navigator.of(context).pop(false),
           child: Text(l10n.cancel),
         ),
         ElevatedButton(

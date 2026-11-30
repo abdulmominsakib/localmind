@@ -5,8 +5,10 @@ String? parseQuantization(String input) {
   if (text.isEmpty) return null;
 
   // IQ variants first (more specific).
-  final iq = RegExp(r'IQ[1-4](?:_[A-Z]+)?', caseSensitive: false)
-      .firstMatch(text);
+  final iq = RegExp(
+    r'IQ[1-4](?:_[A-Z]+)?',
+    caseSensitive: false,
+  ).firstMatch(text);
   if (iq != null) {
     return iq.group(0)!.toUpperCase();
   }

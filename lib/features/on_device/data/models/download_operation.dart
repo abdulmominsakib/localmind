@@ -5,7 +5,12 @@
 /// *intent* so recovery after process death is possible.
 enum DownloadOperationType { download, update }
 
-enum DownloadOperationPhase { started, downloading, finalizing, cancelRequested }
+enum DownloadOperationPhase {
+  started,
+  downloading,
+  finalizing,
+  cancelRequested,
+}
 
 class DownloadOperation {
   final String operationId;
@@ -61,16 +66,16 @@ class DownloadOperation {
   static const Object _unset = Object();
 
   Map<String, dynamic> toJson() => {
-        'operationId': operationId,
-        'modelId': modelId,
-        'type': type.index,
-        'taskId': taskId,
-        'baseRevision': baseRevision,
-        'targetRevision': targetRevision,
-        'phase': phase.index,
-        'startedAt': startedAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'operationId': operationId,
+    'modelId': modelId,
+    'type': type.index,
+    'taskId': taskId,
+    'baseRevision': baseRevision,
+    'targetRevision': targetRevision,
+    'phase': phase.index,
+    'startedAt': startedAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory DownloadOperation.fromJson(Map<String, dynamic> json) {
     final typeIdx = (json['type'] as num?)?.toInt() ?? 0;
@@ -87,9 +92,11 @@ class DownloadOperation {
       phase: phaseIdx >= 0 && phaseIdx < DownloadOperationPhase.values.length
           ? DownloadOperationPhase.values[phaseIdx]
           : DownloadOperationPhase.started,
-      startedAt: DateTime.tryParse(json['startedAt'] as String? ?? '') ??
+      startedAt:
+          DateTime.tryParse(json['startedAt'] as String? ?? '') ??
           DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
+      updatedAt:
+          DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }

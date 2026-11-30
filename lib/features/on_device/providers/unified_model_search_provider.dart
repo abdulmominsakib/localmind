@@ -90,7 +90,9 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
   UnifiedModelSearchState build() {
     bool showSplit = false;
     try {
-      showSplit = ref.read(sharedPreferencesProvider).getBool(kShowSplitModelsPref) ?? false;
+      showSplit =
+          ref.read(sharedPreferencesProvider).getBool(kShowSplitModelsPref) ??
+          false;
     } catch (_) {
       showSplit = false;
     }
@@ -117,7 +119,8 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
   }
 
   void setLitertEnabled(bool enabled) {
-    final gguf = state.modelType == UnifiedModelTypeFilter.gguf ||
+    final gguf =
+        state.modelType == UnifiedModelTypeFilter.gguf ||
         state.modelType == UnifiedModelTypeFilter.both;
     UnifiedModelTypeFilter next;
     if (enabled && gguf) {
@@ -133,7 +136,8 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
   }
 
   void setGgufEnabled(bool enabled) {
-    final litert = state.modelType == UnifiedModelTypeFilter.litert ||
+    final litert =
+        state.modelType == UnifiedModelTypeFilter.litert ||
         state.modelType == UnifiedModelTypeFilter.both;
     UnifiedModelTypeFilter next;
     if (litert && enabled) {
@@ -209,7 +213,11 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
       return;
     }
 
-    state = state.copyWith(isLoading: true, clearError: true, results: const []);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      results: const [],
+    );
 
     final filters = _filtersFor(state.modelType);
     final merged = <String, HuggingFaceModelSearchResult>{};
@@ -251,7 +259,8 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
       }
 
       // Param size filter (client-side) with hidden-unknown counting.
-      final hasRange = state.minParamBillions != null || state.maxParamBillions != null;
+      final hasRange =
+          state.minParamBillions != null || state.maxParamBillions != null;
       if (hasRange) {
         final kept = <HuggingFaceModelSearchResult>[];
         for (final r in filtered) {
@@ -312,5 +321,5 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
 
 final unifiedModelSearchProvider =
     NotifierProvider<UnifiedModelSearchNotifier, UnifiedModelSearchState>(
-  UnifiedModelSearchNotifier.new,
-);
+      UnifiedModelSearchNotifier.new,
+    );

@@ -94,14 +94,18 @@ class DownloadProgressInfo {
   }
 
   static DownloadPauseReason? _pauseReasonFromJson(dynamic value) {
-    if (value is int && value >= 0 && value < DownloadPauseReason.values.length) {
+    if (value is int &&
+        value >= 0 &&
+        value < DownloadPauseReason.values.length) {
       return DownloadPauseReason.values[value];
     }
     return null;
   }
 
   static DownloadErrorCategory? _errorCategoryFromJson(dynamic value) {
-    if (value is int && value >= 0 && value < DownloadErrorCategory.values.length) {
+    if (value is int &&
+        value >= 0 &&
+        value < DownloadErrorCategory.values.length) {
       return DownloadErrorCategory.values[value];
     }
     return null;

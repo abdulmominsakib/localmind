@@ -7,21 +7,30 @@ void main() {
       final uri = canonicalizeHuggingFaceUrl(
         'https://huggingface.co/org/repo/blob/main/model.gguf',
       );
-      expect(uri.toString(), 'https://huggingface.co/org/repo/resolve/main/model.gguf');
+      expect(
+        uri.toString(),
+        'https://huggingface.co/org/repo/resolve/main/model.gguf',
+      );
     });
 
     test('drops query and fragment', () {
       final uri = canonicalizeHuggingFaceUrl(
         'https://huggingface.co/org/repo/resolve/main/model.gguf?download=1#frag',
       );
-      expect(uri.toString(), 'https://huggingface.co/org/repo/resolve/main/model.gguf');
+      expect(
+        uri.toString(),
+        'https://huggingface.co/org/repo/resolve/main/model.gguf',
+      );
     });
 
     test('strips trailing slash', () {
       final uri = canonicalizeHuggingFaceUrl(
         'https://huggingface.co/org/repo/resolve/main/model.gguf/',
       );
-      expect(uri.toString(), 'https://huggingface.co/org/repo/resolve/main/model.gguf');
+      expect(
+        uri.toString(),
+        'https://huggingface.co/org/repo/resolve/main/model.gguf',
+      );
     });
 
     test('normalizes host aliases to huggingface.co', () {
@@ -46,7 +55,10 @@ void main() {
       final uri = canonicalizeHuggingFaceUrl(
         'org/repo/resolve/main/model.gguf',
       );
-      expect(uri.toString(), 'https://huggingface.co/org/repo/resolve/main/model.gguf');
+      expect(
+        uri.toString(),
+        'https://huggingface.co/org/repo/resolve/main/model.gguf',
+      );
     });
 
     test('percent-decodes segments for stability', () {
@@ -78,7 +90,10 @@ void main() {
       final uri = canonicalizeHuggingFaceUrl(
         'https://huggingface.co/org/repo/resolve/main/blob/model.gguf',
       );
-      expect(uri.toString(), 'https://huggingface.co/org/repo/resolve/main/blob/model.gguf');
+      expect(
+        uri.toString(),
+        'https://huggingface.co/org/repo/resolve/main/blob/model.gguf',
+      );
     });
 
     test('equivalent forms canonicalize identically', () {

@@ -123,10 +123,8 @@ class TtsState {
 }
 
 class TtsNotifier extends Notifier<TtsState> {
-  TtsNotifier({
-    AudioPlayer? player,
-    this._workerEntry = ttsWorkerEntry,
-  }) : _player = player ?? AudioPlayer();
+  TtsNotifier({AudioPlayer? player, this._workerEntry = ttsWorkerEntry})
+    : _player = player ?? AudioPlayer();
 
   FlutterTts? _flutterTts;
   final _systemTtsConfiguration = SystemTtsConfiguration();

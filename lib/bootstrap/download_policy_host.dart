@@ -79,7 +79,10 @@ class _DownloadPolicyHostState extends ConsumerState<DownloadPolicyHost>
       final info = entry.value;
       if (info.status == DownloadStatus.running) {
         // ignore: unawaited_futures
-        notifier.pauseDownload(entry.key, reason: DownloadPauseReason.backgroundPolicy);
+        notifier.pauseDownload(
+          entry.key,
+          reason: DownloadPauseReason.backgroundPolicy,
+        );
       }
     }
   }

@@ -59,7 +59,8 @@ class ModelFileSheet extends StatelessWidget {
                   shrinkWrap: true,
                   children: visible.map((file) {
                     final isSplit = isSplitModelFile(file.path);
-                    final already = addedUrls.contains(file.downloadUrl) ||
+                    final already =
+                        addedUrls.contains(file.downloadUrl) ||
                         registeredUrls.contains(file.downloadUrl) ||
                         registeredFileNames.contains(file.name) ||
                         addedFileNames.contains(file.name);
@@ -124,7 +125,10 @@ class _SplitBadge extends StatelessWidget {
             color: Colors.amber,
           ),
           const SizedBox(width: 4),
-          const Text('Split model', style: TextStyle(fontSize: 10, color: Colors.amber)),
+          const Text(
+            'Split model',
+            style: TextStyle(fontSize: 10, color: Colors.amber),
+          ),
         ],
       ),
     );

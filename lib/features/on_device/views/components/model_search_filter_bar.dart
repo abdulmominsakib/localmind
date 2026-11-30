@@ -80,7 +80,9 @@ class _ModelSearchFilterBarState extends State<ModelSearchFilterBar> {
                 if (_activeCount > 0)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 6, vertical: 2),
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.primary,
                       borderRadius: BorderRadius.circular(10),
@@ -114,19 +116,25 @@ class _ModelSearchFilterBarState extends State<ModelSearchFilterBar> {
         if (_expanded) ...[
           const SizedBox(height: 8),
           // Framework
-          Text(AppLocalizations.of(context)!.onDeviceFramework,
-              style: Theme.of(context).textTheme.labelMedium),
+          Text(
+            AppLocalizations.of(context)!.onDeviceFramework,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
           const SizedBox(height: 4),
           Wrap(
             spacing: 8,
             children: [
               FilterChip(
-                label: Text(AppLocalizations.of(context)!.onDeviceModelTypeLitert),
+                label: Text(
+                  AppLocalizations.of(context)!.onDeviceModelTypeLitert,
+                ),
                 selected: _litertEnabled,
                 onSelected: (v) => notifier.setLitertEnabled(v),
               ),
               FilterChip(
-                label: Text(AppLocalizations.of(context)!.onDeviceModelTypeGguf),
+                label: Text(
+                  AppLocalizations.of(context)!.onDeviceModelTypeGguf,
+                ),
                 selected: _ggufEnabled,
                 onSelected: (v) => notifier.setGgufEnabled(v),
               ),
@@ -134,8 +142,10 @@ class _ModelSearchFilterBarState extends State<ModelSearchFilterBar> {
           ),
           const SizedBox(height: 8),
           // Modality
-          Text(AppLocalizations.of(context)!.onDeviceModality,
-              style: Theme.of(context).textTheme.labelMedium),
+          Text(
+            AppLocalizations.of(context)!.onDeviceModality,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
           const SizedBox(height: 4),
           Wrap(
             spacing: 8,
@@ -145,17 +155,21 @@ class _ModelSearchFilterBarState extends State<ModelSearchFilterBar> {
                 selected: state.modality == null,
                 onSelected: (_) => notifier.setModality(null),
               ),
-              ...ModelModality.values.map((m) => ChoiceChip(
-                    label: Text(_modalityLabel(m, AppLocalizations.of(context)!)),
-                    selected: state.modality == m,
-                    onSelected: (_) => notifier.setModality(m),
-                  )),
+              ...ModelModality.values.map(
+                (m) => ChoiceChip(
+                  label: Text(_modalityLabel(m, AppLocalizations.of(context)!)),
+                  selected: state.modality == m,
+                  onSelected: (_) => notifier.setModality(m),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           // Param size
-          Text(AppLocalizations.of(context)!.onDeviceParameterSize,
-              style: Theme.of(context).textTheme.labelMedium),
+          Text(
+            AppLocalizations.of(context)!.onDeviceParameterSize,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
           const SizedBox(height: 4),
           Row(
             children: [
@@ -196,7 +210,9 @@ class _ModelSearchFilterBarState extends State<ModelSearchFilterBar> {
                     onChanged: (v) =>
                         notifier.setIncludeUnknownParam(v ?? false),
                   ),
-                  Text(AppLocalizations.of(context)!.onDeviceIncludeUnknownSizes),
+                  Text(
+                    AppLocalizations.of(context)!.onDeviceIncludeUnknownSizes,
+                  ),
                 ],
               ),
               Row(
@@ -215,7 +231,6 @@ class _ModelSearchFilterBarState extends State<ModelSearchFilterBar> {
       ],
     );
   }
-
 
   String _modalityLabel(ModelModality m, AppLocalizations l10n) {
     switch (m) {

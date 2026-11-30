@@ -15,12 +15,17 @@ class ImportedModelUpdateNotifier extends Notifier<AsyncValue<int>> {
     try {
       final token = ref.read(settingsProvider).huggingFaceToken;
       final ggufRepo = ref.read(importedGgufModelsProvider.notifier).repository;
-      final litertRepo = ref.read(importedLitertModelsProvider.notifier).repository;
+      final litertRepo = ref
+          .read(importedLitertModelsProvider.notifier)
+          .repository;
       final ggufCount = await ggufRepo.checkForUpdates(token: token);
       final litertCount = await litertRepo.checkForUpdates(token: token);
       final total = ggufCount + litertCount;
       final prefs = ref.read(sharedPreferencesProvider);
-      await prefs.setString(kLastUpdateCheckPref, DateTime.now().toIso8601String());
+      await prefs.setString(
+        kLastUpdateCheckPref,
+        DateTime.now().toIso8601String(),
+      );
       state = AsyncValue.data(total);
       return total;
     } catch (e, st) {
@@ -32,5 +37,5 @@ class ImportedModelUpdateNotifier extends Notifier<AsyncValue<int>> {
 
 final importedModelUpdateProvider =
     NotifierProvider<ImportedModelUpdateNotifier, AsyncValue<int>>(
-  ImportedModelUpdateNotifier.new,
-);
+      ImportedModelUpdateNotifier.new,
+    );

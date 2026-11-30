@@ -7,7 +7,9 @@ class _InfoInterceptor extends Interceptor {
   final Map<String, dynamic> payload;
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    handler.resolve(Response(requestOptions: options, statusCode: 200, data: payload));
+    handler.resolve(
+      Response(requestOptions: options, statusCode: 200, data: payload),
+    );
   }
 }
 
@@ -19,7 +21,11 @@ void main() {
       'lastModified': '2026-11-05T00:00:00.000Z',
       'pipeline_tag': 'text-generation',
       'library_name': 'transformers',
-      'cardData': {'license': 'apache-2.0', 'language': ['en'], 'base_model': 'org/base'},
+      'cardData': {
+        'license': 'apache-2.0',
+        'language': ['en'],
+        'base_model': 'org/base',
+      },
       'gguf': {'architecture': 'llama', 'context_length': 4096, 'total': 7.0},
       'tags': ['text-generation'],
       'siblings': [
@@ -29,7 +35,10 @@ void main() {
     final service = HuggingFaceModelSearchService(
       dio: Dio()..interceptors.add(_InfoInterceptor(payload)),
     );
-    final info = await service.fetchModelInfo('org/repo', rfilename: 'model.gguf');
+    final info = await service.fetchModelInfo(
+      'org/repo',
+      rfilename: 'model.gguf',
+    );
     expect(info, isNotNull);
     expect(info!.sha, 'abc123');
     expect(info.pipelineTag, 'text-generation');
@@ -43,9 +52,17 @@ void main() {
 
   test('fetchModelInfo returns null on failure', () async {
     final service = HuggingFaceModelSearchService(
-      dio: Dio()..interceptors.add(InterceptorsWrapper(
-        onRequest: (o, h) => h.reject(DioException(requestOptions: o, type: DioExceptionType.connectionError)),
-      )),
+      dio: Dio()
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (o, h) => h.reject(
+              DioException(
+                requestOptions: o,
+                type: DioExceptionType.connectionError,
+              ),
+            ),
+          ),
+        ),
     );
     final info = await service.fetchModelInfo('org/repo');
     expect(info, isNull);

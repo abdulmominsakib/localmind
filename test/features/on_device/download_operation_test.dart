@@ -49,10 +49,7 @@ void main() {
   });
 
   test('DownloadOperation fromJson tolerates unknown enum indices', () {
-    final op = DownloadOperation.fromJson({
-      'type': 99,
-      'phase': 99,
-    });
+    final op = DownloadOperation.fromJson({'type': 99, 'phase': 99});
     expect(op.type, DownloadOperationType.download);
     expect(op.phase, DownloadOperationPhase.started);
   });

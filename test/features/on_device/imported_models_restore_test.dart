@@ -66,14 +66,16 @@ void main() {
     addTearDown(container.dispose);
 
     // build returns stale initially
-    expect(container.read(importedGgufModelsProvider).map((m) => m.id),
-        contains('stale-gguf'));
+    expect(
+      container.read(importedGgufModelsProvider).map((m) => m.id),
+      contains('stale-gguf'),
+    );
 
-    await container
-        .read(importedGgufModelsProvider.notifier)
-        .pruneMissing();
-    expect(container.read(importedGgufModelsProvider).map((m) => m.id),
-        isNot(contains('stale-gguf')));
+    await container.read(importedGgufModelsProvider.notifier).pruneMissing();
+    expect(
+      container.read(importedGgufModelsProvider).map((m) => m.id),
+      isNot(contains('stale-gguf')),
+    );
   });
 
   test('LiteRT provider restores models from prefs on build', () async {

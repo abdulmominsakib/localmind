@@ -25,13 +25,13 @@ void main() {
   }
 
   ImportedGgufModelMetadata meta(String id) => ImportedGgufModelMetadata(
-        id: id,
-        name: 'Test GGUF',
-        filePath: '/tmp/$id.gguf',
-        fileSizeBytes: 42,
-        importedAt: DateTime.utc(2026, 6, 21),
-        source: OnDeviceImportedSource.localFile,
-      );
+    id: id,
+    name: 'Test GGUF',
+    filePath: '/tmp/$id.gguf',
+    fileSizeBytes: 42,
+    importedAt: DateTime.utc(2026, 6, 21),
+    source: OnDeviceImportedSource.localFile,
+  );
 
   test('concurrent updateReasoning calls do not lose updates', () async {
     final repo = await createRepository();
@@ -93,7 +93,9 @@ void main() {
     final f1 = repo.updateReasoning('m', true).then((_) => order.add('first'));
     // Yield to ensure f1 starts first.
     await Future.delayed(Duration.zero);
-    final f2 = repo.updateReasoning('m', false).then((_) => order.add('second'));
+    final f2 = repo
+        .updateReasoning('m', false)
+        .then((_) => order.add('second'));
     await Future.wait([f1, f2]);
 
     expect(order, ['first', 'second']);

@@ -18,7 +18,10 @@ class ModelSearchResultRow extends StatelessWidget {
   final VoidCallback onTap;
   final bool alreadyAdded;
 
-  static void _showDetails(BuildContext context, HuggingFaceModelSearchResult result) {
+  static void _showDetails(
+    BuildContext context,
+    HuggingFaceModelSearchResult result,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -34,7 +37,9 @@ class ModelSearchResultRow extends StatelessWidget {
             const SizedBox(height: 8),
             Text('${result.downloads} downloads · ${result.likes} likes'),
             if (parseParameterSizeBillions(result.repoId) != null)
-              Text('Size: ${formatParameterSize(parseParameterSizeBillions(result.repoId)!)}'),
+              Text(
+                'Size: ${formatParameterSize(parseParameterSizeBillions(result.repoId)!)}',
+              ),
             const SizedBox(height: 16),
           ],
         ),
@@ -71,25 +76,24 @@ class ModelSearchResultRow extends StatelessWidget {
             spacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-            if (quant != null)
-              _Badge(label: quant, color: Colors.blueGrey),
-            _ModalityIcon(modality: modality),
-            if (alreadyAdded)
-              const _Badge(label: 'Added', color: Colors.green),
-            InkWell(
-              onTap: () => _showDetails(context, result),
-              child: HugeIcon(
-                icon: HugeIcons.strokeRoundedInformationCircle,
+              if (quant != null) _Badge(label: quant, color: Colors.blueGrey),
+              _ModalityIcon(modality: modality),
+              if (alreadyAdded)
+                const _Badge(label: 'Added', color: Colors.green),
+              InkWell(
+                onTap: () => _showDetails(context, result),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedInformationCircle,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              HugeIcon(
+                icon: HugeIcons.strokeRoundedArrowRight01,
                 size: 18,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
-            ),
-            HugeIcon(
-              icon: HugeIcons.strokeRoundedArrowRight01,
-              size: 18,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ],
+            ],
           ),
         ),
         onTap: onTap,
