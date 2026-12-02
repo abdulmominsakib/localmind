@@ -146,6 +146,73 @@ void main() {
     });
   });
 
+  group('thread priority (#157)', () {
+    test('restores worker priority before loading and generating', () async {
+      final diagnostics = GgufDiagnostics();
+      var calls = 0;
+      final service = OnDeviceLlamaService(
+        diagnostics: diagnostics,
+        engineFactory: RecordingEngine.new,
+        restoreThreadPriority: () async {
+          calls++;
+          return calls == 1 ? 2 : 0;
+        },
+      );
+
+      await service.loadModel(_model());
+      expect(calls, 1);
+      expect(
+        diagnostics.report(),
+        contains('restored 2 background worker thread(s) to default priority'),
+      );
+
+      await service
+          .sendMessage(
+            modelId: 'diag',
+            messages: _messages,
+            params: ChatParameters.defaults(),
+          )
+          .toList();
+      expect(calls, greaterThanOrEqualTo(2));
+      await service.unloadModel();
+    });
+
+    test('a failing restore does not stop the model loading', () async {
+      final service = OnDeviceLlamaService(
+        engineFactory: RecordingEngine.new,
+        restoreThreadPriority: () async => throw StateError('no channel'),
+      );
+
+      await service.loadModel(_model());
+
+      expect(service.isLoaded, isTrue);
+      await service.unloadModel();
+    });
+
+    test('counts only Dart workers with a nice value above 0', () {
+      String stat(String name, int nice) =>
+          '123 ($name) S 1 1 0 0 -1 0 0 0 0 0 0 0 0 0 20 $nice 1 0';
+
+      expect(
+        ProcessSnapshot.isBackgroundWorker(stat('DartWorker', 10)),
+        isTrue,
+      );
+      expect(
+        ProcessSnapshot.isBackgroundWorker(stat('DartWorker', 0)),
+        isFalse,
+      );
+      expect(
+        ProcessSnapshot.isBackgroundWorker(stat('DartWorker', -10)),
+        isFalse,
+      );
+      expect(
+        ProcessSnapshot.isBackgroundWorker(stat('AsyncTask #1', 10)),
+        isFalse,
+      );
+      expect(ProcessSnapshot.isBackgroundWorker('garbage'), isFalse);
+    });
+  });
+
   test('reads at least the resident set size on this platform', () {
     expect(ProcessSnapshot.read().rssKb, greaterThan(0));
   });

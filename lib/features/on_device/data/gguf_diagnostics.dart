@@ -11,6 +11,7 @@ class ProcessSnapshot {
     this.majorFaults,
     this.cpuTicks,
     this.memAvailableKb,
+    this.backgroundWorkers,
   });
 
   final int? rssKb;
@@ -28,6 +29,11 @@ class ProcessSnapshot {
   final int? cpuTicks;
   final int? memAvailableKb;
 
+  /// Dart worker threads running below the default priority (nice above 0).
+  /// llama.cpp compute threads inherit the priority of the worker that
+  /// creates them, so any here can make GGUF generation slow.
+  final int? backgroundWorkers;
+
   String describe() {
     final parts = <String>[
       if (rssKb != null) 'rss=${_mb(rssKb!)}',
@@ -35,6 +41,7 @@ class ProcessSnapshot {
       if (runningThreads != null) 'running=$runningThreads',
       if (majorFaults != null) 'majflt=$majorFaults',
       if (memAvailableKb != null) 'memAvail=${_mb(memAvailableKb!)}',
+      if (backgroundWorkers != null) 'bgWorkers=$backgroundWorkers',
     ];
     return parts.isEmpty ? 'n/a' : parts.join(' ');
   }
@@ -52,6 +59,7 @@ class ProcessSnapshot {
     int? cpuTicks;
     int? runningThreads;
     int? memAvailableKb;
+    int? backgroundWorkers;
     try {
       for (final line in File('/proc/self/status').readAsLinesSync()) {
         if (line.startsWith('VmRSS:')) rssKb = _firstInt(line);
@@ -67,13 +75,17 @@ class ProcessSnapshot {
     } catch (_) {}
     try {
       var running = 0;
+      var background = 0;
       for (final entry in Directory('/proc/self/task').listSync()) {
         try {
           final stat = File('${entry.path}/stat').readAsStringSync();
-          if (_statFields(stat).first == 'R') running++;
+          final fields = _statFields(stat);
+          if (fields.first == 'R') running++;
+          if (isBackgroundWorker(stat)) background++;
         } catch (_) {}
       }
       runningThreads = running;
+      backgroundWorkers = background;
     } catch (_) {}
     try {
       for (final line in File('/proc/meminfo').readAsLinesSync()) {
@@ -90,7 +102,24 @@ class ProcessSnapshot {
       majorFaults: majorFaults,
       cpuTicks: cpuTicks,
       memAvailableKb: memAvailableKb,
+      backgroundWorkers: backgroundWorkers,
     );
+  }
+
+  /// Whether a `/proc/<pid>/task/<tid>/stat` line is a Dart worker thread
+  /// running with a nice value above 0.
+  static bool isBackgroundWorker(String stat) {
+    final open = stat.indexOf('(');
+    final close = stat.lastIndexOf(')');
+    if (open < 0 || close < open) return false;
+    if (!stat.substring(open + 1, close).startsWith('DartWorker')) {
+      return false;
+    }
+    final fields = _statFields(stat);
+    // Field 19 of stat is the nice value; fields here start at field 3.
+    if (fields.length < 17) return false;
+    final nice = int.tryParse(fields[16]);
+    return nice != null && nice > 0;
   }
 
   static int? _firstInt(String line) =>

@@ -59,6 +59,21 @@ class ChatBackgroundService {
     }
   }
 
+  /// Moves Dart worker threads that run at background priority back to the
+  /// default priority, and returns how many it moved. Native engines create
+  /// their compute threads from these workers, and those threads inherit the
+  /// creator's priority, so a background worker makes generation slow (#157).
+  Future<int> restoreWorkerThreadPriority() async {
+    if (!_isAndroid) return 0;
+    try {
+      return await _channel.invokeMethod<int>('restoreWorkerThreadPriority') ??
+          0;
+    } catch (e) {
+      Log.error('Failed to restore worker thread priority: $e');
+      return 0;
+    }
+  }
+
   /// Start a microphone-typed foreground service so that voice capture
   /// survives when the app is backgrounded (Android 14+ requirement).
   /// Does not toggle Wakelock — STT is short-lived and the overlay is

@@ -54,8 +54,10 @@ final ggufDiagnosticsProvider = Provider<GgufDiagnostics>(
 );
 
 final onDeviceLlamaServiceProvider = Provider<OnDeviceLlamaService>((ref) {
+  final background = ref.read(chatBackgroundServiceProvider);
   final service = OnDeviceLlamaService(
     coordinator: ref.read(inferenceCoordinatorProvider),
+    restoreThreadPriority: background.restoreWorkerThreadPriority,
     reasoningPreference: (modelId) => ref
         .read(importedGgufModelsProvider)
         .where((model) => model.id == modelId)

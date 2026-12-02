@@ -102,6 +102,9 @@ class MainActivity : AudioServiceActivity() {
                     nativeWorkActive = call.arguments as? Boolean ?: false
                     result.success(null)
                 }
+                "restoreWorkerThreadPriority" -> {
+                    result.success(WorkerThreadPriority.restore())
+                }
                 "stopForegroundMic" -> {
                     ChatForegroundService.stopService(
                         appContext,

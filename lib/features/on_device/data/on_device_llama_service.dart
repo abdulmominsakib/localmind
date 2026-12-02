@@ -25,8 +25,12 @@ class OnDeviceLlamaService {
     this.reasoningPreference,
     this.engineFactory,
     this.coordinator,
+    this.restoreThreadPriority,
     GgufDiagnostics? diagnostics,
   }) : diagnostics = diagnostics ?? GgufDiagnostics();
+
+  /// How often a running generation re-checks thread priority.
+  static const priorityCheckInterval = Duration(seconds: 2);
 
   final InferenceCoordinator? coordinator;
 
@@ -34,6 +38,14 @@ class OnDeviceLlamaService {
   final GgufDiagnostics diagnostics;
 
   final llama.LlamaEngine Function()? engineFactory;
+
+  /// Moves background-priority worker threads back to the default priority
+  /// and returns how many it moved. llama.cpp creates its compute threads
+  /// from the worker that runs the engine and they inherit its priority, so a
+  /// background worker keeps every later GGUF generation slow (#157).
+  final Future<int> Function()? restoreThreadPriority;
+
+  Stopwatch? _sincePriorityCheck;
 
   /// Read at generation time so edits also apply to a model already in memory.
   final bool? Function(String modelId)? reasoningPreference;
@@ -115,6 +127,7 @@ class OnDeviceLlamaService {
       contextLength: contextLength,
       gpuLayers: gpuLayers,
     );
+    await _restoreThreadPriority();
     final engine =
         engineFactory?.call() ?? llama.LlamaEngine(llama.LlamaBackend());
     diagnostics.engineCreated();
@@ -325,6 +338,7 @@ class OnDeviceLlamaService {
         promptChars: text.length,
         historyMessages: latestIndex,
       );
+      await _restoreThreadPriority();
       try {
         await for (final chunk in _session!.create(
           contentParts,
@@ -343,6 +357,7 @@ class OnDeviceLlamaService {
         )) {
           if (chunk.choices.isEmpty) continue;
           trace.chunk();
+          _restoreThreadPriorityIfDue();
           final delta = chunk.choices.first.delta;
           final reasoning = delta.thinking;
           if (reasoning != null && reasoning.isNotEmpty) {
@@ -446,6 +461,7 @@ class OnDeviceLlamaService {
       modelId: request.model,
       historyMessages: messages.length,
     );
+    await _restoreThreadPriority();
     final iterator = StreamIterator(
       engine.create(
         messages,
@@ -460,6 +476,7 @@ class OnDeviceLlamaService {
     try {
       while (await cancellation.moveNext(iterator)) {
         trace.chunk();
+        _restoreThreadPriorityIfDue();
         for (final choice in iterator.current.choices) {
           final text = choice.delta.content;
           if (text != null && text.isNotEmpty) yield InferenceText(text);
@@ -477,6 +494,30 @@ class OnDeviceLlamaService {
       if (cancellation.isCancelled) engine.cancelGeneration();
       await iterator.cancel();
     }
+  }
+
+  Future<void> _restoreThreadPriority() async {
+    final restore = restoreThreadPriority;
+    if (restore == null) return;
+    _sincePriorityCheck = Stopwatch()..start();
+    try {
+      final restored = await restore();
+      if (restored > 0) {
+        diagnostics.record(
+          'restored $restored background worker thread(s) to default priority',
+        );
+      }
+    } catch (e) {
+      Log.warning('Could not restore worker thread priority: $e');
+    }
+  }
+
+  /// A Dart worker made from a background thread can appear mid-generation,
+  /// so a long generation keeps checking.
+  void _restoreThreadPriorityIfDue() {
+    final since = _sincePriorityCheck;
+    if (since != null && since.elapsed < priorityCheckInterval) return;
+    unawaited(_restoreThreadPriority());
   }
 
   /// Cancels the currently running inference, if any. Safe to call when no
