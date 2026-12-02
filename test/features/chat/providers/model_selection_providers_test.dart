@@ -53,7 +53,7 @@ void main() {
     );
 
     test(
-      'preselects available on-device model when none is loaded yet',
+      'leaves on-device selection empty without a default or loaded model',
       () async {
         SharedPreferences.setMockInitialValues({});
         final prefs = await SharedPreferences.getInstance();
@@ -77,7 +77,7 @@ void main() {
         await container.read(autoSelectFirstLoadedModelProvider.future);
 
         final selected = container.read(selectedModelProvider);
-        expect(selected?.id, 'model-b');
+        expect(selected, isNull);
       },
     );
 

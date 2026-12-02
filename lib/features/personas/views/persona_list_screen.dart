@@ -197,11 +197,12 @@ class PersonaListScreen extends ConsumerWidget {
                             isDark: isDark,
                           ),
                           ...builtIn.map(
-                            (p) => _PersonaCard(
+                            (p) => _ExpandablePersonaCard(
+                              key: ValueKey(p.id),
                               persona: p,
                               isDark: isDark,
                               l10n: l10n,
-                              showSystemPrompt: previewSystemPrompts,
+                              previewSystemPrompt: previewSystemPrompts,
                               onLongPress: () => _showActions(
                                 context,
                                 ref,
@@ -344,12 +345,52 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
+/// A built-in persona card that shows its whole system prompt when tapped,
+/// one card at a time, besides the screen-wide preview toggle (#165).
+class _ExpandablePersonaCard extends StatefulWidget {
+  const _ExpandablePersonaCard({
+    super.key,
+    required this.persona,
+    required this.isDark,
+    required this.l10n,
+    required this.previewSystemPrompt,
+    this.onLongPress,
+  });
+
+  final Persona persona;
+  final bool isDark;
+  final AppLocalizations l10n;
+  final bool previewSystemPrompt;
+  final VoidCallback? onLongPress;
+
+  @override
+  State<_ExpandablePersonaCard> createState() => _ExpandablePersonaCardState();
+}
+
+class _ExpandablePersonaCardState extends State<_ExpandablePersonaCard> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PersonaCard(
+      persona: widget.persona,
+      isDark: widget.isDark,
+      l10n: widget.l10n,
+      showSystemPrompt: widget.previewSystemPrompt || _expanded,
+      showFullSystemPrompt: _expanded,
+      onTap: () => setState(() => _expanded = !_expanded),
+      onLongPress: widget.onLongPress,
+    );
+  }
+}
+
 class _PersonaCard extends StatelessWidget {
   const _PersonaCard({
     required this.persona,
     required this.isDark,
     required this.l10n,
     this.showSystemPrompt = false,
+    this.showFullSystemPrompt = false,
     this.onTap,
     this.onLongPress,
   });
@@ -358,6 +399,9 @@ class _PersonaCard extends StatelessWidget {
   final bool isDark;
   final AppLocalizations l10n;
   final bool showSystemPrompt;
+
+  /// Shows every line of the system prompt instead of the first eight.
+  final bool showFullSystemPrompt;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
@@ -460,8 +504,14 @@ class _PersonaCard extends StatelessWidget {
                           ? 'monospace'
                           : null,
                     ),
-                    maxLines: showSystemPrompt && persona.isBuiltIn ? 8 : 1,
-                    overflow: showSystemPrompt && persona.isBuiltIn
+                    maxLines: showFullSystemPrompt && persona.isBuiltIn
+                        ? null
+                        : showSystemPrompt && persona.isBuiltIn
+                        ? 8
+                        : 1,
+                    overflow: showFullSystemPrompt && persona.isBuiltIn
+                        ? null
+                        : showSystemPrompt && persona.isBuiltIn
                         ? TextOverflow.fade
                         : TextOverflow.ellipsis,
                   ),

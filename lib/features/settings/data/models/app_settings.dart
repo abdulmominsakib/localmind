@@ -193,11 +193,11 @@ class AppSettings {
     bool? showSystemMessages,
     bool? hapticFeedbackEnabled,
     bool? sendOnEnter,
-    String? defaultServerId,
+    Object? defaultServerId = _unset,
     bool? showDataIndicator,
     bool? autoGenerateTitle,
     bool? streamingEnabled,
-    String? defaultPersonaId,
+    Object? defaultPersonaId = _unset,
     Object? defaultModelId = _unset,
     Object? defaultModelServerId = _unset,
     bool? hasCompletedOnboarding,
@@ -262,11 +262,15 @@ class AppSettings {
       hapticFeedbackEnabled:
           hapticFeedbackEnabled ?? this.hapticFeedbackEnabled,
       sendOnEnter: sendOnEnter ?? this.sendOnEnter,
-      defaultServerId: defaultServerId ?? this.defaultServerId,
+      defaultServerId: identical(defaultServerId, _unset)
+          ? this.defaultServerId
+          : defaultServerId as String?,
       showDataIndicator: showDataIndicator ?? this.showDataIndicator,
       autoGenerateTitle: autoGenerateTitle ?? this.autoGenerateTitle,
       streamingEnabled: streamingEnabled ?? this.streamingEnabled,
-      defaultPersonaId: defaultPersonaId ?? this.defaultPersonaId,
+      defaultPersonaId: identical(defaultPersonaId, _unset)
+          ? this.defaultPersonaId
+          : defaultPersonaId as String?,
       defaultModelId: identical(defaultModelId, _unset)
           ? this.defaultModelId
           : defaultModelId as String?,

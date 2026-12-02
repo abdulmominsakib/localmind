@@ -304,14 +304,9 @@ final autoSelectFirstLoadedModelProvider = FutureProvider<void>((ref) async {
             return;
           }
         }
-        final firstAvailableModel = typedModels
-            .where((m) => downloadedAsync.contains(m.id))
-            .firstOrNull;
-        if (firstAvailableModel != null && ref.mounted) {
-          ref
-              .read(selectedModelProvider.notifier)
-              .setModel(firstAvailableModel);
-        }
+        // Without a default, leave the choice to the user: picking the
+        // first downloaded model made Gemini Nano look like a hardcoded
+        // default even with "Default Model" set to none (#165).
       }
       return;
     }

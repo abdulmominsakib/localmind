@@ -7,6 +7,7 @@ import 'package:cue/cue.dart';
 
 import '../../../core/providers/app_providers.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/utils/locale_utils.dart';
 import '../../../l10n/app_localizations.dart';
 
 class _LanguageOption {
@@ -229,18 +230,21 @@ class _OnboardingLanguageScreenState
   @override
   void initState() {
     super.initState();
-    // Read the current settings locale code
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final settings = ref.read(settingsProvider);
-      setState(() {
-        _selectedCode = settings.localeCode ?? 'en';
-      });
-    });
+    _selectedCode = ref.read(settingsProvider).localeCode;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // With no saved choice the app follows the system language, so mark that
+    // one instead of English (#165).
+    final selectedCode =
+        _selectedCode ??
+        matchLocaleCode(
+          Localizations.localeOf(context),
+          _languages.map((lang) => lang.code),
+        ) ??
+        'en';
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -342,7 +346,7 @@ class _OnboardingLanguageScreenState
                           itemCount: _languages.length,
                           itemBuilder: (context, index) {
                             final lang = _languages[index];
-                            final isSelected = _selectedCode == lang.code;
+                            final isSelected = selectedCode == lang.code;
 
                             return GestureDetector(
                               onTap: () {

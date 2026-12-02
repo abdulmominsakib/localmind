@@ -60,3 +60,14 @@ bool _sameLocale(Locale a, Locale b) {
       (a.scriptCode ?? '') == (b.scriptCode ?? '') &&
       (a.countryCode ?? '') == (b.countryCode ?? '');
 }
+
+/// The entry of [codes] (such as `en` or `zh_TW`) that names [locale]:
+/// language and country first, then the language alone.
+String? matchLocaleCode(Locale locale, Iterable<String> codes) {
+  final country = locale.countryCode;
+  if (country != null && country.isNotEmpty) {
+    final full = '${locale.languageCode}_$country';
+    if (codes.contains(full)) return full;
+  }
+  return codes.contains(locale.languageCode) ? locale.languageCode : null;
+}

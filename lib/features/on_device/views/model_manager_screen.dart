@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:localmind/core/models/enums.dart';
@@ -11,7 +10,6 @@ import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/core/providers/storage_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:localmind/core/routes/app_routes.dart';
-import 'package:localmind/core/utils/safe_file_picker.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import 'package:localmind/features/on_device/data/gguf_header_inspector.dart';
 import 'package:localmind/features/on_device/data/models/on_device_model.dart';
@@ -22,6 +20,7 @@ import 'package:localmind/features/on_device/components/model_card.dart';
 import 'package:localmind/features/on_device/providers/imported_model_update_provider.dart';
 import 'package:localmind/features/on_device/views/components/add_model_from_url_dialog.dart';
 import 'package:localmind/features/on_device/views/components/gguf_diagnostics_button.dart';
+import 'package:localmind/features/on_device/views/components/import_model_from_device.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class OnDeviceModelManagerScreen extends ConsumerStatefulWidget {
@@ -35,7 +34,9 @@ class OnDeviceModelManagerScreen extends ConsumerStatefulWidget {
 class _OnDeviceModelManagerScreenState
     extends ConsumerState<OnDeviceModelManagerScreen> {
   bool _curatedExpanded = true;
+  bool _importedExpanded = true;
   static const _curatedExpandedKey = 'on_device_curated_expanded';
+  static const _importedExpandedKey = 'on_device_imported_expanded';
 
   @override
   void initState() {
@@ -46,6 +47,7 @@ class _OnDeviceModelManagerScreenState
       if (!mounted) return;
       final prefs = ref.read(sharedPreferencesProvider);
       _curatedExpanded = prefs.getBool(_curatedExpandedKey) ?? true;
+      _importedExpanded = prefs.getBool(_importedExpandedKey) ?? true;
       if (mounted) setState(() {});
       ref.read(importedGgufModelsProvider.notifier).pruneMissing();
       ref.read(importedLitertModelsProvider.notifier).pruneMissing();
@@ -57,6 +59,11 @@ class _OnDeviceModelManagerScreenState
     setState(() {});
     final prefs = ref.read(sharedPreferencesProvider);
     prefs.setBool(_curatedExpandedKey, value);
+  }
+
+  void _setImportedExpanded(bool value) {
+    setState(() => _importedExpanded = value);
+    ref.read(sharedPreferencesProvider).setBool(_importedExpandedKey, value);
   }
 
   @override
@@ -120,64 +127,76 @@ class _OnDeviceModelManagerScreenState
                 ),
               ),
               const SizedBox(height: 4),
-              if (importedModels.isEmpty)
-                _EmptyImportedModelsCard(
-                  onAddModels: () => context.push(AppRoutes.addOnDeviceModel),
-                )
-              else ...[
-                if (_curatedExpanded)
-                  ...curatedModels.map(
-                    (model) => ModelCard(
-                      model: model,
-                      downloadedAsync: downloadedAsync,
-                      downloadProgress: downloadProgress[model.id],
-                      engineState: engineState,
-                    ),
+              // The overview card above already offers search and import, so
+              // the curated list always shows here (#165).
+              if (_curatedExpanded)
+                ...curatedModels.map(
+                  (model) => ModelCard(
+                    model: model,
+                    downloadedAsync: downloadedAsync,
+                    downloadProgress: downloadProgress[model.id],
+                    engineState: engineState,
                   ),
-                if (importedModels.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  const Divider(),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _SectionHeader(
-                          title: l10n.your_models_title,
-                          subtitle: l10n.your_models_count(
-                            importedModels.length,
-                          ),
+                ),
+              if (importedModels.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                const Divider(),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _setImportedExpanded(!_importedExpanded),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _SectionHeader(
+                                title: l10n.your_models_title,
+                                subtitle: l10n.your_models_count(
+                                  importedModels.length,
+                                ),
+                              ),
+                            ),
+                            HugeIcon(
+                              icon: _importedExpanded
+                                  ? HugeIcons.strokeRoundedArrowUp01
+                                  : HugeIcons.strokeRoundedArrowDown01,
+                              size: 20,
+                            ),
+                          ],
                         ),
                       ),
-                      Consumer(
-                        builder: (context, ref, _) {
-                          final async = ref.watch(importedModelUpdateProvider);
-                          return IconButton(
-                            tooltip: l10n.onDeviceCheckForUpdates,
-                            onPressed: async.isLoading
-                                ? null
-                                : () => ref
-                                      .read(
-                                        importedModelUpdateProvider.notifier,
-                                      )
-                                      .checkForUpdates(),
-                            icon: async.isLoading
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedRefresh,
-                                    size: 20,
+                    ),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final async = ref.watch(importedModelUpdateProvider);
+                        return IconButton(
+                          tooltip: l10n.onDeviceCheckForUpdates,
+                          onPressed: async.isLoading
+                              ? null
+                              : () => ref
+                                    .read(importedModelUpdateProvider.notifier)
+                                    .checkForUpdates(),
+                          icon: async.isLoading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
                                   ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
+                                )
+                              : const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedRefresh,
+                                  size: 20,
+                                ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                if (_importedExpanded)
                   ...importedModels.map(
                     (model) => ModelCard(
                       model: model,
@@ -186,9 +205,8 @@ class _OnDeviceModelManagerScreenState
                       engineState: engineState,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  const GgufDiagnosticsButton(),
-                ],
+                const SizedBox(height: 16),
+                const GgufDiagnosticsButton(),
               ],
               const SizedBox(height: 24),
             ],
@@ -360,7 +378,7 @@ class _ImportOverviewCard extends ConsumerWidget {
                 label: Text(l10n.onDeviceImportFromUrl),
               ),
               OutlinedButton.icon(
-                onPressed: () => _importFromDevice(context, l10n),
+                onPressed: () => importModelFromDevice(context, l10n),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedFile01),
                 label: Text(l10n.onDeviceImportFromDevice),
               ),
@@ -433,74 +451,6 @@ class _SectionHeader extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyImportedModelsCard extends ConsumerWidget {
-  const _EmptyImportedModelsCard({required this.onAddModels});
-
-  final VoidCallback onAddModels;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.18),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.gguf_no_imported_title,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.gguf_no_imported_subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              OutlinedButton.icon(
-                onPressed: onAddModels,
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01),
-                label: Text(l10n.onDeviceSearchModels),
-              ),
-              OutlinedButton.icon(
-                onPressed: () {
-                  showDialog<bool>(
-                    context: context,
-                    builder: (_) => const AddModelFromUrlDialog(),
-                  );
-                },
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedLink01),
-                label: Text(l10n.onDeviceImportFromUrl),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => _importFromDevice(context, l10n),
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedFile01),
-                label: Text(l10n.onDeviceImportFromDevice),
-              ),
-            ],
           ),
         ],
       ),
@@ -1298,68 +1248,5 @@ class _EngineStatusCard extends StatelessWidget {
     }
 
     return const SizedBox.shrink();
-  }
-}
-
-Future<void> _importFromDevice(
-  BuildContext context,
-  AppLocalizations l10n,
-) async {
-  // The button that started this import can be unmounted while the system
-  // picker is open or while the import runs: Android may rebuild the screen
-  // when the picker activity returns (#161), and importing the first model
-  // swaps the empty-state card for the model list (#157). Capture everything
-  // that needs this context before the first await, so neither a stale
-  // context nor a leftover non-dismissible barrier can follow.
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final messenger = ScaffoldMessenger.of(context);
-  final container = ProviderScope.containerOf(context, listen: false);
-
-  final result = await SafeFilePicker.pickFiles(
-    type: FileType.custom,
-    allowedExtensions: const ['gguf', 'litertlm'],
-    context: context,
-  );
-  if (result == null || result.files.isEmpty) return;
-  final path = result.files.single.path;
-  final name = result.files.single.name;
-  if (path == null) return;
-
-  DialogRoute<void>? spinner;
-  if (navigator.mounted) {
-    spinner = DialogRoute<void>(
-      context: navigator.context,
-      barrierDismissible: false,
-      builder: (_) => const PopScope(
-        canPop: false,
-        child: Center(child: CircularProgressIndicator()),
-      ),
-    );
-    unawaited(navigator.push(spinner));
-  }
-
-  String message;
-  try {
-    if (name.toLowerCase().endsWith('.gguf')) {
-      await container
-          .read(importedGgufModelsProvider.notifier)
-          .importModel(path);
-    } else {
-      await container
-          .read(importedLitertModelsProvider.notifier)
-          .addFromPath(path);
-    }
-    message = l10n.add_model_file_added(name);
-  } catch (e) {
-    message = e is UnsupportedGgufException
-        ? l10n.gguf_mtp_only_file
-        : 'Import failed. Please check the file and try again.';
-  } finally {
-    if (spinner != null && navigator.mounted && spinner.isActive) {
-      navigator.removeRoute(spinner);
-    }
-  }
-  if (messenger.mounted) {
-    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }

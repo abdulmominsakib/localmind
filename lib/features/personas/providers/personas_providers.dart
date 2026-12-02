@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/providers/app_providers.dart';
 import '../../../core/providers/storage_providers.dart';
 import '../../../core/storage/entities.dart';
 import '../../../core/storage/objectbox_store.dart';
@@ -24,8 +25,43 @@ final selectedPersonaProvider = Provider<Persona?>((ref) {
 });
 
 class SelectedPersonasNotifier extends Notifier<List<Persona>> {
+  /// Starts from the Default Persona setting, so it applies to new chats
+  /// (#165), and follows that setting when it changes.
   @override
-  List<Persona> build() => const [];
+  List<Persona> build() {
+    ref.listen(settingsProvider.select((s) => s.defaultPersonaId), (
+      previous,
+      next,
+    ) {
+      final showingPrevious =
+          state.isEmpty || (state.length == 1 && state.first.id == previous);
+      if (showingPrevious) resetToDefault();
+    });
+    final initial = _defaultPersonas();
+    if (initial == null) {
+      // Personas are still loading; apply the default once they arrive,
+      // unless the user has picked something meanwhile.
+      ref.read(personasNotifierProvider.future).then((_) {
+        if (ref.mounted && state.isEmpty) resetToDefault();
+      }, onError: (Object _) {});
+    }
+    return initial ?? const [];
+  }
+
+  /// The Default Persona as a selection, or null while personas load.
+  List<Persona>? _defaultPersonas() {
+    final id = ref.read(settingsProvider).defaultPersonaId;
+    if (id == null) return const [];
+    final personas = ref.read(personasNotifierProvider).value;
+    if (personas == null) return null;
+    final match = personas.where((p) => p.id == id).firstOrNull;
+    return match == null ? const [] : [match];
+  }
+
+  /// Puts the selection back to the Default Persona (or none).
+  void resetToDefault() {
+    state = _defaultPersonas() ?? const [];
+  }
 
   void setPersonas(List<Persona> personas) {
     state = List.unmodifiable(personas);

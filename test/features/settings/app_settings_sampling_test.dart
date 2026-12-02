@@ -23,4 +23,20 @@ void main() {
     expect(restored.sendTopP, isTrue);
     expect(restored.defaultSystemPrompt, isEmpty);
   });
+
+  test('default server and persona can be cleared back to none (#165)', () {
+    final settings = AppSettings(
+      defaultServerId: 'on-device',
+      defaultPersonaId: 'coder',
+    );
+
+    final cleared = settings.copyWith(
+      defaultServerId: null,
+      defaultPersonaId: null,
+    );
+
+    expect(cleared.defaultServerId, isNull);
+    expect(cleared.defaultPersonaId, isNull);
+    expect(settings.copyWith().defaultPersonaId, 'coder');
+  });
 }

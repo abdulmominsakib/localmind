@@ -34,8 +34,12 @@ final activeServerIdProvider =
       return ActiveServerIdNotifier();
     });
 
+/// The id of the On-Device server created at startup.
+const onDeviceServerId = 'on-device';
+
 class ActiveServerIdNotifier extends Notifier<String?> {
-  static const _key = 'defaultServerId';
+  static const storageKey = 'defaultServerId';
+  static const _key = storageKey;
 
   @override
   String? build() {
@@ -347,7 +351,52 @@ class ServersNotifier extends AsyncNotifier<List<Server>> {
       }
     }
 
+    _mergeOnDeviceServers(sanitizedEntities);
+
     return sanitizedEntities.map((e) => e.toDomain()).toList();
+  }
+
+  /// Keeps a single On-Device server. Onboarding used to add a second one
+  /// beside the one created at startup, and On-Device servers can't be
+  /// deleted from the UI (#165). Chats, the default flag and the active
+  /// selection of each duplicate move to the one that is kept.
+  void _mergeOnDeviceServers(List<ServerEntity> entities) {
+    final onDevice = [
+      for (final entity in entities)
+        if (entity.toDomain().isOnDevice) entity,
+    ];
+    if (onDevice.length < 2) return;
+    final keep = onDevice.firstWhere(
+      (entity) => entity.id == onDeviceServerId,
+      orElse: () => onDevice.first,
+    );
+    final db = ref.read(databaseProvider);
+    final prefs = ref.read(sharedPreferencesProvider);
+    var keepIsDefault = keep.isDefault;
+    for (final duplicate in onDevice) {
+      if (identical(duplicate, keep)) continue;
+      keepIsDefault = keepIsDefault || duplicate.isDefault;
+      // Runs once per affected install, so a full scan is fine.
+      final conversations = [
+        for (final conversation in db.conversationBox.getAll())
+          if (conversation.serverId == duplicate.id) conversation,
+      ];
+      for (final conversation in conversations) {
+        conversation.serverId = keep.id;
+      }
+      if (conversations.isNotEmpty) {
+        db.conversationBox.putMany(conversations);
+      }
+      if (prefs.getString(ActiveServerIdNotifier.storageKey) == duplicate.id) {
+        prefs.setString(ActiveServerIdNotifier.storageKey, keep.id);
+      }
+      db.serverBox.remove(duplicate.internalId);
+      entities.remove(duplicate);
+    }
+    if (keepIsDefault != keep.isDefault) {
+      keep.isDefault = keepIsDefault;
+      db.serverBox.put(keep);
+    }
   }
 
   Future<void> addServer(Server server) async {
@@ -412,7 +461,9 @@ class ServersNotifier extends AsyncNotifier<List<Server>> {
     }
   }
 
-  Future<void> setDefault(String serverId) async {
+  /// Marks [serverId] as the default server, or clears the default when it
+  /// is null.
+  Future<void> setDefault(String? serverId) async {
     if (!ref.mounted) return;
     final db = ref.read(databaseProvider);
     final servers = state.value ?? [];

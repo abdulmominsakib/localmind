@@ -916,7 +916,7 @@ class ChatNotifier extends Notifier<ChatState> {
         .setEnabled(settings.mcpEnabled && settings.newChatMcpEnabled);
 
     if (!settings.keepPersonaOnNewChat) {
-      ref.read(selectedPersonasProvider.notifier).clear();
+      ref.read(selectedPersonasProvider.notifier).resetToDefault();
     }
   }
 

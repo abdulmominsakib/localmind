@@ -24,6 +24,7 @@ import '../../models/data/models/model_info.dart';
 import '../../on_device/providers/on_device_providers.dart';
 import '../../personas/providers/personas_providers.dart';
 import '../../servers/providers/server_providers.dart';
+import '../../servers/data/models/server.dart';
 import '../data/models/app_settings.dart';
 import 'data_backup_actions.dart';
 
@@ -82,9 +83,15 @@ class _SettingsViewsState extends ConsumerState<SettingsViews> {
     final systemBottomInset = bottomSystemInset(context);
     final packageInfo = ref.watch(packageInfoProvider);
     final assistantService = ref.watch(androidAssistantServiceProvider);
-    final servers = (ref.watch(serversProvider).value ?? [])
+    final serverList = ref.watch(serversProvider).value ?? const <Server>[];
+    final servers = serverList
         .map((server) => (server.id, server.name))
         .toList();
+    // The same default the Servers screen's "Set as Default" marks (#165).
+    final markedDefaultServerId = serverList
+        .where((server) => server.isDefault)
+        .firstOrNull
+        ?.id;
     final personas = (ref.watch(personasNotifierProvider).value ?? [])
         .map((persona) => (persona.id, '${persona.emoji} ${persona.name}'))
         .toList();
@@ -92,8 +99,7 @@ class _SettingsViewsState extends ConsumerState<SettingsViews> {
     // The default model dropdown lists models from the server used as the
     // default (the configured default server, falling back to the first one).
     final defaultServerId =
-        settings.defaultServerId ??
-        (servers.isNotEmpty ? servers.first.$1 : null);
+        markedDefaultServerId ?? (servers.isNotEmpty ? servers.first.$1 : null);
     final availableModels = defaultServerId != null
         ? (ref.watch(availableModelsProvider(defaultServerId)).value ??
                   const <dynamic>[])
@@ -277,9 +283,9 @@ class _SettingsViewsState extends ConsumerState<SettingsViews> {
       children: [
         _DropdownSetting(
           label: l10n.settings_default_server,
-          currentValue: settings.defaultServerId,
+          currentValue: markedDefaultServerId,
           items: servers,
-          onChanged: notifier.setDefaultServer,
+          onChanged: (id) => ref.read(serversProvider.notifier).setDefault(id),
           icon: HugeIcons.strokeRoundedComputer,
         ),
         _DropdownSetting(

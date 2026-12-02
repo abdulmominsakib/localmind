@@ -265,7 +265,7 @@ class _BootstrapHostState extends State<BootstrapHost> {
       );
       if (!hasOnDevice) {
         final server = Server(
-          id: 'on-device',
+          id: onDeviceServerId,
           name: 'On-Device',
           type: ServerType.onDevice,
           host: '',
