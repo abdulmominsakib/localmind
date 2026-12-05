@@ -14,6 +14,7 @@ import android.util.Log
 import android.provider.Settings
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceActivity() {
@@ -28,7 +29,41 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        holdSplashUntilFlutterShows()
         captureAssistantInvocation(intent)
+    }
+
+    // Android 12+ takes its splash (the line-art brain) down as soon as the
+    // window draws, which can be a few frames before Flutter's surface is on
+    // screen, flashing the bare background. Keep it up until Flutter shows
+    // its first frame: the same brain, in the same place.
+    private fun holdSplashUntilFlutterShows() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        splashScreen.setOnExitAnimationListener { splashView ->
+            var removed = false
+            val remove = {
+                if (!removed) {
+                    removed = true
+                    splashView.remove()
+                }
+            }
+            val renderer = flutterEngine?.renderer
+            if (renderer == null || renderer.isDisplayingFlutterUi) {
+                remove()
+                return@setOnExitAnimationListener
+            }
+            renderer.addIsDisplayingFlutterUiListener(object : FlutterUiDisplayListener {
+                override fun onFlutterUiDisplayed() {
+                    renderer.removeIsDisplayingFlutterUiListener(this)
+                    // One more frame, so the surface is composited first.
+                    splashView.postOnAnimation { remove() }
+                }
+
+                override fun onFlutterUiNoLongerDisplayed() {}
+            })
+            // Never leave the splash over a running app.
+            splashView.postDelayed({ remove() }, 2000)
+        }
     }
 
     override fun onDestroy() {

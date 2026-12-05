@@ -27,6 +27,7 @@ import 'download_policy_host.dart';
 import '../core/logger/app_logger.dart';
 import '../core/utils/locale_utils.dart';
 import 'bootstrap_screen.dart';
+import 'components/splash_logo.dart';
 import 'bootstrap_state.dart';
 import 'safe_riverpod_scope_host.dart';
 
@@ -69,7 +70,23 @@ class _BootstrapHostState extends State<BootstrapHost> {
         if (mounted) setState(() => _splashPlayed = true);
       });
     }
+    // Keep the native splash up until the brain it hands off to is decoded,
+    // or the first frame would flash the bare background.
+    WidgetsBinding.instance.deferFirstFrame();
     _runBootstrap();
+  }
+
+  bool _splashImageRequested = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_splashImageRequested) return;
+    _splashImageRequested = true;
+    precacheImage(
+      SplashLogo.brain,
+      context,
+    ).whenComplete(WidgetsBinding.instance.allowFirstFrame);
   }
 
   Future<void> _runBootstrap() async {

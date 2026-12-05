@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/bootstrap/bootstrap_screen.dart';
 import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/bootstrap/bootstrap_state.dart';
+import 'package:localmind/bootstrap/components/splash_logo.dart';
 import 'package:localmind/features/chat/views/components/message_list/ascii_logo_view.dart';
 
 void main() {
@@ -66,5 +67,23 @@ void main() {
           .first,
     );
     expect(logoText.style?.color, AppColors.darkPrimaryText);
+  });
+
+  testWidgets('starts on the native splash brain, centred at its size', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const BootstrapScreen(state: BootstrapState()));
+
+    final brain = find.byWidgetPredicate(
+      (w) => w is Image && w.image == SplashLogo.brain,
+    );
+    expect(brain, findsOneWidget);
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final rect = tester.getRect(brain);
+    expect(rect.center, screen.center(Offset.zero));
+    expect(rect.width, closeTo(SplashLogo.nativeSide, 0.5));
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.getRect(brain).width, closeTo(250, 0.5));
   });
 }

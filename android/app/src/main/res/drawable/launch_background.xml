@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A plain background: the animated logo is drawn by Flutter on top of the
-     same color, so the handoff from the native splash is invisible. -->
+<!-- The splash color with the line-art brain centred on it (Android 11 and
+     earlier). The Flutter splash starts from the same brain at the same size
+     and place, then dissolves it into the ASCII logo. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/splash_background" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_brain" />
+    </item>
 </layer-list>
