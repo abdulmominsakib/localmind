@@ -4076,4 +4076,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => '저장 후 테스트';
+
+  @override
+  String get web_search_api_key_hint => 'API 키 붙여넣기';
+
+  @override
+  String get web_search_replace_key_hint => '저장된 키를 바꾸려면 새 키를 붙여넣으세요';
+
+  @override
+  String get web_search_key_saved => 'API 키 저장됨';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '$provider 키 받기';
+  }
+
+  @override
+  String get web_search_show_key => '키 보기';
+
+  @override
+  String get web_search_hide_key => '키 숨기기';
 }

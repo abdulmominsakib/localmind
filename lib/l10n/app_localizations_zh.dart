@@ -4041,6 +4041,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => '保存并测试';
+
+  @override
+  String get web_search_api_key_hint => '粘贴你的 API 密钥';
+
+  @override
+  String get web_search_replace_key_hint => '粘贴新密钥以替换已保存的密钥';
+
+  @override
+  String get web_search_key_saved => 'API 密钥已保存';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '获取 $provider 密钥';
+  }
+
+  @override
+  String get web_search_show_key => '显示密钥';
+
+  @override
+  String get web_search_hide_key => '隐藏密钥';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -8071,4 +8094,27 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get library_chip_off => '停止使用資料庫';
+
+  @override
+  String get web_search_save_and_test => '儲存並測試';
+
+  @override
+  String get web_search_api_key_hint => '貼上你的 API 金鑰';
+
+  @override
+  String get web_search_replace_key_hint => '貼上新金鑰以取代已儲存的金鑰';
+
+  @override
+  String get web_search_key_saved => 'API 金鑰已儲存';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '取得 $provider 金鑰';
+  }
+
+  @override
+  String get web_search_show_key => '顯示金鑰';
+
+  @override
+  String get web_search_hide_key => '隱藏金鑰';
 }

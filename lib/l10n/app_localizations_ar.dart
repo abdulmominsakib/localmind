@@ -4169,4 +4169,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'حفظ واختبار';
+
+  @override
+  String get web_search_api_key_hint => 'الصق مفتاح API';
+
+  @override
+  String get web_search_replace_key_hint =>
+      'الصق مفتاحًا جديدًا ليحل محل المحفوظ';
+
+  @override
+  String get web_search_key_saved => 'تم حفظ مفتاح API';
+
+  @override
+  String web_search_get_key(String provider) {
+    return 'احصل على مفتاح $provider';
+  }
+
+  @override
+  String get web_search_show_key => 'إظهار المفتاح';
+
+  @override
+  String get web_search_hide_key => 'إخفاء المفتاح';
 }

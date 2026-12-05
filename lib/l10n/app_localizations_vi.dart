@@ -4197,4 +4197,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'Lưu và kiểm tra';
+
+  @override
+  String get web_search_api_key_hint => 'Dán khóa API của bạn';
+
+  @override
+  String get web_search_replace_key_hint => 'Dán khóa mới để thay khóa đã lưu';
+
+  @override
+  String get web_search_key_saved => 'Đã lưu khóa API';
+
+  @override
+  String web_search_get_key(String provider) {
+    return 'Lấy khóa $provider';
+  }
+
+  @override
+  String get web_search_show_key => 'Hiện khóa';
+
+  @override
+  String get web_search_hide_key => 'Ẩn khóa';
 }

@@ -7634,6 +7634,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Diagnostics copied to the clipboard'**
   String get gguf_diagnostics_copied;
+
+  /// Single button that saves the typed key or address, then runs a test search
+  ///
+  /// In en, this message translates to:
+  /// **'Save and test'**
+  String get web_search_save_and_test;
+
+  /// Hint in the empty API key field
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your API key'**
+  String get web_search_api_key_hint;
+
+  /// Hint in the API key field when a key is already saved
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a new key to replace the saved one'**
+  String get web_search_replace_key_hint;
+
+  /// Status line shown when a key is stored
+  ///
+  /// In en, this message translates to:
+  /// **'API key saved'**
+  String get web_search_key_saved;
+
+  /// Link to the provider's page for getting an API key
+  ///
+  /// In en, this message translates to:
+  /// **'Get a {provider} key'**
+  String web_search_get_key(String provider);
+
+  /// Tooltip to reveal the typed key
+  ///
+  /// In en, this message translates to:
+  /// **'Show key'**
+  String get web_search_show_key;
+
+  /// Tooltip to hide the typed key
+  ///
+  /// In en, this message translates to:
+  /// **'Hide key'**
+  String get web_search_hide_key;
 }
 
 class _AppLocalizationsDelegate

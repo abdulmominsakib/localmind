@@ -4215,4 +4215,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'Сохранить и проверить';
+
+  @override
+  String get web_search_api_key_hint => 'Вставьте ключ API';
+
+  @override
+  String get web_search_replace_key_hint =>
+      'Вставьте новый ключ, чтобы заменить сохранённый';
+
+  @override
+  String get web_search_key_saved => 'Ключ API сохранён';
+
+  @override
+  String web_search_get_key(String provider) {
+    return 'Получить ключ $provider';
+  }
+
+  @override
+  String get web_search_show_key => 'Показать ключ';
+
+  @override
+  String get web_search_hide_key => 'Скрыть ключ';
 }

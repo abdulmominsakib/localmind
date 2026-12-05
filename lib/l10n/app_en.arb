@@ -4016,5 +4016,19 @@
   "gguf_diagnostics_copy_hint": "Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.",
   "@gguf_diagnostics_copy_hint": {"description": "Explanation under the Copy GGUF diagnostics button"},
   "gguf_diagnostics_copied": "Diagnostics copied to the clipboard",
-  "@gguf_diagnostics_copied": {"description": "Snackbar after copying the GGUF diagnostics report"}
+  "@gguf_diagnostics_copied": {"description": "Snackbar after copying the GGUF diagnostics report"},
+  "web_search_save_and_test": "Save and test",
+  "@web_search_save_and_test": {"description": "Single button that saves the typed key or address, then runs a test search"},
+  "web_search_api_key_hint": "Paste your API key",
+  "@web_search_api_key_hint": {"description": "Hint in the empty API key field"},
+  "web_search_replace_key_hint": "Paste a new key to replace the saved one",
+  "@web_search_replace_key_hint": {"description": "Hint in the API key field when a key is already saved"},
+  "web_search_key_saved": "API key saved",
+  "@web_search_key_saved": {"description": "Status line shown when a key is stored"},
+  "web_search_get_key": "Get a {provider} key",
+  "@web_search_get_key": {"description": "Link to the provider's page for getting an API key", "placeholders": {"provider": {"type": "String"}}},
+  "web_search_show_key": "Show key",
+  "@web_search_show_key": {"description": "Tooltip to reveal the typed key"},
+  "web_search_hide_key": "Hide key",
+  "@web_search_hide_key": {"description": "Tooltip to hide the typed key"}
 }

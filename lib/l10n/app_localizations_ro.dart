@@ -4225,4 +4225,28 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'Salvează și testează';
+
+  @override
+  String get web_search_api_key_hint => 'Lipește cheia API';
+
+  @override
+  String get web_search_replace_key_hint =>
+      'Lipește o cheie nouă pentru a o înlocui pe cea salvată';
+
+  @override
+  String get web_search_key_saved => 'Cheie API salvată';
+
+  @override
+  String web_search_get_key(String provider) {
+    return 'Obține o cheie $provider';
+  }
+
+  @override
+  String get web_search_show_key => 'Arată cheia';
+
+  @override
+  String get web_search_hide_key => 'Ascunde cheia';
 }

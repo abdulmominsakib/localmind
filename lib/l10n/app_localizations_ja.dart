@@ -4091,4 +4091,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => '保存してテスト';
+
+  @override
+  String get web_search_api_key_hint => 'API キーを貼り付け';
+
+  @override
+  String get web_search_replace_key_hint => '保存済みのキーを置き換えるには新しいキーを貼り付け';
+
+  @override
+  String get web_search_key_saved => 'API キーを保存しました';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '$provider のキーを取得';
+  }
+
+  @override
+  String get web_search_show_key => 'キーを表示';
+
+  @override
+  String get web_search_hide_key => 'キーを隠す';
 }

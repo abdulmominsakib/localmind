@@ -4189,4 +4189,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'सेव करें और जाँचें';
+
+  @override
+  String get web_search_api_key_hint => 'अपनी API कुंजी पेस्ट करें';
+
+  @override
+  String get web_search_replace_key_hint =>
+      'सेव की गई कुंजी बदलने के लिए नई कुंजी पेस्ट करें';
+
+  @override
+  String get web_search_key_saved => 'API कुंजी सेव हो गई';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '$provider कुंजी पाएँ';
+  }
+
+  @override
+  String get web_search_show_key => 'कुंजी दिखाएँ';
+
+  @override
+  String get web_search_hide_key => 'कुंजी छिपाएँ';
 }

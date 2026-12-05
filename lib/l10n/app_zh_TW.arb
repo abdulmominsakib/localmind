@@ -1250,5 +1250,12 @@
   "library_use_in_chat": "使用我的資料庫",
   "library_use_in_chat_desc": "在此對話中每則訊息都搜尋你的文件",
   "library_chip": "此對話已啟用資料庫",
-  "library_chip_off": "停止使用資料庫"
+  "library_chip_off": "停止使用資料庫",
+  "web_search_save_and_test": "儲存並測試",
+  "web_search_api_key_hint": "貼上你的 API 金鑰",
+  "web_search_replace_key_hint": "貼上新金鑰以取代已儲存的金鑰",
+  "web_search_key_saved": "API 金鑰已儲存",
+  "web_search_get_key": "取得 {provider} 金鑰",
+  "web_search_show_key": "顯示金鑰",
+  "web_search_hide_key": "隱藏金鑰"
 }

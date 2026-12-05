@@ -1247,5 +1247,12 @@
   "library_use_in_chat": "Folosește biblioteca mea",
   "library_use_in_chat_desc": "Caută în documentele tale la fiecare mesaj din acest chat",
   "library_chip": "Bibliotecă activă în acest chat",
-  "library_chip_off": "Nu mai folosi biblioteca"
+  "library_chip_off": "Nu mai folosi biblioteca",
+  "web_search_save_and_test": "Salvează și testează",
+  "web_search_api_key_hint": "Lipește cheia API",
+  "web_search_replace_key_hint": "Lipește o cheie nouă pentru a o înlocui pe cea salvată",
+  "web_search_key_saved": "Cheie API salvată",
+  "web_search_get_key": "Obține o cheie {provider}",
+  "web_search_show_key": "Arată cheia",
+  "web_search_hide_key": "Ascunde cheia"
 }

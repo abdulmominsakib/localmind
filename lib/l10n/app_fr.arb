@@ -1247,5 +1247,12 @@
   "library_use_in_chat": "Utiliser ma bibliothèque",
   "library_use_in_chat_desc": "Rechercher dans vos documents à chaque message de ce chat",
   "library_chip": "Bibliothèque activée pour ce chat",
-  "library_chip_off": "Ne plus utiliser la bibliothèque"
+  "library_chip_off": "Ne plus utiliser la bibliothèque",
+  "web_search_save_and_test": "Enregistrer et tester",
+  "web_search_api_key_hint": "Collez votre clé API",
+  "web_search_replace_key_hint": "Collez une nouvelle clé pour remplacer celle enregistrée",
+  "web_search_key_saved": "Clé API enregistrée",
+  "web_search_get_key": "Obtenir une clé {provider}",
+  "web_search_show_key": "Afficher la clé",
+  "web_search_hide_key": "Masquer la clé"
 }

@@ -1247,5 +1247,12 @@
   "library_use_in_chat": "Użyj mojej biblioteki",
   "library_use_in_chat_desc": "Przeszukuj dokumenty przy każdej wiadomości w tym czacie",
   "library_chip": "Biblioteka włączona w tym czacie",
-  "library_chip_off": "Przestań używać biblioteki"
+  "library_chip_off": "Przestań używać biblioteki",
+  "web_search_save_and_test": "Zapisz i przetestuj",
+  "web_search_api_key_hint": "Wklej klucz API",
+  "web_search_replace_key_hint": "Wklej nowy klucz, aby zastąpić zapisany",
+  "web_search_key_saved": "Klucz API zapisany",
+  "web_search_get_key": "Uzyskaj klucz {provider}",
+  "web_search_show_key": "Pokaż klucz",
+  "web_search_hide_key": "Ukryj klucz"
 }

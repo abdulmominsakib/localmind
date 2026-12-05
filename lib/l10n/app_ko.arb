@@ -1247,5 +1247,12 @@
   "library_use_in_chat": "내 라이브러리 사용",
   "library_use_in_chat_desc": "이 채팅의 모든 메시지마다 문서를 검색합니다",
   "library_chip": "이 채팅에서 라이브러리 사용 중",
-  "library_chip_off": "라이브러리 사용 중지"
+  "library_chip_off": "라이브러리 사용 중지",
+  "web_search_save_and_test": "저장 후 테스트",
+  "web_search_api_key_hint": "API 키 붙여넣기",
+  "web_search_replace_key_hint": "저장된 키를 바꾸려면 새 키를 붙여넣으세요",
+  "web_search_key_saved": "API 키 저장됨",
+  "web_search_get_key": "{provider} 키 받기",
+  "web_search_show_key": "키 보기",
+  "web_search_hide_key": "키 숨기기"
 }

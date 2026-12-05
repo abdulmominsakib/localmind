@@ -4208,4 +4208,28 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'Kaydet ve test et';
+
+  @override
+  String get web_search_api_key_hint => 'API anahtarınızı yapıştırın';
+
+  @override
+  String get web_search_replace_key_hint =>
+      'Kayıtlı anahtarı değiştirmek için yeni anahtar yapıştırın';
+
+  @override
+  String get web_search_key_saved => 'API anahtarı kaydedildi';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '$provider anahtarı al';
+  }
+
+  @override
+  String get web_search_show_key => 'Anahtarı göster';
+
+  @override
+  String get web_search_hide_key => 'Anahtarı gizle';
 }

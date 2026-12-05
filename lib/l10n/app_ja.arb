@@ -1250,5 +1250,12 @@
   "library_use_in_chat": "ライブラリを使う",
   "library_use_in_chat_desc": "このチャットのメッセージごとにドキュメントを検索します",
   "library_chip": "このチャットでライブラリを使用中",
-  "library_chip_off": "ライブラリの使用をやめる"
+  "library_chip_off": "ライブラリの使用をやめる",
+  "web_search_save_and_test": "保存してテスト",
+  "web_search_api_key_hint": "API キーを貼り付け",
+  "web_search_replace_key_hint": "保存済みのキーを置き換えるには新しいキーを貼り付け",
+  "web_search_key_saved": "API キーを保存しました",
+  "web_search_get_key": "{provider} のキーを取得",
+  "web_search_show_key": "キーを表示",
+  "web_search_hide_key": "キーを隠す"
 }

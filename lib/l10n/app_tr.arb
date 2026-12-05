@@ -1247,5 +1247,12 @@
   "library_use_in_chat": "Kitaplığımı kullan",
   "library_use_in_chat_desc": "Bu sohbetteki her mesajda belgelerinde ara",
   "library_chip": "Bu sohbette kitaplık açık",
-  "library_chip_off": "Kitaplığı kullanmayı bırak"
+  "library_chip_off": "Kitaplığı kullanmayı bırak",
+  "web_search_save_and_test": "Kaydet ve test et",
+  "web_search_api_key_hint": "API anahtarınızı yapıştırın",
+  "web_search_replace_key_hint": "Kayıtlı anahtarı değiştirmek için yeni anahtar yapıştırın",
+  "web_search_key_saved": "API anahtarı kaydedildi",
+  "web_search_get_key": "{provider} anahtarı al",
+  "web_search_show_key": "Anahtarı göster",
+  "web_search_hide_key": "Anahtarı gizle"
 }

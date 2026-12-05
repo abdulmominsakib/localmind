@@ -4198,4 +4198,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'Enregistrer et tester';
+
+  @override
+  String get web_search_api_key_hint => 'Collez votre clé API';
+
+  @override
+  String get web_search_replace_key_hint =>
+      'Collez une nouvelle clé pour remplacer celle enregistrée';
+
+  @override
+  String get web_search_key_saved => 'Clé API enregistrée';
+
+  @override
+  String web_search_get_key(String provider) {
+    return 'Obtenir une clé $provider';
+  }
+
+  @override
+  String get web_search_show_key => 'Afficher la clé';
+
+  @override
+  String get web_search_hide_key => 'Masquer la clé';
 }

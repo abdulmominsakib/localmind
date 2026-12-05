@@ -4197,4 +4197,28 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'সেভ ও পরীক্ষা';
+
+  @override
+  String get web_search_api_key_hint => 'আপনার API কী পেস্ট করুন';
+
+  @override
+  String get web_search_replace_key_hint =>
+      'সেভ করা কী বদলাতে নতুন কী পেস্ট করুন';
+
+  @override
+  String get web_search_key_saved => 'API কী সেভ হয়েছে';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '$provider কী নিন';
+  }
+
+  @override
+  String get web_search_show_key => 'কী দেখান';
+
+  @override
+  String get web_search_hide_key => 'কী লুকান';
 }

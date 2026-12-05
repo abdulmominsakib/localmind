@@ -1250,5 +1250,12 @@
   "library_use_in_chat": "আমার লাইব্রেরি ব্যবহার করুন",
   "library_use_in_chat_desc": "এই চ্যাটের প্রতিটি মেসেজের জন্য আপনার ডকুমেন্টে খুঁজুন",
   "library_chip": "এই চ্যাটে লাইব্রেরি চালু",
-  "library_chip_off": "লাইব্রেরি ব্যবহার বন্ধ করুন"
+  "library_chip_off": "লাইব্রেরি ব্যবহার বন্ধ করুন",
+  "web_search_save_and_test": "সেভ ও পরীক্ষা",
+  "web_search_api_key_hint": "আপনার API কী পেস্ট করুন",
+  "web_search_replace_key_hint": "সেভ করা কী বদলাতে নতুন কী পেস্ট করুন",
+  "web_search_key_saved": "API কী সেভ হয়েছে",
+  "web_search_get_key": "{provider} কী নিন",
+  "web_search_show_key": "কী দেখান",
+  "web_search_hide_key": "কী লুকান"
 }

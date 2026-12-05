@@ -4222,4 +4222,28 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => 'Zapisz i przetestuj';
+
+  @override
+  String get web_search_api_key_hint => 'Wklej klucz API';
+
+  @override
+  String get web_search_replace_key_hint =>
+      'Wklej nowy klucz, aby zastąpić zapisany';
+
+  @override
+  String get web_search_key_saved => 'Klucz API zapisany';
+
+  @override
+  String web_search_get_key(String provider) {
+    return 'Uzyskaj klucz $provider';
+  }
+
+  @override
+  String get web_search_show_key => 'Pokaż klucz';
+
+  @override
+  String get web_search_hide_key => 'Ukryj klucz';
 }

@@ -1247,5 +1247,12 @@
   "library_use_in_chat": "Dùng thư viện của tôi",
   "library_use_in_chat_desc": "Tìm trong tài liệu của bạn với mỗi tin nhắn trong cuộc trò chuyện này",
   "library_chip": "Đang dùng thư viện cho cuộc trò chuyện này",
-  "library_chip_off": "Ngừng dùng thư viện"
+  "library_chip_off": "Ngừng dùng thư viện",
+  "web_search_save_and_test": "Lưu và kiểm tra",
+  "web_search_api_key_hint": "Dán khóa API của bạn",
+  "web_search_replace_key_hint": "Dán khóa mới để thay khóa đã lưu",
+  "web_search_key_saved": "Đã lưu khóa API",
+  "web_search_get_key": "Lấy khóa {provider}",
+  "web_search_show_key": "Hiện khóa",
+  "web_search_hide_key": "Ẩn khóa"
 }

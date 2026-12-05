@@ -1250,5 +1250,12 @@
   "library_use_in_chat": "使用我的资料库",
   "library_use_in_chat_desc": "在此对话中每条消息都搜索你的文档",
   "library_chip": "此对话已启用资料库",
-  "library_chip_off": "停止使用资料库"
+  "library_chip_off": "停止使用资料库",
+  "web_search_save_and_test": "保存并测试",
+  "web_search_api_key_hint": "粘贴你的 API 密钥",
+  "web_search_replace_key_hint": "粘贴新密钥以替换已保存的密钥",
+  "web_search_key_saved": "API 密钥已保存",
+  "web_search_get_key": "获取 {provider} 密钥",
+  "web_search_show_key": "显示密钥",
+  "web_search_hide_key": "隐藏密钥"
 }

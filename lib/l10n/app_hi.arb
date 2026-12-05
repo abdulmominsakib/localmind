@@ -1250,5 +1250,12 @@
   "library_use_in_chat": "मेरी लाइब्रेरी उपयोग करें",
   "library_use_in_chat_desc": "इस चैट के हर संदेश के लिए अपने दस्तावेज़ों में खोजें",
   "library_chip": "इस चैट के लिए लाइब्रेरी चालू",
-  "library_chip_off": "लाइब्रेरी का उपयोग बंद करें"
+  "library_chip_off": "लाइब्रेरी का उपयोग बंद करें",
+  "web_search_save_and_test": "सेव करें और जाँचें",
+  "web_search_api_key_hint": "अपनी API कुंजी पेस्ट करें",
+  "web_search_replace_key_hint": "सेव की गई कुंजी बदलने के लिए नई कुंजी पेस्ट करें",
+  "web_search_key_saved": "API कुंजी सेव हो गई",
+  "web_search_get_key": "{provider} कुंजी पाएँ",
+  "web_search_show_key": "कुंजी दिखाएँ",
+  "web_search_hide_key": "कुंजी छिपाएँ"
 }

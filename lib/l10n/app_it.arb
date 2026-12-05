@@ -1250,5 +1250,12 @@
   "library_use_in_chat": "Usa la mia libreria",
   "library_use_in_chat_desc": "Cerca nei tuoi documenti a ogni messaggio di questa chat",
   "library_chip": "Libreria attiva in questa chat",
-  "library_chip_off": "Smetti di usare la libreria"
+  "library_chip_off": "Smetti di usare la libreria",
+  "web_search_save_and_test": "Salva e prova",
+  "web_search_api_key_hint": "Incolla la tua chiave API",
+  "web_search_replace_key_hint": "Incolla una nuova chiave per sostituire quella salvata",
+  "web_search_key_saved": "Chiave API salvata",
+  "web_search_get_key": "Ottieni una chiave {provider}",
+  "web_search_show_key": "Mostra chiave",
+  "web_search_hide_key": "Nascondi chiave"
 }

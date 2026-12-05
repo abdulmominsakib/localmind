@@ -1250,5 +1250,12 @@
   "library_use_in_chat": "استخدم مكتبتي",
   "library_use_in_chat_desc": "ابحث في مستنداتك مع كل رسالة في هذه المحادثة",
   "library_chip": "المكتبة مفعّلة لهذه المحادثة",
-  "library_chip_off": "إيقاف استخدام المكتبة"
+  "library_chip_off": "إيقاف استخدام المكتبة",
+  "web_search_save_and_test": "حفظ واختبار",
+  "web_search_api_key_hint": "الصق مفتاح API",
+  "web_search_replace_key_hint": "الصق مفتاحًا جديدًا ليحل محل المحفوظ",
+  "web_search_key_saved": "تم حفظ مفتاح API",
+  "web_search_get_key": "احصل على مفتاح {provider}",
+  "web_search_show_key": "إظهار المفتاح",
+  "web_search_hide_key": "إخفاء المفتاح"
 }

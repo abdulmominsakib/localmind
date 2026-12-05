@@ -1247,5 +1247,12 @@
   "library_use_in_chat": "Использовать мою библиотеку",
   "library_use_in_chat_desc": "Искать в документах при каждом сообщении в этом чате",
   "library_chip": "Библиотека включена для этого чата",
-  "library_chip_off": "Не использовать библиотеку"
+  "library_chip_off": "Не использовать библиотеку",
+  "web_search_save_and_test": "Сохранить и проверить",
+  "web_search_api_key_hint": "Вставьте ключ API",
+  "web_search_replace_key_hint": "Вставьте новый ключ, чтобы заменить сохранённый",
+  "web_search_key_saved": "Ключ API сохранён",
+  "web_search_get_key": "Получить ключ {provider}",
+  "web_search_show_key": "Показать ключ",
+  "web_search_hide_key": "Скрыть ключ"
 }
