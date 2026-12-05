@@ -21,7 +21,7 @@ class LibraryInChatChip extends ConsumerWidget {
 
     return Padding(
       key: const ValueKey('library_in_chat_chip'),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
       child: Material(
         color: isDark ? AppColors.darkSurfaceInput : const Color(0xFFF2F2F3),
         borderRadius: BorderRadius.circular(14),
