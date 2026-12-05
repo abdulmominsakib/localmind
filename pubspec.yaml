@@ -183,7 +183,11 @@ hooks:
 dependency_overrides:
   audio_service:
     path: packages/audio_service
+  flutter_tts:
+    path: packages/flutter_tts
   llamadart:
     path: packages/llamadart
   litertlm_dart:
     path: packages/litertlm_dart
+  speech_to_text:
+    path: packages/speech_to_text

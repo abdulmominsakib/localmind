@@ -93,6 +93,19 @@
                 android:value="Keeps on-device inference, the user-started local model API server, and assistant microphone capture active when the user switches apps. The server can be stopped from its notification." />
         </service>
 
+        <!-- WorkManager is configured by LocalMindApplication (exception
+             handlers), so its default auto-initializer is removed. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
