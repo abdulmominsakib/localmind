@@ -4536,11 +4536,19 @@ class LiteRtLmFfiClient {
       ended.then((_) {
         final record = _lastTurnEnds[conv];
         _virtualTurnEnds[token] = record;
+        // LocalMind patch: a turn released while it ran (model unload,
+        // shutdown, session close) has its conversation deleted by
+        // [NativeTurns.end] before [ended] completes. Reading its benchmark
+        // then dereferenced freed memory (SIGSEGV in
+        // Conversation::GetBenchmarkInfo), so a deleted one has no metrics.
+        final live = _liveConvs.contains(conv);
         // One native read for both snapshots; the test seam replaces both.
         final testMetrics = metricsForTest;
-        final turns = testMetrics == null ? _readBenchmarkOn(conv) : null;
+        final turns = live && testMetrics == null
+            ? _readBenchmarkOn(conv)
+            : null;
         _virtualMetrics[token] =
-            testMetrics?.call(conv) ??
+            (live ? testMetrics?.call(conv) : null) ??
             (turns == null ? const BenchmarkInfo() : benchmarkInfoOf(turns));
         _virtualBenchmarks[token] = turns;
         // A turn native ended context_full or failed (a decode error, a
@@ -5079,6 +5087,8 @@ class LiteRtLmFfiClient {
   NativeBenchmark? _readBenchmarkOn(Pointer<LiteRtLmConversation> conv) {
     final b = _bindings;
     if (b == null) return null;
+    // LocalMind patch: never read a conversation that was already deleted.
+    if (!_liveConvs.contains(conv)) return null;
 
     final out = calloc<Pointer<LiteRtLmBenchmarkInfo>>();
     final Pointer<LiteRtLmBenchmarkInfo> info;

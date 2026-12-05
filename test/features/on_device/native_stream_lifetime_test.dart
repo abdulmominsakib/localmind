@@ -73,6 +73,53 @@ void main() {
     },
   );
 
+  // Play vitals 1.12.0: SIGSEGV in Conversation::GetBenchmarkInfo when a
+  // virtual turn was released (unload/shutdown) while it ran.
+  test(
+    'a turn released while running never reads its deleted benchmark',
+    () async {
+      final client = LiteRtLmFfiClient();
+      final conversation = Pointer<LiteRtLmConversation>.fromAddress(456);
+      final token = Object();
+      final reads = <Pointer<LiteRtLmConversation>>[];
+      client.deleteConversationOffIsolateForTest = (_) async {};
+      client.metricsForTest = (conv) {
+        reads.add(conv);
+        return const BenchmarkInfo();
+      };
+      client.registerLiveForTest(conversation);
+      final turn = client.newTurnForTest(conversation);
+      client.watchVirtualTurnEnd(token, conversation, turn.turn.ended);
+
+      client.releaseConversationForTest(conversation);
+      turn.finished();
+      await pumpEventQueue();
+
+      expect(client.isConversationLiveForTest(conversation), isFalse);
+      expect(reads, isEmpty);
+      expect(client.virtualNativeBenchmark(token), isNull);
+    },
+  );
+
+  test('a turn that ends normally still records its benchmark', () async {
+    final client = LiteRtLmFfiClient();
+    final conversation = Pointer<LiteRtLmConversation>.fromAddress(789);
+    final token = Object();
+    final reads = <Pointer<LiteRtLmConversation>>[];
+    client.metricsForTest = (conv) {
+      reads.add(conv);
+      return const BenchmarkInfo();
+    };
+    client.registerLiveForTest(conversation);
+    final turn = client.newTurnForTest(conversation);
+    client.watchVirtualTurnEnd(token, conversation, turn.turn.ended);
+
+    turn.finished();
+    await pumpEventQueue();
+
+    expect(reads, [conversation]);
+  });
+
   test('terminal callback retains native arguments until send returns', () {
     var freeCalls = 0;
     var ended = false;
