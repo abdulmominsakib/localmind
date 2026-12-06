@@ -1,4 +1,4 @@
-import 'package:flutter_gemma_builtin_ai/flutter_gemma_builtin_ai.dart';
+import 'package:flutter_edge_ai_builtin_ai/flutter_edge_ai_builtin_ai.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'dart:async';
 import 'dart:io';
@@ -17,6 +17,7 @@ import '../../on_device/data/models/download_status.dart';
 import '../../on_device/data/models/download_progress_info.dart';
 import '../../on_device/providers/on_device_providers.dart';
 import '../../on_device/providers/foreground_download_providers.dart';
+import '../../on_device/views/components/import_model_from_device.dart';
 import '../../servers/data/models/server.dart';
 import '../../servers/providers/server_providers.dart';
 import '../../../core/providers/device_info_providers.dart';
@@ -163,6 +164,21 @@ class _OnboardingModelDownloadScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // Models already on the phone can be imported here too,
+                      // not only downloaded (#165).
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: ShadButton.outline(
+                          width: double.infinity,
+                          enabled: !_isCreatingServer,
+                          onPressed: () => importModelFromDevice(context, l10n),
+                          leading: const HugeIcon(
+                            icon: HugeIcons.strokeRoundedFile01,
+                            size: 18,
+                          ),
+                          child: Text(l10n.onDeviceImportFromDevice),
+                        ),
+                      ),
                       if (!hasDownloadedModels && !hasActiveDownloads)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
@@ -246,21 +262,27 @@ class _OnboardingModelDownloadScreenState
     setState(() => _isCreatingServer = true);
 
     try {
-      final server = Server(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        name: 'On-Device',
-        type: ServerType.onDevice,
-        host: '',
-        port: 0,
-        isDefault: true,
-        createdAt: DateTime.now(),
-        lastConnectedAt: DateTime.now(),
-        status: ConnectionStatus.connected,
-        iconName: 'strokeRoundedSmartPhone01',
-      );
-
-      await ref.read(serversProvider.notifier).addServer(server);
+      // Startup already creates the On-Device server; adding another one
+      // left two that can't be deleted (#165).
+      final servers = await ref.read(serversProvider.future);
       if (!mounted) return;
+      var server = servers.where((s) => s.isOnDevice).firstOrNull;
+      if (server == null) {
+        server = Server(
+          id: onDeviceServerId,
+          name: 'On-Device',
+          type: ServerType.onDevice,
+          host: '',
+          port: 0,
+          isDefault: true,
+          createdAt: DateTime.now(),
+          lastConnectedAt: DateTime.now(),
+          status: ConnectionStatus.connected,
+          iconName: 'strokeRoundedSmartPhone01',
+        );
+        await ref.read(serversProvider.notifier).addServer(server);
+        if (!mounted) return;
+      }
       await ref.read(serversProvider.notifier).setDefault(server.id);
       if (!mounted) return;
       ref.read(activeServerIdProvider.notifier).setActiveServer(server);
@@ -408,9 +430,7 @@ class _ModelCard extends ConsumerWidget {
     final isDownloading =
         progressInfo?.status == DownloadStatus.running ||
         progressInfo?.status == DownloadStatus.pending;
-    final isPaused =
-        progressInfo?.status == DownloadStatus.paused ||
-        progressInfo?.status == DownloadStatus.canceled;
+    final isPaused = progressInfo?.status == DownloadStatus.paused;
     final builtInAvailability = model.isBuiltIn
         ? ref.watch(builtInAiAvailabilityProvider).value
         : null;
@@ -580,7 +600,7 @@ class _ModelCard extends ConsumerWidget {
                             l10n.download_progress(
                               ((progressInfo?.progress ?? 0) * 100)
                                   .toStringAsFixed(0),
-                              progressInfo?.speedFormatted ?? '0 B/s',
+                              progressInfo?.speedFormatted ?? '—',
                             ),
                             style: theme.textTheme.labelSmall,
                           ),

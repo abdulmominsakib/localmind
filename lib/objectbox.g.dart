@@ -22,7 +22,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(1, 6060443518060866028),
     name: 'ConversationEntity',
-    lastPropertyId: const obx_int.IdUid(24, 2324488738774851555),
+    lastPropertyId: const obx_int.IdUid(26, 4853330795456984867),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -168,6 +168,18 @@ final _entities = <obx_int.ModelEntity>[
         id: const obx_int.IdUid(24, 2324488738774851555),
         name: 'totalTokenCount',
         type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(25, 614156416722889084),
+        name: 'promptsProcessed',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(26, 4853330795456984867),
+        name: 'tagsJson',
+        type: 9,
         flags: 0,
       ),
     ],
@@ -708,6 +720,106 @@ final _entities = <obx_int.ModelEntity>[
     relations: <obx_int.ModelRelation>[],
     backlinks: <obx_int.ModelBacklink>[],
   ),
+  obx_int.ModelEntity(
+    id: const obx_int.IdUid(8, 7628209533048966037),
+    name: 'LibraryChunkEntity',
+    lastPropertyId: const obx_int.IdUid(4, 4195619173508190132),
+    flags: 0,
+    properties: <obx_int.ModelProperty>[
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(1, 466874365794141424),
+        name: 'internalId',
+        type: 6,
+        flags: 1,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(2, 4877311713196309203),
+        name: 'documentId',
+        type: 9,
+        flags: 2048,
+        indexId: const obx_int.IdUid(12, 4676211667613170673),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(3, 5008079750080909938),
+        name: 'ordinal',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(4, 4195619173508190132),
+        name: 'text',
+        type: 9,
+        flags: 0,
+      ),
+    ],
+    relations: <obx_int.ModelRelation>[],
+    backlinks: <obx_int.ModelBacklink>[],
+  ),
+  obx_int.ModelEntity(
+    id: const obx_int.IdUid(9, 5633503683462278299),
+    name: 'LibraryDocumentEntity',
+    lastPropertyId: const obx_int.IdUid(9, 7427634285288842509),
+    flags: 0,
+    properties: <obx_int.ModelProperty>[
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(1, 2448784441493005395),
+        name: 'internalId',
+        type: 6,
+        flags: 1,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(2, 4389111023865849197),
+        name: 'id',
+        type: 9,
+        flags: 2048,
+        indexId: const obx_int.IdUid(13, 4837824706148125730),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(3, 6633691078028398117),
+        name: 'name',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(4, 6887153612112683789),
+        name: 'extension',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(5, 4789613773940672903),
+        name: 'storedPath',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(6, 4529542555279155625),
+        name: 'sizeBytes',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(7, 4961017220175002819),
+        name: 'characterCount',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(8, 7126864835247981445),
+        name: 'chunkCount',
+        type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(9, 7427634285288842509),
+        name: 'addedAt',
+        type: 10,
+        flags: 0,
+      ),
+    ],
+    relations: <obx_int.ModelRelation>[],
+    backlinks: <obx_int.ModelBacklink>[],
+  ),
 ];
 
 /// Shortcut for [obx.Store.new] that passes [getObjectBoxModel] and for Flutter
@@ -753,8 +865,8 @@ obx_int.ModelDefinition getObjectBoxModel() {
     // Typically, this is done with `dart run build_runner build`.
     generatorVersion: obx_int.GeneratorVersion.v2025_12_16,
     entities: _entities,
-    lastEntityId: const obx_int.IdUid(7, 3071607342535269584),
-    lastIndexId: const obx_int.IdUid(11, 4226689279810093888),
+    lastEntityId: const obx_int.IdUid(9, 5633503683462278299),
+    lastIndexId: const obx_int.IdUid(13, 4837824706148125730),
     lastRelationId: const obx_int.IdUid(0, 0),
     lastSequenceId: const obx_int.IdUid(0, 0),
     retiredEntityUids: const [],
@@ -809,7 +921,10 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final folderIdOffset = object.folderId == null
             ? null
             : fbb.writeString(object.folderId!);
-        fbb.startTable(25);
+        final tagsJsonOffset = object.tagsJson == null
+            ? null
+            : fbb.writeString(object.tagsJson!);
+        fbb.startTable(27);
         fbb.addInt64(0, object.internalId);
         fbb.addOffset(1, idOffset);
         fbb.addOffset(2, titleOffset);
@@ -834,6 +949,8 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addBool(21, object.isArchived);
         fbb.addInt64(22, object.characterCount);
         fbb.addInt64(23, object.totalTokenCount);
+        fbb.addInt64(24, object.promptsProcessed);
+        fbb.addOffset(25, tagsJsonOffset);
         fbb.finish(fbb.endTable());
         return object.internalId;
       },
@@ -919,6 +1036,9 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final folderIdParam = const fb.StringReader(
           asciiOptimization: true,
         ).vTableGetNullable(buffer, rootOffset, 42);
+        final tagsJsonParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGetNullable(buffer, rootOffset, 54);
         final isTemporaryParam = const fb.BoolReader().vTableGet(
           buffer,
           rootOffset,
@@ -942,6 +1062,12 @@ obx_int.ModelDefinition getObjectBoxModel() {
           rootOffset,
           50,
         );
+        final promptsProcessedParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          52,
+          0,
+        );
         final object = ConversationEntity(
           internalId: internalIdParam,
           id: idParam,
@@ -963,10 +1089,12 @@ obx_int.ModelDefinition getObjectBoxModel() {
           smartRepliesJson: smartRepliesJsonParam,
           smartRepliesLastMessageId: smartRepliesLastMessageIdParam,
           folderId: folderIdParam,
+          tagsJson: tagsJsonParam,
           isTemporary: isTemporaryParam,
           isArchived: isArchivedParam,
           characterCount: characterCountParam,
           totalTokenCount: totalTokenCountParam,
+          promptsProcessed: promptsProcessedParam,
         );
         obx_int.InternalToManyAccess.setRelInfo<ConversationEntity>(
           object.messages,
@@ -1653,6 +1781,139 @@ obx_int.ModelDefinition getObjectBoxModel() {
             return object;
           },
         ),
+    LibraryChunkEntity: obx_int.EntityDefinition<LibraryChunkEntity>(
+      model: _entities[7],
+      toOneRelations: (LibraryChunkEntity object) => [],
+      toManyRelations: (LibraryChunkEntity object) => {},
+      getId: (LibraryChunkEntity object) => object.internalId,
+      setId: (LibraryChunkEntity object, int id) {
+        object.internalId = id;
+      },
+      objectToFB: (LibraryChunkEntity object, fb.Builder fbb) {
+        final documentIdOffset = fbb.writeString(object.documentId);
+        final textOffset = fbb.writeString(object.text);
+        fbb.startTable(5);
+        fbb.addInt64(0, object.internalId);
+        fbb.addOffset(1, documentIdOffset);
+        fbb.addInt64(2, object.ordinal);
+        fbb.addOffset(3, textOffset);
+        fbb.finish(fbb.endTable());
+        return object.internalId;
+      },
+      objectFromFB: (obx.Store store, ByteData fbData) {
+        final buffer = fb.BufferContext(fbData);
+        final rootOffset = buffer.derefObject(0);
+        final internalIdParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          4,
+          0,
+        );
+        final documentIdParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 6, '');
+        final ordinalParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          8,
+          0,
+        );
+        final textParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 10, '');
+        final object = LibraryChunkEntity(
+          internalId: internalIdParam,
+          documentId: documentIdParam,
+          ordinal: ordinalParam,
+          text: textParam,
+        );
+
+        return object;
+      },
+    ),
+    LibraryDocumentEntity: obx_int.EntityDefinition<LibraryDocumentEntity>(
+      model: _entities[8],
+      toOneRelations: (LibraryDocumentEntity object) => [],
+      toManyRelations: (LibraryDocumentEntity object) => {},
+      getId: (LibraryDocumentEntity object) => object.internalId,
+      setId: (LibraryDocumentEntity object, int id) {
+        object.internalId = id;
+      },
+      objectToFB: (LibraryDocumentEntity object, fb.Builder fbb) {
+        final idOffset = fbb.writeString(object.id);
+        final nameOffset = fbb.writeString(object.name);
+        final extensionOffset = fbb.writeString(object.extension);
+        final storedPathOffset = fbb.writeString(object.storedPath);
+        fbb.startTable(10);
+        fbb.addInt64(0, object.internalId);
+        fbb.addOffset(1, idOffset);
+        fbb.addOffset(2, nameOffset);
+        fbb.addOffset(3, extensionOffset);
+        fbb.addOffset(4, storedPathOffset);
+        fbb.addInt64(5, object.sizeBytes);
+        fbb.addInt64(6, object.characterCount);
+        fbb.addInt64(7, object.chunkCount);
+        fbb.addInt64(8, object.addedAt.millisecondsSinceEpoch);
+        fbb.finish(fbb.endTable());
+        return object.internalId;
+      },
+      objectFromFB: (obx.Store store, ByteData fbData) {
+        final buffer = fb.BufferContext(fbData);
+        final rootOffset = buffer.derefObject(0);
+        final internalIdParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          4,
+          0,
+        );
+        final idParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 6, '');
+        final nameParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 8, '');
+        final extensionParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 10, '');
+        final storedPathParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 12, '');
+        final sizeBytesParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          14,
+          0,
+        );
+        final characterCountParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          16,
+          0,
+        );
+        final chunkCountParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          18,
+          0,
+        );
+        final addedAtParam = DateTime.fromMillisecondsSinceEpoch(
+          const fb.Int64Reader().vTableGet(buffer, rootOffset, 20, 0),
+        );
+        final object = LibraryDocumentEntity(
+          internalId: internalIdParam,
+          id: idParam,
+          name: nameParam,
+          extension: extensionParam,
+          storedPath: storedPathParam,
+          sizeBytes: sizeBytesParam,
+          characterCount: characterCountParam,
+          chunkCount: chunkCountParam,
+          addedAt: addedAtParam,
+        );
+
+        return object;
+      },
+    ),
   };
 
   return obx_int.ModelDefinition(model, bindings);
@@ -1777,6 +2038,16 @@ class ConversationEntity_ {
   /// See [ConversationEntity.totalTokenCount].
   static final totalTokenCount = obx.QueryIntegerProperty<ConversationEntity>(
     _entities[0].properties[23],
+  );
+
+  /// See [ConversationEntity.promptsProcessed].
+  static final promptsProcessed = obx.QueryIntegerProperty<ConversationEntity>(
+    _entities[0].properties[24],
+  );
+
+  /// See [ConversationEntity.tagsJson].
+  static final tagsJson = obx.QueryStringProperty<ConversationEntity>(
+    _entities[0].properties[25],
   );
 
   /// see [ConversationEntity.messages]
@@ -2182,5 +2453,76 @@ class SavedMessageFolderEntity_ {
   /// See [SavedMessageFolderEntity.createdAt].
   static final createdAt = obx.QueryDateProperty<SavedMessageFolderEntity>(
     _entities[6].properties[4],
+  );
+}
+
+/// [LibraryChunkEntity] entity fields to define ObjectBox queries.
+class LibraryChunkEntity_ {
+  /// See [LibraryChunkEntity.internalId].
+  static final internalId = obx.QueryIntegerProperty<LibraryChunkEntity>(
+    _entities[7].properties[0],
+  );
+
+  /// See [LibraryChunkEntity.documentId].
+  static final documentId = obx.QueryStringProperty<LibraryChunkEntity>(
+    _entities[7].properties[1],
+  );
+
+  /// See [LibraryChunkEntity.ordinal].
+  static final ordinal = obx.QueryIntegerProperty<LibraryChunkEntity>(
+    _entities[7].properties[2],
+  );
+
+  /// See [LibraryChunkEntity.text].
+  static final text = obx.QueryStringProperty<LibraryChunkEntity>(
+    _entities[7].properties[3],
+  );
+}
+
+/// [LibraryDocumentEntity] entity fields to define ObjectBox queries.
+class LibraryDocumentEntity_ {
+  /// See [LibraryDocumentEntity.internalId].
+  static final internalId = obx.QueryIntegerProperty<LibraryDocumentEntity>(
+    _entities[8].properties[0],
+  );
+
+  /// See [LibraryDocumentEntity.id].
+  static final id = obx.QueryStringProperty<LibraryDocumentEntity>(
+    _entities[8].properties[1],
+  );
+
+  /// See [LibraryDocumentEntity.name].
+  static final name = obx.QueryStringProperty<LibraryDocumentEntity>(
+    _entities[8].properties[2],
+  );
+
+  /// See [LibraryDocumentEntity.extension].
+  static final extension = obx.QueryStringProperty<LibraryDocumentEntity>(
+    _entities[8].properties[3],
+  );
+
+  /// See [LibraryDocumentEntity.storedPath].
+  static final storedPath = obx.QueryStringProperty<LibraryDocumentEntity>(
+    _entities[8].properties[4],
+  );
+
+  /// See [LibraryDocumentEntity.sizeBytes].
+  static final sizeBytes = obx.QueryIntegerProperty<LibraryDocumentEntity>(
+    _entities[8].properties[5],
+  );
+
+  /// See [LibraryDocumentEntity.characterCount].
+  static final characterCount = obx.QueryIntegerProperty<LibraryDocumentEntity>(
+    _entities[8].properties[6],
+  );
+
+  /// See [LibraryDocumentEntity.chunkCount].
+  static final chunkCount = obx.QueryIntegerProperty<LibraryDocumentEntity>(
+    _entities[8].properties[7],
+  );
+
+  /// See [LibraryDocumentEntity.addedAt].
+  static final addedAt = obx.QueryDateProperty<LibraryDocumentEntity>(
+    _entities[8].properties[8],
   );
 }

@@ -15,6 +15,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../servers/data/models/server.dart';
 import '../../servers/providers/server_providers.dart';
+import '../../servers/utils/connection_diagnosis_message.dart';
 import '../../servers/views/components/https_scheme_hint.dart';
 
 class OnboardingServerSetupScreen extends ConsumerStatefulWidget {
@@ -76,6 +77,10 @@ class _OnboardingServerSetupScreenState
         defaultName = 'Requesty';
         defaultPort = '443';
         break;
+      case ServerType.standardCompute:
+        defaultName = 'Standard Compute';
+        defaultPort = '443';
+        break;
       case ServerType.martllm:
         defaultName = 'MartLLM';
         defaultHost = AppConstants.martllmBaseUrl;
@@ -84,6 +89,11 @@ class _OnboardingServerSetupScreenState
       case ServerType.onDevice:
         defaultName = 'On-Device';
         defaultPort = '0';
+        break;
+      case ServerType.stableDiffusion:
+        defaultName = 'Stable Diffusion';
+        defaultPort = AppConstants.stableDiffusionDefaultPort.toString();
+        defaultHost = Platform.isAndroid ? '192.168.0.0' : '127.0.0.1';
         break;
     }
 
@@ -105,8 +115,10 @@ class _OnboardingServerSetupScreenState
       ServerType.ollamaCloud => AppConstants.ollamaCloudDefaultPort,
       ServerType.openRouter => 443,
       ServerType.requesty => 443,
+      ServerType.standardCompute => 443,
       ServerType.martllm => 443,
       ServerType.onDevice => 0,
+      ServerType.stableDiffusion => AppConstants.stableDiffusionDefaultPort,
     };
   }
 
@@ -198,6 +210,7 @@ class _OnboardingServerSetupScreenState
   bool get _isCloudProvider =>
       widget.selectedType == ServerType.openRouter ||
       widget.selectedType == ServerType.requesty ||
+      widget.selectedType == ServerType.standardCompute ||
       widget.selectedType == ServerType.martllm ||
       widget.selectedType == ServerType.ollamaCloud;
 
@@ -249,13 +262,12 @@ class _OnboardingServerSetupScreenState
     final testServer = _buildServer();
 
     try {
-      final isConnected = await apiService.testConnection(testServer);
+      final diagnosis = await apiService.diagnoseConnection(testServer);
+      final isConnected = diagnosis.ok;
       if (!mounted) return;
       setState(() {
         _testSuccess = isConnected;
-        _testResult = isConnected
-            ? (l10n?.connection_successful ?? 'Connection successful')
-            : (l10n?.connection_failed ?? 'Connection failed');
+        _testResult = connectionDiagnosisMessage(l10n, diagnosis);
       });
       if (isConnected) {
         invalidateAvailableModelsCache(testServer.id);
@@ -331,10 +343,14 @@ class _OnboardingServerSetupScreenState
         return l10n.server_type_openrouter;
       case ServerType.requesty:
         return l10n.server_type_requesty;
+      case ServerType.standardCompute:
+        return l10n.server_type_standard_compute;
       case ServerType.martllm:
         return l10n.server_type_martllm;
       case ServerType.onDevice:
         return l10n.server_type_on_device;
+      case ServerType.stableDiffusion:
+        return l10n.server_type_stable_diffusion;
     }
   }
 
@@ -345,6 +361,7 @@ class _OnboardingServerSetupScreenState
     final isCloud = _isCloudProvider;
     final isOllamaCloud = widget.selectedType == ServerType.ollamaCloud;
     final isRequesty = widget.selectedType == ServerType.requesty;
+    final isStandardCompute = widget.selectedType == ServerType.standardCompute;
     final isMartLlm = widget.selectedType == ServerType.martllm;
 
     return Scaffold(
@@ -479,6 +496,8 @@ class _OnboardingServerSetupScreenState
                                     ? l10n.api_key_hint_ollama_cloud
                                     : isRequesty
                                     ? l10n.api_key_hint_requesty
+                                    : isStandardCompute
+                                    ? l10n.api_key_hint_standard_compute
                                     : isMartLlm
                                     ? l10n.api_key_hint_martllm
                                     : l10n.api_key_hint_openrouter)
@@ -490,6 +509,8 @@ class _OnboardingServerSetupScreenState
                                 ? l10n.api_key_required_ollama_cloud
                                 : isRequesty
                                 ? l10n.api_key_required_requesty
+                                : isStandardCompute
+                                ? l10n.api_key_required_standard_compute
                                 : isMartLlm
                                 ? l10n.api_key_required_martllm
                                 : l10n.api_key_required_openrouter;
@@ -534,6 +555,8 @@ class _OnboardingServerSetupScreenState
                                       ? l10n.ollama_cloud_disclosure
                                       : isRequesty
                                       ? l10n.requesty_disclosure
+                                      : isStandardCompute
+                                      ? l10n.standard_compute_disclosure
                                       : isMartLlm
                                       ? l10n.martllm_disclosure
                                       : l10n.openrouter_disclosure,

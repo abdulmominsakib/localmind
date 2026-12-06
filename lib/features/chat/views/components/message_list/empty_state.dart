@@ -237,6 +237,8 @@ class NewChatIntro extends StatelessWidget {
         ServerType.openAICompatible => l10n.server_type_openai_display,
         ServerType.openRouter => l10n.server_type_openrouter_display,
         ServerType.requesty => l10n.server_type_requesty_display,
+        ServerType.standardCompute => l10n.server_type_standard_compute_display,
+        ServerType.stableDiffusion => l10n.server_type_stable_diffusion_display,
         ServerType.martllm => l10n.server_type_martllm_display,
       };
 }

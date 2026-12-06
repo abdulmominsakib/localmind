@@ -27,6 +27,10 @@ Future<ProviderContainer> _pump(
   ModelInfo? model,
   bool? sendAsAssistant,
   ValueChanged<bool>? onSendAsAssistantChanged,
+  bool? searchWeb,
+  ValueChanged<bool>? onSearchWebChanged,
+  bool? useLibrary,
+  ValueChanged<bool>? onUseLibraryChanged,
 }) async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
@@ -49,6 +53,10 @@ Future<ProviderContainer> _pump(
               model: model,
               sendAsAssistant: sendAsAssistant,
               onSendAsAssistantChanged: onSendAsAssistantChanged,
+              searchWeb: searchWeb,
+              onSearchWebChanged: onSearchWebChanged,
+              useLibrary: useLibrary,
+              onUseLibraryChanged: onUseLibraryChanged,
             ),
           ),
         ),
@@ -61,6 +69,7 @@ Future<ProviderContainer> _pump(
 void main() {
   testWidgets('shows only sources when there are no options', (tester) async {
     await _pump(tester, model: _model(reasoning: false));
+    expect(find.text('Camera'), findsOneWidget);
     expect(find.text('Photos'), findsOneWidget);
     expect(find.text('Files'), findsOneWidget);
     expect(find.text('Saved'), findsOneWidget);
@@ -100,5 +109,107 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('attach_send_as_assistant')));
     await tester.pump();
     expect(reported, isTrue);
+  });
+
+  testWidgets('camera tile returns the camera action', (tester) async {
+    AttachAction? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => picked = await showAttachSheet(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('attach_camera')));
+    await tester.pumpAndSettle();
+    expect(picked, AttachAction.camera);
+  });
+
+  testWidgets('instruction option shows the current note and returns it', (
+    tester,
+  ) async {
+    AttachAction? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => picked = await showAttachSheet(
+                context,
+                turnInstruction: 'Reply in Spanish',
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reply in Spanish'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('attach_turn_instruction')));
+    await tester.pumpAndSettle();
+    expect(picked, AttachAction.turnInstruction);
+  });
+
+  testWidgets('no search the web switch until it is set up', (tester) async {
+    await _pump(tester);
+    expect(find.byKey(const ValueKey('attach_search_web')), findsNothing);
+  });
+
+  testWidgets('search the web switch reports its toggle', (tester) async {
+    bool? changed;
+    await _pump(
+      tester,
+      searchWeb: false,
+      onSearchWebChanged: (v) => changed = v,
+    );
+    expect(find.text('Search the web'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('attach_search_web')));
+    await tester.pump();
+    expect(changed, isTrue);
+  });
+
+  testWidgets('library switch is hidden without library documents', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.byKey(const ValueKey('attach_use_library')), findsNothing);
+  });
+
+  testWidgets('use my library switch reports its toggle', (tester) async {
+    bool? changed;
+    await _pump(
+      tester,
+      useLibrary: false,
+      onUseLibraryChanged: (v) => changed = v,
+    );
+    expect(find.text('Use my library'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('attach_use_library')));
+    await tester.pump();
+    expect(changed, isTrue);
   });
 }

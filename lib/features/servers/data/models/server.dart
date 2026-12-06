@@ -52,6 +52,9 @@ String displayServerAddress(
   if (type == ServerType.requesty) {
     return 'router.requesty.ai';
   }
+  if (type == ServerType.standardCompute) {
+    return 'api.stdcmpt.com';
+  }
   if (type == ServerType.martllm) {
     return 'api.martllm.com';
   }
@@ -89,12 +92,29 @@ String displayServerAddress(
   return prefix.isNotEmpty ? '$base$prefix' : base;
 }
 
+/// The endpoint text to keep when the Add Server form switches from [from] to
+/// [to]. Ollama Cloud fills a hidden endpoint, so it is cleared on the way out
+/// and the next provider never inherits `ollama.com`.
+String hostAfterServerTypeChange({
+  required ServerType from,
+  required ServerType to,
+  required String host,
+}) {
+  if (from == ServerType.ollamaCloud && to != ServerType.ollamaCloud) {
+    return '';
+  }
+  return host;
+}
+
 String buildServerBaseUrl(String host, int port, ServerType type) {
   if (type == ServerType.openRouter) {
     return 'https://openrouter.ai/api/v1';
   }
   if (type == ServerType.requesty) {
     return AppConstants.requestyBaseUrl;
+  }
+  if (type == ServerType.standardCompute) {
+    return AppConstants.standardComputeBaseUrl;
   }
   if (type == ServerType.martllm) {
     return AppConstants.martllmBaseUrl;
@@ -223,9 +243,11 @@ class Server {
         return '$baseUrl${_apiPath('/api/chat')}';
       case ServerType.openRouter:
       case ServerType.requesty:
+      case ServerType.standardCompute:
       case ServerType.martllm:
         return '$baseUrl/chat/completions';
       case ServerType.onDevice:
+      case ServerType.stableDiffusion:
         return '';
     }
   }
@@ -233,8 +255,12 @@ class Server {
   String? get imageGenerationEndpoint => switch (type) {
     ServerType.openRouter => '$baseUrl/images',
     ServerType.openAICompatible => '$baseUrl$_openAiPrefix/images/generations',
+    ServerType.stableDiffusion => '$baseUrl${_apiPath('/sdapi/v1/txt2img')}',
     _ => null,
   };
+
+  /// Whether this server can only draw images, never chat.
+  bool get isImageOnly => type == ServerType.stableDiffusion;
 
   String get modelsEndpoint {
     switch (type) {
@@ -247,10 +273,13 @@ class Server {
         return '$baseUrl${_apiPath('/api/tags')}';
       case ServerType.openRouter:
       case ServerType.requesty:
+      case ServerType.standardCompute:
       case ServerType.martllm:
         return '$baseUrl/models';
       case ServerType.onDevice:
         return '';
+      case ServerType.stableDiffusion:
+        return '$baseUrl${_apiPath('/sdapi/v1/sd-models')}';
     }
   }
 
@@ -266,6 +295,8 @@ class Server {
       case ServerType.openRouter:
       case ServerType.onDevice:
       case ServerType.requesty:
+      case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
       case ServerType.martllm:
         return '';
     }
@@ -281,6 +312,8 @@ class Server {
       case ServerType.openRouter:
       case ServerType.onDevice:
       case ServerType.requesty:
+      case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
       case ServerType.martllm:
         return '';
     }
@@ -298,6 +331,8 @@ class Server {
       case ServerType.openRouter:
       case ServerType.onDevice:
       case ServerType.requesty:
+      case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
       case ServerType.martllm:
         return '';
     }
@@ -315,6 +350,8 @@ class Server {
       case ServerType.openRouter:
       case ServerType.onDevice:
       case ServerType.requesty:
+      case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
       case ServerType.martllm:
         return '';
     }

@@ -1,0 +1,1 @@
+Chat IA privata con Ollama, LM Studio, modelli sul dispositivo e voce.

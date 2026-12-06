@@ -186,7 +186,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         ? AppLocalizations.of(context)!.temporary_chat
         : activeConv?.title;
 
-    final content = activeConv != null && !isTemporary
+    final exportAsJson = activeConv != null && !isTemporary;
+    final content = exportAsJson
         ? DataBackupService().exportConversationAsJson(
             ref.read(databaseProvider).store,
             activeConv.id,
@@ -194,7 +195,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         : await ExportService.exportAsMarkdown(messages, title: title);
 
     if (!context.mounted) return;
-    await showExportChoiceDialog(context, content: content, subject: title);
+    await showExportChoiceDialog(
+      context,
+      content: content,
+      subject: title,
+      format: exportAsJson ? ShareTextFormat.json : ShareTextFormat.markdown,
+    );
   }
 
   void _showRenameDialog(BuildContext context, Conversation conversation) {

@@ -20,6 +20,7 @@ import 'package:localmind/features/conversations/data/models/conversation.dart';
 import 'package:localmind/features/conversations/providers/conversation_providers.dart';
 import 'package:localmind/features/models/data/models/model_info.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
+import 'package:localmind/features/servers/data/models/stable_diffusion_options.dart';
 import 'package:localmind/features/voice_mode/providers/voice_mode_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -202,6 +203,9 @@ class _Conversations extends ConversationsNotifier {
 
   @override
   Future<void> updateTokenCount(String id, int totalTokenCount) async {}
+
+  @override
+  Future<void> incrementPromptsProcessed(String id) async {}
 }
 
 class _ImageService extends ImageGenerationService {
@@ -217,6 +221,8 @@ class _ImageService extends ImageGenerationService {
     required String modelId,
     required String prompt,
     required CancelToken cancelToken,
+    ImageApiFormat format = ImageApiFormat.openAI,
+    StableDiffusionOptions stableDiffusion = const StableDiffusionOptions(),
   }) async {
     prompts.add(prompt);
     return GeneratedImage(Uint8List.fromList([1, 2, 3]), 'png');

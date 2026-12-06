@@ -16,6 +16,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Vendored upstream Dart, patched only on Android (see LOCALMIND_PATCHES.md).
+    - packages/flutter_tts/**
+    - packages/speech_to_text/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

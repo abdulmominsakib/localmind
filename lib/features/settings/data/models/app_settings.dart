@@ -1,11 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 
 import '../../../../core/models/enums.dart';
 import '../../../../features/chat/data/models/mcp_integration.dart';
 import '../../../../features/chat/utils/image_upload_utils.dart';
+import '../../../../features/memory/data/models/user_memory.dart';
 import '../../../../features/tts/data/kitten_tts_model.dart';
 
 enum SyntaxThemeName { light, dark }
@@ -17,6 +18,11 @@ class AppSettings {
   final double topP;
   final int maxTokens;
   final int contextLength;
+
+  /// True once the user has deliberately chosen [contextLength]. When false,
+  /// remote servers that manage their own context (LM Studio) receive no
+  /// `context_length`, so the server's configured value is kept.
+  final bool contextLengthOverridden;
   final ThemeMode themeMode;
   final double fontSize;
   final bool showSystemMessages;
@@ -52,6 +58,26 @@ class AppSettings {
   final bool tempChatKeyboardIncognito;
   final bool resumeLastChat;
   final bool imageCompressionEnabled;
+
+  /// For on-device models without vision: read attached photos with on-device
+  /// text and object recognition and send what was found as text.
+  final bool readImagesOnDevice;
+
+  /// Built-in web search. Off by default: it is the one feature that sends
+  /// the user's words to a third-party service.
+  final bool webSearchEnabled;
+
+  /// A `WebSearchProviderKind` name.
+  final String webSearchProvider;
+  final String webSearchSearxngUrl;
+
+  /// Draw `[picture]…[/picture]` tags in chat replies. Off by default.
+  final bool pictureTagsEnabled;
+
+  /// The image model that draws picture tags, as a server id and model id.
+  /// Empty when none is chosen.
+  final String pictureTagServerId;
+  final String pictureTagModelId;
   final ImageCompressionLevel imageCompressionLevel;
   final bool smartRepliesUsePersona;
   final bool keepPersonaOnNewChat;
@@ -61,14 +87,31 @@ class AppSettings {
   final bool locationToolsEnabled;
   final bool autoCollapseThinking;
 
+  /// Whether the composer shows the live "processing prompt / generating"
+  /// indicator and the per-chat prompts-processed chip.
+  final bool showPromptProcessingIndicator;
+
   /// Whether `temperature` / `top_p` are sent to remote APIs. Some providers
   /// (e.g. reasoning models) reject them (#81).
   final bool sendTemperature;
   final bool sendTopP;
 
+  /// Whether downloads may continue while the app is backgrounded.
+  final bool allowBackgroundDownloads;
+
+  /// Whether downloads are restricted to WiFi/unmetered networks.
+  final bool downloadOverWifiOnly;
+
   /// Fallback system prompt used when a chat has neither its own prompt nor
   /// a persona.
   final String defaultSystemPrompt;
+
+  /// Whether the profile and saved memories are added to every chat (#114).
+  final bool memoryEnabled;
+
+  /// Free-form "About you" text the user wrote.
+  final String memoryProfile;
+  final List<UserMemory> memories;
   final List<McpIntegration> savedMcpIntegrations;
 
   AppSettings({
@@ -76,6 +119,7 @@ class AppSettings {
     this.topP = 0.9,
     this.maxTokens = 2048,
     this.contextLength = 4096,
+    this.contextLengthOverridden = false,
     this.themeMode = ThemeMode.dark,
     this.fontSize = 16.0,
     this.showSystemMessages = false,
@@ -111,6 +155,13 @@ class AppSettings {
     this.tempChatKeyboardIncognito = true,
     this.resumeLastChat = true,
     this.imageCompressionEnabled = false,
+    this.readImagesOnDevice = true,
+    this.webSearchEnabled = false,
+    this.webSearchProvider = 'searxng',
+    this.webSearchSearxngUrl = '',
+    this.pictureTagsEnabled = false,
+    this.pictureTagServerId = '',
+    this.pictureTagModelId = '',
     this.imageCompressionLevel = ImageCompressionLevel.medium,
     this.smartRepliesUsePersona = false,
     this.keepPersonaOnNewChat = false,
@@ -119,9 +170,15 @@ class AppSettings {
     this.calendarToolsEnabled = false,
     this.locationToolsEnabled = false,
     this.autoCollapseThinking = false,
+    this.showPromptProcessingIndicator = true,
     this.sendTemperature = true,
     this.sendTopP = true,
+    this.allowBackgroundDownloads = false,
+    this.downloadOverWifiOnly = true,
     this.defaultSystemPrompt = '',
+    this.memoryEnabled = true,
+    this.memoryProfile = '',
+    this.memories = const [],
     this.savedMcpIntegrations = const [],
   });
 
@@ -130,16 +187,17 @@ class AppSettings {
     double? topP,
     int? maxTokens,
     int? contextLength,
+    bool? contextLengthOverridden,
     ThemeMode? themeMode,
     double? fontSize,
     bool? showSystemMessages,
     bool? hapticFeedbackEnabled,
     bool? sendOnEnter,
-    String? defaultServerId,
+    Object? defaultServerId = _unset,
     bool? showDataIndicator,
     bool? autoGenerateTitle,
     bool? streamingEnabled,
-    String? defaultPersonaId,
+    Object? defaultPersonaId = _unset,
     Object? defaultModelId = _unset,
     Object? defaultModelServerId = _unset,
     bool? hasCompletedOnboarding,
@@ -165,6 +223,13 @@ class AppSettings {
     bool? tempChatKeyboardIncognito,
     bool? resumeLastChat,
     bool? imageCompressionEnabled,
+    bool? readImagesOnDevice,
+    bool? webSearchEnabled,
+    String? webSearchProvider,
+    String? webSearchSearxngUrl,
+    bool? pictureTagsEnabled,
+    String? pictureTagServerId,
+    String? pictureTagModelId,
     ImageCompressionLevel? imageCompressionLevel,
     bool? smartRepliesUsePersona,
     bool? keepPersonaOnNewChat,
@@ -173,9 +238,15 @@ class AppSettings {
     bool? calendarToolsEnabled,
     bool? locationToolsEnabled,
     bool? autoCollapseThinking,
+    bool? showPromptProcessingIndicator,
     bool? sendTemperature,
     bool? sendTopP,
+    bool? allowBackgroundDownloads,
+    bool? downloadOverWifiOnly,
     String? defaultSystemPrompt,
+    bool? memoryEnabled,
+    String? memoryProfile,
+    List<UserMemory>? memories,
     List<McpIntegration>? savedMcpIntegrations,
   }) {
     return AppSettings(
@@ -183,17 +254,23 @@ class AppSettings {
       topP: topP ?? this.topP,
       maxTokens: maxTokens ?? this.maxTokens,
       contextLength: contextLength ?? this.contextLength,
+      contextLengthOverridden:
+          contextLengthOverridden ?? this.contextLengthOverridden,
       themeMode: themeMode ?? this.themeMode,
       fontSize: fontSize ?? this.fontSize,
       showSystemMessages: showSystemMessages ?? this.showSystemMessages,
       hapticFeedbackEnabled:
           hapticFeedbackEnabled ?? this.hapticFeedbackEnabled,
       sendOnEnter: sendOnEnter ?? this.sendOnEnter,
-      defaultServerId: defaultServerId ?? this.defaultServerId,
+      defaultServerId: identical(defaultServerId, _unset)
+          ? this.defaultServerId
+          : defaultServerId as String?,
       showDataIndicator: showDataIndicator ?? this.showDataIndicator,
       autoGenerateTitle: autoGenerateTitle ?? this.autoGenerateTitle,
       streamingEnabled: streamingEnabled ?? this.streamingEnabled,
-      defaultPersonaId: defaultPersonaId ?? this.defaultPersonaId,
+      defaultPersonaId: identical(defaultPersonaId, _unset)
+          ? this.defaultPersonaId
+          : defaultPersonaId as String?,
       defaultModelId: identical(defaultModelId, _unset)
           ? this.defaultModelId
           : defaultModelId as String?,
@@ -237,6 +314,13 @@ class AppSettings {
       resumeLastChat: resumeLastChat ?? this.resumeLastChat,
       imageCompressionEnabled:
           imageCompressionEnabled ?? this.imageCompressionEnabled,
+      readImagesOnDevice: readImagesOnDevice ?? this.readImagesOnDevice,
+      webSearchEnabled: webSearchEnabled ?? this.webSearchEnabled,
+      webSearchProvider: webSearchProvider ?? this.webSearchProvider,
+      webSearchSearxngUrl: webSearchSearxngUrl ?? this.webSearchSearxngUrl,
+      pictureTagsEnabled: pictureTagsEnabled ?? this.pictureTagsEnabled,
+      pictureTagServerId: pictureTagServerId ?? this.pictureTagServerId,
+      pictureTagModelId: pictureTagModelId ?? this.pictureTagModelId,
       imageCompressionLevel:
           imageCompressionLevel ?? this.imageCompressionLevel,
       smartRepliesUsePersona:
@@ -249,9 +333,17 @@ class AppSettings {
       calendarToolsEnabled: calendarToolsEnabled ?? this.calendarToolsEnabled,
       locationToolsEnabled: locationToolsEnabled ?? this.locationToolsEnabled,
       autoCollapseThinking: autoCollapseThinking ?? this.autoCollapseThinking,
+      showPromptProcessingIndicator:
+          showPromptProcessingIndicator ?? this.showPromptProcessingIndicator,
       sendTemperature: sendTemperature ?? this.sendTemperature,
       sendTopP: sendTopP ?? this.sendTopP,
+      allowBackgroundDownloads:
+          allowBackgroundDownloads ?? this.allowBackgroundDownloads,
+      downloadOverWifiOnly: downloadOverWifiOnly ?? this.downloadOverWifiOnly,
       defaultSystemPrompt: defaultSystemPrompt ?? this.defaultSystemPrompt,
+      memoryEnabled: memoryEnabled ?? this.memoryEnabled,
+      memoryProfile: memoryProfile ?? this.memoryProfile,
+      memories: memories ?? this.memories,
       savedMcpIntegrations: savedMcpIntegrations ?? this.savedMcpIntegrations,
     );
   }
@@ -262,6 +354,7 @@ class AppSettings {
       'topP': topP,
       'maxTokens': maxTokens,
       'contextLength': contextLength,
+      'contextLengthOverridden': contextLengthOverridden,
       'themeMode': themeMode.index,
       'fontSize': fontSize,
       'showSystemMessages': showSystemMessages,
@@ -297,6 +390,13 @@ class AppSettings {
       'tempChatKeyboardIncognito': tempChatKeyboardIncognito,
       'resumeLastChat': resumeLastChat,
       'imageCompressionEnabled': imageCompressionEnabled,
+      'readImagesOnDevice': readImagesOnDevice,
+      'webSearchEnabled': webSearchEnabled,
+      'webSearchProvider': webSearchProvider,
+      'webSearchSearxngUrl': webSearchSearxngUrl,
+      'pictureTagsEnabled': pictureTagsEnabled,
+      'pictureTagServerId': pictureTagServerId,
+      'pictureTagModelId': pictureTagModelId,
       'imageCompressionLevel': imageCompressionLevel.name,
       'smartRepliesUsePersona': smartRepliesUsePersona,
       'keepPersonaOnNewChat': keepPersonaOnNewChat,
@@ -305,9 +405,15 @@ class AppSettings {
       'calendarToolsEnabled': calendarToolsEnabled,
       'locationToolsEnabled': locationToolsEnabled,
       'autoCollapseThinking': autoCollapseThinking,
+      'showPromptProcessingIndicator': showPromptProcessingIndicator,
       'sendTemperature': sendTemperature,
       'sendTopP': sendTopP,
+      'allowBackgroundDownloads': allowBackgroundDownloads,
+      'downloadOverWifiOnly': downloadOverWifiOnly,
       'defaultSystemPrompt': defaultSystemPrompt,
+      'memoryEnabled': memoryEnabled,
+      'memoryProfile': memoryProfile,
+      'memories': memories.map((m) => m.toJson()).toList(),
       'savedMcpIntegrations': savedMcpIntegrations
           .map((i) => i.toJson())
           .toList(),
@@ -320,6 +426,11 @@ class AppSettings {
       topP: map['topP']?.toDouble() ?? 0.9,
       maxTokens: map['maxTokens']?.toInt() ?? 2048,
       contextLength: map['contextLength']?.toInt() ?? 4096,
+      // Settings saved before this flag existed: only a non-default value
+      // can be a deliberate choice, so 4096 migrates to server-default mode.
+      contextLengthOverridden:
+          map['contextLengthOverridden'] as bool? ??
+          ((map['contextLength'] as num?)?.toInt() ?? 4096) != 4096,
       themeMode: ThemeMode.values[map['themeMode'] ?? 2],
       fontSize: map['fontSize']?.toDouble() ?? 16.0,
       showSystemMessages: map['showSystemMessages'] ?? false,
@@ -355,6 +466,13 @@ class AppSettings {
       tempChatKeyboardIncognito: map['tempChatKeyboardIncognito'] ?? true,
       resumeLastChat: map['resumeLastChat'] ?? true,
       imageCompressionEnabled: map['imageCompressionEnabled'] ?? false,
+      readImagesOnDevice: map['readImagesOnDevice'] as bool? ?? true,
+      webSearchEnabled: map['webSearchEnabled'] as bool? ?? false,
+      webSearchProvider: map['webSearchProvider'] as String? ?? 'searxng',
+      webSearchSearxngUrl: map['webSearchSearxngUrl'] as String? ?? '',
+      pictureTagsEnabled: map['pictureTagsEnabled'] as bool? ?? false,
+      pictureTagServerId: map['pictureTagServerId'] as String? ?? '',
+      pictureTagModelId: map['pictureTagModelId'] as String? ?? '',
       imageCompressionLevel: _parseImageCompressionLevel(
         map['imageCompressionLevel'],
       ),
@@ -365,9 +483,16 @@ class AppSettings {
       calendarToolsEnabled: map['calendarToolsEnabled'] ?? false,
       locationToolsEnabled: map['locationToolsEnabled'] ?? false,
       autoCollapseThinking: map['autoCollapseThinking'] ?? false,
+      showPromptProcessingIndicator:
+          map['showPromptProcessingIndicator'] ?? true,
       sendTemperature: map['sendTemperature'] ?? true,
       sendTopP: map['sendTopP'] ?? true,
+      allowBackgroundDownloads: map['allowBackgroundDownloads'] ?? false,
+      downloadOverWifiOnly: map['downloadOverWifiOnly'] ?? true,
       defaultSystemPrompt: map['defaultSystemPrompt'] as String? ?? '',
+      memoryEnabled: map['memoryEnabled'] as bool? ?? true,
+      memoryProfile: map['memoryProfile'] as String? ?? '',
+      memories: UserMemory.listFromJson(map['memories']),
       savedMcpIntegrations: _parseSavedMcpIntegrations(
         map['savedMcpIntegrations'],
       ),
@@ -398,7 +523,7 @@ class AppSettings {
       return PreferredBackend.values[value];
     }
     // Handle migration from old LiteLmBackendType (had cpu=0, gpu=1, npu=2)
-    // Map npu (2) to gpu since flutter_gemma only has cpu/gpu
+    // Map npu (2) to gpu since flutter_edge_ai only has cpu/gpu
     if (value is int && value == 2) return PreferredBackend.gpu;
     return PreferredBackend.cpu;
   }

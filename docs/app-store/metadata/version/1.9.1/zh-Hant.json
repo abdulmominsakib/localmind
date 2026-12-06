@@ -1,0 +1,8 @@
+{
+  "description": "您的 AI，由您選擇。\n\nLocalMind 將 Ollama、LM Studio 和裝置端 AI 模型帶到 iPhone 和 iPad。自由選擇 AI 的執行位置，掌握自己的對話。\n\n連接伺服器，或在裝置上執行\n連接自己的 Ollama 或 LM Studio 伺服器，使用 OpenRouter、Requesty 或相容 OpenAI 的服務，也可以下載支援的模型，在裝置上直接執行。下載模型後，裝置端聊天可離線使用。\n\n日常工作的實用工具\n• 語音對話、語音輸入和文字朗讀。\n• Markdown、程式碼語法醒目提示、表格與 LaTeX 數學公式。\n• 自訂 AI 角色和可調整的生成參數。\n• 臨時聊天、訊息收藏和聊天紀錄搜尋。\n• 選用的 MCP 工具，以及同步至自有 S3 相容儲存空間的端對端加密同步。\n\n隱私由您掌握\n聊天紀錄儲存在您的裝置上。LocalMind 不包含使用分析或廣告追蹤器。使用遠端伺服器或雲端服務時，訊息會直接傳送至您選擇的服務。選用的雲端同步使用由您管理的儲存空間。\n\n可用模型、執行速度和功能取決於裝置以及所選模型或伺服器。雲端服務可能需要您自己的 API 金鑰，並收取額外費用。\n\n開放原始碼：https://github.com/abdulmominsakib/localmind",
+  "keywords": "語音,助理,程式碼,模型,聊天,人工智慧,gguf,mlx,mcp,openrouter",
+  "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+  "promotionalText": "選擇 AI 的執行位置。與裝置端模型聊天，連接自己的伺服器，並使用語音、AI 角色及選用的加密 S3 同步。",
+  "supportUrl": "https://momin.pro/#contact",
+  "whatsNew": "• 更新動畫啟動畫面，改善啟動復原提示。\n• 修正 iOS 上裝置端 GGUF 模型的載入問題。\n• 提升語音播放穩定性，改善模型下載處理。\n• 最佳化版面配置和導覽間距。"
+}

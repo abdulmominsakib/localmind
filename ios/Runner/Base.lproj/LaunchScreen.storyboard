@@ -12,7 +12,20 @@
                 <viewController id="01J-lp-oVM" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchBrain" translatesAutoresizingMaskIntoConstraints="NO" id="LBr-ai-n01">
+                                <rect key="frame" x="0.0" y="0.0" width="180" height="180"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="180" id="LBr-wd-c01"/>
+                                    <constraint firstAttribute="height" constant="180" id="LBr-ht-c01"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
                         <color key="backgroundColor" name="SplashBackground"/>
+                        <constraints>
+                            <constraint firstItem="LBr-ai-n01" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="LBr-cx-c01"/>
+                            <constraint firstItem="LBr-ai-n01" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="LBr-cy-c01"/>
+                        </constraints>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -21,6 +34,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="LaunchBrain" width="180" height="180"/>
         <namedColor name="SplashBackground">
             <color red="0.98039215686274506" green="0.98039215686274506" blue="0.98039215686274506" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>

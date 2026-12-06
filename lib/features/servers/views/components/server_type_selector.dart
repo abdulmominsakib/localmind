@@ -58,6 +58,18 @@ class ServerTypeSelector extends StatelessWidget {
         Colors.teal,
       ),
       (
+        ServerType.standardCompute,
+        l10n.server_type_standard_compute,
+        HugeIcons.strokeRoundedCloudServer,
+        Colors.indigo,
+      ),
+      (
+        ServerType.stableDiffusion,
+        l10n.server_type_stable_diffusion,
+        HugeIcons.strokeRoundedImage02,
+        Colors.pink,
+      ),
+      (
         ServerType.martllm,
         l10n.server_type_martllm,
         HugeIcons.strokeRoundedCloudServer,

@@ -4,15 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import '../core/theme/colors.dart';
 import '../core/utils/locale_utils.dart';
-import '../features/chat/utils/ascii_logo.dart';
-import '../features/chat/views/components/message_list/ascii_logo_view.dart';
 import '../l10n/app_localizations.dart';
 import 'bootstrap_state.dart';
-import 'components/bootstrap_error_view.dart';
+import 'components/splash_footer.dart';
+import 'components/splash_logo.dart';
 
-/// The animated splash: the LocalMind ASCII logo scrambles in on the same
-/// background the native launch screen shows (see `splash_background` on
-/// Android and `SplashBackground` on iOS), so the handoff is invisible.
+/// The animated splash. The native launch screen shows the line-art brain on
+/// the splash color (`splash_background`/`splash_brain` on Android,
+/// `SplashBackground`/`LaunchBrain` on iOS); this screen starts from the same
+/// brain in the same place and dissolves it into the scrambling ASCII logo.
 class BootstrapScreen extends StatelessWidget {
   final BootstrapState state;
   final VoidCallback? onRetry;
@@ -75,6 +75,15 @@ class BootstrapScreen extends StatelessWidget {
         builder: (context) {
           final l10n = AppLocalizations.of(context)!;
           final isError = state.stage == BootstrapStage.error;
+          final footer = SplashFooter(
+            title: l10n.app_name,
+            status: _stageMessage(l10n),
+            isDark: isDark,
+            isError: isError,
+            error: state.error,
+            onRetry: onRetry,
+            showStatus: showStatus,
+          );
           return Directionality(
             textDirection: locale.languageCode.startsWith('ar')
                 ? TextDirection.rtl
@@ -99,73 +108,45 @@ class BootstrapScreen extends StatelessWidget {
                   color: isDark
                       ? AppColors.darkBackground
                       : AppColors.lightBackground,
-                  child: SafeArea(
-                    child: Center(
-                      child: Padding(
-                        padding: const .symmetric(horizontal: 32),
-                        child: Cue.onMount(
-                          motion: .smooth(),
-                          child: Column(
-                            mainAxisSize: .min,
+                  child: Cue.onMount(
+                    motion: .smooth(),
+                    child: isError
+                        // Startup failed: no handoff to line up with, so make
+                        // room for the error and its retry.
+                        ? SafeArea(
+                            child: Center(
+                              child: SingleChildScrollView(
+                                padding: const .symmetric(horizontal: 32),
+                                child: Column(
+                                  mainAxisSize: .min,
+                                  children: [
+                                    SplashLogo(semanticLabel: l10n.app_name),
+                                    const SizedBox(height: 8),
+                                    footer,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                        // The logo is centred on the whole screen, where the
+                        // native splash draws it; the rest hangs below it.
+                        : Stack(
                             children: [
-                              AsciiLogoView(
-                                logo: AsciiLogo.localMind,
-                                semanticLabel: l10n.app_name,
+                              Center(
+                                child: SplashLogo(semanticLabel: l10n.app_name),
                               ),
-                              const SizedBox(height: 8),
-                              Actor(
-                                delay: wordmarkDelay,
-                                acts: [.fadeIn(), .slideY(from: 0.3)],
-                                child: Text(
-                                  l10n.app_name,
-                                  style: TextStyle(
-                                    fontFamily: 'Menlo',
-                                    fontFamilyFallback: const [
-                                      'Courier',
-                                      'monospace',
-                                    ],
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w500,
-                                    letterSpacing: 2,
-                                    color: isDark
-                                        ? AppColors.darkPrimaryText
-                                        : AppColors.lightPrimaryText,
-                                  ),
-                                ),
+                              Positioned(
+                                left: 32,
+                                right: 32,
+                                top:
+                                    (MediaQuery.sizeOf(context).height +
+                                            SplashLogo.size.height) /
+                                        2 +
+                                    8,
+                                child: footer,
                               ),
-                              const SizedBox(height: 32),
-                              if (isError)
-                                BootstrapErrorView(
-                                  error: state.error,
-                                  isDark: isDark,
-                                  onRetry: onRetry,
-                                )
-                              else
-                                // Fixed height: the logo stays put when the
-                                // status appears.
-                                SizedBox(
-                                  height: 24,
-                                  child: Cue.onToggle(
-                                    toggled: showStatus,
-                                    motion: .smooth(),
-                                    acts: [.fadeIn()],
-                                    child: Text(
-                                      _stageMessage(l10n),
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: isDark
-                                            ? AppColors.darkMutedText
-                                            : AppColors.lightMutedText,
-                                      ),
-                                    ),
-                                  ),
-                                ),
                             ],
                           ),
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               ),

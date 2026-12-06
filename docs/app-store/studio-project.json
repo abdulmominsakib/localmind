@@ -1,0 +1,1597 @@
+{
+  "schemaVersion": 2,
+  "appName": "LocalMind",
+  "themeId": "localmind-app",
+  "fontId": "template-default",
+  "connectedCanvas": true,
+  "locales": [
+    "en-GB",
+    "en-US",
+    "es-ES",
+    "es-MX",
+    "pt-BR",
+    "fr-FR",
+    "de-DE",
+    "hi",
+    "bn-BD",
+    "ar-SA",
+    "ja",
+    "ko",
+    "ru",
+    "zh-Hans",
+    "zh-Hant",
+    "it",
+    "tr"
+  ],
+  "locale": "en-US",
+  "device": "iphone",
+  "orientation": "portrait",
+  "appIcon": "/app-icon.png",
+  "slidesByDevice": {
+    "iphone": [
+      {
+        "id": "lm_1",
+        "layout": "hero",
+        "label": {
+          "en-GB": "PRIVATE BY DESIGN",
+          "en-US": "PRIVATE BY DESIGN",
+          "es-ES": "PRIVACIDAD POR DISEÑO",
+          "es-MX": "PRIVACIDAD POR DISEÑO",
+          "pt-BR": "PRIVACIDADE POR PADRÃO",
+          "fr-FR": "CONFIDENTIEL PAR CONCEPTION",
+          "de-DE": "DATENSCHUTZ VON ANFANG AN",
+          "hi": "गोपनीयता को प्राथमिकता",
+          "bn-BD": "গোপনীয়তাই অগ্রাধিকার",
+          "ar-SA": "الخصوصية أساس التصميم",
+          "ja": "プライバシーを重視",
+          "ko": "개인정보 보호 중심 설계",
+          "ru": "ПРИВАТНОСТЬ ПО ЗАМЫСЛУ",
+          "zh-Hans": "隐私优先设计",
+          "zh-Hant": "隱私優先設計",
+          "it": "PRIVACY FIN DALL’INIZIO",
+          "tr": "TASARIMDAN İTİBAREN GİZLİLİK"
+        },
+        "headline": {
+          "en-GB": "Your AI\nstays yours.",
+          "en-US": "Your AI\nstays yours.",
+          "es-ES": "Su IA,\nsolo suya.",
+          "es-MX": "Su IA,\nsolo suya.",
+          "pt-BR": "Sua IA\ncontinua sua.",
+          "fr-FR": "Votre IA\nreste la vôtre.",
+          "de-DE": "Ihre KI\nbleibt Ihre.",
+          "hi": "आपका AI,\nसिर्फ़ आपका।",
+          "bn-BD": "আপনার AI,\nআপনারই।",
+          "ar-SA": "ذكاؤك،\nملكك وحدك.",
+          "ja": "あなたのAI、\nあなた専用。",
+          "ko": "나의 AI는\n나만의 것.",
+          "ru": "Ваш ИИ,\nваш выбор.",
+          "zh-Hans": "您的 AI，\n始终属于您。",
+          "zh-Hant": "您的 AI，\n始終屬於您。",
+          "it": "La Sua IA\nresta Sua.",
+          "tr": "Yapay zekâ,\nsize ait."
+        },
+        "screenshot": "/screenshots/apple/iphone/en/01.png",
+        "inverted": true,
+        "typography": {
+          "headlineScale": 1.15,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 140,
+            "width": 1180,
+            "height": 520
+          },
+          "device": {
+            "x": 150,
+            "y": 640,
+            "width": 1020,
+            "height": 2215
+          }
+        }
+      },
+      {
+        "id": "lm_2",
+        "layout": "device-bottom",
+        "label": {
+          "en-GB": "VOICE MODE",
+          "en-US": "VOICE MODE",
+          "es-ES": "MODO DE VOZ",
+          "es-MX": "MODO DE VOZ",
+          "pt-BR": "MODO DE VOZ",
+          "fr-FR": "MODE VOCAL",
+          "de-DE": "SPRACHMODUS",
+          "hi": "वॉइस मोड",
+          "bn-BD": "ভয়েস মোড",
+          "ar-SA": "المحادثة الصوتية",
+          "ja": "音声モード",
+          "ko": "음성 모드",
+          "ru": "ГОЛОСОВОЙ РЕЖИМ",
+          "zh-Hans": "语音模式",
+          "zh-Hant": "語音模式",
+          "it": "MODALITÀ VOCALE",
+          "tr": "SESLİ SOHBET"
+        },
+        "headline": {
+          "en-GB": "Talk to\nyour AI.",
+          "en-US": "Talk to\nyour AI.",
+          "es-ES": "Hable con\nsu IA.",
+          "es-MX": "Hable con\nsu IA.",
+          "pt-BR": "Fale com\nsua IA.",
+          "fr-FR": "Parlez avec\nvotre IA.",
+          "de-DE": "Sprechen Sie\nmit Ihrer KI.",
+          "hi": "अपने AI से\nबात करें।",
+          "bn-BD": "নিজের AI-এর\nসাথে কথা বলুন।",
+          "ar-SA": "تحدّث مع\nنماذجك.",
+          "ja": "AIと\n声で会話。",
+          "ko": "AI와\n음성 대화.",
+          "ru": "Говорите\nсо своим ИИ.",
+          "zh-Hans": "与 AI\n语音畅聊。",
+          "zh-Hant": "與 AI\n語音暢聊。",
+          "it": "Parli con\nla Sua IA.",
+          "tr": "Sesli\nsohbet edin."
+        },
+        "screenshot": "/screenshots/apple/iphone/en/02.png",
+        "inverted": false,
+        "typography": {
+          "headlineScale": 1.15,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 140,
+            "width": 1180,
+            "height": 520
+          },
+          "device": {
+            "x": 150,
+            "y": 640,
+            "width": 1020,
+            "height": 2215
+          }
+        }
+      },
+      {
+        "id": "lm_3",
+        "layout": "device-top",
+        "label": {
+          "en-GB": "LM STUDIO · OLLAMA · OPENROUTER",
+          "en-US": "LM STUDIO · OLLAMA · OPENROUTER",
+          "es-ES": "LM STUDIO · OLLAMA · OPENROUTER",
+          "es-MX": "LM STUDIO · OLLAMA · OPENROUTER",
+          "pt-BR": "LM STUDIO · OLLAMA · OPENROUTER",
+          "fr-FR": "LM STUDIO · OLLAMA · OPENROUTER",
+          "de-DE": "LM STUDIO · OLLAMA · OPENROUTER",
+          "hi": "LM STUDIO · OLLAMA · OPENROUTER",
+          "bn-BD": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ar-SA": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ja": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ko": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ru": "LM STUDIO · OLLAMA · OPENROUTER",
+          "zh-Hans": "LM STUDIO · OLLAMA · OPENROUTER",
+          "zh-Hant": "LM STUDIO · OLLAMA · OPENROUTER",
+          "it": "LM STUDIO · OLLAMA · OPENROUTER",
+          "tr": "LM STUDIO · OLLAMA · OPENROUTER"
+        },
+        "headline": {
+          "en-GB": "Connect your\nAI server.",
+          "en-US": "Connect your\nAI server.",
+          "es-ES": "Conecte su\nservidor IA.",
+          "es-MX": "Conecte su\nservidor IA.",
+          "pt-BR": "Conecte seu\nservidor IA.",
+          "fr-FR": "Votre\nserveur d’IA.",
+          "de-DE": "Ihr eigener\nKI-Server.",
+          "hi": "अपने AI\nसर्वर से जुड़ें।",
+          "bn-BD": "নিজের\nAI সার্ভার।",
+          "ar-SA": "خادمك،\nاختيارك.",
+          "ja": "AIサーバーに\nつなぐ。",
+          "ko": "나의 AI\n서버에 연결.",
+          "ru": "Ваш сервер\nдля ИИ.",
+          "zh-Hans": "连接自己的\nAI 服务器。",
+          "zh-Hant": "連接自己的\nAI 伺服器。",
+          "it": "Il Suo\nserver di IA.",
+          "tr": "Kendi AI\nsunucunuz."
+        },
+        "screenshot": "/screenshots/apple/iphone/en/03.png",
+        "inverted": true,
+        "typography": {
+          "headlineScale": 1.15,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 1850,
+            "width": 1180,
+            "height": 650
+          },
+          "device": {
+            "x": 150,
+            "y": -500,
+            "width": 1020,
+            "height": 2215
+          }
+        }
+      },
+      {
+        "id": "lm_4",
+        "layout": "device-bottom",
+        "label": {
+          "en-GB": "ON-DEVICE MODELS",
+          "en-US": "ON-DEVICE MODELS",
+          "es-ES": "MODELOS LOCALES",
+          "es-MX": "MODELOS LOCALES",
+          "pt-BR": "MODELOS NO APARELHO",
+          "fr-FR": "MODÈLES SUR APPAREIL",
+          "de-DE": "LOKALE MODELLE",
+          "hi": "डिवाइस पर AI मॉडल",
+          "bn-BD": "ডিভাইসে AI মডেল",
+          "ar-SA": "نماذج على جهازك",
+          "ja": "端末内AIモデル",
+          "ko": "기기 내 AI 모델",
+          "ru": "МОДЕЛИ НА УСТРОЙСТВЕ",
+          "zh-Hans": "设备端模型",
+          "zh-Hant": "裝置端模型",
+          "it": "MODELLI SUL DISPOSITIVO",
+          "tr": "CİHAZ İÇİ MODELLER"
+        },
+        "headline": {
+          "en-GB": "Run AI on\nyour device.",
+          "en-US": "Run AI on\nyour device.",
+          "es-ES": "IA en su\ndispositivo.",
+          "es-MX": "IA en su\ndispositivo.",
+          "pt-BR": "IA no seu\naparelho.",
+          "fr-FR": "Votre IA,\nen local.",
+          "de-DE": "KI auf\nIhrem Gerät.",
+          "hi": "अपने डिवाइस पर\nAI चलाएँ।",
+          "bn-BD": "নিজের ডিভাইসে\nAI চালান।",
+          "ar-SA": "الذكاء على\nجهازك.",
+          "ja": "端末の中で\nAIを実行。",
+          "ko": "기기에서\nAI 실행.",
+          "ru": "ИИ на вашем\nустройстве.",
+          "zh-Hans": "在设备上\n运行 AI。",
+          "zh-Hant": "在裝置上\n執行 AI。",
+          "it": "IA sul Suo\ndispositivo.",
+          "tr": "Cihazınızda\nyapay zekâ."
+        },
+        "screenshot": "/screenshots/apple/iphone/en/04.png",
+        "inverted": false,
+        "typography": {
+          "headlineScale": 1.15,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 140,
+            "width": 1180,
+            "height": 520
+          },
+          "device": {
+            "x": 150,
+            "y": 640,
+            "width": 1020,
+            "height": 2215
+          }
+        }
+      },
+      {
+        "id": "lm_5",
+        "layout": "device-top",
+        "label": {
+          "en-GB": "PERSONAS",
+          "en-US": "PERSONAS",
+          "es-ES": "PERFILES DE IA",
+          "es-MX": "PERFILES DE IA",
+          "pt-BR": "PERSONAS",
+          "fr-FR": "PERSONNAGES IA",
+          "de-DE": "KI-PERSONAS",
+          "hi": "AI पर्सोना",
+          "bn-BD": "AI পারসোনা",
+          "ar-SA": "شخصيات الذكاء الاصطناعي",
+          "ja": "AIペルソナ",
+          "ko": "AI 페르소나",
+          "ru": "ИИ-ПЕРСОНЫ",
+          "zh-Hans": "AI 角色",
+          "zh-Hant": "AI 角色",
+          "it": "PERSONAGGI IA",
+          "tr": "YAPAY ZEKÂ KARAKTERLERİ"
+        },
+        "headline": {
+          "en-GB": "Build your\nAI team.",
+          "en-US": "Build your\nAI team.",
+          "es-ES": "Cree su\nequipo de IA.",
+          "es-MX": "Cree su\nequipo de IA.",
+          "pt-BR": "Monte sua\nequipe de IA.",
+          "fr-FR": "Créez votre\néquipe d’IA.",
+          "de-DE": "Ihr eigenes\nKI-Team.",
+          "hi": "अपनी AI\nटीम बनाएँ।",
+          "bn-BD": "নিজের AI\nটিম তৈরি করুন।",
+          "ar-SA": "فريقك\nالذكي.",
+          "ja": "自分だけの\nAIチーム。",
+          "ko": "나만의\nAI 팀 만들기.",
+          "ru": "Команда\nвашего ИИ.",
+          "zh-Hans": "组建专属\nAI 团队。",
+          "zh-Hant": "建立專屬\nAI 團隊。",
+          "it": "La Sua\nsquadra IA.",
+          "tr": "Yapay zekâ\nekibiniz."
+        },
+        "screenshot": "/screenshots/apple/iphone/en/05.png",
+        "inverted": true,
+        "typography": {
+          "headlineScale": 1.15,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 1850,
+            "width": 1180,
+            "height": 650
+          },
+          "device": {
+            "x": 150,
+            "y": -500,
+            "width": 1020,
+            "height": 2215
+          }
+        }
+      },
+      {
+        "id": "lm_6",
+        "layout": "device-bottom",
+        "label": {
+          "en-GB": "TEMPORARY CHAT",
+          "en-US": "TEMPORARY CHAT",
+          "es-ES": "CHAT TEMPORAL",
+          "es-MX": "CHAT TEMPORAL",
+          "pt-BR": "CHAT TEMPORÁRIO",
+          "fr-FR": "CHAT TEMPORAIRE",
+          "de-DE": "TEMPORÄRER CHAT",
+          "hi": "अस्थायी चैट",
+          "bn-BD": "অস্থায়ী চ্যাট",
+          "ar-SA": "دردشة مؤقتة",
+          "ja": "一時チャット",
+          "ko": "임시 채팅",
+          "ru": "ВРЕМЕННЫЙ ЧАТ",
+          "zh-Hans": "临时聊天",
+          "zh-Hant": "臨時聊天",
+          "it": "CHAT TEMPORANEA",
+          "tr": "GEÇİCİ SOHBET"
+        },
+        "headline": {
+          "en-GB": "Chats that\nvanish.",
+          "en-US": "Chats that\nvanish.",
+          "es-ES": "Chats que\ndesaparecen.",
+          "es-MX": "Chats que\ndesaparecen.",
+          "pt-BR": "Chats que\ndesaparecem.",
+          "fr-FR": "Des chats qui\ndisparaissent.",
+          "de-DE": "Chats, die\nverschwinden.",
+          "hi": "गायब होने\nवाली चैट।",
+          "bn-BD": "চ্যাট, যা\nমুছে যায়।",
+          "ar-SA": "محادثات\nتختفي.",
+          "ja": "消える会話。\n一時チャット",
+          "ko": "기록이 사라지는\n임시 채팅.",
+          "ru": "Чаты\nисчезают.",
+          "zh-Hans": "聊完即消失的\n临时聊天。",
+          "zh-Hant": "聊完即消失的\n臨時聊天。",
+          "it": "Chat che\nscompaiono.",
+          "tr": "Kaybolan\nsohbetler."
+        },
+        "screenshot": "/screenshots/apple/iphone/en/06.png",
+        "inverted": false,
+        "typography": {
+          "headlineScale": 1.15,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 140,
+            "width": 1180,
+            "height": 520
+          },
+          "device": {
+            "x": 150,
+            "y": 640,
+            "width": 1020,
+            "height": 2215
+          }
+        }
+      },
+      {
+        "id": "lm_7",
+        "layout": "device-top",
+        "label": {
+          "en-GB": "S3 CLOUD SYNC",
+          "en-US": "S3 CLOUD SYNC",
+          "es-ES": "SINCRONIZACIÓN S3",
+          "es-MX": "SINCRONIZACIÓN S3",
+          "pt-BR": "SINCRONIZAÇÃO S3",
+          "fr-FR": "SYNCHRONISATION S3",
+          "de-DE": "S3-CLOUD-SYNC",
+          "hi": "S3 क्लाउड सिंक",
+          "bn-BD": "S3 ক্লাউড সিঙ্ক",
+          "ar-SA": "مزامنة سحابية عبر S3",
+          "ja": "S3クラウド同期",
+          "ko": "S3 클라우드 동기화",
+          "ru": "ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ S3",
+          "zh-Hans": "S3 云同步",
+          "zh-Hant": "S3 雲端同步",
+          "it": "SINCRONIZZAZIONE S3",
+          "tr": "S3 BULUT EŞİTLEME"
+        },
+        "headline": {
+          "en-GB": "Sync to\nyour cloud.",
+          "en-US": "Sync to\nyour cloud.",
+          "es-ES": "Su nube,\nsincronizada.",
+          "es-MX": "Su nube,\nsincronizada.",
+          "pt-BR": "Sua nuvem,\nem sincronia.",
+          "fr-FR": "Synchronisez\nvotre cloud.",
+          "de-DE": "Ihre Cloud,\nsynchron.",
+          "hi": "अपने क्लाउड से\nसिंक करें।",
+          "bn-BD": "নিজের ক্লাউডে\nসিঙ্ক করুন।",
+          "ar-SA": "زامن مع\nسحابتك.",
+          "ja": "クラウドと\n同期。",
+          "ko": "나의 클라우드와\n동기화.",
+          "ru": "Ваше\nоблако.",
+          "zh-Hans": "同步到\n自己的云端。",
+          "zh-Hant": "同步到\n自己的雲端。",
+          "it": "Sincronizzi\nil Suo cloud.",
+          "tr": "Bulutunuzla\neşitleyin."
+        },
+        "screenshot": "/screenshots/apple/iphone/en/07.png",
+        "inverted": true,
+        "typography": {
+          "headlineScale": 1.15,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 1850,
+            "width": 1180,
+            "height": 650
+          },
+          "device": {
+            "x": 150,
+            "y": -500,
+            "width": 1020,
+            "height": 2215
+          }
+        }
+      }
+    ],
+    "android": [
+      {
+        "id": "an_1",
+        "layout": "no-device",
+        "label": {
+          "en": "PRIVATE BY DESIGN",
+          "es-ES": "PRIVACIDAD POR DISEÑO",
+          "es-419": "PRIVACIDAD POR DISEÑO",
+          "pt-BR": "PRIVACIDADE POR PADRÃO",
+          "fr-FR": "CONFIDENTIEL PAR CONCEPTION",
+          "de-DE": "DATENSCHUTZ VON ANFANG AN",
+          "hi-IN": "गोपनीयता को प्राथमिकता",
+          "bn-BD": "গোপনীয়তাই অগ্রাধিকার",
+          "ar": "الخصوصية أساس التصميم",
+          "ja-JP": "プライバシーを重視",
+          "ko-KR": "개인정보 보호 중심 설계",
+          "ru-RU": "ПРИВАТНОСТЬ ПО ЗАМЫСЛУ",
+          "zh-CN": "隐私优先设计",
+          "zh-TW": "隱私優先設計",
+          "it-IT": "PRIVACY FIN DALL’INIZIO",
+          "tr-TR": "TASARIMDAN İTİBAREN GİZLİLİK",
+          "en-US": "PRIVATE BY DESIGN"
+        },
+        "headline": {
+          "en": "Your AI\nstays yours.",
+          "es-ES": "Tu IA\nsigue siendo tuya.",
+          "es-419": "Tu IA\nsigue siendo tuya.",
+          "pt-BR": "Sua IA\ncontinua sua.",
+          "fr-FR": "Votre IA\nreste la vôtre.",
+          "de-DE": "Deine KI\nbleibt deine.",
+          "hi-IN": "आपका AI,\nसिर्फ़ आपका।",
+          "bn-BD": "আপনার AI\nআপনারই থাকে।",
+          "ar": "ذكاؤك الاصطناعي\nيبقى ملكك.",
+          "ja-JP": "あなたのAIは\nあなたのもの。",
+          "ko-KR": "나의 AI는\n나만의 것.",
+          "ru-RU": "Ваш ИИ\nостаётся вашим.",
+          "zh-CN": "你的 AI，\n始终属于你。",
+          "zh-TW": "你的 AI，\n始終屬於你。",
+          "it-IT": "La tua IA\nresta tua.",
+          "tr-TR": "Yapay zekânız\nsize ait kalır.",
+          "en-US": "Your AI\nstays yours."
+        },
+        "screenshot": "",
+        "inverted": true,
+        "transforms": {
+          "caption": {
+            "x": 64,
+            "y": 150,
+            "width": 952,
+            "height": 500
+          }
+        },
+        "imageElements": [
+          {
+            "id": "real-chat-panel",
+            "src": "/screenshots/android/phone/en/chat-panel.png",
+            "transform": {
+              "x": 140,
+              "y": 770,
+              "width": 800,
+              "height": 982,
+              "zIndex": 3
+            },
+            "fit": "contain"
+          }
+        ]
+      },
+      {
+        "id": "an_2",
+        "layout": "device-bottom",
+        "label": {
+          "en": "VOICE MODE",
+          "es-ES": "MODO DE VOZ",
+          "es-419": "MODO DE VOZ",
+          "pt-BR": "MODO DE VOZ",
+          "fr-FR": "MODE VOCAL",
+          "de-DE": "SPRACHMODUS",
+          "hi-IN": "वॉइस मोड",
+          "bn-BD": "ভয়েস মোড",
+          "ar": "المحادثة الصوتية",
+          "ja-JP": "音声モード",
+          "ko-KR": "음성 모드",
+          "ru-RU": "ГОЛОСОВОЙ РЕЖИМ",
+          "zh-CN": "语音模式",
+          "zh-TW": "語音模式",
+          "it-IT": "MODALITÀ VOCALE",
+          "tr-TR": "SESLİ SOHBET",
+          "en-US": "VOICE MODE"
+        },
+        "headline": {
+          "en": "Talk with\nLM Studio, Ollama\nor your own model.",
+          "es-ES": "Habla con\nLM Studio, Ollama\no tu propio modelo.",
+          "es-419": "Habla con\nLM Studio, Ollama\no tu propio modelo.",
+          "pt-BR": "Converse com\nLM Studio, Ollama\nou seu próprio modelo.",
+          "fr-FR": "Parlez avec\nLM Studio, Ollama\nou votre modèle.",
+          "de-DE": "Sprich mit\nLM Studio, Ollama\noder deinem Modell.",
+          "hi-IN": "बात करें\nLM Studio, Ollama\nया अपने मॉडल से।",
+          "bn-BD": "কথা বলুন\nLM Studio, Ollama\nবা নিজের মডেলের সাথে।",
+          "ar": "تحدّث مع\nLM Studio أو Ollama\nأو نموذجك الخاص.",
+          "ja-JP": "声でつながる\nLM Studio、Ollama、\nあなたのモデル。",
+          "ko-KR": "음성으로 대화하는\nLM Studio, Ollama,\n나만의 모델.",
+          "ru-RU": "Говорите с\nLM Studio, Ollama\nили своей моделью.",
+          "zh-CN": "用语音畅聊\nLM Studio、Ollama\n或自己的模型。",
+          "zh-TW": "用語音暢聊\nLM Studio、Ollama\n或自己的模型。",
+          "it-IT": "Parla con\nLM Studio, Ollama\no il tuo modello.",
+          "tr-TR": "Konuşun:\nLM Studio, Ollama\nveya kendi modeliniz.",
+          "en-US": "Talk with\nLM Studio, Ollama\nor your own model."
+        },
+        "screenshot": "/screenshots/android/phone/en/02.png",
+        "inverted": false,
+        "typography": {
+          "headlineScale": 0.7
+        },
+        "transforms": {
+          "caption": {
+            "x": 64,
+            "y": 120,
+            "width": 952,
+            "height": 500
+          },
+          "device": {
+            "x": 260,
+            "y": 660,
+            "width": 560,
+            "height": 1213
+          }
+        }
+      },
+      {
+        "id": "an_3",
+        "layout": "device-top",
+        "label": {
+          "en": "LM STUDIO · OLLAMA · OPENROUTER",
+          "es-ES": "LM STUDIO · OLLAMA · OPENROUTER",
+          "es-419": "LM STUDIO · OLLAMA · OPENROUTER",
+          "pt-BR": "LM STUDIO · OLLAMA · OPENROUTER",
+          "fr-FR": "LM STUDIO · OLLAMA · OPENROUTER",
+          "de-DE": "LM STUDIO · OLLAMA · OPENROUTER",
+          "hi-IN": "LM STUDIO · OLLAMA · OPENROUTER",
+          "bn-BD": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ar": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ja-JP": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ko-KR": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ru-RU": "LM STUDIO · OLLAMA · OPENROUTER",
+          "zh-CN": "LM STUDIO · OLLAMA · OPENROUTER",
+          "zh-TW": "LM STUDIO · OLLAMA · OPENROUTER",
+          "it-IT": "LM STUDIO · OLLAMA · OPENROUTER",
+          "tr-TR": "LM STUDIO · OLLAMA · OPENROUTER",
+          "en-US": "LM STUDIO · OLLAMA · OPENROUTER"
+        },
+        "headline": {
+          "en": "Connect your\nAI server.",
+          "es-ES": "Conecta tu\nservidor de IA.",
+          "es-419": "Conecta tu\nservidor de IA.",
+          "pt-BR": "Conecte seu\nservidor de IA.",
+          "fr-FR": "Connectez votre\nserveur d’IA.",
+          "de-DE": "Verbinde deinen\nKI-Server.",
+          "hi-IN": "अपने AI\nसर्वर से जुड़ें।",
+          "bn-BD": "নিজের AI\nসার্ভারে যুক্ত হোন।",
+          "ar": "اتصل بخادم\nالذكاء الاصطناعي.",
+          "ja-JP": "AIサーバーに\nつなぐ。",
+          "ko-KR": "나의 AI\n서버에 연결.",
+          "ru-RU": "Подключите\nсвой ИИ-сервер.",
+          "zh-CN": "连接自己的\nAI 服务器。",
+          "zh-TW": "連接自己的\nAI 伺服器。",
+          "it-IT": "Collega il tuo\nserver di IA.",
+          "tr-TR": "Yapay zekâ\nsunucunuza bağlanın.",
+          "en-US": "Connect your\nAI server."
+        },
+        "screenshot": "/screenshots/android/phone/en/03.png",
+        "inverted": true,
+        "transforms": {
+          "caption": {
+            "x": 64,
+            "y": 1260,
+            "width": 952,
+            "height": 570
+          },
+          "device": {
+            "x": 240,
+            "y": -140,
+            "width": 600,
+            "height": 1300
+          }
+        }
+      },
+      {
+        "id": "an_4",
+        "layout": "no-device",
+        "label": {
+          "en": "ON-DEVICE MODELS",
+          "es-ES": "MODELOS LOCALES",
+          "es-419": "MODELOS LOCALES",
+          "pt-BR": "MODELOS NO APARELHO",
+          "fr-FR": "MODÈLES SUR APPAREIL",
+          "de-DE": "LOKALE MODELLE",
+          "hi-IN": "डिवाइस पर AI मॉडल",
+          "bn-BD": "ডিভাইসে AI মডেল",
+          "ar": "نماذج على جهازك",
+          "ja-JP": "端末内AIモデル",
+          "ko-KR": "기기 내 AI 모델",
+          "ru-RU": "МОДЕЛИ НА УСТРОЙСТВЕ",
+          "zh-CN": "设备端模型",
+          "zh-TW": "裝置端模型",
+          "it-IT": "MODELLI SUL DISPOSITIVO",
+          "tr-TR": "CİHAZ İÇİ MODELLER",
+          "en-US": "ON-DEVICE MODELS"
+        },
+        "headline": {
+          "en": "Run AI\non your device.",
+          "es-ES": "Ejecuta IA\nen tu dispositivo.",
+          "es-419": "Ejecuta IA\nen tu dispositivo.",
+          "pt-BR": "Rode IA\nno seu aparelho.",
+          "fr-FR": "Votre IA,\nsur votre appareil.",
+          "de-DE": "KI direkt\nauf deinem Gerät.",
+          "hi-IN": "अपने डिवाइस\nपर AI चलाएँ।",
+          "bn-BD": "নিজের ডিভাইসে\nAI চালান।",
+          "ar": "ذكاء اصطناعي\nعلى جهازك.",
+          "ja-JP": "AIを\n端末で実行。",
+          "ko-KR": "내 기기에서\nAI 실행.",
+          "ru-RU": "Запускайте ИИ\nна устройстве.",
+          "zh-CN": "直接在设备上\n运行 AI。",
+          "zh-TW": "直接在裝置上\n執行 AI。",
+          "it-IT": "Esegui l’IA\nsul tuo dispositivo.",
+          "tr-TR": "Yapay zekâyı\ncihazınızda çalıştırın.",
+          "en-US": "Run AI\non your device."
+        },
+        "screenshot": "",
+        "inverted": false,
+        "transforms": {
+          "caption": {
+            "x": 64,
+            "y": 430,
+            "width": 952,
+            "height": 560
+          }
+        },
+        "imageElements": [
+          {
+            "id": "localmind-app-icon",
+            "src": "/app-icon.png",
+            "transform": {
+              "x": 370,
+              "y": 1110,
+              "width": 340,
+              "height": 340,
+              "zIndex": 3
+            },
+            "fit": "contain"
+          }
+        ]
+      },
+      {
+        "id": "an_5",
+        "layout": "device-top",
+        "label": {
+          "en": "PERSONAS",
+          "es-ES": "PERFILES DE IA",
+          "es-419": "PERFILES DE IA",
+          "pt-BR": "PERSONAS",
+          "fr-FR": "PERSONNAGES IA",
+          "de-DE": "KI-PERSONAS",
+          "hi-IN": "AI पर्सोना",
+          "bn-BD": "AI পারসোনা",
+          "ar": "شخصيات الذكاء الاصطناعي",
+          "ja-JP": "AIペルソナ",
+          "ko-KR": "AI 페르소나",
+          "ru-RU": "ИИ-ПЕРСОНЫ",
+          "zh-CN": "AI 角色",
+          "zh-TW": "AI 角色",
+          "it-IT": "PERSONAGGI IA",
+          "tr-TR": "YAPAY ZEKÂ KARAKTERLERİ",
+          "en-US": "PERSONAS"
+        },
+        "headline": {
+          "en": "Build your\nAI team.",
+          "es-ES": "Crea tu\nequipo de IA.",
+          "es-419": "Crea tu\nequipo de IA.",
+          "pt-BR": "Monte sua\nequipe de IA.",
+          "fr-FR": "Créez votre\néquipe d’IA.",
+          "de-DE": "Dein eigenes\nKI-Team.",
+          "hi-IN": "अपनी AI\nटीम बनाएँ।",
+          "bn-BD": "নিজের AI\nটিম গড়ুন।",
+          "ar": "كوّن فريقك\nمن المساعدين.",
+          "ja-JP": "自分だけの\nAIチームを。",
+          "ko-KR": "나만의\nAI 팀 만들기.",
+          "ru-RU": "Создайте свою\nкоманду ИИ.",
+          "zh-CN": "打造自己的\nAI 团队。",
+          "zh-TW": "打造自己的\nAI 團隊。",
+          "it-IT": "Crea la tua\nsquadra di IA.",
+          "tr-TR": "Kendi yapay zekâ\nekibinizi kurun.",
+          "en-US": "Build your\nAI team."
+        },
+        "screenshot": "/screenshots/android/phone/en/05.png",
+        "inverted": true,
+        "transforms": {
+          "caption": {
+            "x": 64,
+            "y": 1260,
+            "width": 952,
+            "height": 570
+          },
+          "device": {
+            "x": 240,
+            "y": -140,
+            "width": 600,
+            "height": 1300
+          }
+        }
+      },
+      {
+        "id": "an_6",
+        "layout": "device-bottom",
+        "label": {
+          "en": "TEMPORARY CHAT",
+          "es-ES": "CHAT TEMPORAL",
+          "es-419": "CHAT TEMPORAL",
+          "pt-BR": "CHAT TEMPORÁRIO",
+          "fr-FR": "CHAT TEMPORAIRE",
+          "de-DE": "TEMPORÄRER CHAT",
+          "hi-IN": "अस्थायी चैट",
+          "bn-BD": "অস্থায়ী চ্যাট",
+          "ar": "دردشة مؤقتة",
+          "ja-JP": "一時チャット",
+          "ko-KR": "임시 채팅",
+          "ru-RU": "ВРЕМЕННЫЙ ЧАТ",
+          "zh-CN": "临时聊天",
+          "zh-TW": "臨時聊天",
+          "it-IT": "CHAT TEMPORANEA",
+          "tr-TR": "GEÇİCİ SOHBET",
+          "en-US": "TEMPORARY CHAT"
+        },
+        "headline": {
+          "en": "Chats that\nvanish.",
+          "es-ES": "Chats que\ndesaparecen.",
+          "es-419": "Chats que\ndesaparecen.",
+          "pt-BR": "Chats que\ndesaparecem.",
+          "fr-FR": "Des chats qui\ndisparaissent.",
+          "de-DE": "Chats, die\nverschwinden.",
+          "hi-IN": "चैट जो\nमिट जाए।",
+          "bn-BD": "চ্যাট যা\nমুছে যায়।",
+          "ar": "محادثات\nتزول.",
+          "ja-JP": "履歴を残さない\n一時チャット。",
+          "ko-KR": "기록을 남기지 않는\n임시 채팅.",
+          "ru-RU": "Чаты, которые\nисчезают.",
+          "zh-CN": "不留记录的\n临时聊天。",
+          "zh-TW": "不留紀錄的\n臨時聊天。",
+          "it-IT": "Chat che\nscompaiono.",
+          "tr-TR": "Kaybolan\nsohbetler.",
+          "en-US": "Chats that\nvanish."
+        },
+        "screenshot": "/screenshots/android/phone/en/06.png",
+        "inverted": false,
+        "transforms": {
+          "caption": {
+            "x": 64,
+            "y": 130,
+            "width": 952,
+            "height": 500
+          },
+          "device": {
+            "x": 230,
+            "y": 570,
+            "width": 620,
+            "height": 1343
+          }
+        }
+      },
+      {
+        "id": "an_7",
+        "layout": "device-top",
+        "label": {
+          "en": "S3 CLOUD SYNC",
+          "es-ES": "SINCRONIZACIÓN S3",
+          "es-419": "SINCRONIZACIÓN S3",
+          "pt-BR": "SINCRONIZAÇÃO S3",
+          "fr-FR": "SYNCHRONISATION S3",
+          "de-DE": "S3-CLOUD-SYNC",
+          "hi-IN": "S3 क्लाउड सिंक",
+          "bn-BD": "S3 ক্লাউড সিঙ্ক",
+          "ar": "مزامنة سحابية عبر S3",
+          "ja-JP": "S3クラウド同期",
+          "ko-KR": "S3 클라우드 동기화",
+          "ru-RU": "ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ S3",
+          "zh-CN": "S3 云同步",
+          "zh-TW": "S3 雲端同步",
+          "it-IT": "SINCRONIZZAZIONE S3",
+          "tr-TR": "S3 BULUT EŞİTLEME",
+          "en-US": "S3 CLOUD SYNC"
+        },
+        "headline": {
+          "en": "Sync to\nyour cloud.",
+          "es-ES": "Sincroniza con\ntu nube.",
+          "es-419": "Sincroniza con\ntu nube.",
+          "pt-BR": "Sincronize com\nsua nuvem.",
+          "fr-FR": "Synchronisez avec\nvotre cloud.",
+          "de-DE": "Sync mit\ndeiner Cloud.",
+          "hi-IN": "अपने क्लाउड\nसे सिंक करें।",
+          "bn-BD": "নিজের ক্লাউডে\nসিঙ্ক করুন।",
+          "ar": "زامن مع\nسحابتك.",
+          "ja-JP": "自分のクラウド\nと同期。",
+          "ko-KR": "나의 클라우드와\n동기화.",
+          "ru-RU": "Синхронизация\nс вашим облаком.",
+          "zh-CN": "同步到\n自己的云端。",
+          "zh-TW": "同步到\n自己的雲端。",
+          "it-IT": "Sincronizza con\nil tuo cloud.",
+          "tr-TR": "Kendi bulutunuzla\neşitleyin.",
+          "en-US": "Sync to\nyour cloud."
+        },
+        "screenshot": "/screenshots/android/phone/en/07.png",
+        "inverted": true,
+        "transforms": {
+          "caption": {
+            "x": 64,
+            "y": 1260,
+            "width": 952,
+            "height": 570
+          },
+          "device": {
+            "x": 240,
+            "y": -140,
+            "width": 600,
+            "height": 1300
+          }
+        }
+      }
+    ],
+    "ipad": [
+      {
+        "id": "ipad_localized_1",
+        "layout": "hero",
+        "label": {
+          "en-GB": "PRIVATE BY DESIGN",
+          "en-US": "PRIVATE BY DESIGN",
+          "es-ES": "PRIVACIDAD POR DISEÑO",
+          "es-MX": "PRIVACIDAD POR DISEÑO",
+          "pt-BR": "PRIVACIDADE POR PADRÃO",
+          "fr-FR": "CONFIDENTIEL PAR CONCEPTION",
+          "de-DE": "DATENSCHUTZ VON ANFANG AN",
+          "hi": "गोपनीयता को प्राथमिकता",
+          "bn-BD": "গোপনীয়তাই অগ্রাধিকার",
+          "ar-SA": "الخصوصية أساس التصميم",
+          "ja": "プライバシーを重視",
+          "ko": "개인정보 보호 중심 설계",
+          "ru": "ПРИВАТНОСТЬ ПО ЗАМЫСЛУ",
+          "zh-Hans": "隐私优先设计",
+          "zh-Hant": "隱私優先設計",
+          "it": "PRIVACY FIN DALL’INIZIO",
+          "tr": "TASARIMDAN İTİBAREN GİZLİLİK"
+        },
+        "headline": {
+          "en-GB": "Your AI\nstays yours.",
+          "en-US": "Your AI\nstays yours.",
+          "es-ES": "Su IA,\nsolo suya.",
+          "es-MX": "Su IA,\nsolo suya.",
+          "pt-BR": "Sua IA\ncontinua sua.",
+          "fr-FR": "Votre IA\nreste la vôtre.",
+          "de-DE": "Ihre KI\nbleibt Ihre.",
+          "hi": "आपका AI,\nसिर्फ़ आपका।",
+          "bn-BD": "আপনার AI,\nআপনারই।",
+          "ar-SA": "ذكاؤك،\nملكك وحدك.",
+          "ja": "あなたのAI、\nあなた専用。",
+          "ko": "나의 AI는\n나만의 것.",
+          "ru": "Ваш ИИ,\nваш выбор.",
+          "zh-Hans": "您的 AI，\n始终属于您。",
+          "zh-Hant": "您的 AI，\n始終屬於您。",
+          "it": "La Sua IA\nresta Sua.",
+          "tr": "Yapay zekâ,\nsize ait."
+        },
+        "screenshot": "/screenshots/apple/ipad/en/01.png",
+        "inverted": true,
+        "typography": {
+          "headlineScale": 1.1,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 110,
+            "y": 140,
+            "width": 1844,
+            "height": 690
+          },
+          "device": {
+            "x": 260,
+            "y": 850,
+            "width": 1544,
+            "height": 2005
+          }
+        }
+      },
+      {
+        "id": "ipad_localized_2",
+        "layout": "device-bottom",
+        "label": {
+          "en-GB": "MCP",
+          "en-US": "MCP",
+          "es-ES": "MCP",
+          "es-MX": "MCP",
+          "pt-BR": "MCP",
+          "fr-FR": "MCP",
+          "de-DE": "MCP",
+          "hi": "MCP",
+          "bn-BD": "MCP",
+          "ar-SA": "MCP",
+          "ja": "MCP",
+          "ko": "MCP",
+          "ru": "MCP",
+          "zh-Hans": "MCP",
+          "zh-Hant": "MCP",
+          "it": "MCP",
+          "tr": "MCP"
+        },
+        "headline": {
+          "en-GB": "Connect AI\nto your tools.",
+          "en-US": "Connect AI\nto your tools.",
+          "es-ES": "Su IA,\nsus recursos.",
+          "es-MX": "Su IA,\nsus recursos.",
+          "pt-BR": "IA com\nferramentas.",
+          "fr-FR": "Votre IA,\nvos outils.",
+          "de-DE": "Ihre KI,\nIhre Tools.",
+          "hi": "AI को अपने\nटूल से जोड़ें।",
+          "bn-BD": "নিজের টুলে\nAI যুক্ত করুন।",
+          "ar-SA": "اربط الذكاء\nبأدواتك.",
+          "ja": "AIとツールを\nつなぐ。",
+          "ko": "AI와 도구를\n연결하세요.",
+          "ru": "ИИ и ваши\nинструменты.",
+          "zh-Hans": "让 AI 连接\n您的工具。",
+          "zh-Hant": "讓 AI 連接\n您的工具。",
+          "it": "IA con\nstrumenti.",
+          "tr": "AI ve\naraçlarınız."
+        },
+        "screenshot": "/screenshots/apple/ipad/en/08.png",
+        "inverted": false,
+        "typography": {
+          "headlineScale": 1.1,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 110,
+            "y": 140,
+            "width": 1844,
+            "height": 690
+          },
+          "device": {
+            "x": 260,
+            "y": 850,
+            "width": 1544,
+            "height": 2005
+          }
+        }
+      },
+      {
+        "id": "ipad_localized_3",
+        "layout": "device-top",
+        "label": {
+          "en-GB": "LM STUDIO · OLLAMA · OPENROUTER",
+          "en-US": "LM STUDIO · OLLAMA · OPENROUTER",
+          "es-ES": "LM STUDIO · OLLAMA · OPENROUTER",
+          "es-MX": "LM STUDIO · OLLAMA · OPENROUTER",
+          "pt-BR": "LM STUDIO · OLLAMA · OPENROUTER",
+          "fr-FR": "LM STUDIO · OLLAMA · OPENROUTER",
+          "de-DE": "LM STUDIO · OLLAMA · OPENROUTER",
+          "hi": "LM STUDIO · OLLAMA · OPENROUTER",
+          "bn-BD": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ar-SA": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ja": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ko": "LM STUDIO · OLLAMA · OPENROUTER",
+          "ru": "LM STUDIO · OLLAMA · OPENROUTER",
+          "zh-Hans": "LM STUDIO · OLLAMA · OPENROUTER",
+          "zh-Hant": "LM STUDIO · OLLAMA · OPENROUTER",
+          "it": "LM STUDIO · OLLAMA · OPENROUTER",
+          "tr": "LM STUDIO · OLLAMA · OPENROUTER"
+        },
+        "headline": {
+          "en-GB": "Connect your\nAI server.",
+          "en-US": "Connect your\nAI server.",
+          "es-ES": "Conecte su\nservidor IA.",
+          "es-MX": "Conecte su\nservidor IA.",
+          "pt-BR": "Conecte seu\nservidor IA.",
+          "fr-FR": "Votre\nserveur d’IA.",
+          "de-DE": "Ihr eigener\nKI-Server.",
+          "hi": "अपने AI\nसर्वर से जुड़ें।",
+          "bn-BD": "নিজের\nAI সার্ভার।",
+          "ar-SA": "خادمك،\nاختيارك.",
+          "ja": "AIサーバーに\nつなぐ。",
+          "ko": "나의 AI\n서버에 연결.",
+          "ru": "Ваш сервер\nдля ИИ.",
+          "zh-Hans": "连接自己的\nAI 服务器。",
+          "zh-Hant": "連接自己的\nAI 伺服器。",
+          "it": "Il Suo\nserver di IA.",
+          "tr": "Kendi AI\nsunucunuz."
+        },
+        "screenshot": "/screenshots/apple/ipad/en/03.png",
+        "inverted": true,
+        "typography": {
+          "headlineScale": 1.1,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 110,
+            "y": 1900,
+            "width": 1844,
+            "height": 700
+          },
+          "device": {
+            "x": 260,
+            "y": -220,
+            "width": 1544,
+            "height": 2005
+          }
+        }
+      },
+      {
+        "id": "ipad_localized_4",
+        "layout": "device-bottom",
+        "label": {
+          "en-GB": "ON-DEVICE MODELS",
+          "en-US": "ON-DEVICE MODELS",
+          "es-ES": "MODELOS LOCALES",
+          "es-MX": "MODELOS LOCALES",
+          "pt-BR": "MODELOS NO APARELHO",
+          "fr-FR": "MODÈLES SUR APPAREIL",
+          "de-DE": "LOKALE MODELLE",
+          "hi": "डिवाइस पर AI मॉडल",
+          "bn-BD": "ডিভাইসে AI মডেল",
+          "ar-SA": "نماذج على جهازك",
+          "ja": "端末内AIモデル",
+          "ko": "기기 내 AI 모델",
+          "ru": "МОДЕЛИ НА УСТРОЙСТВЕ",
+          "zh-Hans": "设备端模型",
+          "zh-Hant": "裝置端模型",
+          "it": "MODELLI SUL DISPOSITIVO",
+          "tr": "CİHAZ İÇİ MODELLER"
+        },
+        "headline": {
+          "en-GB": "Run AI on\nyour device.",
+          "en-US": "Run AI on\nyour device.",
+          "es-ES": "IA en su\ndispositivo.",
+          "es-MX": "IA en su\ndispositivo.",
+          "pt-BR": "IA no seu\naparelho.",
+          "fr-FR": "Votre IA,\nen local.",
+          "de-DE": "KI auf\nIhrem Gerät.",
+          "hi": "अपने डिवाइस पर\nAI चलाएँ।",
+          "bn-BD": "নিজের ডিভাইসে\nAI চালান।",
+          "ar-SA": "الذكاء على\nجهازك.",
+          "ja": "端末の中で\nAIを実行。",
+          "ko": "기기에서\nAI 실행.",
+          "ru": "ИИ на вашем\nустройстве.",
+          "zh-Hans": "在设备上\n运行 AI。",
+          "zh-Hant": "在裝置上\n執行 AI。",
+          "it": "IA sul Suo\ndispositivo.",
+          "tr": "Cihazınızda\nyapay zekâ."
+        },
+        "screenshot": "/screenshots/apple/ipad/en/04.png",
+        "inverted": false,
+        "typography": {
+          "headlineScale": 1.1,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 110,
+            "y": 140,
+            "width": 1844,
+            "height": 690
+          },
+          "device": {
+            "x": 260,
+            "y": 850,
+            "width": 1544,
+            "height": 2005
+          }
+        }
+      },
+      {
+        "id": "ipad_localized_5",
+        "layout": "device-top",
+        "label": {
+          "en-GB": "PERSONAS",
+          "en-US": "PERSONAS",
+          "es-ES": "PERFILES DE IA",
+          "es-MX": "PERFILES DE IA",
+          "pt-BR": "PERSONAS",
+          "fr-FR": "PERSONNAGES IA",
+          "de-DE": "KI-PERSONAS",
+          "hi": "AI पर्सोना",
+          "bn-BD": "AI পারসোনা",
+          "ar-SA": "شخصيات الذكاء الاصطناعي",
+          "ja": "AIペルソナ",
+          "ko": "AI 페르소나",
+          "ru": "ИИ-ПЕРСОНЫ",
+          "zh-Hans": "AI 角色",
+          "zh-Hant": "AI 角色",
+          "it": "PERSONAGGI IA",
+          "tr": "YAPAY ZEKÂ KARAKTERLERİ"
+        },
+        "headline": {
+          "en-GB": "Build your\nAI team.",
+          "en-US": "Build your\nAI team.",
+          "es-ES": "Cree su\nequipo de IA.",
+          "es-MX": "Cree su\nequipo de IA.",
+          "pt-BR": "Monte sua\nequipe de IA.",
+          "fr-FR": "Créez votre\néquipe d’IA.",
+          "de-DE": "Ihr eigenes\nKI-Team.",
+          "hi": "अपनी AI\nटीम बनाएँ।",
+          "bn-BD": "নিজের AI\nটিম তৈরি করুন।",
+          "ar-SA": "فريقك\nالذكي.",
+          "ja": "自分だけの\nAIチーム。",
+          "ko": "나만의\nAI 팀 만들기.",
+          "ru": "Команда\nвашего ИИ.",
+          "zh-Hans": "组建专属\nAI 团队。",
+          "zh-Hant": "建立專屬\nAI 團隊。",
+          "it": "La Sua\nsquadra IA.",
+          "tr": "Yapay zekâ\nekibiniz."
+        },
+        "screenshot": "/screenshots/apple/ipad/en/05.png",
+        "inverted": true,
+        "typography": {
+          "headlineScale": 1.1,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 110,
+            "y": 1900,
+            "width": 1844,
+            "height": 700
+          },
+          "device": {
+            "x": 260,
+            "y": -220,
+            "width": 1544,
+            "height": 2005
+          }
+        }
+      },
+      {
+        "id": "ipad_localized_6",
+        "layout": "device-bottom",
+        "label": {
+          "en-GB": "TEMPORARY CHAT",
+          "en-US": "TEMPORARY CHAT",
+          "es-ES": "CHAT TEMPORAL",
+          "es-MX": "CHAT TEMPORAL",
+          "pt-BR": "CHAT TEMPORÁRIO",
+          "fr-FR": "CHAT TEMPORAIRE",
+          "de-DE": "TEMPORÄRER CHAT",
+          "hi": "अस्थायी चैट",
+          "bn-BD": "অস্থায়ী চ্যাট",
+          "ar-SA": "دردشة مؤقتة",
+          "ja": "一時チャット",
+          "ko": "임시 채팅",
+          "ru": "ВРЕМЕННЫЙ ЧАТ",
+          "zh-Hans": "临时聊天",
+          "zh-Hant": "臨時聊天",
+          "it": "CHAT TEMPORANEA",
+          "tr": "GEÇİCİ SOHBET"
+        },
+        "headline": {
+          "en-GB": "Chats that\nvanish.",
+          "en-US": "Chats that\nvanish.",
+          "es-ES": "Chats que\ndesaparecen.",
+          "es-MX": "Chats que\ndesaparecen.",
+          "pt-BR": "Chats que\ndesaparecem.",
+          "fr-FR": "Des chats qui\ndisparaissent.",
+          "de-DE": "Chats, die\nverschwinden.",
+          "hi": "गायब होने\nवाली चैट।",
+          "bn-BD": "চ্যাট, যা\nমুছে যায়।",
+          "ar-SA": "محادثات\nتختفي.",
+          "ja": "消える会話。\n一時チャット",
+          "ko": "기록이 사라지는\n임시 채팅.",
+          "ru": "Чаты\nисчезают.",
+          "zh-Hans": "聊完即消失的\n临时聊天。",
+          "zh-Hant": "聊完即消失的\n臨時聊天。",
+          "it": "Chat che\nscompaiono.",
+          "tr": "Kaybolan\nsohbetler."
+        },
+        "screenshot": "/screenshots/apple/ipad/en/06.png",
+        "inverted": false,
+        "typography": {
+          "headlineScale": 1.1,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 110,
+            "y": 140,
+            "width": 1844,
+            "height": 690
+          },
+          "device": {
+            "x": 260,
+            "y": 850,
+            "width": 1544,
+            "height": 2005
+          }
+        }
+      },
+      {
+        "id": "ipad_localized_7",
+        "layout": "device-top",
+        "label": {
+          "en-GB": "S3 CLOUD SYNC",
+          "en-US": "S3 CLOUD SYNC",
+          "es-ES": "SINCRONIZACIÓN S3",
+          "es-MX": "SINCRONIZACIÓN S3",
+          "pt-BR": "SINCRONIZAÇÃO S3",
+          "fr-FR": "SYNCHRONISATION S3",
+          "de-DE": "S3-CLOUD-SYNC",
+          "hi": "S3 क्लाउड सिंक",
+          "bn-BD": "S3 ক্লাউড সিঙ্ক",
+          "ar-SA": "مزامنة سحابية عبر S3",
+          "ja": "S3クラウド同期",
+          "ko": "S3 클라우드 동기화",
+          "ru": "ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ S3",
+          "zh-Hans": "S3 云同步",
+          "zh-Hant": "S3 雲端同步",
+          "it": "SINCRONIZZAZIONE S3",
+          "tr": "S3 BULUT EŞİTLEME"
+        },
+        "headline": {
+          "en-GB": "Sync to\nyour cloud.",
+          "en-US": "Sync to\nyour cloud.",
+          "es-ES": "Su nube,\nsincronizada.",
+          "es-MX": "Su nube,\nsincronizada.",
+          "pt-BR": "Sua nuvem,\nem sincronia.",
+          "fr-FR": "Synchronisez\nvotre cloud.",
+          "de-DE": "Ihre Cloud,\nsynchron.",
+          "hi": "अपने क्लाउड से\nसिंक करें।",
+          "bn-BD": "নিজের ক্লাউডে\nসিঙ্ক করুন।",
+          "ar-SA": "زامن مع\nسحابتك.",
+          "ja": "クラウドと\n同期。",
+          "ko": "나의 클라우드와\n동기화.",
+          "ru": "Ваше\nоблако.",
+          "zh-Hans": "同步到\n自己的云端。",
+          "zh-Hant": "同步到\n自己的雲端。",
+          "it": "Sincronizzi\nil Suo cloud.",
+          "tr": "Bulutunuzla\neşitleyin."
+        },
+        "screenshot": "/screenshots/apple/ipad/en/07.png",
+        "inverted": true,
+        "typography": {
+          "headlineScale": 1.1,
+          "labelScale": 1.1
+        },
+        "transforms": {
+          "caption": {
+            "x": 110,
+            "y": 1900,
+            "width": 1844,
+            "height": 700
+          },
+          "device": {
+            "x": 260,
+            "y": -220,
+            "width": 1544,
+            "height": 2005
+          }
+        }
+      }
+    ],
+    "tvos": [
+      {
+        "id": "s_mv7sdqyt_d",
+        "layout": "hero",
+        "label": {
+          "en": "MEET YOUR APP"
+        },
+        "headline": {
+          "en": "Made for\nthe living room."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_e",
+        "layout": "split-landscape",
+        "label": {
+          "en": "FEATURE 01"
+        },
+        "headline": {
+          "en": "One idea\nper screen."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_f",
+        "layout": "device-top",
+        "label": {
+          "en": "FEATURE 02"
+        },
+        "headline": {
+          "en": "Flip the contrast."
+        },
+        "screenshot": "",
+        "inverted": true
+      },
+      {
+        "id": "s_mv7sdqyt_g",
+        "layout": "no-device",
+        "label": {
+          "en": "MORE"
+        },
+        "headline": {
+          "en": "And so\nmuch more."
+        },
+        "screenshot": ""
+      }
+    ],
+    "watchos": [
+      {
+        "id": "s_mv7sdqyt_h",
+        "layout": "hero",
+        "label": {
+          "en": "MEET YOUR APP"
+        },
+        "headline": {
+          "en": "On your\nwrist."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_i",
+        "layout": "device-bottom",
+        "label": {
+          "en": "FEATURE 01"
+        },
+        "headline": {
+          "en": "One glance.\nDone."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_j",
+        "layout": "device-top",
+        "label": {
+          "en": "FEATURE 02"
+        },
+        "headline": {
+          "en": "Always\nwith you."
+        },
+        "screenshot": "",
+        "inverted": true
+      }
+    ],
+    "carplay": [
+      {
+        "id": "s_mv7sdqyt_k",
+        "layout": "split-landscape",
+        "label": {
+          "en": "CARPLAY"
+        },
+        "headline": {
+          "en": "Eyes on\nthe road."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_l",
+        "layout": "device-bottom",
+        "label": {
+          "en": "FEATURE 01"
+        },
+        "headline": {
+          "en": "Everything, one tap away."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_m",
+        "layout": "device-top",
+        "label": {
+          "en": "FEATURE 02"
+        },
+        "headline": {
+          "en": "Made for every drive."
+        },
+        "screenshot": "",
+        "inverted": true
+      }
+    ],
+    "mac": [
+      {
+        "id": "s_mv7sdqyt_n",
+        "layout": "hero",
+        "label": {
+          "en": "MEET YOUR APP"
+        },
+        "headline": {
+          "en": "Made for\nyour Mac."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_o",
+        "layout": "split-landscape",
+        "label": {
+          "en": "FEATURE 01"
+        },
+        "headline": {
+          "en": "Everything in\none window."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_p",
+        "layout": "device-top",
+        "label": {
+          "en": "FEATURE 02"
+        },
+        "headline": {
+          "en": "One shortcut away."
+        },
+        "screenshot": "",
+        "inverted": true
+      },
+      {
+        "id": "s_mv7sdqyt_q",
+        "layout": "two-devices",
+        "label": {
+          "en": "FEATURE 03"
+        },
+        "headline": {
+          "en": "Work across windows."
+        },
+        "screenshot": "",
+        "screenshotSecondary": ""
+      },
+      {
+        "id": "s_mv7sdqyt_r",
+        "layout": "no-device",
+        "label": {
+          "en": "MORE"
+        },
+        "headline": {
+          "en": "And so\nmuch more."
+        },
+        "screenshot": ""
+      }
+    ],
+    "android-7": [
+      {
+        "id": "s_mv7sdqyt_s",
+        "layout": "hero",
+        "label": {
+          "en": "MEET YOUR APP"
+        },
+        "headline": {
+          "en": "Pocket-sized\npower."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_t",
+        "layout": "split-landscape",
+        "label": {
+          "en": "FEATURE 01"
+        },
+        "headline": {
+          "en": "Wide canvas,\nbigger ideas."
+        },
+        "screenshot": ""
+      }
+    ],
+    "android-10": [
+      {
+        "id": "s_mv7sdqyt_u",
+        "layout": "hero",
+        "label": {
+          "en": "MEET YOUR APP"
+        },
+        "headline": {
+          "en": "Made for\nthe big screen."
+        },
+        "screenshot": ""
+      },
+      {
+        "id": "s_mv7sdqyt_v",
+        "layout": "split-landscape",
+        "label": {
+          "en": "FEATURE 01"
+        },
+        "headline": {
+          "en": "Wide canvas,\nbigger ideas."
+        },
+        "screenshot": ""
+      }
+    ],
+    "feature-graphic": [
+      {
+        "id": "s_mv7sdqyt_w",
+        "layout": "feature-graphic",
+        "label": {},
+        "headline": {
+          "en": "Your AI. Your choice.",
+          "en-US": "Your AI. Your choice.",
+          "es-ES": "Tu IA. Tú eliges.",
+          "es-419": "Tu IA. Tú eliges.",
+          "pt-BR": "Sua IA. Sua escolha.",
+          "fr-FR": "Votre IA. Votre choix.",
+          "de-DE": "Deine KI. Deine Wahl.",
+          "hi-IN": "आपका AI। आपकी पसंद।",
+          "bn-BD": "আপনার AI। আপনার পছন্দ।",
+          "ar": "ذكاؤك الاصطناعي. اختيارك.",
+          "ja-JP": "あなたのAIを、あなたの選択で。",
+          "ko-KR": "나의 AI, 나의 선택.",
+          "ru-RU": "Ваш ИИ. Ваш выбор.",
+          "zh-CN": "你的 AI，由你选择。",
+          "zh-TW": "你的 AI，由你選擇。",
+          "it-IT": "La tua IA. La tua scelta.",
+          "tr-TR": "Yapay zekânız. Sizin seçiminiz."
+        },
+        "screenshot": "",
+        "inverted": true
+      }
+    ]
+  },
+  "scene": {
+    "backdrop": "dots",
+    "span": true,
+    "decoration": "none",
+    "shadow": 35,
+    "glow": 0,
+    "tilt": 0,
+    "headlineWeight": 700,
+    "headlineScale": 1.25,
+    "headlineCase": "as-typed",
+    "captionAlign": "center"
+  }
+}

@@ -1,0 +1,1 @@
+Ollama, LM Studio, 기기 내 AI 모델과 음성을 지원하는 프라이빗 AI 채팅.

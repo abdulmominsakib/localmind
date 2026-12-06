@@ -1,0 +1,8 @@
+{
+  "description": "您的 AI，由您选择。\n\nLocalMind 将 Ollama、LM Studio 和设备端 AI 模型带到 iPhone 和 iPad。自由选择 AI 的运行位置，掌控自己的对话。\n\n连接服务器，或在设备上运行\n连接自己的 Ollama 或 LM Studio 服务器，使用 OpenRouter、Requesty 或兼容 OpenAI 的服务，也可下载支持的模型，在设备上直接运行。下载模型后，设备端聊天可离线使用。\n\n日常工作的实用工具\n• 语音对话、语音输入和文本朗读。\n• Markdown、代码语法高亮、表格与 LaTeX 数学公式。\n• 自定义 AI 角色和可调节的生成参数。\n• 临时聊天、消息收藏和聊天记录搜索。\n• 可选的 MCP 工具，以及同步到自有 S3 兼容存储的端到端加密同步。\n\n隐私由您掌控\n聊天记录保存在您的设备上。LocalMind 不包含使用分析或广告追踪器。使用远程服务器或云服务时，消息会直接发送到您选择的服务。可选的云同步使用由您控制的存储空间。\n\n可用模型、运行速度和功能取决于设备以及所选模型或服务器。云服务可能需要您自己的 API 密钥，并收取单独费用。\n\n开源项目：https://github.com/abdulmominsakib/localmind",
+  "keywords": "语音,助手,代码,模型,聊天,人工智能,gguf,mlx,mcp,openrouter",
+  "marketingUrl": "https://github.com/abdulmominsakib/localmind",
+  "promotionalText": "选择 AI 的运行位置。与设备端模型聊天，连接自己的服务器，并使用语音、AI 角色和可选的加密 S3 同步。",
+  "supportUrl": "https://momin.pro/#contact",
+  "whatsNew": "• 焕新动画启动画面，改进启动恢复提示。\n• 修复 iOS 上设备端 GGUF 模型的加载问题。\n• 提升语音播放稳定性，改进模型下载处理。\n• 优化布局和导航间距。"
+}

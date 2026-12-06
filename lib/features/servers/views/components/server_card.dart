@@ -44,10 +44,14 @@ class ServerCard extends StatelessWidget {
         return l10n.server_type_openrouter_display;
       case ServerType.requesty:
         return l10n.server_type_requesty_display;
+      case ServerType.standardCompute:
+        return l10n.server_type_standard_compute_display;
       case ServerType.martllm:
         return l10n.server_type_martllm_display;
       case ServerType.onDevice:
         return l10n.server_type_on_device_display;
+      case ServerType.stableDiffusion:
+        return l10n.server_type_stable_diffusion_display;
     }
   }
 
@@ -57,6 +61,9 @@ class ServerCard extends StatelessWidget {
     }
     if (server.type == ServerType.requesty) {
       return l10n.server_address_requesty;
+    }
+    if (server.type == ServerType.standardCompute) {
+      return l10n.server_address_standard_compute;
     }
     if (server.type == ServerType.martllm) {
       return l10n.server_address_martllm;
@@ -110,10 +117,13 @@ class ServerCard extends StatelessWidget {
         return HugeIcons.strokeRoundedCloud;
       case ServerType.requesty:
         return HugeIcons.strokeRoundedAiNetwork;
+      case ServerType.standardCompute:
       case ServerType.martllm:
         return HugeIcons.strokeRoundedCloudServer;
       case ServerType.onDevice:
         return HugeIcons.strokeRoundedHardDrive;
+      case ServerType.stableDiffusion:
+        return HugeIcons.strokeRoundedImage02;
     }
   }
 

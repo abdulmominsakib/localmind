@@ -1,0 +1,20 @@
+Deine KI. Deine Wahl.
+
+LocalMind bringt Ollama, LM Studio und lokale KI-Modelle auf dein Android-Smartphone. Entscheide, wo deine KI läuft, und behalte die Kontrolle über deine Gespräche.
+
+VERBINDEN ODER LOKAL AUSFÜHREN
+Verbinde deinen Ollama- oder LM-Studio-Server, nutze OpenRouter, Requesty oder einen OpenAI-kompatiblen Dienst oder lade ein unterstütztes Modell auf dein Gerät. Lokale Chats funktionieren nach dem Modelldownload auch offline.
+
+WERKZEUGE FÜR DEN ALLTAG
+• Sprachgespräche, Diktieren und Vorlesen.
+• Markdown, Code mit Syntaxhervorhebung, Tabellen und LaTeX-Formeln.
+• Eigene KI-Personas und anpassbare Generierungseinstellungen.
+• Temporäre Chats, gespeicherte Nachrichten und durchsuchbarer Verlauf.
+• Optionale MCP-Werkzeuge und Ende-zu-Ende-verschlüsselte Synchronisierung mit deinem eigenen S3-kompatiblen Speicher.
+
+DATENSCHUTZ IN DEINER HAND
+Der Chatverlauf wird auf deinem Gerät gespeichert. LocalMind enthält keine Nutzungsanalyse oder Werbetracker. Bei einem entfernten Server oder Cloud-Anbieter gehen deine Nachrichten direkt an diesen Dienst. Die optionale Synchronisierung nutzt einen Speicher, den du selbst kontrollierst.
+
+Verfügbare Modelle, Geschwindigkeit und Funktionen hängen von deinem Gerät und dem gewählten Modell oder Server ab. Cloud-Dienste können einen eigenen API-Schlüssel erfordern und eigene Gebühren berechnen.
+
+Open Source: https://github.com/abdulmominsakib/localmind

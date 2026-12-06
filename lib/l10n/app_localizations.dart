@@ -15,9 +15,12 @@ import 'app_localizations_hi.dart';
 import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_ko.dart';
+import 'app_localizations_pl.dart';
 import 'app_localizations_pt.dart';
+import 'app_localizations_ro.dart';
 import 'app_localizations_ru.dart';
 import 'app_localizations_tr.dart';
+import 'app_localizations_vi.dart';
 import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -116,9 +119,12 @@ abstract class AppLocalizations {
     Locale('it'),
     Locale('ja'),
     Locale('ko'),
+    Locale('pl'),
     Locale('pt'),
+    Locale('ro'),
     Locale('ru'),
     Locale('tr'),
+    Locale('vi'),
     Locale('zh'),
     Locale('zh', 'TW'),
   ];
@@ -398,6 +404,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection failed. Check your settings.'**
   String get connection_failed;
+
+  /// Connection test failed because no socket could be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check the address and port, that the server listens on your network (not only localhost), and that Local Network access is allowed for LocalMind.'**
+  String get connection_failed_unreachable;
+
+  /// Connection test timed out
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t respond in time. Check that the device and the server are on the same network or VPN.'**
+  String get connection_failed_timeout;
+
+  /// Connection test failed during the TLS handshake
+  ///
+  /// In en, this message translates to:
+  /// **'Secure connection failed. Check the server\'s certificate, or use http:// if it doesn\'t use HTTPS.'**
+  String get connection_failed_tls;
+
+  /// Connection test got 401 or 403
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected the request (HTTP {status}). Check the API key.'**
+  String connection_failed_unauthorized(int status);
+
+  /// Connection test got 404 on every probed endpoint
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered, but not on the expected API routes. Check the server type, port, and path prefix.'**
+  String get connection_failed_not_found;
+
+  /// Connection test got an unexpected HTTP status
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered with HTTP {status}.'**
+  String connection_failed_status(int status);
+
+  /// Connection test skipped because the API key is empty
+  ///
+  /// In en, this message translates to:
+  /// **'This provider needs an API key.'**
+  String get connection_failed_missing_key;
+
+  /// LM Studio setup reached /v1/models but not the native /api/v1 API
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but only through the OpenAI-compatible /v1 routes. Chat uses LM Studio\'s native /api/v1 routes, so make sure your proxy forwards them.'**
+  String get connection_warning_lmstudio_native;
+
+  /// Label shown when LocalMind does not send a context length and the server keeps its own
+  ///
+  /// In en, this message translates to:
+  /// **'Server default'**
+  String get context_length_server_default;
+
+  /// Button that stops sending an explicit context length
+  ///
+  /// In en, this message translates to:
+  /// **'Use server default'**
+  String get context_length_use_server_default;
 
   /// Save and proceed button
   ///
@@ -788,6 +854,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show a button in the chat input to send your message as the assistant instead of the user, without generating a response'**
   String get role_swap_button_enabled_desc;
+
+  /// Status shown in the composer while the request is being processed before the first token arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing prompt…'**
+  String get processing_prompt_label;
+
+  /// Status shown in the composer while the reply is streaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating…'**
+  String get generating_label;
+
+  /// Label for the per-chat prompts-processed counter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompts processed'**
+  String get prompts_processed_label;
+
+  /// Settings toggle to show the live prompt-processing indicator and prompts-processed chip in the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show prompt processing indicator'**
+  String get prompt_processing_indicator_enabled;
+
+  /// Description for the prompt processing indicator toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show live prompt-processing progress and the per-chat prompts-processed count above the chat input.'**
+  String get prompt_processing_indicator_enabled_desc;
 
   /// Tooltip for the role-swap button when it will send as the user role
   ///
@@ -2175,6 +2271,12 @@ abstract class AppLocalizations {
   /// **'Connect through Requesty with a valid API key and keep this profile ready for model routing.'**
   String get add_server_requesty_subtitle;
 
+  /// Add server screen subtitle for Standard Compute
+  ///
+  /// In en, this message translates to:
+  /// **'Connect through Standard Compute with a valid API key and keep this profile ready for model routing.'**
+  String get add_server_standard_compute_subtitle;
+
   /// Add server screen subtitle for MartLLM
   ///
   /// In en, this message translates to:
@@ -2199,6 +2301,12 @@ abstract class AppLocalizations {
   /// **'Requesty'**
   String get server_type_requesty;
 
+  /// Standard Compute server type card title
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Compute'**
+  String get server_type_standard_compute;
+
   /// MartLLM server type card title
   ///
   /// In en, this message translates to:
@@ -2216,6 +2324,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'UNIFIED CLOUD'**
   String get server_type_requesty_sub;
+
+  /// Standard Compute server type card subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'UNIFIED CLOUD'**
+  String get server_type_standard_compute_sub;
 
   /// MartLLM server type card subtitle
   ///
@@ -2325,6 +2439,12 @@ abstract class AppLocalizations {
   /// **'API Key required for Requesty'**
   String get api_key_required_requesty;
 
+  /// Validation: API key for Standard Compute
+  ///
+  /// In en, this message translates to:
+  /// **'API Key required for Standard Compute'**
+  String get api_key_required_standard_compute;
+
   /// Validation: API key for MartLLM
   ///
   /// In en, this message translates to:
@@ -2366,6 +2486,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'rqsty-...'**
   String get api_key_hint_requesty;
+
+  /// Standard Compute API key hint
+  ///
+  /// In en, this message translates to:
+  /// **'sk_live_...'**
+  String get api_key_hint_standard_compute;
 
   /// MartLLM API key hint
   ///
@@ -2709,6 +2835,12 @@ abstract class AppLocalizations {
   /// **'Requesty'**
   String get server_type_requesty_display;
 
+  /// Standard Compute server type display
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Compute'**
+  String get server_type_standard_compute_display;
+
   /// MartLLM server type display
   ///
   /// In en, this message translates to:
@@ -2732,6 +2864,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'router.requesty.ai'**
   String get server_address_requesty;
+
+  /// Standard Compute default address
+  ///
+  /// In en, this message translates to:
+  /// **'api.stdcmpt.com'**
+  String get server_address_standard_compute;
 
   /// MartLLM default address
   ///
@@ -4044,13 +4182,13 @@ abstract class AppLocalizations {
   /// No description provided for @gguf_overview_title.
   ///
   /// In en, this message translates to:
-  /// **'Bring your own GGUF models'**
+  /// **'Add/import your models'**
   String get gguf_overview_title;
 
   /// No description provided for @gguf_overview_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Import a .gguf from local storage or download one straight from Hugging Face. Imported models stay on this device and load with llama.cpp.'**
+  /// **'Import a GGUF or LiteRT model from local storage, from a URL, or search Hugging Face. Imported models stay on this device.'**
   String get gguf_overview_subtitle;
 
   /// No description provided for @gguf_imported_count_label.
@@ -4377,6 +4515,12 @@ abstract class AppLocalizations {
   /// **'Requesty requires an API key before testing.'**
   String get server_authentication_required_desc_requesty;
 
+  /// No description provided for @server_authentication_required_desc_standard_compute.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Compute requires an API key before testing.'**
+  String get server_authentication_required_desc_standard_compute;
+
   /// No description provided for @server_authentication_required_desc_martllm.
   ///
   /// In en, this message translates to:
@@ -4545,11 +4689,47 @@ abstract class AppLocalizations {
   /// **'Add a note about this model…'**
   String get model_note_hint;
 
+  /// Badge shown when a model update is available
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get model_update_available;
+
+  /// Button to download a model update
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get model_update_button;
+
   /// Setting to unload every loaded model instance before loading another
   ///
   /// In en, this message translates to:
   /// **'Unload all models before loading a new one'**
   String get unload_models_before_load;
+
+  /// Continue downloading models when the app is backgrounded
+  ///
+  /// In en, this message translates to:
+  /// **'Allow background downloads'**
+  String get settings_allow_background_downloads;
+
+  /// Description for allow background downloads toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Continue downloading models when you switch apps or lock your screen.'**
+  String get settings_allow_background_downloads_desc;
+
+  /// Only download models on WiFi or unmetered connections
+  ///
+  /// In en, this message translates to:
+  /// **'Download over WiFi only'**
+  String get settings_download_over_wifi_only;
+
+  /// Description for download over WiFi only toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Only download models when an eligible WiFi or unmetered connection is available.'**
+  String get settings_download_over_wifi_only_desc;
 
   /// Use private/incognito keyboard mode while in a temporary chat
   ///
@@ -5115,6 +5295,12 @@ abstract class AppLocalizations {
   /// **'Documents'**
   String get attach_text_document;
 
+  /// Attach sheet tile that takes a photo with the camera
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get attach_shortcut_camera;
+
   /// No description provided for @attach_shortcut_images.
   ///
   /// In en, this message translates to:
@@ -5594,6 +5780,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.'**
   String get requesty_disclosure;
+
+  /// Disclosure shown when connecting to Standard Compute about data being sent to their servers
+  ///
+  /// In en, this message translates to:
+  /// **'By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.'**
+  String get standard_compute_disclosure;
 
   /// Disclosure shown when connecting to MartLLM about data being sent to their servers
   ///
@@ -6297,6 +6489,180 @@ abstract class AppLocalizations {
   /// **'App'**
   String get sidebar_section_app;
 
+  /// No description provided for @add_models_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add models'**
+  String get add_models_button;
+
+  /// No description provided for @curated_models_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Curated Models'**
+  String get curated_models_title;
+
+  /// No description provided for @curated_models_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} models'**
+  String curated_models_count(Object count);
+
+  /// No description provided for @your_models_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your models'**
+  String get your_models_title;
+
+  /// No description provided for @your_models_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String your_models_count(Object count);
+
+  /// No description provided for @remove_model_from_list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get remove_model_from_list;
+
+  /// No description provided for @delete_model_file_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete model file first'**
+  String get delete_model_file_first;
+
+  /// No description provided for @add_model_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add model'**
+  String get add_model_title;
+
+  /// No description provided for @add_model_gguf_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'GGUF'**
+  String get add_model_gguf_tab;
+
+  /// No description provided for @add_model_litert_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'LiteRT'**
+  String get add_model_litert_tab;
+
+  /// No description provided for @add_model_gguf_url_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face GGUF URL'**
+  String get add_model_gguf_url_label;
+
+  /// No description provided for @add_model_litert_url_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face LiteRT URL'**
+  String get add_model_litert_url_label;
+
+  /// No description provided for @add_model_add_from_url.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from URL'**
+  String get add_model_add_from_url;
+
+  /// No description provided for @add_model_pick_local_file.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick local file'**
+  String get add_model_pick_local_file;
+
+  /// No description provided for @add_model_search_gguf.
+  ///
+  /// In en, this message translates to:
+  /// **'Search GGUF models'**
+  String get add_model_search_gguf;
+
+  /// No description provided for @add_model_search_litert.
+  ///
+  /// In en, this message translates to:
+  /// **'Search LiteRT models'**
+  String get add_model_search_litert;
+
+  /// No description provided for @add_model_searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching...'**
+  String get add_model_searching;
+
+  /// No description provided for @add_model_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get add_model_search;
+
+  /// No description provided for @add_model_loading_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading files...'**
+  String get add_model_loading_files;
+
+  /// No description provided for @add_model_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get add_model_cancel;
+
+  /// No description provided for @add_model_files_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Files in {repo}'**
+  String add_model_files_in(Object repo);
+
+  /// No description provided for @add_model_no_gguf_files.
+  ///
+  /// In en, this message translates to:
+  /// **'No GGUF files found.'**
+  String get add_model_no_gguf_files;
+
+  /// No description provided for @add_model_no_litert_files.
+  ///
+  /// In en, this message translates to:
+  /// **'No LiteRT files found.'**
+  String get add_model_no_litert_files;
+
+  /// No description provided for @add_model_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get add_model_added;
+
+  /// No description provided for @add_model_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add_model_add;
+
+  /// No description provided for @add_model_gguf_added.
+  ///
+  /// In en, this message translates to:
+  /// **'GGUF model added'**
+  String get add_model_gguf_added;
+
+  /// No description provided for @add_model_litert_added.
+  ///
+  /// In en, this message translates to:
+  /// **'LiteRT model added'**
+  String get add_model_litert_added;
+
+  /// No description provided for @add_model_file_added.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String add_model_file_added(Object name);
+
+  /// No description provided for @add_model_already_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Model already added'**
+  String get add_model_already_added;
+
   /// No description provided for @model_still_stopping.
   ///
   /// In en, this message translates to:
@@ -6572,6 +6938,798 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share image'**
   String get image_generation_share;
+
+  /// No description provided for @onDeviceSearchModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Search models'**
+  String get onDeviceSearchModels;
+
+  /// No description provided for @onDeviceSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching...'**
+  String get onDeviceSearching;
+
+  /// No description provided for @onDeviceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get onDeviceSearch;
+
+  /// No description provided for @onDeviceModelTypeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get onDeviceModelTypeBoth;
+
+  /// No description provided for @onDeviceModelTypeLitert.
+  ///
+  /// In en, this message translates to:
+  /// **'LiteRT'**
+  String get onDeviceModelTypeLitert;
+
+  /// No description provided for @onDeviceModelTypeGguf.
+  ///
+  /// In en, this message translates to:
+  /// **'Llama.cpp (GGUF)'**
+  String get onDeviceModelTypeGguf;
+
+  /// No description provided for @onDeviceModelTypeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get onDeviceModelTypeNone;
+
+  /// No description provided for @onDeviceModalityAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get onDeviceModalityAll;
+
+  /// No description provided for @onDeviceModalityText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get onDeviceModalityText;
+
+  /// No description provided for @onDeviceModalityVision.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision'**
+  String get onDeviceModalityVision;
+
+  /// No description provided for @onDeviceModalityAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get onDeviceModalityAudio;
+
+  /// No description provided for @onDeviceModalityEmbedding.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedding'**
+  String get onDeviceModalityEmbedding;
+
+  /// No description provided for @onDeviceModalityOmni.
+  ///
+  /// In en, this message translates to:
+  /// **'Omni'**
+  String get onDeviceModalityOmni;
+
+  /// No description provided for @onDeviceModalityUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get onDeviceModalityUnknown;
+
+  /// No description provided for @downloadBackgroundActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get downloadBackgroundActive;
+
+  /// No description provided for @downloadBackgroundDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This download is managed by Android and may continue while LocalMind is closed. Android may pause or defer it depending on system conditions.'**
+  String get downloadBackgroundDescription;
+
+  /// No description provided for @downloadQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get downloadQueued;
+
+  /// No description provided for @downloadWaitingToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to retry'**
+  String get downloadWaitingToRetry;
+
+  /// No description provided for @onDeviceEnterSearchTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a search term'**
+  String get onDeviceEnterSearchTerm;
+
+  /// No description provided for @onDeviceFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get onDeviceFilters;
+
+  /// No description provided for @onDeviceFramework.
+  ///
+  /// In en, this message translates to:
+  /// **'Framework'**
+  String get onDeviceFramework;
+
+  /// No description provided for @onDeviceModality.
+  ///
+  /// In en, this message translates to:
+  /// **'Modality'**
+  String get onDeviceModality;
+
+  /// No description provided for @onDeviceParameterSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Parameter size'**
+  String get onDeviceParameterSize;
+
+  /// No description provided for @onDeviceMinParam.
+  ///
+  /// In en, this message translates to:
+  /// **'Min B'**
+  String get onDeviceMinParam;
+
+  /// No description provided for @onDeviceMaxParam.
+  ///
+  /// In en, this message translates to:
+  /// **'Max B'**
+  String get onDeviceMaxParam;
+
+  /// No description provided for @onDeviceIncludeUnknownSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Include unknown sizes'**
+  String get onDeviceIncludeUnknownSizes;
+
+  /// No description provided for @onDeviceSplitModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Split models'**
+  String get onDeviceSplitModels;
+
+  /// No description provided for @onDeviceImportFromUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from URL'**
+  String get onDeviceImportFromUrl;
+
+  /// No description provided for @onDeviceImportFromDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from device'**
+  String get onDeviceImportFromDevice;
+
+  /// No description provided for @onDeviceAddModelFromUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Add model from URL'**
+  String get onDeviceAddModelFromUrl;
+
+  /// No description provided for @onDeviceHuggingFaceUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face URL'**
+  String get onDeviceHuggingFaceUrl;
+
+  /// No description provided for @onDeviceUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get onDeviceUpdateAvailable;
+
+  /// No description provided for @onDeviceCheckForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get onDeviceCheckForUpdates;
+
+  /// No description provided for @onDeviceAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get onDeviceAdded;
+
+  /// No description provided for @onDeviceSplitModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Split model'**
+  String get onDeviceSplitModel;
+
+  /// No description provided for @onDevicePickGguf.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick GGUF'**
+  String get onDevicePickGguf;
+
+  /// No description provided for @onDevicePickLitert.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick LiteRT'**
+  String get onDevicePickLitert;
+
+  /// No description provided for @onDeviceUnknownSizeHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} models with unknown size hidden'**
+  String onDeviceUnknownSizeHidden(int count);
+
+  /// Title of the sheet that edits a chat's tags
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get conversation_tags;
+
+  /// Explains what conversation tags are for
+  ///
+  /// In en, this message translates to:
+  /// **'Group chats by topic. A chat can have several tags as well as a folder.'**
+  String get conversation_tags_desc;
+
+  /// Hint in the field that adds a tag
+  ///
+  /// In en, this message translates to:
+  /// **'Add a tag, then press Enter'**
+  String get conversation_tags_add_hint;
+
+  /// Heading above tags already used on other chats
+  ///
+  /// In en, this message translates to:
+  /// **'Your tags'**
+  String get conversation_tags_existing;
+
+  /// Chat action: add tags to a chat with none
+  ///
+  /// In en, this message translates to:
+  /// **'Add tags'**
+  String get conversation_tags_add;
+
+  /// Chat action: edit a chat's tags
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tags'**
+  String get conversation_tags_edit;
+
+  /// Composer option: an extra instruction for the next reply only
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction for next reply'**
+  String get turn_instruction_title;
+
+  /// Explains that the instruction applies to one reply
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to your next message only, on top of the chat\'s prompt.'**
+  String get turn_instruction_desc;
+
+  /// Example instruction shown as a hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Answer in three bullet points'**
+  String get turn_instruction_hint;
+
+  /// Removes the one-reply instruction
+  ///
+  /// In en, this message translates to:
+  /// **'Remove instruction'**
+  String get turn_instruction_remove;
+
+  /// Label before the instruction text in the composer
+  ///
+  /// In en, this message translates to:
+  /// **'Next reply:'**
+  String get turn_instruction_chip_label;
+
+  /// Setting: read photos on-device for on-device models without vision
+  ///
+  /// In en, this message translates to:
+  /// **'Read photos for text-only models'**
+  String get read_images_on_device;
+
+  /// Explains the read-photos setting
+  ///
+  /// In en, this message translates to:
+  /// **'When an on-device model can\'t see images, read text and objects in your photo on this device and send them as text. Nothing leaves your phone.'**
+  String get read_images_on_device_desc;
+
+  /// Web search UI: web_search_title
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get web_search_title;
+
+  /// Web search UI: web_search_enable_desc
+  ///
+  /// In en, this message translates to:
+  /// **'Let chats look things up on the web. Your search words go to the provider you choose, and pages are fetched from this device. Off by default.'**
+  String get web_search_enable_desc;
+
+  /// Web search UI: web_search_provider
+  ///
+  /// In en, this message translates to:
+  /// **'Search provider'**
+  String get web_search_provider;
+
+  /// Web search UI: web_search_searxng_url
+  ///
+  /// In en, this message translates to:
+  /// **'SearXNG address'**
+  String get web_search_searxng_url;
+
+  /// Web search UI: web_search_searxng_hint
+  ///
+  /// In en, this message translates to:
+  /// **'https://searx.example.com'**
+  String get web_search_searxng_hint;
+
+  /// Web search UI: web_search_searxng_help
+  ///
+  /// In en, this message translates to:
+  /// **'Use your own SearXNG instance. Turn on the JSON format under search → formats in its settings.yml.'**
+  String get web_search_searxng_help;
+
+  /// Web search UI: web_search_api_key
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get web_search_api_key;
+
+  /// Web search UI: web_search_api_key_saved
+  ///
+  /// In en, this message translates to:
+  /// **'A key is saved. Type a new one to replace it.'**
+  String get web_search_api_key_saved;
+
+  /// Web search UI: web_search_remove_key
+  ///
+  /// In en, this message translates to:
+  /// **'Remove saved key'**
+  String get web_search_remove_key;
+
+  /// Web search UI: web_search_test
+  ///
+  /// In en, this message translates to:
+  /// **'Test search'**
+  String get web_search_test;
+
+  /// Result of the test search
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{The search worked but returned no results.} =1{Search works: 1 result.} other{Search works: {count} results.}}'**
+  String web_search_test_ok(int count);
+
+  /// Test search error
+  ///
+  /// In en, this message translates to:
+  /// **'Search failed: {error}'**
+  String web_search_test_failed(String error);
+
+  /// Web search UI: web_search_tools_note
+  ///
+  /// In en, this message translates to:
+  /// **'Models that use tools can also call web.search and web.fetch when tools are on for a chat. You approve each call.'**
+  String get web_search_tools_note;
+
+  /// Web search UI: attach_search_web
+  ///
+  /// In en, this message translates to:
+  /// **'Search the web'**
+  String get attach_search_web;
+
+  /// Web search UI: attach_search_web_desc
+  ///
+  /// In en, this message translates to:
+  /// **'Look this message up online before replying'**
+  String get attach_search_web_desc;
+
+  /// Web search UI: web_search_next_chip
+  ///
+  /// In en, this message translates to:
+  /// **'Web search on for this message'**
+  String get web_search_next_chip;
+
+  /// Web search UI: web_search_next_off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off web search'**
+  String get web_search_next_off;
+
+  /// Error shown when a GGUF file contains only MTP draft layers and cannot run as a model
+  ///
+  /// In en, this message translates to:
+  /// **'This GGUF holds only the multi-token prediction (MTP) draft layers, not the full model, so it cannot run on its own. Download the main model file from the same repository instead.'**
+  String get gguf_mtp_only_file;
+
+  /// Snackbar shown when a Google Play update finished downloading in the background
+  ///
+  /// In en, this message translates to:
+  /// **'An update has been downloaded. Restart LocalMind to install it.'**
+  String get app_update_ready;
+
+  /// Snackbar action that restarts the app to install a downloaded update
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get app_update_restart;
+
+  /// Stable Diffusion (Automatic1111 API) server type card title
+  ///
+  /// In en, this message translates to:
+  /// **'Stable Diffusion'**
+  String get server_type_stable_diffusion;
+
+  /// Stable Diffusion server type display
+  ///
+  /// In en, this message translates to:
+  /// **'Stable Diffusion'**
+  String get server_type_stable_diffusion_display;
+
+  /// Add server screen subtitle for Stable Diffusion
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to an Automatic1111, Forge or SD.Next server started with --api. Its models draw images in image chats and picture tags.'**
+  String get add_server_stable_diffusion_subtitle;
+
+  /// Section title for Stable Diffusion steps and size on the add server screen
+  ///
+  /// In en, this message translates to:
+  /// **'Image options'**
+  String get stable_diffusion_options;
+
+  /// Label for the Stable Diffusion sampling steps field
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get stable_diffusion_steps;
+
+  /// Label for the Stable Diffusion image width field
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get stable_diffusion_width;
+
+  /// Label for the Stable Diffusion image height field
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get stable_diffusion_height;
+
+  /// Helper text under the Stable Diffusion image options
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use 25 steps at 512 × 512.'**
+  String get stable_diffusion_options_hint;
+
+  /// Settings card title for drawing [picture] tags in chat replies
+  ///
+  /// In en, this message translates to:
+  /// **'Picture tags'**
+  String get picture_tags_title;
+
+  /// Settings card description for picture tags
+  ///
+  /// In en, this message translates to:
+  /// **'Let chat models add pictures to replies by writing [picture]a description[/picture]. The image model you choose draws each one.'**
+  String get picture_tags_desc;
+
+  /// Switch label that turns picture tags on
+  ///
+  /// In en, this message translates to:
+  /// **'Draw pictures in replies'**
+  String get picture_tags_enable;
+
+  /// Label for the picture tag image model picker
+  ///
+  /// In en, this message translates to:
+  /// **'Image model'**
+  String get picture_tags_model;
+
+  /// Placeholder when no picture tag image model is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image model'**
+  String get picture_tags_choose_model;
+
+  /// Shown when no server lists image models
+  ///
+  /// In en, this message translates to:
+  /// **'No image models found. Add a Stable Diffusion server, or an image model ID to an OpenAI-compatible server.'**
+  String get picture_tags_no_models;
+
+  /// Warning when the saved picture tag model or its server was removed
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen image model is no longer available. Choose another one.'**
+  String get picture_tags_model_missing;
+
+  /// Placeholder shown while a picture tag is being drawn
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing picture…'**
+  String get picture_tag_drawing;
+
+  /// Shown in place of a picture tag that failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not draw this picture.'**
+  String get picture_tag_failed;
+
+  /// Shown in place of a picture tag when no image model is set
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image model in Settings › Picture tags to draw this picture.'**
+  String get picture_tag_no_model;
+
+  /// No description provided for @memory_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get memory_title;
+
+  /// No description provided for @memory_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell LocalMind about yourself once and every chat will know it. Memory is saved on this device and added to each chat\'s system prompt, so the server you chat with receives it.'**
+  String get memory_intro;
+
+  /// No description provided for @memory_enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Use memory in chats'**
+  String get memory_enabled;
+
+  /// No description provided for @memory_enabled_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds your profile and saved memories to every chat, on top of any persona. Temporary chats never use it.'**
+  String get memory_enabled_desc;
+
+  /// No description provided for @memory_about_you.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get memory_about_you;
+
+  /// No description provided for @memory_about_you_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, work, interests, how you like replies…'**
+  String get memory_about_you_hint;
+
+  /// No description provided for @memory_about_you_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. Tap to write a few lines about yourself.'**
+  String get memory_about_you_empty;
+
+  /// No description provided for @memory_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved memories'**
+  String get memory_saved;
+
+  /// No description provided for @memory_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved memories yet. Add facts you want every chat to remember.'**
+  String get memory_empty;
+
+  /// No description provided for @memory_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add memory'**
+  String get memory_add;
+
+  /// No description provided for @memory_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit memory'**
+  String get memory_edit;
+
+  /// No description provided for @memory_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: I\'m vegetarian'**
+  String get memory_hint;
+
+  /// No description provided for @memory_clear_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget everything'**
+  String get memory_clear_all;
+
+  /// No description provided for @memory_clear_all_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your profile and all saved memories? This can\'t be undone.'**
+  String get memory_clear_all_confirm;
+
+  /// Sidebar item for the document library
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get nav_library;
+
+  /// No description provided for @library_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get library_title;
+
+  /// No description provided for @library_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add documents'**
+  String get library_add;
+
+  /// No description provided for @library_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your document library'**
+  String get library_empty_title;
+
+  /// No description provided for @library_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Add PDFs, notes and text files. LocalMind indexes them on this device so any chat can draw on them.'**
+  String get library_empty_body;
+
+  /// No description provided for @library_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your library'**
+  String get library_search_hint;
+
+  /// No description provided for @library_indexing.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexing documents…'**
+  String get library_indexing;
+
+  /// How many searchable passages a document was split into
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 passage} other{{count} passages}}'**
+  String library_passages(int count);
+
+  /// Label for one passage of a document
+  ///
+  /// In en, this message translates to:
+  /// **'Part {number}'**
+  String library_part(int number);
+
+  /// No description provided for @library_delete_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove document?'**
+  String get library_delete_title;
+
+  /// No description provided for @library_delete_body.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed from your library and deleted from this device.'**
+  String library_delete_body(String name);
+
+  /// No description provided for @library_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get library_remove;
+
+  /// No description provided for @library_added.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 document} other{Added {count} documents}}'**
+  String library_added(int count);
+
+  /// File names that could not be added
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add: {names}'**
+  String library_not_added(String names);
+
+  /// Footer on the library screen about where documents and passages go
+  ///
+  /// In en, this message translates to:
+  /// **'Documents are indexed and stored only on this device. When a chat uses your library, the matching passages are sent to that chat\'s model, which may run on a server.'**
+  String get library_privacy_note;
+
+  /// No description provided for @library_use_in_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my library'**
+  String get library_use_in_chat;
+
+  /// No description provided for @library_use_in_chat_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your documents for every message in this chat'**
+  String get library_use_in_chat_desc;
+
+  /// No description provided for @library_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Library on for this chat'**
+  String get library_chip;
+
+  /// No description provided for @library_chip_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop using library'**
+  String get library_chip_off;
+
+  /// Button on the on-device models screen that copies a GGUF performance report to the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy GGUF diagnostics'**
+  String get gguf_diagnostics_copy;
+
+  /// Explanation under the Copy GGUF diagnostics button
+  ///
+  /// In en, this message translates to:
+  /// **'Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.'**
+  String get gguf_diagnostics_copy_hint;
+
+  /// Snackbar after copying the GGUF diagnostics report
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics copied to the clipboard'**
+  String get gguf_diagnostics_copied;
+
+  /// Single button that saves the typed key or address, then runs a test search
+  ///
+  /// In en, this message translates to:
+  /// **'Save and test'**
+  String get web_search_save_and_test;
+
+  /// Hint in the empty API key field
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your API key'**
+  String get web_search_api_key_hint;
+
+  /// Hint in the API key field when a key is already saved
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a new key to replace the saved one'**
+  String get web_search_replace_key_hint;
+
+  /// Status line shown when a key is stored
+  ///
+  /// In en, this message translates to:
+  /// **'API key saved'**
+  String get web_search_key_saved;
+
+  /// Link to the provider's page for getting an API key
+  ///
+  /// In en, this message translates to:
+  /// **'Get a {provider} key'**
+  String web_search_get_key(String provider);
+
+  /// Tooltip to reveal the typed key
+  ///
+  /// In en, this message translates to:
+  /// **'Show key'**
+  String get web_search_show_key;
+
+  /// Tooltip to hide the typed key
+  ///
+  /// In en, this message translates to:
+  /// **'Hide key'**
+  String get web_search_hide_key;
 }
 
 class _AppLocalizationsDelegate
@@ -6595,9 +7753,12 @@ class _AppLocalizationsDelegate
     'it',
     'ja',
     'ko',
+    'pl',
     'pt',
+    'ro',
     'ru',
     'tr',
+    'vi',
     'zh',
   ].contains(locale.languageCode);
 
@@ -6640,12 +7801,18 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsJa();
     case 'ko':
       return AppLocalizationsKo();
+    case 'pl':
+      return AppLocalizationsPl();
     case 'pt':
       return AppLocalizationsPt();
+    case 'ro':
+      return AppLocalizationsRo();
     case 'ru':
       return AppLocalizationsRu();
     case 'tr':
       return AppLocalizationsTr();
+    case 'vi':
+      return AppLocalizationsVi();
     case 'zh':
       return AppLocalizationsZh();
   }

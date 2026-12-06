@@ -53,4 +53,22 @@ void main() {
       );
     });
   });
+
+  group('matchLocaleCode', () {
+    const codes = ['en', 'ar', 'zh', 'zh_TW'];
+
+    test('matches the system language (#165)', () {
+      expect(matchLocaleCode(const Locale('ar'), codes), 'ar');
+      expect(matchLocaleCode(const Locale('ar', 'EG'), codes), 'ar');
+    });
+
+    test('prefers language and country when both are listed', () {
+      expect(matchLocaleCode(const Locale('zh', 'TW'), codes), 'zh_TW');
+      expect(matchLocaleCode(const Locale('zh', 'CN'), codes), 'zh');
+    });
+
+    test('returns null for an unlisted language', () {
+      expect(matchLocaleCode(const Locale('sw'), codes), isNull);
+    });
+  });
 }

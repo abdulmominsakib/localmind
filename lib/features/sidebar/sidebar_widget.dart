@@ -11,6 +11,7 @@ import '../../core/models/enums.dart';
 import '../../l10n/app_localizations.dart';
 import '../chat/providers/chat_providers.dart';
 import '../lm_studio_catalog/views/lm_studio_download_widgets.dart';
+import '../library/providers/library_providers.dart';
 import '../saved_messages/providers/saved_message_providers.dart';
 import '../servers/providers/server_providers.dart';
 import 'components/active_server_indicator.dart';
@@ -30,6 +31,7 @@ class SidebarWidget extends ConsumerWidget {
 
     final isHistory = location.startsWith(AppRoutes.chatHistory);
     final isSavedMessages = location.startsWith(AppRoutes.savedMessages);
+    final isLibrary = location.startsWith(AppRoutes.library);
     final isServers = location.startsWith(AppRoutes.servers);
     final isMcpTools = location.startsWith(AppRoutes.mcpTools);
     final isPersonas = location.startsWith(AppRoutes.personas);
@@ -46,6 +48,7 @@ class SidebarWidget extends ConsumerWidget {
         activeServer != null && activeServer.type == ServerType.lmStudio;
     final savedCount = ref.watch(savedMessagesProvider).value?.length ?? 0;
     final serverCount = ref.watch(serversProvider).value?.length ?? 0;
+    final libraryCount = ref.watch(libraryDocumentCountProvider);
 
     void closeDrawer() {
       if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
@@ -171,6 +174,14 @@ class SidebarWidget extends ConsumerWidget {
                           isSelected: isSavedMessages,
                           badgeText: savedCount > 0 ? '$savedCount' : null,
                           onTap: () => open(AppRoutes.savedMessages),
+                        ),
+                        DrawerNavItem(
+                          key: const ValueKey('nav_library'),
+                          iconData: HugeIcons.strokeRoundedLibrary,
+                          label: l10n.nav_library,
+                          isSelected: isLibrary,
+                          badgeText: libraryCount > 0 ? '$libraryCount' : null,
+                          onTap: () => open(AppRoutes.library),
                         ),
                         DrawerNavItem(
                           iconData: HugeIcons.strokeRoundedCompass01,

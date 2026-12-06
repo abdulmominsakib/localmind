@@ -19,6 +19,7 @@ import 'package:localmind/features/chat/providers/chat_service_providers.dart';
 import 'package:localmind/features/chat/providers/model_selection_providers.dart';
 
 import 'package:localmind/features/chat/providers/tooling_providers.dart';
+import 'package:localmind/features/chat/providers/turn_instruction_provider.dart';
 import 'package:localmind/features/conversations/data/models/conversation.dart';
 import 'package:localmind/features/conversations/providers/conversation_providers.dart'
     as conv;
@@ -85,6 +86,35 @@ void main() {
     await _pump();
   }
 
+  test('a one-reply instruction reaches only the next request', () async {
+    String systemOf(List<Message> request) => request
+        .where((m) => m.role == MessageRole.system)
+        .map((m) => m.content)
+        .join('\n');
+
+    await notifier.loadConversation(_conversationA);
+    container.read(turnInstructionProvider.notifier).set('Answer in French');
+
+    await notifier.sendMessage('First');
+    await _pump();
+    expect(chatService.requests, hasLength(1));
+    expect(
+      systemOf(chatService.requests.single),
+      contains('For this reply only: Answer in French'),
+    );
+    expect(container.read(turnInstructionProvider), isNull);
+    chatService.emit('Bonjour');
+    await chatService.finish();
+    await _pump();
+
+    await notifier.sendMessage('Second');
+    await _pump();
+    expect(chatService.requests, hasLength(2));
+    expect(systemOf(chatService.requests.last), isNot(contains('French')));
+    await chatService.finish();
+    await _pump();
+  });
+
   for (final retry in [false, true]) {
     test(
       'MCP tool results and final reply survive ${retry ? 'retry' : 'send'}',
@@ -101,6 +131,10 @@ void main() {
         await chatService.finish();
         await _pump();
 
+        final conversations =
+            container.read(conv.conversationsProvider.notifier)
+                as _FakeConversationsNotifier;
+        expect(conversations.countedPrompts, isEmpty);
         expect(chatService.controllers, hasLength(2));
         final followUp = chatService.requests.last;
         final callTurn = followUp.singleWhere(
@@ -125,6 +159,7 @@ void main() {
         final state = container.read(chatProvider);
         expect(state.isStreaming, isFalse);
         expect(state.messages.last.content, 'Here is the answer.');
+        expect(conversations.countedPrompts, [_conversationA.id]);
         expect(
           notifier.saved
               .lastWhere((message) => message.id == callTurn.id)
@@ -352,11 +387,13 @@ void main() {
     expect(container.read(activeGenerationsProvider).length, 2);
 
     // Cancel only B (the open chat).
+    expect(container.read(chatProvider).liveGeneration, isNotNull);
     await n.cancelStream();
     await _pump();
 
     expect(serviceB.cancelCount, 1, reason: 'B should be cancelled');
     expect(serviceA.cancelCount, 0, reason: 'A should still run');
+    expect(container.read(chatProvider).liveGeneration, isNull);
     expect(container.read(activeGenerationsProvider).length, 1);
     expect(
       container.read(activeGenerationsProvider),
@@ -692,6 +729,8 @@ class _TestMcpToolProvider implements ToolProvider {
 }
 
 class _FakeConversationsNotifier extends conv.ConversationsNotifier {
+  final countedPrompts = <String>[];
+
   @override
   Future<List<Conversation>> build() async => [_conversationA, _conversationB];
 
@@ -705,6 +744,11 @@ class _FakeConversationsNotifier extends conv.ConversationsNotifier {
 
   @override
   Future<void> updateTokenCount(String id, int totalTokenCount) async {}
+
+  @override
+  Future<void> incrementPromptsProcessed(String id) async {
+    countedPrompts.add(id);
+  }
 }
 
 class _RemoteServerNotifier extends ActiveServerNotifier {

@@ -7,7 +7,7 @@ import 'package:localmind/features/chat/providers/chat_reasoning_providers.dart'
 import 'package:localmind/features/models/data/models/model_info.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
-enum AttachAction { documents, images, savedMessage }
+enum AttachAction { camera, images, documents, savedMessage, turnInstruction }
 
 /// Shows the composer's + sheet: sources to attach from, then the options
 /// that used to crowd the input bar — thinking effort for reasoning models
@@ -22,6 +22,11 @@ Future<AttachAction?> showAttachSheet(
   ModelInfo? model,
   bool? sendAsAssistant,
   ValueChanged<bool>? onSendAsAssistantChanged,
+  String? turnInstruction,
+  bool? searchWeb,
+  ValueChanged<bool>? onSearchWebChanged,
+  bool? useLibrary,
+  ValueChanged<bool>? onUseLibraryChanged,
 }) {
   return showModalBottomSheet<AttachAction>(
     context: context,
@@ -34,6 +39,11 @@ Future<AttachAction?> showAttachSheet(
       model: model,
       sendAsAssistant: sendAsAssistant,
       onSendAsAssistantChanged: onSendAsAssistantChanged,
+      turnInstruction: turnInstruction,
+      searchWeb: searchWeb,
+      onSearchWebChanged: onSearchWebChanged,
+      useLibrary: useLibrary,
+      onUseLibraryChanged: onUseLibraryChanged,
     ),
   );
 }
@@ -44,11 +54,29 @@ class AttachSheet extends StatefulWidget {
     this.model,
     this.sendAsAssistant,
     this.onSendAsAssistantChanged,
+    this.turnInstruction,
+    this.searchWeb,
+    this.onSearchWebChanged,
+    this.useLibrary,
+    this.onUseLibraryChanged,
   });
 
   final ModelInfo? model;
   final bool? sendAsAssistant;
   final ValueChanged<bool>? onSendAsAssistantChanged;
+
+  /// The one-reply instruction currently set, shown under its option.
+  final String? turnInstruction;
+
+  /// Per-message web search; the switch is shown only when non-null (web
+  /// search is enabled and set up).
+  final bool? searchWeb;
+  final ValueChanged<bool>? onSearchWebChanged;
+
+  /// "Use my library" for this chat; the switch is shown only when non-null
+  /// (the library has documents).
+  final bool? useLibrary;
+  final ValueChanged<bool>? onUseLibraryChanged;
 
   @override
   State<AttachSheet> createState() => _AttachSheetState();
@@ -56,6 +84,8 @@ class AttachSheet extends StatefulWidget {
 
 class _AttachSheetState extends State<AttachSheet> {
   late bool? _sendAsAssistant = widget.sendAsAssistant;
+  late bool? _searchWeb = widget.searchWeb;
+  late bool? _useLibrary = widget.useLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +127,15 @@ class _AttachSheetState extends State<AttachSheet> {
                 children: [
                   Expanded(
                     child: AttachSourceTile(
+                      key: const ValueKey('attach_camera'),
+                      icon: HugeIcons.strokeRoundedCamera01,
+                      label: l10n.attach_shortcut_camera,
+                      onTap: () => pick(AttachAction.camera),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: AttachSourceTile(
                       key: const ValueKey('attach_images'),
                       icon: HugeIcons.strokeRoundedImage01,
                       label: l10n.attach_shortcut_images,
@@ -123,14 +162,32 @@ class _AttachSheetState extends State<AttachSheet> {
                   ),
                 ],
               ),
-              if (showThinking || showRole) ...[
-                const SizedBox(height: 16),
-                Divider(
-                  height: 1,
-                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              const SizedBox(height: 16),
+              Divider(
+                height: 1,
+                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              ),
+              const SizedBox(height: 8),
+              TurnInstructionOption(
+                current: widget.turnInstruction,
+                onTap: () => pick(AttachAction.turnInstruction),
+              ),
+              if (_searchWeb != null)
+                SearchWebOption(
+                  value: _searchWeb!,
+                  onChanged: (value) {
+                    setState(() => _searchWeb = value);
+                    widget.onSearchWebChanged?.call(value);
+                  },
                 ),
-                const SizedBox(height: 8),
-              ],
+              if (_useLibrary != null)
+                UseLibraryOption(
+                  value: _useLibrary!,
+                  onChanged: (value) {
+                    setState(() => _useLibrary = value);
+                    widget.onUseLibraryChanged?.call(value);
+                  },
+                ),
               if (showThinking) ThinkingOption(model: widget.model!),
               if (showRole)
                 SendAsAssistantOption(
@@ -346,6 +403,90 @@ class ThinkingOption extends ConsumerWidget {
         ReasoningEffort.xhigh => l10n.reasoning_effort_xhigh,
         ReasoningEffort.max => l10n.reasoning_effort_max,
       };
+}
+
+/// Opens the one-reply instruction editor; shows the current note, if any.
+class TurnInstructionOption extends StatelessWidget {
+  const TurnInstructionOption({super.key, required this.onTap, this.current});
+
+  final VoidCallback onTap;
+  final String? current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final muted = isDark ? AppColors.darkMutedText : AppColors.lightMutedText;
+    return InkWell(
+      key: const ValueKey('attach_turn_instruction'),
+      borderRadius: .circular(12),
+      onTap: onTap,
+      child: AttachOptionRow(
+        icon: HugeIcons.strokeRoundedNoteEdit,
+        title: l10n.turn_instruction_title,
+        subtitle: current ?? l10n.turn_instruction_desc,
+        trailing: HugeIcon(
+          icon: HugeIcons.strokeRoundedArrowRight01,
+          size: 18,
+          color: muted,
+        ),
+      ),
+    );
+  }
+}
+
+/// Searches the web for the next message before the model answers.
+class SearchWebOption extends StatelessWidget {
+  const SearchWebOption({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AttachOptionRow(
+      icon: HugeIcons.strokeRoundedGlobalSearch,
+      title: l10n.attach_search_web,
+      subtitle: l10n.attach_search_web_desc,
+      trailing: Switch.adaptive(
+        key: const ValueKey('attach_search_web'),
+        value: value,
+        onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+/// Searches the document library for every message in this chat.
+class UseLibraryOption extends StatelessWidget {
+  const UseLibraryOption({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AttachOptionRow(
+      icon: HugeIcons.strokeRoundedLibrary,
+      title: l10n.library_use_in_chat,
+      subtitle: l10n.library_use_in_chat_desc,
+      trailing: Switch.adaptive(
+        key: const ValueKey('attach_use_library'),
+        value: value,
+        onChanged: onChanged,
+      ),
+    );
+  }
 }
 
 class SendAsAssistantOption extends StatelessWidget {

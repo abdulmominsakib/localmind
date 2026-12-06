@@ -1,0 +1,1 @@
+Ollama, LM Studio, cihaz içi modeller ve sesle yapay zekâ sohbeti.

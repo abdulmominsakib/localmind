@@ -7,6 +7,7 @@ import 'package:cue/cue.dart';
 
 import '../../../core/providers/app_providers.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/utils/locale_utils.dart';
 import '../../../l10n/app_localizations.dart';
 
 class _LanguageOption {
@@ -143,6 +144,16 @@ const _languages = [
     gradient: [Color(0xFFE11D48), Color(0xFFBE123C)],
   ),
   _LanguageOption(
+    code: 'ro',
+    nativeName: 'Română',
+    englishName: 'Romanian',
+    flag: '🇷🇴',
+    flagAsset: 'assets/images/flag_ro.png',
+    countryCode: 'RO',
+    shortText: 'Ro',
+    gradient: [Color(0xFF2563EB), Color(0xFFCA8A04)],
+  ),
+  _LanguageOption(
     code: 'fr',
     nativeName: 'Français',
     englishName: 'French',
@@ -182,6 +193,26 @@ const _languages = [
     shortText: 'Ko',
     gradient: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
   ),
+  _LanguageOption(
+    code: 'pl',
+    nativeName: 'Polski',
+    englishName: 'Polish',
+    flag: '🇵🇱',
+    flagAsset: 'assets/images/flag_pl.png',
+    countryCode: 'PL',
+    shortText: 'Pl',
+    gradient: [Color(0xFFE11D48), Color(0xFFBE123C)],
+  ),
+  _LanguageOption(
+    code: 'vi',
+    nativeName: 'Tiếng Việt',
+    englishName: 'Vietnamese',
+    flag: '🇻🇳',
+    flagAsset: 'assets/images/flag_vn.png',
+    countryCode: 'VN',
+    shortText: 'Vi',
+    gradient: [Color(0xFFDC2626), Color(0xFFCA8A04)],
+  ),
 ];
 
 class OnboardingLanguageScreen extends ConsumerStatefulWidget {
@@ -199,18 +230,21 @@ class _OnboardingLanguageScreenState
   @override
   void initState() {
     super.initState();
-    // Read the current settings locale code
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final settings = ref.read(settingsProvider);
-      setState(() {
-        _selectedCode = settings.localeCode ?? 'en';
-      });
-    });
+    _selectedCode = ref.read(settingsProvider).localeCode;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // With no saved choice the app follows the system language, so mark that
+    // one instead of English (#165).
+    final selectedCode =
+        _selectedCode ??
+        matchLocaleCode(
+          Localizations.localeOf(context),
+          _languages.map((lang) => lang.code),
+        ) ??
+        'en';
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -312,7 +346,7 @@ class _OnboardingLanguageScreenState
                           itemCount: _languages.length,
                           itemBuilder: (context, index) {
                             final lang = _languages[index];
-                            final isSelected = _selectedCode == lang.code;
+                            final isSelected = selectedCode == lang.code;
 
                             return GestureDetector(
                               onTap: () {

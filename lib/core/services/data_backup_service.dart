@@ -53,6 +53,13 @@ class DataBackupService {
     'resumeLastChat',
     'imageCompressionEnabled',
     'imageCompressionLevel',
+    'readImagesOnDevice',
+    'webSearchEnabled',
+    'webSearchProvider',
+    'webSearchSearxngUrl',
+    'pictureTagsEnabled',
+    'pictureTagServerId',
+    'pictureTagModelId',
     'smartRepliesUsePersona',
     'keepPersonaOnNewChat',
     'roleSwapButtonEnabled',
@@ -109,10 +116,12 @@ class DataBackupService {
     'smartReplies': domain.smartReplies,
     'smartRepliesLastMessageId': domain.smartRepliesLastMessageId,
     'folderId': domain.folderId,
+    'tags': domain.tags,
     'isTemporary': domain.isTemporary,
     'isArchived': domain.isArchived,
     'characterCount': domain.characterCount,
     'totalTokenCount': domain.totalTokenCount,
+    'promptsProcessed': domain.promptsProcessed,
   };
 
   List<Map<String, dynamic>> _exportSavedMessages(Store store) {
@@ -519,6 +528,13 @@ class DataBackupService {
       throw FormatException('Invalid backup format');
     }
 
+    final conversations = decoded['conversations'];
+    if (conversations is List) {
+      for (final record in conversations.whereType<Map>()) {
+        backupImportPromptsProcessed(record['promptsProcessed']);
+      }
+    }
+
     // Imported attachment paths are restored verbatim onto Message records
     // and later opened directly as files (image/text preview), so a
     // crafted backup could otherwise point them at arbitrary files already
@@ -734,10 +750,16 @@ class DataBackupService {
             smartRepliesLastMessageId:
                 item['smartRepliesLastMessageId'] as String?,
             folderId: item['folderId'] as String?,
+            tags: item['tags'] is List
+                ? List<String>.from((item['tags'] as List).whereType<String>())
+                : const [],
             isTemporary: item['isTemporary'] as bool? ?? false,
             isArchived: item['isArchived'] as bool? ?? false,
             characterCount: item['characterCount'] as int? ?? 0,
             totalTokenCount: item['totalTokenCount'] as int?,
+            promptsProcessed: backupImportPromptsProcessed(
+              item['promptsProcessed'],
+            ),
           );
           final query = convBox
               .query(ConversationEntity_.id.equals(conversation.id))

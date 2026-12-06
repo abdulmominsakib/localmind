@@ -350,31 +350,14 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
     required int characterCount,
     String? preview,
   }) async {
-    final db = ref.read(databaseProvider);
-    final conversations = state.value ?? [];
-    final existingIndex = conversations.indexWhere((c) => c.id == id);
-    if (existingIndex == -1) return;
-
-    final existing = conversations[existingIndex];
-    final updated = existing.copyWith(
-      messageCount: messageCount,
-      characterCount: characterCount,
-      lastMessagePreview: preview ?? existing.lastMessagePreview,
-      updatedAt: DateTime.now(),
-    );
-
-    final query = db.conversationBox
-        .query(ConversationEntity_.id.equals(id))
-        .build();
-    final existingEntity = query.findFirst();
-    query.close();
-
-    final entity = ConversationEntity.fromDomain(updated);
-    if (existingEntity != null) {
-      entity.internalId = existingEntity.internalId;
-    }
-    db.conversationBox.put(entity);
-    await _updateState();
+    final updated = _updateStoredConversation(id, (entity) {
+      entity.messageCount = messageCount;
+      entity.characterCount = characterCount;
+      if (preview != null) entity.lastMessagePreview = preview;
+      entity.updatedAt = DateTime.now();
+      return true;
+    });
+    if (updated != null) await _updateState();
   }
 
   /// Updates just the embeddings-derived total token count without
@@ -382,26 +365,47 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
   /// send/edit/regenerate and shouldn't bump the conversation's sort order
   /// or last-modified time on its own.
   Future<void> updateTokenCount(String id, int totalTokenCount) async {
+    final updated = _updateStoredConversation(id, (entity) {
+      entity.totalTokenCount = totalTokenCount;
+      return true;
+    });
+    if (updated != null) await _updateState();
+  }
+
+  /// Increments the per-conversation "prompts processed" counter after a
+  /// user prompt produces a successful reply. Does not touch `updatedAt`, so
+  /// the chat is not re-sorted just because a counter changed. Temporary
+  /// (incognito) conversations are never counted.
+  Future<void> incrementPromptsProcessed(String id) async {
+    const maxCounter = 0x7fffffffffffffff;
+    final updated = _updateStoredConversation(id, (entity) {
+      if (entity.isTemporary || entity.promptsProcessed >= maxCounter) {
+        return false;
+      }
+      entity.promptsProcessed = max(0, entity.promptsProcessed) + 1;
+      return true;
+    });
+    if (updated != null) _updateInState(updated);
+  }
+
+  Conversation? _updateStoredConversation(
+    String id,
+    bool Function(ConversationEntity) update,
+  ) {
     final db = ref.read(databaseProvider);
-    final conversations = state.value ?? [];
-    final existingIndex = conversations.indexWhere((c) => c.id == id);
-    if (existingIndex == -1) return;
-
-    final existing = conversations[existingIndex];
-    final updated = existing.copyWith(totalTokenCount: totalTokenCount);
-
-    final query = db.conversationBox
-        .query(ConversationEntity_.id.equals(id))
-        .build();
-    final existingEntity = query.findFirst();
-    query.close();
-
-    final entity = ConversationEntity.fromDomain(updated);
-    if (existingEntity != null) {
-      entity.internalId = existingEntity.internalId;
-    }
-    db.conversationBox.put(entity);
-    await _updateState();
+    return db.store.runInTransaction(TxMode.write, () {
+      final query = db.conversationBox
+          .query(ConversationEntity_.id.equals(id))
+          .build();
+      try {
+        final entity = query.findFirst();
+        if (entity == null || !update(entity)) return null;
+        db.conversationBox.put(entity);
+        return entity.toDomain();
+      } finally {
+        query.close();
+      }
+    });
   }
 
   Future<void> updatePersonas(String id, List<Persona> personas) async {
@@ -610,6 +614,28 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
     await _updateState();
   }
 
+  /// Replaces a chat's tags. Tags are trimmed, empty ones dropped, and
+  /// duplicates removed case-insensitively, keeping the first spelling.
+  Future<void> setTags(String id, List<String> tags) async {
+    final db = ref.read(databaseProvider);
+    final conversations = state.value ?? [];
+    final existing = conversations.firstWhere((c) => c.id == id);
+    // Tagging is a metadata edit, not conversation activity — don't bump
+    // updatedAt.
+    final updated = existing.copyWith(tags: normalizeConversationTags(tags));
+
+    final query = db.conversationBox
+        .query(ConversationEntity_.id.equals(id))
+        .build();
+    final existingEntity = query.findFirst();
+    query.close();
+
+    final entity = ConversationEntity.fromDomain(updated);
+    if (existingEntity != null) entity.internalId = existingEntity.internalId;
+    db.conversationBox.put(entity);
+    _updateInState(updated);
+  }
+
   String _generateUuid() {
     final secure = Random.secure();
     final now = DateTime.now().microsecondsSinceEpoch.toRadixString(16);
@@ -700,6 +726,7 @@ final filteredConversationsProvider = Provider<AsyncValue<List<Conversation>>>((
   final conversationsAsync = ref.watch(conversationsProvider);
   final query = ref.watch(conversationSearchProvider).toLowerCase();
   final folderFilter = ref.watch(historyFolderFilterProvider);
+  final tagFilter = ref.watch(historyTagFilterProvider);
   final listFilter = ref.watch(historyListFilterProvider);
   final sortOption = ref.watch(historySortOptionProvider);
 
@@ -724,9 +751,16 @@ final filteredConversationsProvider = Provider<AsyncValue<List<Conversation>>>((
         filtered = filtered.where((c) => c.folderId == folderFilter).toList();
       }
     }
+    if (tagFilter != null) {
+      final wanted = tagFilter.toLowerCase();
+      filtered = filtered
+          .where((c) => c.tags.any((t) => t.toLowerCase() == wanted))
+          .toList();
+    }
     if (query.isNotEmpty) {
       filtered = filtered.where((c) {
         return c.title.toLowerCase().contains(query) ||
+            c.tags.any((t) => t.toLowerCase().contains(query)) ||
             (c.lastMessagePreview?.toLowerCase().contains(query) ?? false);
       }).toList();
     }
@@ -810,6 +844,53 @@ class HistoryFolderFilterNotifier extends Notifier<String?> {
   String? build() => null;
 
   void setFilter(String? folderId) => state = folderId;
+}
+
+/// The tag the history list is narrowed to, or null for every chat.
+final historyTagFilterProvider =
+    NotifierProvider<HistoryTagFilterNotifier, String?>(
+      HistoryTagFilterNotifier.new,
+    );
+
+class HistoryTagFilterNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void setFilter(String? tag) => state = tag;
+}
+
+/// Every tag used by a saved chat, sorted alphabetically, one spelling per
+/// tag regardless of case.
+final conversationTagsProvider = Provider<List<String>>((ref) {
+  final conversations = ref.watch(conversationsProvider).value ?? const [];
+  final byKey = <String, String>{};
+  for (final conversation in conversations) {
+    if (conversation.isTemporary) continue;
+    for (final tag in conversation.tags) {
+      byKey.putIfAbsent(tag.toLowerCase(), () => tag);
+    }
+  }
+  final tags = byKey.values.toList()
+    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  return tags;
+});
+
+/// Longest tag accepted, so a tag stays a short label on a chip.
+const maxConversationTagLength = 32;
+
+List<String> normalizeConversationTags(Iterable<String> tags) {
+  final seen = <String>{};
+  final result = <String>[];
+  for (final raw in tags) {
+    var tag = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (tag.startsWith('#')) tag = tag.substring(1).trim();
+    if (tag.isEmpty) continue;
+    if (tag.length > maxConversationTagLength) {
+      tag = tag.substring(0, maxConversationTagLength).trim();
+    }
+    if (seen.add(tag.toLowerCase())) result.add(tag);
+  }
+  return List.unmodifiable(result);
 }
 
 final historySelectionModeProvider =

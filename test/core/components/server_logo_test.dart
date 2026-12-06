@@ -28,6 +28,8 @@ void main() {
       expect(ServerType.onDevice.logoAsset, isNull);
       expect(ServerType.onDevice.hasLogo, isFalse);
 
+      expect(ServerType.standardCompute.logoAsset, isNull);
+      expect(ServerType.standardCompute.hasLogo, isFalse);
       expect(ServerType.martllm.logoAsset, isNull);
       expect(ServerType.martllm.hasLogo, isFalse);
     });

@@ -12,6 +12,7 @@ Future<void> showExportChoiceDialog(
   BuildContext context, {
   required String content,
   String? subject,
+  ShareTextFormat format = ShareTextFormat.plainText,
 }) async {
   final l10n = AppLocalizations.of(context)!;
 
@@ -39,14 +40,22 @@ Future<void> showExportChoiceDialog(
 
   if (choice == null) return;
 
-  if (choice == _ExportChoice.clipboard) {
+  try {
+    if (choice == _ExportChoice.share) {
+      await ShareService.shareText(content, subject: subject, format: format);
+      return;
+    }
     await Clipboard.setData(ClipboardData(text: content));
     if (context.mounted) {
       ScaffoldMessenger.maybeOf(
         context,
       )?.showSnackBar(SnackBar(content: Text(l10n.copied_to_clipboard)));
     }
-  } else {
-    await ShareService.shareText(content, subject: subject);
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(l10n.error)));
+    }
   }
 }

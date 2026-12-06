@@ -1333,6 +1333,184 @@ void main() {
     });
   });
 
+  group('ServerApiService - Stable Diffusion (Automatic1111)', () {
+    final sdServer = Server(
+      id: 'sd',
+      name: 'Forge',
+      type: ServerType.stableDiffusion,
+      host: '192.168.1.20',
+      port: 7860,
+      createdAt: DateTime.utc(2026),
+      lastConnectedAt: DateTime.utc(2026),
+    );
+
+    test('uses the sdapi endpoints and has no chat endpoint', () {
+      expect(sdServer.isImageOnly, isTrue);
+      expect(sdServer.chatEndpoint, isEmpty);
+      expect(
+        sdServer.modelsEndpoint,
+        'http://192.168.1.20:7860/sdapi/v1/sd-models',
+      );
+      expect(
+        sdServer.imageGenerationEndpoint,
+        'http://192.168.1.20:7860/sdapi/v1/txt2img',
+      );
+    });
+
+    test('lists every checkpoint as an image model', () async {
+      final service = ServerApiService(
+        Dio()
+          ..interceptors.add(
+            TestInterceptor([
+              {
+                'title': 'sd_xl_base_1.0.safetensors [31e35c80fc]',
+                'model_name': 'sd_xl_base_1.0',
+                'hash': '31e35c80fc',
+              },
+              {'title': 'dreamshaper_8.safetensors', 'model_name': ''},
+              {'title': '', 'model_name': ''},
+              'not a model',
+            ]),
+          ),
+      );
+
+      final models = await service.fetchModels(sdServer);
+      expect(models.map((m) => m.id), [
+        'sd_xl_base_1.0.safetensors [31e35c80fc]',
+        'dreamshaper_8.safetensors',
+      ]);
+      expect(models.map((m) => m.name), [
+        'sd_xl_base_1.0',
+        'dreamshaper_8.safetensors',
+      ]);
+      expect(models.every((m) => m.isImageGeneration), isTrue);
+      expect(models.every((m) => m.serverId == 'sd'), isTrue);
+    });
+
+    test('a non-list response is rejected', () {
+      expect(
+        () => ServerApiService.parseStableDiffusionModels({
+          'detail': 'Not Found',
+        }, sdServer),
+        throwsFormatException,
+      );
+    });
+  });
+
+  group('ServerApiService - Standard Compute model parsing', () {
+    late Server standardComputeServer;
+
+    setUp(() {
+      standardComputeServer = Server(
+        id: 'test-standard-compute',
+        name: 'Test Standard Compute',
+        type: ServerType.standardCompute,
+        host: '',
+        port: 443,
+        apiKey: 'test-key',
+        createdAt: DateTime.now(),
+        lastConnectedAt: DateTime.now(),
+      );
+    });
+
+    test('uses the Standard Compute endpoints', () {
+      expect(standardComputeServer.baseUrl, 'https://api.stdcmpt.com/v1');
+      expect(
+        standardComputeServer.chatEndpoint,
+        'https://api.stdcmpt.com/v1/chat/completions',
+      );
+      expect(
+        standardComputeServer.modelsEndpoint,
+        'https://api.stdcmpt.com/v1/models',
+      );
+      expect(standardComputeServer.displayAddress, 'api.stdcmpt.com');
+    });
+
+    test('connection check requires a key for the public catalog', () async {
+      final interceptor = RequestRecordingInterceptor();
+      final service = ServerApiService(Dio()..interceptors.add(interceptor));
+
+      expect(
+        await service.testConnection(
+          standardComputeServer.copyWith(apiKey: ''),
+        ),
+        isFalse,
+      );
+      expect(interceptor.requests, isEmpty);
+
+      expect(await service.testConnection(standardComputeServer), isTrue);
+      expect(
+        interceptor.requests.single.headers['Authorization'],
+        'Bearer test-key',
+      );
+    });
+
+    test('lists the routed model first and maps capabilities', () async {
+      final service = ServerApiService(
+        Dio()
+          ..interceptors.add(
+            RoutingInterceptor({
+              'GET https://api.stdcmpt.com/v1/models': {
+                'object': 'list',
+                'data': [
+                  {
+                    'id': 'deepseek/deepseek-v4-flash',
+                    'object': 'model',
+                    'display_name': 'DeepSeek V4 Flash',
+                    'context_length': 1000000,
+                    'architecture': {
+                      'input_modalities': ['text'],
+                      'output_modalities': ['text'],
+                    },
+                    'supported_parameters': ['tools', 'tool_choice'],
+                  },
+                  {
+                    'id': 'StandardCompute',
+                    'object': 'model',
+                    'context_length': 1000000,
+                    'supported_parameters': [
+                      'tools',
+                      'tool_choice',
+                      'reasoning',
+                    ],
+                  },
+                  {
+                    'id': 'example/image-only',
+                    'object': 'model',
+                    'architecture': {
+                      'input_modalities': ['text'],
+                      'output_modalities': ['image'],
+                    },
+                  },
+                ],
+              },
+            }),
+          ),
+      );
+      final models = await service.fetchModels(standardComputeServer);
+
+      expect(models.map((m) => m.id), [
+        'StandardCompute',
+        'deepseek/deepseek-v4-flash',
+      ]);
+
+      final routed = models.first;
+      expect(routed.name, 'StandardCompute');
+      expect(routed.serverType, ServerType.standardCompute);
+      expect(routed.contextLength, 1000000);
+      expect(routed.supportsVision, isTrue);
+      expect(routed.supportsToolUse, isTrue);
+      expect(routed.supportsReasoning, isTrue);
+      expect(routed.pricingLabel, isNull);
+
+      final pinned = models.last;
+      expect(pinned.name, 'DeepSeek V4 Flash');
+      expect(pinned.supportsVision, isFalse);
+      expect(pinned.supportsReasoning, isFalse);
+      expect(pinned.supportsToolUse, isTrue);
+    });
+  });
+
   group('ServerApiService - MartLLM model parsing', () {
     late Server martllmServer;
 

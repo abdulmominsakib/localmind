@@ -12,12 +12,14 @@ import 'core/routes/shell_back_scope.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/locale_utils.dart';
 import 'core/widgets/android_assistant_invocation_host.dart';
+import 'core/widgets/app_update_host.dart';
 import 'features/chat/providers/chat_providers.dart';
 import 'features/conversations/providers/conversation_providers.dart' as conv;
 import 'features/chat/views/chat_screen.dart';
 import 'features/conversations/views/chat_history_screen.dart';
 import 'features/mcp/views/mcp_tools_screen.dart';
 import 'features/on_device/views/model_manager_screen.dart';
+import 'features/on_device/views/add_model_screen.dart';
 import 'features/os_widget/views/os_widget_invocation_host.dart';
 import 'features/onboarding/screens/onboarding_language_screen.dart';
 import 'features/onboarding/screens/onboarding_model_download_screen.dart';
@@ -32,8 +34,10 @@ import 'features/servers/views/add_server_screen.dart';
 import 'features/servers/views/server_list_screen.dart';
 import 'features/tts/views/tts_model_manager_screen.dart';
 import 'features/saved_messages/views/saved_messages_screen.dart';
+import 'features/library/views/library_screen.dart';
 import 'features/settings/views/settings_screen.dart';
 import 'features/cloud_sync/views/cloud_sync_screen.dart';
+import 'features/memory/views/memory_screen.dart';
 import 'features/local_api/views/local_api_screen.dart';
 import 'features/lm_studio_catalog/views/lm_studio_model_browser_screen.dart';
 import 'features/sidebar/sidebar_drawer.dart';
@@ -104,9 +108,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
         builder: (context, state, child) {
-          return OsWidgetInvocationHost(
-            child: AndroidAssistantInvocationHost(
-              child: AppShell(child: child),
+          return AppUpdateHost(
+            child: OsWidgetInvocationHost(
+              child: AndroidAssistantInvocationHost(
+                child: AppShell(child: child),
+              ),
             ),
           );
         },
@@ -171,6 +177,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
+            path: AppRoutes.memory,
+            pageBuilder: (context, state) => const MaterialPage(
+              child: ShellBackScope(child: MemoryScreen()),
+            ),
+          ),
+          GoRoute(
             path: AppRoutes.chatHistory,
             pageBuilder: (context, state) => const NoTransitionPage(
               child: ShellBackScope(child: ChatHistoryScreen()),
@@ -180,6 +192,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.mcpTools,
             pageBuilder: (context, state) => const NoTransitionPage(
               child: ShellBackScope(child: McpToolsScreen()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.addOnDeviceModel,
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: ShellBackScope(child: AddOnDeviceModelScreen()),
             ),
           ),
           GoRoute(
@@ -198,6 +216,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.savedMessages,
             pageBuilder: (context, state) => const NoTransitionPage(
               child: ShellBackScope(child: SavedMessagesScreen()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.library,
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: ShellBackScope(child: LibraryScreen()),
             ),
           ),
           GoRoute(

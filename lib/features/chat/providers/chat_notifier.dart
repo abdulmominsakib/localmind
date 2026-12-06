@@ -23,11 +23,18 @@ import 'package:localmind/features/models/data/models/model_info.dart';
 import 'package:localmind/features/on_device/providers/on_device_providers.dart';
 import 'package:localmind/features/personas/providers/personas_providers.dart';
 import 'package:localmind/features/personas/utils/persona_prompt_utils.dart';
+import 'package:localmind/features/memory/utils/memory_prompt_builder.dart';
+import 'package:localmind/features/library/providers/library_providers.dart';
+import 'package:localmind/features/library/utils/library_context_builder.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
+import 'package:localmind/features/servers/data/models/stable_diffusion_options.dart';
+import 'package:localmind/features/settings/data/models/app_settings.dart';
 import 'package:localmind/features/servers/providers/server_providers.dart';
 import 'package:localmind/objectbox.g.dart';
 import '../data/chat_service.dart';
 import '../data/image_generation_service.dart';
+import '../utils/picture_tags.dart';
+import '../data/models/live_generation.dart';
 import '../data/models/message.dart' hide ToolCallData;
 import '../data/models/message.dart' as msg_model show ToolCallData;
 import '../data/title_generation_service.dart';
@@ -36,15 +43,21 @@ import '../data/tools/tool_event.dart';
 import '../data/tools/tool_execution_loop.dart';
 import '../data/tools/adapters/tool_transport_adapter.dart' show ParsedToolCall;
 import '../utils/attachment_helpers.dart';
+import '../utils/image_readout_messages.dart';
 import 'chat_mcp_providers.dart';
 import 'chat_origin_provider.dart';
 import 'chat_params_providers.dart';
 import 'chat_reasoning_providers.dart';
 import 'chat_service_providers.dart';
 import 'generation_session.dart';
+import 'picture_tag_providers.dart';
+import 'image_reading_providers.dart';
 import 'message_selection_provider.dart';
 import 'model_selection_providers.dart';
 import 'tooling_providers.dart';
+import 'library_in_chat_provider.dart';
+import 'turn_instruction_provider.dart';
+import 'web_search_next_provider.dart';
 import '../utils/message_variants.dart';
 import '../../tts/providers/tts_providers.dart';
 import '../../stt/providers/stt_providers.dart' as stt;
@@ -77,6 +90,7 @@ class ChatState {
   final Message? streamingMessage;
   final PendingToolApproval? pendingToolApproval;
   final bool isTemporary;
+  final LiveGeneration? liveGeneration;
 
   const ChatState({
     this.messages = const [],
@@ -87,6 +101,7 @@ class ChatState {
     this.streamingMessage,
     this.pendingToolApproval,
     this.isTemporary = false,
+    this.liveGeneration,
   });
 
   ChatState copyWith({
@@ -98,9 +113,11 @@ class ChatState {
     Message? streamingMessage,
     PendingToolApproval? pendingToolApproval,
     bool? isTemporary,
+    LiveGeneration? liveGeneration,
     bool clearError = false,
     bool clearStreaming = false,
     bool clearPendingApproval = false,
+    bool clearLiveGeneration = false,
   }) {
     return ChatState(
       messages: messages ?? this.messages,
@@ -115,6 +132,9 @@ class ChatState {
           ? null
           : (pendingToolApproval ?? this.pendingToolApproval),
       isTemporary: isTemporary ?? this.isTemporary,
+      liveGeneration: clearLiveGeneration
+          ? null
+          : (liveGeneration ?? this.liveGeneration),
     );
   }
 }
@@ -144,6 +164,10 @@ class ChatNotifier extends Notifier<ChatState> {
   final Map<String, GenerationSession> _sessions = {};
   bool _backgroundServiceRunning = false;
 
+  /// Picture tags being drawn, by message id. Drawing runs after the reply
+  /// has finished, so it never holds the chat in a streaming state.
+  final Map<String, _PictureTagJob> _pictureTagJobs = {};
+
   String? get _activeConversationId =>
       _currentConversationId ?? _ephemeralConversationId;
 
@@ -168,6 +192,8 @@ class ChatNotifier extends Notifier<ChatState> {
     Server server,
     ChatService chatService, {
     bool isImageGeneration = false,
+    bool countsAsPrompt = false,
+    String? turnInstruction,
   }) {
     final previous = _sessions[conversationId];
     final session = GenerationSession(
@@ -176,6 +202,8 @@ class ChatNotifier extends Notifier<ChatState> {
       chatService: chatService,
       persisted: previous?.persisted ?? !_isInMemoryChat,
       imageCancelToken: isImageGeneration ? CancelToken() : null,
+      countsAsPrompt: countsAsPrompt,
+      turnInstruction: turnInstruction,
     );
     _sessions[conversationId] = session;
     if (previous != null) unawaited(previous.detach());
@@ -191,6 +219,69 @@ class ChatNotifier extends Notifier<ChatState> {
       _sessions.remove(session.conversationId);
     }
     _publishGenerations();
+  }
+
+  /// Moves the live status from "reading the prompt" to "generating" the first
+  /// time the backend yields a token for [session].
+  void _markFirstToken(GenerationSession session) {
+    if (_currentConversationId != session.conversationId) return;
+    final current = state.liveGeneration;
+    if (current == null) return;
+    state = state.copyWith(
+      liveGeneration: current.copyWith(
+        phase: LiveGenerationPhase.generating,
+        firstTokenAt: DateTime.now(),
+      ),
+    );
+  }
+
+  /// Freezes the final throughput numbers on the status bar once [session]
+  /// produced [finalMessage].
+  void _completeLiveGeneration(
+    GenerationSession session,
+    Message finalMessage,
+  ) {
+    if (_currentConversationId != session.conversationId) return;
+    final current = state.liveGeneration;
+    if (current == null) return;
+    final stats = session.stats;
+    final genMs = session.startTime == null
+        ? null
+        : DateTime.now().difference(session.startTime!).inMilliseconds;
+    double? tps = stats?.tokensPerSecond;
+    final outTokens = stats?.totalOutputTokens ?? finalMessage.tokenCount;
+    if (tps == null && outTokens != null && genMs != null && genMs > 0) {
+      tps = outTokens / (genMs / 1000);
+    }
+    state = state.copyWith(
+      liveGeneration: current.copyWith(
+        phase: LiveGenerationPhase.completed,
+        completedAt: DateTime.now(),
+        outputTokens: outTokens,
+        tokensPerSecond: tps,
+        generationTimeMs: genMs,
+      ),
+    );
+  }
+
+  /// Counts one prompt against the conversation's usage, once per session.
+  /// AI-authored turns (title generation, smart replies) pass
+  /// `countsAsPrompt: false` so they do not inflate the user's count.
+  Future<void> _maybeCountPrompt(
+    GenerationSession session,
+    String conversationId,
+  ) async {
+    if (!session.countsAsPrompt ||
+        !session.persisted ||
+        session.cancelled ||
+        session.promptCounted) {
+      return;
+    }
+    session.promptCounted = true;
+    if (!ref.mounted) return;
+    await ref
+        .read(conv.conversationsProvider.notifier)
+        .incrementPromptsProcessed(conversationId);
   }
 
   /// Pushes the running replies to the UI providers and keeps the Android
@@ -262,12 +353,16 @@ class ChatNotifier extends Notifier<ChatState> {
     final session = _sessions[conversationId];
     if (session == null) return;
     await session.detach();
-    if (!ref.mounted) return;
+    if (!ref.mounted || !identical(_sessions[conversationId], session)) return;
     session.chatService.cancelStream();
     session.latestMessage = null;
     _endSession(session);
     if (_activeConversationId == conversationId) {
-      state = state.copyWith(isStreaming: false, clearStreaming: true);
+      state = state.copyWith(
+        isStreaming: false,
+        clearStreaming: true,
+        clearLiveGeneration: true,
+      );
     }
   }
 
@@ -432,6 +527,10 @@ class ChatNotifier extends Notifier<ChatState> {
         session.subscription = null;
       }
       _sessions.clear();
+      for (final job in _pictureTagJobs.values) {
+        job.cancel();
+      }
+      _pictureTagJobs.clear();
       _saveService?.dispose();
       final pending = _pendingToolApproval;
       _pendingToolApproval = null;
@@ -668,6 +767,7 @@ class ChatNotifier extends Notifier<ChatState> {
       state = state.copyWith(
         allMessages: updatedAll,
         messages: MessageVariants.resolveActiveTimeline(updatedAll),
+        clearLiveGeneration: true,
       );
 
       unawaited(
@@ -816,7 +916,7 @@ class ChatNotifier extends Notifier<ChatState> {
         .setEnabled(settings.mcpEnabled && settings.newChatMcpEnabled);
 
     if (!settings.keepPersonaOnNewChat) {
-      ref.read(selectedPersonasProvider.notifier).clear();
+      ref.read(selectedPersonasProvider.notifier).resetToDefault();
     }
   }
 
@@ -825,6 +925,216 @@ class ChatNotifier extends Notifier<ChatState> {
         !_pendingTemporaryChat &&
         !hasAttachments &&
         prompt.trim().isNotEmpty;
+  }
+
+  bool _pictureTagsConfigured(AppSettings settings) =>
+      settings.pictureTagsEnabled && settings.pictureTagModelId.isNotEmpty;
+
+  /// Draws the picture tags of message [messageId] that have no image yet,
+  /// such as after a failure. Does nothing while they are being drawn.
+  Future<void> redrawPictureTags(String messageId) async {
+    final message = state.allMessages
+        .where((candidate) => candidate.id == messageId)
+        .firstOrNull;
+    if (message == null) return;
+    await _drawPictureTags(message, persisted: !_isInMemoryChat);
+  }
+
+  /// Draws each picture tag in [message] that has no image yet, one after
+  /// another, and attaches every image to the message as soon as it is
+  /// saved. A failed tag is reported on its own; the reply itself is never
+  /// marked failed.
+  Future<void> _drawPictureTags(
+    Message message, {
+    required bool persisted,
+  }) async {
+    if (!ref.mounted || _pictureTagJobs.containsKey(message.id)) return;
+    final settings = ref.read(settingsProvider);
+    if (!settings.pictureTagsEnabled) return;
+    final drawn = {
+      for (final path in message.attachmentPaths ?? const <String>[])
+        ?GeneratedImageFiles.pictureIndexOf(path, message.id),
+    };
+    final pending = [
+      for (final tag in parsePictureTags(message.content))
+        if (tag.isDrawn && !drawn.contains(tag.index)) tag,
+    ];
+    if (pending.isEmpty) return;
+
+    final status = ref.read(pictureTagStatusProvider.notifier);
+    final indexes = pending.map((tag) => tag.index);
+    if (!persisted) {
+      status.set(
+        message.id,
+        indexes,
+        const PictureTagStatus(PictureTagState.temporary),
+      );
+      return;
+    }
+    final server = (ref.read(serversProvider).value ?? const <Server>[])
+        .where((server) => server.id == settings.pictureTagServerId)
+        .firstOrNull;
+    final modelId = settings.pictureTagModelId;
+    if (server == null || modelId.isEmpty) {
+      status.set(
+        message.id,
+        indexes,
+        const PictureTagStatus(PictureTagState.noModel),
+      );
+      return;
+    }
+
+    final job = _PictureTagJob();
+    _pictureTagJobs[message.id] = job;
+    status.set(
+      message.id,
+      indexes,
+      const PictureTagStatus(PictureTagState.drawing),
+    );
+    try {
+      for (final tag in pending) {
+        if (job.cancelled || !ref.mounted) return;
+        File? file;
+        try {
+          final image = await _generateImage(
+            server,
+            modelId,
+            tag.prompt,
+            job.next(),
+          );
+          if (job.cancelled || !ref.mounted) return;
+          final directory = await ref.read(storageDirectoryProvider.future);
+          file = await GeneratedImageFiles(directory).write(
+            messageId: message.id,
+            bytes: image.bytes,
+            extension: image.extension,
+            pictureIndex: tag.index,
+            isCancelled: () => job.cancelled || !ref.mounted,
+          );
+          if (file == null) return;
+          // Attach without yielding, so a delete cannot slip in between the
+          // finished file and the message that owns it.
+          if (!_attachPictureTagImage(message.id, file.path)) {
+            await GeneratedImageFiles.discard(file);
+            return;
+          }
+          file = null;
+          status.clear(message.id, tag.index);
+        } catch (error) {
+          if (file != null) await GeneratedImageFiles.discard(file);
+          if (job.cancelled || !ref.mounted) return;
+          if (error is DioException && CancelToken.isCancel(error)) return;
+          Log.warning('Could not draw picture tag ${tag.index}: $error');
+          status.set(
+            message.id,
+            [tag.index],
+            PictureTagStatus(
+              PictureTagState.failed,
+              failureCode: error is ImageGenerationFailure
+                  ? error.code
+                  : ImageGenerationFailure.failed.code,
+            ),
+          );
+        }
+      }
+    } finally {
+      if (identical(_pictureTagJobs[message.id], job)) {
+        _pictureTagJobs.remove(message.id);
+      }
+      if (ref.mounted) status.finish(message.id);
+    }
+  }
+
+  /// Adds a picture-tag image to the saved message [messageId], keeping the
+  /// paths in tag order. Returns false when the message no longer exists.
+  bool _attachPictureTagImage(String messageId, String path) {
+    if (persistPictureTagImage(messageId, path) == null) return false;
+    if (ref.mounted && state.allMessages.any((m) => m.id == messageId)) {
+      final updatedAll = [
+        for (final m in state.allMessages)
+          m.id == messageId
+              ? m.copyWith(
+                  attachmentPaths: withPictureTagPath(
+                    m.attachmentPaths,
+                    path,
+                    messageId,
+                  ),
+                )
+              : m,
+      ];
+      state = state.copyWith(
+        allMessages: updatedAll,
+        messages: MessageVariants.resolveActiveTimeline(updatedAll),
+      );
+    }
+    return true;
+  }
+
+  /// Adds [path] to the saved copy of message [messageId] in one write
+  /// transaction, starting from the saved row so edits made meanwhile are
+  /// kept. Returns the new paths, or null when the message is gone (it was
+  /// deleted while drawing). Overridden in tests.
+  @protected
+  @visibleForTesting
+  List<String>? persistPictureTagImage(String messageId, String path) {
+    final store = ref.read(databaseProvider).store;
+    return store.runInTransaction(TxMode.write, () {
+      final box = store.box<MessageEntity>();
+      final query = box.query(MessageEntity_.id.equals(messageId)).build();
+      final entity = query.findFirst();
+      query.close();
+      if (entity == null) return null;
+      final saved = entity.toDomain();
+      final paths = withPictureTagPath(saved.attachmentPaths, path, messageId);
+      _saveMessageInBackground(store, saved.copyWith(attachmentPaths: paths));
+      return paths;
+    });
+  }
+
+  /// [existing] with picture-tag image [path] added in tag order, replacing
+  /// any earlier image for the same tag.
+  @visibleForTesting
+  static List<String> withPictureTagPath(
+    List<String>? existing,
+    String path,
+    String messageId,
+  ) {
+    int order(String p) =>
+        GeneratedImageFiles.pictureIndexOf(p, messageId) ?? -1;
+    final index = order(path);
+    return [
+      for (final p in existing ?? const <String>[])
+        if (p != path && (index < 0 || order(p) != index)) p,
+      path,
+    ]..sort((a, b) => order(a).compareTo(order(b)));
+  }
+
+  /// Draws one image with [server]'s image endpoint in its own wire format.
+  Future<GeneratedImage> _generateImage(
+    Server server,
+    String modelId,
+    String prompt,
+    CancelToken cancelToken,
+  ) {
+    final endpoint = server.imageGenerationEndpoint;
+    if (endpoint == null) throw ImageGenerationFailure.unavailable;
+    final isStableDiffusion = server.type == ServerType.stableDiffusion;
+    return ref
+        .read(imageGenerationServiceProvider)
+        .generate(
+          endpoint: Uri.parse(endpoint),
+          authHeaders: server.authHeaders,
+          allowsUrlResults: server.type == ServerType.openAICompatible,
+          modelId: modelId,
+          prompt: prompt.trim(),
+          cancelToken: cancelToken,
+          format: isStableDiffusion
+              ? ImageApiFormat.automatic1111
+              : ImageApiFormat.openAI,
+          stableDiffusion: isStableDiffusion
+              ? ref.read(stableDiffusionOptionsProvider(server.id))
+              : const StableDiffusionOptions(),
+        );
   }
 
   Future<void> _runImageGeneration(
@@ -848,19 +1158,12 @@ class ChatNotifier extends Notifier<ChatState> {
       persistImageTurn(assistant, user: newUser);
       started = true;
       failure = ImageGenerationFailure.failed;
-      final server = session.server;
-      final endpoint = server.imageGenerationEndpoint;
-      if (endpoint == null) throw ImageGenerationFailure.unavailable;
-      final image = await ref
-          .read(imageGenerationServiceProvider)
-          .generate(
-            endpoint: Uri.parse(endpoint),
-            authHeaders: server.authHeaders,
-            allowsUrlResults: server.type == ServerType.openAICompatible,
-            modelId: modelId,
-            prompt: prompt.trim(),
-            cancelToken: session.imageCancelToken!,
-          );
+      final image = await _generateImage(
+        session.server,
+        modelId,
+        prompt,
+        session.imageCancelToken!,
+      );
       if (!ref.mounted || session.cancelled) return;
       failure = ImageGenerationFailure.saveFailed;
       final directory = await ref.read(storageDirectoryProvider.future);
@@ -939,7 +1242,11 @@ class ChatNotifier extends Notifier<ChatState> {
     });
   }
 
-  Future<void> sendMessage(String content, {List<File>? attachments}) async {
+  Future<void> sendMessage(
+    String content, {
+    List<File>? attachments,
+    bool countsAsPrompt = true,
+  }) async {
     if (_blockIfOnDeviceBusy()) return;
     final target = ref.read(activeChatTargetProvider);
     final server = target.server;
@@ -974,6 +1281,20 @@ class ChatNotifier extends Notifier<ChatState> {
       state = state.copyWith(errorMessage: 'No chat service available');
       return;
     }
+
+    // Consumed by this send whether or not it succeeds, so a failed reply
+    // doesn't carry the note into an unrelated later message.
+    final turnInstruction = target.isImageGeneration
+        ? null
+        : ref.read(turnInstructionProvider.notifier).take();
+    final searchWeb =
+        !target.isImageGeneration &&
+        ref.read(webSearchNextProvider.notifier).take() &&
+        content.trim().isNotEmpty;
+    final searchLibrary =
+        !target.isImageGeneration &&
+        ref.read(useLibraryInChatProvider) &&
+        content.trim().isNotEmpty;
 
     await _abortStreamImmediately();
     if (!ref.mounted) return;
@@ -1070,6 +1391,8 @@ class ChatNotifier extends Notifier<ChatState> {
       server,
       chatService,
       isImageGeneration: target.isImageGeneration,
+      countsAsPrompt: countsAsPrompt && !target.isImageGeneration,
+      turnInstruction: turnInstruction,
     );
     if (session.isImageGeneration) {
       unawaited(
@@ -1120,7 +1443,35 @@ class ChatNotifier extends Notifier<ChatState> {
     session.resetCheckpointMetrics();
     session.updateSavedMetrics(assistantMessage);
 
-    final messagesForApi = _buildMessagesForApi(selectedModel);
+    final estimatedPrefillMs = PrefillEstimator.estimatePrefillMs(
+      inputChars: trimmedContent.length,
+      isOnDevice: server.isOnDevice,
+    );
+    if (_currentConversationId == convId) {
+      state = state.copyWith(
+        liveGeneration: LiveGeneration(
+          phase: LiveGenerationPhase.processingPrompt,
+          startedAt: DateTime.now(),
+          estimatedPrefillMs: estimatedPrefillMs,
+        ),
+      );
+    }
+
+    if (searchWeb) {
+      session.webContext = await _webContextFor(trimmedContent);
+      if (!ref.mounted || session.cancelled) return;
+    }
+    if (searchLibrary) {
+      session.libraryContext = await buildLibraryContext(ref, trimmedContent);
+      if (!ref.mounted || session.cancelled) return;
+    }
+
+    final messagesForApi = _buildMessagesForApi(
+      selectedModel,
+      turnInstruction: session.turnInstruction,
+      webContext: session.webContext,
+      libraryContext: session.libraryContext,
+    );
 
     try {
       String reasoningContent = '';
@@ -1137,6 +1488,10 @@ class ChatNotifier extends Notifier<ChatState> {
             : null;
 
         final tools = await _toolsForTurn(mcpConfig.enabled);
+        final requestMessages = await _readImagesIfNeeded(
+          server,
+          messagesForApi,
+        );
         if (!ref.mounted || session.cancelled) return;
 
         final collectedToolCalls = <ToolCallData>[];
@@ -1167,7 +1522,7 @@ class ChatNotifier extends Notifier<ChatState> {
             .sendMessage(
               server: server,
               modelId: effectiveModelId,
-              messages: messagesForApi,
+              messages: requestMessages,
               params: chatParams,
               integrations: integrations,
               tools: tools,
@@ -1183,7 +1538,7 @@ class ChatNotifier extends Notifier<ChatState> {
                 switch (response.type) {
                   case ChatResponseType.message:
                     if (response.content?.isNotEmpty ?? false) {
-                      session.noteFirstToken();
+                      if (session.noteFirstToken()) _markFirstToken(session);
                     }
                     streamingAssistantMessage = streamingAssistantMessage
                         .copyWith(
@@ -1209,7 +1564,7 @@ class ChatNotifier extends Notifier<ChatState> {
                     break;
                   case ChatResponseType.reasoning:
                     if (response.reasoningContent?.isNotEmpty ?? false) {
-                      session.noteFirstToken();
+                      if (session.noteFirstToken()) _markFirstToken(session);
                     }
                     reasoningContent += response.reasoningContent ?? '';
                     streamingAssistantMessage = streamingAssistantMessage
@@ -1243,6 +1598,18 @@ class ChatNotifier extends Notifier<ChatState> {
                       ref.read(appHapticsProvider).light();
                     }
                     break;
+                  case ChatResponseType.prefillProgress:
+                    if (isCurrentContext) {
+                      final current = state.liveGeneration;
+                      if (current != null) {
+                        state = state.copyWith(
+                          liveGeneration: current.copyWith(
+                            realPrefillProgress: response.progress,
+                          ),
+                        );
+                      }
+                    }
+                    break;
                   case ChatResponseType.timeoutError:
                   case ChatResponseType.error:
                     streamHadError = true;
@@ -1266,6 +1633,7 @@ class ChatNotifier extends Notifier<ChatState> {
                       state = state.copyWith(
                         isStreaming: false,
                         errorMessage: streamingAssistantMessage.errorMessage,
+                        clearLiveGeneration: true,
                       );
                     }
                     _endSession(session);
@@ -1326,6 +1694,7 @@ class ChatNotifier extends Notifier<ChatState> {
                     state = state.copyWith(
                       isStreaming: false,
                       errorMessage: errorMessage.errorMessage,
+                      clearLiveGeneration: true,
                     );
                   }
                   if (ref.mounted) {
@@ -1359,10 +1728,17 @@ class ChatNotifier extends Notifier<ChatState> {
                   if (ref.mounted && isCurrentContext) {
                     _replaceMessageInState(finalMessage, clearStreaming: true);
                     state = state.copyWith(isStreaming: false);
+                    _completeLiveGeneration(session, finalMessage);
                     _maybeAutoGenerateTitleAfterFirstReply();
                   }
                   if (ref.mounted) {
                     _endSession(session);
+                    unawaited(
+                      _drawPictureTags(
+                        finalMessage,
+                        persisted: session.persisted,
+                      ),
+                    );
                   }
                   session.latestMessage = null;
 
@@ -1371,6 +1747,7 @@ class ChatNotifier extends Notifier<ChatState> {
                     finalMessage,
                     isCurrentContext: isCurrentContext,
                   );
+                  await _maybeCountPrompt(session, streamConvId);
 
                   if (ref.mounted) {
                     _maybeRequestReviewAfterSuccessfulCompletion(
@@ -1398,7 +1775,7 @@ class ChatNotifier extends Notifier<ChatState> {
                       ref
                           .read(ttsProvider.notifier)
                           .speak(
-                            finalMessage.content,
+                            stripPictureTags(finalMessage.content),
                             messageId: finalMessage.id,
                             conversationId: finalMessage.conversationId,
                           );
@@ -1421,6 +1798,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   state = state.copyWith(
                     isStreaming: false,
                     errorMessage: error.toString(),
+                    clearLiveGeneration: true,
                   );
                 }
                 if (ref.mounted) {
@@ -1445,6 +1823,7 @@ class ChatNotifier extends Notifier<ChatState> {
         isStreaming: false,
         errorMessage: e.toString(),
         clearStreaming: true,
+        clearLiveGeneration: true,
       );
       _endSession(session);
       session.latestMessage = null;
@@ -1552,7 +1931,46 @@ class ChatNotifier extends Notifier<ChatState> {
     }
   }
 
-  List<Message> _buildMessagesForApi(ModelInfo? selectedModel) {
+  /// Runs the per-message web search. Never throws: a failure becomes a note
+  /// telling the model the search didn't work.
+  Future<String> _webContextFor(String query) async {
+    try {
+      return await ref.read(webSearchServiceProvider).buildContext(query);
+    } catch (e) {
+      Log.warning('Web search for the message failed: $e');
+      return 'A web search was requested but failed. Tell the user the '
+          'search did not work.';
+    }
+  }
+
+  /// For an on-device model without vision, swaps attached photos for what
+  /// on-device text and object recognition read from them.
+  Future<List<Message>> _readImagesIfNeeded(
+    Server server,
+    List<Message> messages,
+  ) async {
+    final hasImages = messages.any(
+      (m) => m.attachmentPaths?.any(AttachmentHelpers.isImagePath) ?? false,
+    );
+    if (!hasImages) return messages;
+    try {
+      if (!await needsOnDeviceImageReading(ref, server)) return messages;
+      return await replaceImagesWithReadouts(
+        messages,
+        ref.read(imageReaderProvider),
+      );
+    } catch (e) {
+      Log.warning('Reading images on-device failed: $e');
+      return messages;
+    }
+  }
+
+  List<Message> _buildMessagesForApi(
+    ModelInfo? selectedModel, {
+    String? turnInstruction,
+    String? webContext,
+    String? libraryContext,
+  }) {
     final settings = ref.read(settingsProvider);
     final messages = <Message>[];
 
@@ -1570,7 +1988,32 @@ class ChatNotifier extends Notifier<ChatState> {
             ? 'You are LocalMind, a helpful AI assistant. Provide clear, accurate, and concise responses.'
             : null);
 
+    // Temporary chats stay unpersonalised, like an incognito tab (#114).
+    if (settings.memoryEnabled && !_isInMemoryChat) {
+      systemContent = MemoryPromptBuilder.append(
+        systemContent,
+        MemoryPromptBuilder.build(
+          profile: settings.memoryProfile,
+          memories: settings.memories,
+        ),
+      );
+    }
+
+    systemContent = withTurnInstruction(systemContent, turnInstruction);
+    if (webContext != null && webContext.trim().isNotEmpty) {
+      systemContent = (systemContent == null || systemContent.trim().isEmpty)
+          ? webContext
+          : '$systemContent\n\n$webContext';
+    }
+
     final isVoiceActive = ref.read(voiceModeProvider).isActive;
+    if (_pictureTagsConfigured(settings) &&
+        !isVoiceActive &&
+        !_isInMemoryChat) {
+      systemContent = (systemContent == null || systemContent.trim().isEmpty)
+          ? pictureTagInstruction
+          : '$systemContent\n\n$pictureTagInstruction';
+    }
     if (isVoiceActive && settings.conciseVoiceResponsesEnabled) {
       const conciseInstruction =
           'Respond concisely in a single short paragraph and end with a relevant follow-up question to keep the spoken conversation engaging.';
@@ -1608,6 +2051,21 @@ class ChatNotifier extends Notifier<ChatState> {
       }
       if (message.role != MessageRole.system || settings.showSystemMessages) {
         messages.add(message);
+      }
+    }
+
+    // Library passages ride on this turn's user message (in the request
+    // only, never saved) rather than the system prompt, so the prompt stays
+    // the same from turn to turn and backends can reuse their prompt cache.
+    if (libraryContext != null && libraryContext.trim().isNotEmpty) {
+      final last = messages.lastIndexWhere((m) => m.role == MessageRole.user);
+      if (last != -1) {
+        messages[last] = messages[last].copyWith(
+          content: LibraryContextBuilder.withMessage(
+            libraryContext,
+            messages[last].content,
+          ),
+        );
       }
     }
 
@@ -1924,18 +2382,23 @@ class ChatNotifier extends Notifier<ChatState> {
 
   Future<void> cancelStream() async {
     final session = _activeSession;
+    final conversationId = _activeConversationId;
+    final streamingMessage = session?.latestMessage ?? state.streamingMessage;
     _clearPendingApproval();
     await session?.detach();
-    if (!ref.mounted) return;
+    if (!ref.mounted ||
+        (session != null && !identical(_sessions[conversationId], session))) {
+      return;
+    }
 
     session?.chatService.cancelStream();
 
     await _saveService?.flush();
     if (!ref.mounted) return;
 
-    final streamingMessage = session?.latestMessage ?? state.streamingMessage;
+    Message? finalMessage;
     if (streamingMessage != null) {
-      final finalMessage = _finalizeStreamMessage(
+      finalMessage = _finalizeStreamMessage(
         streamingMessage.copyWith(
           status: MessageStatus.cancelled,
           isProcessing: false,
@@ -1945,11 +2408,19 @@ class ChatNotifier extends Notifier<ChatState> {
       );
       await _saveMessage(finalMessage, persist: session?.persisted);
       if (!ref.mounted) return;
-      _replaceMessageInState(finalMessage, clearStreaming: true);
     }
 
-    if (!ref.mounted) return;
-    state = state.copyWith(isStreaming: false, clearStreaming: true);
+    if (_activeConversationId == conversationId &&
+        identical(_activeSession, session)) {
+      if (finalMessage != null) {
+        _replaceMessageInState(finalMessage, clearStreaming: true);
+      }
+      state = state.copyWith(
+        isStreaming: false,
+        clearStreaming: true,
+        clearLiveGeneration: true,
+      );
+    }
     session?.latestMessage = null;
     if (session != null) _endSession(session);
   }
@@ -2219,6 +2690,7 @@ class ChatNotifier extends Notifier<ChatState> {
       server,
       chatService,
       isImageGeneration: target.isImageGeneration,
+      countsAsPrompt: true,
     );
     if (session.isImageGeneration) {
       unawaited(
@@ -2236,6 +2708,15 @@ class ChatNotifier extends Notifier<ChatState> {
 
     session.resetCheckpointMetrics();
     session.updateSavedMetrics(assistantMessage);
+
+    if (ref.read(useLibraryInChatProvider) &&
+        userMessage.content.trim().isNotEmpty) {
+      session.libraryContext = await buildLibraryContext(
+        ref,
+        userMessage.content.trim(),
+      );
+      if (!ref.mounted || session.cancelled) return;
+    }
 
     await _runAssistantStream(
       session,
@@ -2467,7 +2948,9 @@ class ChatNotifier extends Notifier<ChatState> {
       continuationMessage.conversationId,
       origin.server,
       origin.chatService,
+      countsAsPrompt: origin.countsAsPrompt && !origin.promptCounted,
     );
+    session.libraryContext = origin.libraryContext;
     await _runAssistantStream(
       session,
       continuationMessage,
@@ -2491,7 +2974,29 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final messagesForApi = continueGeneration
         ? _buildMessagesForContinue(selectedModel, assistantMessage)
-        : _buildMessagesForApi(selectedModel);
+        : _buildMessagesForApi(
+            selectedModel,
+            turnInstruction: isToolFollowup ? session.turnInstruction : null,
+            webContext: isToolFollowup ? session.webContext : null,
+            libraryContext: session.libraryContext,
+          );
+
+    if (!isToolFollowup &&
+        _activeConversationId == assistantMessage.conversationId) {
+      state = state.copyWith(
+        liveGeneration: LiveGeneration(
+          phase: LiveGenerationPhase.processingPrompt,
+          startedAt: DateTime.now(),
+          estimatedPrefillMs: PrefillEstimator.estimatePrefillMs(
+            inputChars: messagesForApi.fold<int>(
+              0,
+              (s, m) => s + m.content.length,
+            ),
+            isOnDevice: server.isOnDevice,
+          ),
+        ),
+      );
+    }
 
     try {
       session.resetStreamMetrics();
@@ -2524,6 +3029,7 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
+      final requestMessages = await _readImagesIfNeeded(server, messagesForApi);
       if (!ref.mounted || session.cancelled) return;
 
       session.uiUpdateTimer = Timer.periodic(const Duration(milliseconds: 80), (
@@ -2536,7 +3042,7 @@ class ChatNotifier extends Notifier<ChatState> {
           .sendMessage(
             server: server,
             modelId: effectiveModelId,
-            messages: messagesForApi,
+            messages: requestMessages,
             params: chatParams,
             integrations: integrations,
             tools: tools,
@@ -2551,7 +3057,7 @@ class ChatNotifier extends Notifier<ChatState> {
               switch (response.type) {
                 case ChatResponseType.message:
                   if (response.content?.isNotEmpty ?? false) {
-                    session.noteFirstToken();
+                    if (session.noteFirstToken()) _markFirstToken(session);
                   }
                   var delta = response.content ?? '';
                   if (isFirstContinueChunk && delta.isNotEmpty) {
@@ -2583,7 +3089,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   break;
                 case ChatResponseType.reasoning:
                   if (response.reasoningContent?.isNotEmpty ?? false) {
-                    session.noteFirstToken();
+                    if (session.noteFirstToken()) _markFirstToken(session);
                   }
                   reasoningContent += response.reasoningContent ?? '';
                   streamingAssistantMessage = streamingAssistantMessage
@@ -2606,6 +3112,18 @@ class ChatNotifier extends Notifier<ChatState> {
                       .copyWith(isProcessing: true);
                   session.latestMessage = streamingAssistantMessage;
                   stateNeedsUpdate = true;
+                  break;
+                case ChatResponseType.prefillProgress:
+                  if (isCurrentContext) {
+                    final current = state.liveGeneration;
+                    if (current != null) {
+                      state = state.copyWith(
+                        liveGeneration: current.copyWith(
+                          realPrefillProgress: response.progress,
+                        ),
+                      );
+                    }
+                  }
                   break;
                 case ChatResponseType.timeoutError:
                 case ChatResponseType.error:
@@ -2633,6 +3151,7 @@ class ChatNotifier extends Notifier<ChatState> {
                       state = state.copyWith(
                         isStreaming: false,
                         clearStreaming: true,
+                        clearLiveGeneration: true,
                       );
                     }
                     _endSession(session);
@@ -2702,10 +3221,19 @@ class ChatNotifier extends Notifier<ChatState> {
                   isStreaming: false,
                   clearStreaming: true,
                 );
+                _completeLiveGeneration(session, finalMessage);
                 _maybeAutoGenerateTitleAfterFirstReply();
               }
               if (ref.mounted) {
                 _endSession(session);
+                if (finalMessage.status != MessageStatus.error) {
+                  unawaited(
+                    _drawPictureTags(
+                      finalMessage,
+                      persisted: session.persisted,
+                    ),
+                  );
+                }
               }
               await _syncConversationStatsAfterGeneration(
                 streamConvId,
@@ -2713,8 +3241,14 @@ class ChatNotifier extends Notifier<ChatState> {
                 isCurrentContext: isCurrentContext,
               );
               if (!ref.mounted || finalMessage.status == MessageStatus.error) {
+                if (ref.mounted &&
+                    isCurrentContext &&
+                    finalMessage.status == MessageStatus.error) {
+                  state = state.copyWith(clearLiveGeneration: true);
+                }
                 return;
               }
+              await _maybeCountPrompt(session, streamConvId);
               _maybeRequestReviewAfterSuccessfulCompletion(
                 finalMessage: finalMessage,
                 server: server,
@@ -2735,7 +3269,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   ref
                       .read(ttsProvider.notifier)
                       .speak(
-                        finalMessage.content,
+                        stripPictureTags(finalMessage.content),
                         messageId: finalMessage.id,
                         conversationId: finalMessage.conversationId,
                       );
@@ -2759,6 +3293,7 @@ class ChatNotifier extends Notifier<ChatState> {
                 state = state.copyWith(
                   isStreaming: false,
                   clearStreaming: true,
+                  clearLiveGeneration: true,
                   errorMessage: error.toString(),
                 );
               }
@@ -2773,6 +3308,7 @@ class ChatNotifier extends Notifier<ChatState> {
         isStreaming: false,
         errorMessage: e.toString(),
         clearStreaming: true,
+        clearLiveGeneration: true,
       );
       _endSession(session);
     }
@@ -2884,6 +3420,7 @@ class ChatNotifier extends Notifier<ChatState> {
   }
 
   Future<void> deleteMessage(String messageId) async {
+    _pictureTagJobs.remove(messageId)?.cancel();
     final session = _activeSession;
     if (session?.isImageGeneration == true &&
         session?.latestMessage?.id == messageId) {
@@ -2970,7 +3507,7 @@ class ChatNotifier extends Notifier<ChatState> {
         );
 
     if (generated == null || generated.trim().isEmpty) return;
-    await sendMessage(generated.trim());
+    await sendMessage(generated.trim(), countsAsPrompt: false);
   }
 
   Future<void> saveTemporaryChatToHistory() async {
@@ -3214,3 +3751,17 @@ final hasActiveChatSessionProvider = Provider<bool>((ref) {
   final activeConv = ref.watch(conv.activeConversationProvider);
   return chat.messages.isNotEmpty || chat.isStreaming || activeConv != null;
 });
+
+/// One message's picture-tag drawing. Each image gets its own [CancelToken],
+/// since the image service cancels its token when a request times out.
+class _PictureTagJob {
+  bool cancelled = false;
+  CancelToken _token = CancelToken();
+
+  CancelToken next() => _token = CancelToken();
+
+  void cancel() {
+    cancelled = true;
+    _token.cancel();
+  }
+}

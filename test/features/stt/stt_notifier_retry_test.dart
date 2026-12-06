@@ -39,7 +39,7 @@ void main() {
       container.read(sttProvider.notifier).startListening(onResult: (_) {});
 
   Future<void> waitForRetry() => Future<void>.delayed(
-    SttNotifier.clientErrorRetryDelay + const Duration(milliseconds: 50),
+    SttNotifier.recognizerRetryDelay + const Duration(milliseconds: 50),
   );
 
   test('retries once on error_client with the on-device recognizer', () async {
@@ -68,6 +68,41 @@ void main() {
     // Neither recognizer worked, so the next attempt uses the default one.
     await startListening();
     expect(platform.onDeviceFlags.last, isFalse);
+  });
+
+  for (final code in ['error_permission', 'error_insufficient_permissions']) {
+    test('retries $code once with the on-device recognizer on Android '
+        '(#155)', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await startListening();
+      platform.emitError(code);
+      await waitForRetry();
+
+      expect(platform.onDeviceFlags, [false, true]);
+      expect(container.read(sttProvider).error, isNull);
+    });
+  }
+
+  test('surfaces a permission error when the on-device retry fails', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await startListening();
+    platform.emitError('error_insufficient_permissions');
+    await waitForRetry();
+    platform.emitError('error_insufficient_permissions');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(platform.onDeviceFlags, [false, true]);
+    expect(container.read(sttProvider).error, 'error_insufficient_permissions');
+  });
+
+  test('does not retry permission errors outside Android', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await startListening();
+    platform.emitError('error_permission');
+    await waitForRetry();
+
+    expect(platform.onDeviceFlags, [false]);
+    expect(container.read(sttProvider).error, 'error_permission');
   });
 
   test('does not retry after the caller stopped listening', () async {

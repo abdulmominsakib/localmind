@@ -252,6 +252,7 @@ HugeIconData? getDefaultServerIcon(String? serverType) {
         (icon) => icon.name == 'AI Network',
         orElse: () => serverIcons.first,
       );
+    case 'standardCompute':
     case 'martllm':
       return serverIcons.firstWhere(
         (icon) => icon.name == 'Cloud Server',

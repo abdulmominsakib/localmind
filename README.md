@@ -34,21 +34,22 @@ Built for those who value privacy and performance, LocalMind runs models directl
 
 | Backend | Type | Notes |
 | --- | --- | --- |
-| On-device | Offline | GGUF (llama.cpp via `llamadart`) and LiteRT (`flutter_gemma`) models |
+| On-device | Offline | GGUF (llama.cpp via `llamadart`) and LiteRT (`flutter_edge_ai`) models |
 | [Ollama](https://ollama.com/) | Local | Also supports Ollama Cloud |
 | [LM Studio](https://lmstudio.ai/) | Local | Includes the LM Studio model catalog |
 | [OpenRouter](https://openrouter.ai/) | Cloud | Bring your own API key |
 | [Requesty](https://www.requesty.ai/) | Cloud | Bring your own API key |
+| [Standard Compute](https://standardcompute.com) | Cloud | Bring your own API key |
 | [MartLLM](https://martllm.com/) | Cloud | Bring your own API key |
 | OpenAI-compatible | Local or cloud | llama.cpp server, vLLM, LocalAI, Jan, and others |
 
 ## Key Features
 
-- **On-Device AI Support (iOS & Android)**: Private, fast, and offline. Run powerful GGUF and LiteRT models (Gemma, Qwen, DeepSeek R1) directly on your device via `llamadart` and `flutter_gemma`. No internet connection required.
+- **On-Device AI Support (iOS & Android)**: Private, fast, and offline. Run powerful GGUF and LiteRT models (Gemma, Qwen, DeepSeek R1) directly on your device via `llamadart` and `flutter_edge_ai`. No internet connection required.
 - **Model Context Protocol (MCP)**: Seamlessly connect to local or remote MCP servers. Grant models access to custom tools and integrations (e.g., file access, web APIs, shell actions) with fine-grained global and chat-level toggles.
 - **Local API (Android)**: Serve a loaded model to other apps through an authenticated OpenAI-compatible endpoint. See the [Local API setup guide](docs/local-api.md).
 - **Model Manager**: Download curated models or download GGUF models directly from HuggingFace. Manage model files directly within the app.
-- **Multi-Server Connection**: Connect to Ollama, LM Studio, OpenRouter, Requesty, MartLLM, or any OpenAI-compatible API with real-time server health and speed monitoring.
+- **Multi-Server Connection**: Connect to Ollama, LM Studio, OpenRouter, Requesty, Standard Compute, MartLLM, or any OpenAI-compatible API with real-time server health and speed monitoring.
 - **Premium Chat Experience**: A polished, Claude/ChatGPT-inspired user interface featuring:
   - **Streaming Responses**: Real-time SSE support for instant generation.
   - **Markdown Rendering**: Beautiful rendering of text and code with rich syntax highlighting.
@@ -76,7 +77,7 @@ Built for those who value privacy and performance, LocalMind runs models directl
 LocalMind is built with modern, scalable technologies:
 
 - **Framework**: [Flutter](https://flutter.dev/) 3.44 (pinned with [FVM](https://fvm.app/))
-- **On-Device AI**: `llamadart` + `flutter_gemma` (supporting llama.cpp & LiteRT) for native, high-performance localized inference.
+- **On-Device AI**: `llamadart` + `flutter_edge_ai` (supporting llama.cpp & LiteRT) for native, high-performance localized inference.
 - **UI Components**: Shadcn-inspired design system (`shadcn_ui`)
 - **State Management**: [Riverpod](https://riverpod.dev/) for robust, testable state.
 - **Local Storage**: [ObjectBox](https://objectbox.io/) for high-performance on-device persistence.
@@ -101,8 +102,14 @@ We are incredibly grateful to the developers who have helped build LocalMind:
   <a href="https://github.com/onlypuppy7">
     <img src="https://github.com/onlypuppy7.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="onlypuppy7" alt="onlypuppy7"/>
   </a>
+  <a href="https://github.com/wetw0rks-c0ding">
+    <img src="https://github.com/wetw0rks-c0ding.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="wetw0rks-c0ding" alt="wetw0rks-c0ding"/>
+  </a>
   <a href="https://github.com/leo-rnl">
     <img src="https://github.com/leo-rnl.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="Léo Reynal (leo-rnl)" alt="Léo Reynal"/>
+  </a>
+  <a href="https://github.com/Thibaultjaigu">
+    <img src="https://github.com/Thibaultjaigu.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="Thibaultjaigu" alt="Thibaultjaigu"/>
   </a>
   <a href="https://github.com/dtrknt15">
     <img src="https://github.com/dtrknt15.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="dtrknt15" alt="dtrknt15"/>
@@ -112,6 +119,12 @@ We are incredibly grateful to the developers who have helped build LocalMind:
   </a>
   <a href="https://github.com/ystartgo">
     <img src="https://github.com/ystartgo.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="ystartgo" alt="ystartgo"/>
+  </a>
+  <a href="https://github.com/lennartschoch">
+    <img src="https://github.com/lennartschoch.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="lennartschoch" alt="lennartschoch"/>
+  </a>
+  <a href="https://github.com/maur1ce12">
+    <img src="https://github.com/maur1ce12.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="maur1ce12" alt="maur1ce12"/>
   </a>
 </p>
 
@@ -156,6 +169,25 @@ fvm flutter run
 ### Connecting to a Server on Your Computer
 
 When running Ollama or LM Studio on your computer, use its LAN IP (for example `http://192.168.1.20:11434`), not `localhost`, and make sure the server listens on all interfaces. For Ollama, set `OLLAMA_HOST=0.0.0.0`. In LM Studio, turn on "Serve on Local Network".
+
+### Connecting an MCP Server
+
+In **MCP Tools**, enable MCP and choose **Import JSON** under **Active Integrations**. Paste a configuration like the one below, replacing the name, URL, and header with your server's values. Leave out `headers` if your server needs no authentication. If you previously added the same server by URL alone, remove that entry before importing it with credentials.
+
+```json
+{
+  "mcpServers": {
+    "my-server": {
+      "url": "https://your-mcp-server.example/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+Use a model that supports tool calls and enable MCP in the chat. LocalMind sends the tool arguments supplied by your model to the MCP server.
 
 ## Contributing
 

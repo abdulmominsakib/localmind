@@ -184,6 +184,56 @@
   "@connection_failed": {
     "description": "Connection test failure message"
   },
+  "connection_failed_unreachable": "Couldn't reach the server. Check the address and port, that the server listens on your network (not only localhost), and that Local Network access is allowed for LocalMind.",
+  "@connection_failed_unreachable": {
+    "description": "Connection test failed because no socket could be opened"
+  },
+  "connection_failed_timeout": "The server didn't respond in time. Check that the device and the server are on the same network or VPN.",
+  "@connection_failed_timeout": {
+    "description": "Connection test timed out"
+  },
+  "connection_failed_tls": "Secure connection failed. Check the server's certificate, or use http:// if it doesn't use HTTPS.",
+  "@connection_failed_tls": {
+    "description": "Connection test failed during the TLS handshake"
+  },
+  "connection_failed_unauthorized": "The server rejected the request (HTTP {status}). Check the API key.",
+  "@connection_failed_unauthorized": {
+    "description": "Connection test got 401 or 403",
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "connection_failed_not_found": "The server answered, but not on the expected API routes. Check the server type, port, and path prefix.",
+  "@connection_failed_not_found": {
+    "description": "Connection test got 404 on every probed endpoint"
+  },
+  "connection_failed_status": "The server answered with HTTP {status}.",
+  "@connection_failed_status": {
+    "description": "Connection test got an unexpected HTTP status",
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "connection_failed_missing_key": "This provider needs an API key.",
+  "@connection_failed_missing_key": {
+    "description": "Connection test skipped because the API key is empty"
+  },
+  "connection_warning_lmstudio_native": "Connected, but only through the OpenAI-compatible /v1 routes. Chat uses LM Studio's native /api/v1 routes, so make sure your proxy forwards them.",
+  "@connection_warning_lmstudio_native": {
+    "description": "LM Studio setup reached /v1/models but not the native /api/v1 API"
+  },
+  "context_length_server_default": "Server default",
+  "@context_length_server_default": {
+    "description": "Label shown when LocalMind does not send a context length and the server keeps its own"
+  },
+  "context_length_use_server_default": "Use server default",
+  "@context_length_use_server_default": {
+    "description": "Button that stops sending an explicit context length"
+  },
   "save_continue": "Save & Continue",
   "@save_continue": {
     "description": "Save and proceed button"
@@ -497,6 +547,26 @@
   "role_swap_button_enabled_desc": "Show a button in the chat input to send your message as the assistant instead of the user, without generating a response",
   "@role_swap_button_enabled_desc": {
     "description": "Description for the role-swap-button-enabled toggle"
+  },
+  "processing_prompt_label": "Processing prompt…",
+  "@processing_prompt_label": {
+    "description": "Status shown in the composer while the request is being processed before the first token arrives."
+  },
+  "generating_label": "Generating…",
+  "@generating_label": {
+    "description": "Status shown in the composer while the reply is streaming."
+  },
+  "prompts_processed_label": "Prompts processed",
+  "@prompts_processed_label": {
+    "description": "Label for the per-chat prompts-processed counter chip."
+  },
+  "prompt_processing_indicator_enabled": "Show prompt processing indicator",
+  "@prompt_processing_indicator_enabled": {
+    "description": "Settings toggle to show the live prompt-processing indicator and prompts-processed chip in the composer."
+  },
+  "prompt_processing_indicator_enabled_desc": "Show live prompt-processing progress and the per-chat prompts-processed count above the chat input.",
+  "@prompt_processing_indicator_enabled_desc": {
+    "description": "Description for the prompt processing indicator toggle."
   },
   "send_as_user_tooltip": "Send as user",
   "@send_as_user_tooltip": {
@@ -1520,6 +1590,10 @@
   "@add_server_requesty_subtitle": {
     "description": "Add server screen subtitle for Requesty"
   },
+  "add_server_standard_compute_subtitle": "Connect through Standard Compute with a valid API key and keep this profile ready for model routing.",
+  "@add_server_standard_compute_subtitle": {
+    "description": "Add server screen subtitle for Standard Compute"
+  },
   "add_server_martllm_subtitle": "Connect through MartLLM with a valid API key and keep this profile ready for model routing.",
   "@add_server_martllm_subtitle": {
     "description": "Add server screen subtitle for MartLLM"
@@ -1536,6 +1610,10 @@
   "@server_type_requesty": {
     "description": "Requesty server type card title"
   },
+  "server_type_standard_compute": "Standard Compute",
+  "@server_type_standard_compute": {
+    "description": "Standard Compute server type card title"
+  },
   "server_type_martllm": "MartLLM",
   "@server_type_martllm": {
     "description": "MartLLM server type card title"
@@ -1547,6 +1625,10 @@
   "server_type_requesty_sub": "UNIFIED CLOUD",
   "@server_type_requesty_sub": {
     "description": "Requesty server type card subtitle"
+  },
+  "server_type_standard_compute_sub": "UNIFIED CLOUD",
+  "@server_type_standard_compute_sub": {
+    "description": "Standard Compute server type card subtitle"
   },
   "server_type_martllm_sub": "UNIFIED CLOUD",
   "@server_type_martllm_sub": {
@@ -1626,6 +1708,10 @@
   "@api_key_required_requesty": {
     "description": "Validation: API key for Requesty"
   },
+  "api_key_required_standard_compute": "API Key required for Standard Compute",
+  "@api_key_required_standard_compute": {
+    "description": "Validation: API key for Standard Compute"
+  },
   "api_key_required_martllm": "API Key required for MartLLM",
   "@api_key_required_martllm": {
     "description": "Validation: API key for MartLLM"
@@ -1653,6 +1739,10 @@
   "api_key_hint_requesty": "rqsty-...",
   "@api_key_hint_requesty": {
     "description": "Requesty API key hint"
+  },
+  "api_key_hint_standard_compute": "sk_live_...",
+  "@api_key_hint_standard_compute": {
+    "description": "Standard Compute API key hint"
   },
   "api_key_hint_martllm": "ull_...",
   "@api_key_hint_martllm": {
@@ -1936,6 +2026,10 @@
   "@server_type_requesty_display": {
     "description": "Requesty server type display"
   },
+  "server_type_standard_compute_display": "Standard Compute",
+  "@server_type_standard_compute_display": {
+    "description": "Standard Compute server type display"
+  },
   "server_type_martllm_display": "MartLLM",
   "@server_type_martllm_display": {
     "description": "MartLLM server type display"
@@ -1951,6 +2045,10 @@
   "server_address_requesty": "router.requesty.ai",
   "@server_address_requesty": {
     "description": "Requesty default address"
+  },
+  "server_address_standard_compute": "api.stdcmpt.com",
+  "@server_address_standard_compute": {
+    "description": "Standard Compute default address"
   },
   "server_address_martllm": "api.martllm.com",
   "@server_address_martllm": {
@@ -2904,8 +3002,8 @@
   "gguf_download_empty": "The downloaded GGUF file was empty or missing.",
   "gguf_selected_file_missing": "Selected model file does not exist.",
   "gguf_import_action": "Import GGUF",
-  "gguf_overview_title": "Bring your own GGUF models",
-  "gguf_overview_subtitle": "Import a .gguf from local storage or download one straight from Hugging Face. Imported models stay on this device and load with llama.cpp.",
+  "gguf_overview_title": "Add/import your models",
+  "gguf_overview_subtitle": "Import a GGUF or LiteRT model from local storage, from a URL, or search Hugging Face. Imported models stay on this device.",
   "gguf_imported_count_label": "imported",
   "gguf_local_files_label": "local files",
   "gguf_huggingface_label": "Hugging Face",
@@ -2967,6 +3065,7 @@
   "server_authentication_title": "Authentication",
   "server_authentication_required_desc": "OpenRouter requires an API key before testing.",
   "server_authentication_required_desc_requesty": "Requesty requires an API key before testing.",
+  "server_authentication_required_desc_standard_compute": "Standard Compute requires an API key before testing.",
   "server_authentication_required_desc_martllm": "MartLLM requires an API key before testing.",
   "server_authentication_optional_desc": "Leave the API key empty if this server does not require one.",
   "mcp_tools_title": "MCP Tools",
@@ -3013,9 +3112,33 @@
   "@model_note_hint": {
     "description": "Hint for model note text field"
   },
+  "model_update_available": "Update available",
+  "@model_update_available": {
+    "description": "Badge shown when a model update is available"
+  },
+  "model_update_button": "Update",
+  "@model_update_button": {
+    "description": "Button to download a model update"
+  },
   "unload_models_before_load": "Unload all models before loading a new one",
   "@unload_models_before_load": {
     "description": "Setting to unload every loaded model instance before loading another"
+  },
+  "settings_allow_background_downloads": "Allow background downloads",
+  "@settings_allow_background_downloads": {
+    "description": "Continue downloading models when the app is backgrounded"
+  },
+  "settings_allow_background_downloads_desc": "Continue downloading models when you switch apps or lock your screen.",
+  "@settings_allow_background_downloads_desc": {
+    "description": "Description for allow background downloads toggle"
+  },
+  "settings_download_over_wifi_only": "Download over WiFi only",
+  "@settings_download_over_wifi_only": {
+    "description": "Only download models on WiFi or unmetered connections"
+  },
+  "settings_download_over_wifi_only_desc": "Only download models when an eligible WiFi or unmetered connection is available.",
+  "@settings_download_over_wifi_only_desc": {
+    "description": "Description for download over WiFi only toggle"
   },
   "temp_chat_keyboard_incognito": "Incognito keyboard in temporary chat",
   "@temp_chat_keyboard_incognito": {
@@ -3161,6 +3284,10 @@
   "stream_generation_time": "Generation time",
   "attach_image": "Photos",
   "attach_text_document": "Documents",
+  "attach_shortcut_camera": "Camera",
+  "@attach_shortcut_camera": {
+    "description": "Attach sheet tile that takes a photo with the camera"
+  },
   "attach_shortcut_images": "Photos",
   "attach_shortcut_documents": "Files",
   "attach_shortcut_saved": "Saved",
@@ -3336,6 +3463,10 @@
   "requesty_disclosure": "By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.",
   "@requesty_disclosure": {
     "description": "Disclosure shown when connecting to Requesty about data being sent to their servers"
+  },
+  "standard_compute_disclosure": "By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.",
+  "@standard_compute_disclosure": {
+    "description": "Disclosure shown when connecting to Standard Compute about data being sent to their servers"
   },
   "martllm_disclosure": "By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.",
   "@martllm_disclosure": {
@@ -3608,6 +3739,35 @@
   "sidebar_section_chats": "Chats",
   "sidebar_section_models": "Models",
   "sidebar_section_app": "App",
+  "add_models_button": "Add models",
+  "curated_models_title": "Curated Models",
+  "curated_models_count": "{count} models",
+  "your_models_title": "Your models",
+  "your_models_count": "{count} added",
+  "remove_model_from_list": "Remove from list",
+  "delete_model_file_first": "Delete model file first",
+  "add_model_title": "Add model",
+  "add_model_gguf_tab": "GGUF",
+  "add_model_litert_tab": "LiteRT",
+  "add_model_gguf_url_label": "Hugging Face GGUF URL",
+  "add_model_litert_url_label": "Hugging Face LiteRT URL",
+  "add_model_add_from_url": "Add from URL",
+  "add_model_pick_local_file": "Pick local file",
+  "add_model_search_gguf": "Search GGUF models",
+  "add_model_search_litert": "Search LiteRT models",
+  "add_model_searching": "Searching...",
+  "add_model_search": "Search",
+  "add_model_loading_files": "Loading files...",
+  "add_model_cancel": "Cancel",
+  "add_model_files_in": "Files in {repo}",
+  "add_model_no_gguf_files": "No GGUF files found.",
+  "add_model_no_litert_files": "No LiteRT files found.",
+  "add_model_added": "Added",
+  "add_model_add": "Add",
+  "add_model_gguf_added": "GGUF model added",
+  "add_model_litert_added": "LiteRT model added",
+  "add_model_file_added": "{name} added",
+  "add_model_already_added": "Model already added",
   "model_still_stopping": "The model is still stopping. Please wait before trying again.",
   "localApiTitle": "Local API",
   "localApiIntro": "Use your loaded model in other apps with an OpenAI-compatible API. Start the server before switching apps.",
@@ -3660,5 +3820,248 @@
   "image_generation_invalid": "The provider returned an invalid or unsupported image.",
   "image_generation_failed": "Could not generate an image. Check the connection and try again.",
   "image_generation_save_failed": "Could not save the generated image. Check available storage and try again.",
-  "image_generation_share": "Share image"
+  "image_generation_share": "Share image",
+
+  "onDeviceSearchModels": "Search models",
+  "onDeviceSearching": "Searching...",
+  "onDeviceSearch": "Search",
+  "onDeviceModelTypeBoth": "Both",
+  "onDeviceModelTypeLitert": "LiteRT",
+  "onDeviceModelTypeGguf": "Llama.cpp (GGUF)",
+  "onDeviceModelTypeNone": "None",
+  "onDeviceModalityAll": "All",
+  "onDeviceModalityText": "Text",
+  "onDeviceModalityVision": "Vision",
+  "onDeviceModalityAudio": "Audio",
+  "onDeviceModalityEmbedding": "Embedding",
+  "onDeviceModalityOmni": "Omni",
+  "onDeviceModalityUnknown": "Unknown",
+  "downloadBackgroundActive": "Background",
+  "downloadBackgroundDescription": "This download is managed by Android and may continue while LocalMind is closed. Android may pause or defer it depending on system conditions.",
+  "downloadQueued": "Queued",
+  "downloadWaitingToRetry": "Waiting to retry",
+  "onDeviceEnterSearchTerm": "Enter a search term",
+  "onDeviceFilters": "Filters",
+  "onDeviceFramework": "Framework",
+  "onDeviceModality": "Modality",
+  "onDeviceParameterSize": "Parameter size",
+  "onDeviceMinParam": "Min B",
+  "onDeviceMaxParam": "Max B",
+  "onDeviceIncludeUnknownSizes": "Include unknown sizes",
+  "onDeviceSplitModels": "Split models",
+  "onDeviceImportFromUrl": "Import from URL",
+  "onDeviceImportFromDevice": "Import from device",
+  "onDeviceAddModelFromUrl": "Add model from URL",
+  "onDeviceHuggingFaceUrl": "Hugging Face URL",
+  "onDeviceUpdateAvailable": "Update available",
+  "onDeviceCheckForUpdates": "Check for updates",
+  "onDeviceAdded": "Added",
+  "onDeviceSplitModel": "Split model",
+  "onDevicePickGguf": "Pick GGUF",
+  "onDevicePickLitert": "Pick LiteRT",
+  "onDeviceUnknownSizeHidden": "{count} models with unknown size hidden",
+  "@onDeviceUnknownSizeHidden": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "conversation_tags": "Tags",
+  "@conversation_tags": {"description": "Title of the sheet that edits a chat's tags"},
+  "conversation_tags_desc": "Group chats by topic. A chat can have several tags as well as a folder.",
+  "@conversation_tags_desc": {"description": "Explains what conversation tags are for"},
+  "conversation_tags_add_hint": "Add a tag, then press Enter",
+  "@conversation_tags_add_hint": {"description": "Hint in the field that adds a tag"},
+  "conversation_tags_existing": "Your tags",
+  "@conversation_tags_existing": {"description": "Heading above tags already used on other chats"},
+  "conversation_tags_add": "Add tags",
+  "@conversation_tags_add": {"description": "Chat action: add tags to a chat with none"},
+  "conversation_tags_edit": "Edit tags",
+  "@conversation_tags_edit": {"description": "Chat action: edit a chat's tags"},
+  "turn_instruction_title": "Instruction for next reply",
+  "@turn_instruction_title": {"description": "Composer option: an extra instruction for the next reply only"},
+  "turn_instruction_desc": "Applies to your next message only, on top of the chat's prompt.",
+  "@turn_instruction_desc": {"description": "Explains that the instruction applies to one reply"},
+  "turn_instruction_hint": "e.g. Answer in three bullet points",
+  "@turn_instruction_hint": {"description": "Example instruction shown as a hint"},
+  "turn_instruction_remove": "Remove instruction",
+  "@turn_instruction_remove": {"description": "Removes the one-reply instruction"},
+  "turn_instruction_chip_label": "Next reply:",
+  "@turn_instruction_chip_label": {"description": "Label before the instruction text in the composer"},
+  "read_images_on_device": "Read photos for text-only models",
+  "@read_images_on_device": {"description": "Setting: read photos on-device for on-device models without vision"},
+  "read_images_on_device_desc": "When an on-device model can't see images, read text and objects in your photo on this device and send them as text. Nothing leaves your phone.",
+  "@read_images_on_device_desc": {"description": "Explains the read-photos setting"},
+  "web_search_title": "Web search",
+  "@web_search_title": {"description": "Web search UI: web_search_title"},
+  "web_search_enable_desc": "Let chats look things up on the web. Your search words go to the provider you choose, and pages are fetched from this device. Off by default.",
+  "@web_search_enable_desc": {"description": "Web search UI: web_search_enable_desc"},
+  "web_search_provider": "Search provider",
+  "@web_search_provider": {"description": "Web search UI: web_search_provider"},
+  "web_search_searxng_url": "SearXNG address",
+  "@web_search_searxng_url": {"description": "Web search UI: web_search_searxng_url"},
+  "web_search_searxng_hint": "https://searx.example.com",
+  "@web_search_searxng_hint": {"description": "Web search UI: web_search_searxng_hint"},
+  "web_search_searxng_help": "Use your own SearXNG instance. Turn on the JSON format under search → formats in its settings.yml.",
+  "@web_search_searxng_help": {"description": "Web search UI: web_search_searxng_help"},
+  "web_search_api_key": "API key",
+  "@web_search_api_key": {"description": "Web search UI: web_search_api_key"},
+  "web_search_api_key_saved": "A key is saved. Type a new one to replace it.",
+  "@web_search_api_key_saved": {"description": "Web search UI: web_search_api_key_saved"},
+  "web_search_remove_key": "Remove saved key",
+  "@web_search_remove_key": {"description": "Web search UI: web_search_remove_key"},
+  "web_search_test": "Test search",
+  "@web_search_test": {"description": "Web search UI: web_search_test"},
+  "web_search_test_ok": "{count, plural, =0{The search worked but returned no results.} =1{Search works: 1 result.} other{Search works: {count} results.}}",
+  "@web_search_test_ok": {"description": "Result of the test search", "placeholders": {"count": {"type": "int"}}},
+  "web_search_test_failed": "Search failed: {error}",
+  "@web_search_test_failed": {"description": "Test search error", "placeholders": {"error": {"type": "String"}}},
+  "web_search_tools_note": "Models that use tools can also call web.search and web.fetch when tools are on for a chat. You approve each call.",
+  "@web_search_tools_note": {"description": "Web search UI: web_search_tools_note"},
+  "attach_search_web": "Search the web",
+  "@attach_search_web": {"description": "Web search UI: attach_search_web"},
+  "attach_search_web_desc": "Look this message up online before replying",
+  "@attach_search_web_desc": {"description": "Web search UI: attach_search_web_desc"},
+  "web_search_next_chip": "Web search on for this message",
+  "@web_search_next_chip": {"description": "Web search UI: web_search_next_chip"},
+  "web_search_next_off": "Turn off web search",
+  "@web_search_next_off": {"description": "Web search UI: web_search_next_off"},
+  "gguf_mtp_only_file": "This GGUF holds only the multi-token prediction (MTP) draft layers, not the full model, so it cannot run on its own. Download the main model file from the same repository instead.",
+  "@gguf_mtp_only_file": {"description": "Error shown when a GGUF file contains only MTP draft layers and cannot run as a model"},
+  "app_update_ready": "An update has been downloaded. Restart LocalMind to install it.",
+  "@app_update_ready": {"description": "Snackbar shown when a Google Play update finished downloading in the background"},
+  "app_update_restart": "Restart",
+  "@app_update_restart": {"description": "Snackbar action that restarts the app to install a downloaded update"},
+  "server_type_stable_diffusion": "Stable Diffusion",
+  "@server_type_stable_diffusion": {"description": "Stable Diffusion (Automatic1111 API) server type card title"},
+  "server_type_stable_diffusion_display": "Stable Diffusion",
+  "@server_type_stable_diffusion_display": {"description": "Stable Diffusion server type display"},
+  "add_server_stable_diffusion_subtitle": "Connect to an Automatic1111, Forge or SD.Next server started with --api. Its models draw images in image chats and picture tags.",
+  "@add_server_stable_diffusion_subtitle": {"description": "Add server screen subtitle for Stable Diffusion"},
+  "stable_diffusion_options": "Image options",
+  "@stable_diffusion_options": {"description": "Section title for Stable Diffusion steps and size on the add server screen"},
+  "stable_diffusion_steps": "Steps",
+  "@stable_diffusion_steps": {"description": "Label for the Stable Diffusion sampling steps field"},
+  "stable_diffusion_width": "Width",
+  "@stable_diffusion_width": {"description": "Label for the Stable Diffusion image width field"},
+  "stable_diffusion_height": "Height",
+  "@stable_diffusion_height": {"description": "Label for the Stable Diffusion image height field"},
+  "stable_diffusion_options_hint": "Leave empty to use 25 steps at 512 × 512.",
+  "@stable_diffusion_options_hint": {"description": "Helper text under the Stable Diffusion image options"},
+  "picture_tags_title": "Picture tags",
+  "@picture_tags_title": {"description": "Settings card title for drawing [picture] tags in chat replies"},
+  "picture_tags_desc": "Let chat models add pictures to replies by writing [picture]a description[/picture]. The image model you choose draws each one.",
+  "@picture_tags_desc": {"description": "Settings card description for picture tags"},
+  "picture_tags_enable": "Draw pictures in replies",
+  "@picture_tags_enable": {"description": "Switch label that turns picture tags on"},
+  "picture_tags_model": "Image model",
+  "@picture_tags_model": {"description": "Label for the picture tag image model picker"},
+  "picture_tags_choose_model": "Choose an image model",
+  "@picture_tags_choose_model": {"description": "Placeholder when no picture tag image model is chosen"},
+  "picture_tags_no_models": "No image models found. Add a Stable Diffusion server, or an image model ID to an OpenAI-compatible server.",
+  "@picture_tags_no_models": {"description": "Shown when no server lists image models"},
+  "picture_tags_model_missing": "The chosen image model is no longer available. Choose another one.",
+  "@picture_tags_model_missing": {"description": "Warning when the saved picture tag model or its server was removed"},
+  "picture_tag_drawing": "Drawing picture…",
+  "@picture_tag_drawing": {"description": "Placeholder shown while a picture tag is being drawn"},
+  "picture_tag_failed": "Could not draw this picture.",
+  "@picture_tag_failed": {"description": "Shown in place of a picture tag that failed"},
+  "picture_tag_no_model": "Choose an image model in Settings › Picture tags to draw this picture.",
+  "@picture_tag_no_model": {"description": "Shown in place of a picture tag when no image model is set"},
+  "memory_title": "Memory",
+  "memory_intro": "Tell LocalMind about yourself once and every chat will know it. Memory is saved on this device and added to each chat's system prompt, so the server you chat with receives it.",
+  "memory_enabled": "Use memory in chats",
+  "memory_enabled_desc": "Adds your profile and saved memories to every chat, on top of any persona. Temporary chats never use it.",
+  "memory_about_you": "About you",
+  "memory_about_you_hint": "Your name, work, interests, how you like replies…",
+  "memory_about_you_empty": "Nothing yet. Tap to write a few lines about yourself.",
+  "memory_saved": "Saved memories",
+  "memory_empty": "No saved memories yet. Add facts you want every chat to remember.",
+  "memory_add": "Add memory",
+  "memory_edit": "Edit memory",
+  "memory_hint": "For example: I'm vegetarian",
+  "memory_clear_all": "Forget everything",
+  "memory_clear_all_confirm": "Delete your profile and all saved memories? This can't be undone.",
+  "nav_library": "Library",
+  "@nav_library": {
+    "description": "Sidebar item for the document library"
+  },
+  "library_title": "Library",
+  "library_add": "Add documents",
+  "library_empty_title": "Your document library",
+  "library_empty_body": "Add PDFs, notes and text files. LocalMind indexes them on this device so any chat can draw on them.",
+  "library_search_hint": "Search your library",
+  "library_indexing": "Indexing documents…",
+  "library_passages": "{count, plural, =1{1 passage} other{{count} passages}}",
+  "@library_passages": {
+    "description": "How many searchable passages a document was split into",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "library_part": "Part {number}",
+  "@library_part": {
+    "description": "Label for one passage of a document",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "library_delete_title": "Remove document?",
+  "library_delete_body": "\"{name}\" will be removed from your library and deleted from this device.",
+  "@library_delete_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "library_remove": "Remove",
+  "library_added": "{count, plural, =1{Added 1 document} other{Added {count} documents}}",
+  "@library_added": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "library_not_added": "Couldn't add: {names}",
+  "@library_not_added": {
+    "description": "File names that could not be added",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "library_privacy_note": "Documents are indexed and stored only on this device. When a chat uses your library, the matching passages are sent to that chat's model, which may run on a server.",
+  "@library_privacy_note": {
+    "description": "Footer on the library screen about where documents and passages go"
+  },
+  "library_use_in_chat": "Use my library",
+  "library_use_in_chat_desc": "Search your documents for every message in this chat",
+  "library_chip": "Library on for this chat",
+  "library_chip_off": "Stop using library",
+  "gguf_diagnostics_copy": "Copy GGUF diagnostics",
+  "@gguf_diagnostics_copy": {"description": "Button on the on-device models screen that copies a GGUF performance report to the clipboard"},
+  "gguf_diagnostics_copy_hint": "Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.",
+  "@gguf_diagnostics_copy_hint": {"description": "Explanation under the Copy GGUF diagnostics button"},
+  "gguf_diagnostics_copied": "Diagnostics copied to the clipboard",
+  "@gguf_diagnostics_copied": {"description": "Snackbar after copying the GGUF diagnostics report"},
+  "web_search_save_and_test": "Save and test",
+  "@web_search_save_and_test": {"description": "Single button that saves the typed key or address, then runs a test search"},
+  "web_search_api_key_hint": "Paste your API key",
+  "@web_search_api_key_hint": {"description": "Hint in the empty API key field"},
+  "web_search_replace_key_hint": "Paste a new key to replace the saved one",
+  "@web_search_replace_key_hint": {"description": "Hint in the API key field when a key is already saved"},
+  "web_search_key_saved": "API key saved",
+  "@web_search_key_saved": {"description": "Status line shown when a key is stored"},
+  "web_search_get_key": "Get a {provider} key",
+  "@web_search_get_key": {"description": "Link to the provider's page for getting an API key", "placeholders": {"provider": {"type": "String"}}},
+  "web_search_show_key": "Show key",
+  "@web_search_show_key": {"description": "Tooltip to reveal the typed key"},
+  "web_search_hide_key": "Hide key",
+  "@web_search_hide_key": {"description": "Tooltip to hide the typed key"}
 }

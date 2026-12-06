@@ -210,6 +210,11 @@ enum ServerType {
   openRouter,
   onDevice,
   requesty,
+  standardCompute,
+
+  /// Automatic1111-style Stable Diffusion API (`/sdapi/v1`). Image only:
+  /// it has no chat endpoint, and every model it lists draws images.
+  stableDiffusion,
   martllm,
 }
 
@@ -227,6 +232,8 @@ extension ServerTypeLogoExtension on ServerType {
         return AppConstants.requestyLogoAsset;
       case ServerType.openAICompatible:
       case ServerType.onDevice:
+      case ServerType.standardCompute:
+      case ServerType.stableDiffusion:
       case ServerType.martllm:
         return null;
     }
@@ -244,12 +251,3 @@ enum MessageStatus { sending, streaming, complete, error, cancelled }
 enum ModelStatus { unloaded, loading, loaded, preloaded, thinking }
 
 enum OnDeviceEngineStatus { notLoaded, loading, loaded, error }
-
-enum OnDeviceModelState {
-  notDownloaded,
-  downloading,
-  downloaded,
-  loading,
-  loaded,
-  error,
-}

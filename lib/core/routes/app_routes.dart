@@ -17,11 +17,14 @@ class AppRoutes {
   static bool get supportsLocalApi =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   static const String cloudSync = '/settings/cloud-sync';
+  static const String memory = '/settings/memory';
   static const String models = '/models';
   static const String mcpTools = '/mcp-tools';
   static const String chatHistory = '/history';
   static const String onDeviceModels = '/on-device-models';
+  static const String addOnDeviceModel = '/on-device-models/add';
   static const String ttsModels = '/tts-models';
   static const String savedMessages = '/saved-messages';
+  static const String library = '/library';
   static const String lmStudioModelBrowser = '/lm-studio-models';
 }

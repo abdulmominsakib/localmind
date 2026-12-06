@@ -1,0 +1,41 @@
+{
+  "packageName": "pro.momin.localmind",
+  "committedEditId": "01548237882784337386",
+  "status": "committed and verified in a fresh edit",
+  "verifiedAt": "2026-10-21T06:00:30.487Z",
+  "listingLocales": [
+    "en-GB",
+    "en-US",
+    "es-ES",
+    "es-419",
+    "pt-BR",
+    "fr-FR",
+    "de-DE",
+    "hi-IN",
+    "bn-BD",
+    "ar",
+    "ja-JP",
+    "ko-KR",
+    "ru-RU",
+    "zh-CN",
+    "zh-TW",
+    "it-IT",
+    "tr-TR"
+  ],
+  "newLocaleListings": 16,
+  "phoneScreenshots": 119,
+  "localizedFeatureGraphics": 16,
+  "iconsForNewListings": 16,
+  "verifiedImageHashes": 151,
+  "marketingCopyLocalized": true,
+  "appCaptureLanguage": "English",
+  "sourceCopy": "docs/google-play/localizations.json",
+  "assetManifest": "docs/store-assets/google-play-localized/asset-manifest.json",
+  "preChangeBackup": "docs/store-assets/google-play-before-2026-10-21",
+  "publicReviewState": "Not reported by the edits API",
+  "committedEditIds": [
+    "00446897579153037516",
+    "01548237882784337386"
+  ],
+  "usEnglishAdded": true
+}

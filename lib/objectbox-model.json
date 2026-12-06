@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:6060443518060866028",
-      "lastPropertyId": "24:2324488738774851555",
+      "lastPropertyId": "26:4853330795456984867",
       "name": "ConversationEntity",
       "properties": [
         {
@@ -130,6 +130,16 @@
           "id": "24:2324488738774851555",
           "name": "totalTokenCount",
           "type": 6
+        },
+        {
+          "id": "25:614156416722889084",
+          "name": "promptsProcessed",
+          "type": 6
+        },
+        {
+          "id": "26:4853330795456984867",
+          "name": "tagsJson",
+          "type": 9
         }
       ],
       "relations": []
@@ -588,10 +598,97 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "8:7628209533048966037",
+      "lastPropertyId": "4:4195619173508190132",
+      "name": "LibraryChunkEntity",
+      "properties": [
+        {
+          "id": "1:466874365794141424",
+          "name": "internalId",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4877311713196309203",
+          "name": "documentId",
+          "indexId": "12:4676211667613170673",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "3:5008079750080909938",
+          "name": "ordinal",
+          "type": 6
+        },
+        {
+          "id": "4:4195619173508190132",
+          "name": "text",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "9:5633503683462278299",
+      "lastPropertyId": "9:7427634285288842509",
+      "name": "LibraryDocumentEntity",
+      "properties": [
+        {
+          "id": "1:2448784441493005395",
+          "name": "internalId",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4389111023865849197",
+          "name": "id",
+          "indexId": "13:4837824706148125730",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "3:6633691078028398117",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "4:6887153612112683789",
+          "name": "extension",
+          "type": 9
+        },
+        {
+          "id": "5:4789613773940672903",
+          "name": "storedPath",
+          "type": 9
+        },
+        {
+          "id": "6:4529542555279155625",
+          "name": "sizeBytes",
+          "type": 6
+        },
+        {
+          "id": "7:4961017220175002819",
+          "name": "characterCount",
+          "type": 6
+        },
+        {
+          "id": "8:7126864835247981445",
+          "name": "chunkCount",
+          "type": 6
+        },
+        {
+          "id": "9:7427634285288842509",
+          "name": "addedAt",
+          "type": 10
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "7:3071607342535269584",
-  "lastIndexId": "11:4226689279810093888",
+  "lastEntityId": "9:5633503683462278299",
+  "lastIndexId": "13:4837824706148125730",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,

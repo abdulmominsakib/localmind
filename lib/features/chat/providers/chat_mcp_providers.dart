@@ -218,11 +218,19 @@ class ChatMcpConfigNotifier extends Notifier<ChatMcpConfig> {
         if (value is Map) {
           final url = value['url'] as String? ?? value['server_url'] as String?;
           if (url != null && url.isNotEmpty) {
+            final headers = value['headers'];
             newIntegrations.add(
               McpIntegration(
                 type: McpIntegrationType.ephemeralMcp,
                 serverLabel: key,
                 serverUrl: url,
+                headers: headers is Map<String, dynamic>
+                    ? {
+                        for (final entry in headers.entries)
+                          if (entry.value is String)
+                            entry.key: entry.value as String,
+                      }
+                    : null,
                 enabled: true,
               ),
             );

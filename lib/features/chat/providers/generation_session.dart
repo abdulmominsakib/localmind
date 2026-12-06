@@ -31,6 +31,8 @@ class GenerationSession {
     required this.chatService,
     required this.persisted,
     this.imageCancelToken,
+    this.countsAsPrompt = false,
+    this.turnInstruction,
   });
 
   static const _checkpointChunkThreshold = 20;
@@ -48,6 +50,23 @@ class GenerationSession {
   final CancelToken? imageCancelToken;
   bool get isImageGeneration => imageCancelToken != null;
 
+  /// Whether this reply is a user prompt that should increment the per-chat
+  /// prompts-processed counter once it completes successfully.
+  final bool countsAsPrompt;
+
+  /// One-reply instruction from the composer. Kept for the whole turn so
+  /// tool follow-up requests carry it too.
+  final String? turnInstruction;
+
+  /// Web search results gathered for this turn, when the user asked for a
+  /// search on this message. Kept for tool follow-ups like
+  /// [turnInstruction].
+  String? webContext;
+
+  /// Document library passages for this turn, when "Use my library" is on.
+  /// Kept for tool follow-ups like [webContext].
+  String? libraryContext;
+
   bool get isOnDevice => server.isOnDevice;
 
   StreamSubscription<ChatResponse>? subscription;
@@ -59,6 +78,9 @@ class GenerationSession {
 
   /// Set once the reply is cancelled or replaced; late events are ignored.
   bool cancelled = false;
+
+  /// Set once the prompt has been counted, so it is never counted twice.
+  bool promptCounted = false;
 
   int chunkCount = 0;
   DateTime? lastCheckpointTime;
@@ -75,8 +97,12 @@ class GenerationSession {
     firstTokenTime = null;
   }
 
-  void noteFirstToken() {
-    firstTokenTime ??= DateTime.now();
+  /// Records the first token of the reply. Returns true only on the first
+  /// call, so callers can run one-time transitions without re-checking.
+  bool noteFirstToken() {
+    if (firstTokenTime != null) return false;
+    firstTokenTime = DateTime.now();
+    return true;
   }
 
   bool shouldCheckpointSave(Message message) {

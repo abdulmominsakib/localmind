@@ -1,9 +1,10 @@
-import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../features/chat/data/models/mcp_integration.dart';
 import '../../features/chat/utils/image_upload_utils.dart';
+import '../../features/memory/data/models/user_memory.dart';
 import '../../features/settings/data/models/app_settings.dart';
 import '../models/enums.dart';
 import '../../features/tts/data/kitten_tts_model.dart';
@@ -45,13 +46,32 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final savedJson = prefs.getString('appSettings');
     if (savedJson != null) {
       try {
-        return AppSettings.fromJson(savedJson);
+        return _lastState = AppSettings.fromJson(savedJson);
       } catch (_) {}
     }
-    return AppSettings();
+    return _lastState = AppSettings();
+  }
+
+  /// The last settings this notifier held, for calls that arrive after its
+  /// container is gone.
+  AppSettings _lastState = AppSettings();
+
+  // Settings writes can arrive after the container is disposed: an OS
+  // permission prompt answered after the crash screen replaced the app, for
+  // example (#154). There is nothing left to update then, so reads return the
+  // last value and writes are dropped instead of throwing.
+  @override
+  AppSettings get state => ref.mounted ? super.state : _lastState;
+
+  @override
+  set state(AppSettings value) {
+    if (!ref.mounted) return;
+    super.state = value;
+    _lastState = value;
   }
 
   Future<void> updateSettings(AppSettings appSettings) async {
+    if (!ref.mounted) return;
     final prefs = ref.read(sharedPreferencesProvider);
     state = appSettings;
     await prefs.setString('appSettings', appSettings.toJson());
@@ -61,8 +81,18 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(temperature: value));
   void setTopP(double value) => _update(state.copyWith(topP: value));
   void setMaxTokens(int value) => _update(state.copyWith(maxTokens: value));
-  void setContextLength(int value) =>
-      _update(state.copyWith(contextLength: value));
+  void setContextLength(int value) => _update(
+    state.copyWith(contextLength: value, contextLengthOverridden: true),
+  );
+
+  /// Returns to server-default context mode: the stored length still drives
+  /// on-device runtimes and history truncation, but LM Studio keeps its own.
+  void useServerDefaultContextLength() => _update(
+    state.copyWith(
+      contextLength: AppSettings().contextLength,
+      contextLengthOverridden: false,
+    ),
+  );
   void setFontSize(double value) => _update(state.copyWith(fontSize: value));
   void setShowSystemMessages(bool value) =>
       _update(state.copyWith(showSystemMessages: value));
@@ -127,6 +157,22 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(resumeLastChat: value));
   void setImageCompressionEnabled(bool value) =>
       _update(state.copyWith(imageCompressionEnabled: value));
+  void setReadImagesOnDevice(bool value) =>
+      _update(state.copyWith(readImagesOnDevice: value));
+  void setWebSearchEnabled(bool value) =>
+      _update(state.copyWith(webSearchEnabled: value));
+  void setWebSearchProvider(String value) =>
+      _update(state.copyWith(webSearchProvider: value));
+  void setWebSearchSearxngUrl(String value) =>
+      _update(state.copyWith(webSearchSearxngUrl: value.trim()));
+  void setPictureTagsEnabled(bool value) =>
+      _update(state.copyWith(pictureTagsEnabled: value));
+  void setPictureTagModel({
+    required String serverId,
+    required String modelId,
+  }) => _update(
+    state.copyWith(pictureTagServerId: serverId, pictureTagModelId: modelId),
+  );
   void setImageCompressionLevel(ImageCompressionLevel value) =>
       _update(state.copyWith(imageCompressionLevel: value));
   void setSmartRepliesUsePersona(bool value) =>
@@ -135,6 +181,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(keepPersonaOnNewChat: value));
   void setRoleSwapButtonEnabled(bool value) =>
       _update(state.copyWith(roleSwapButtonEnabled: value));
+  void setShowPromptProcessingIndicator(bool value) =>
+      _update(state.copyWith(showPromptProcessingIndicator: value));
   void setShowSystemMessagesInChat(bool value) =>
       _update(state.copyWith(showSystemMessagesInChat: value));
   void setCalendarToolsEnabled(bool value) =>
@@ -146,8 +194,50 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setSendTemperature(bool value) =>
       _update(state.copyWith(sendTemperature: value));
   void setSendTopP(bool value) => _update(state.copyWith(sendTopP: value));
+  void setAllowBackgroundDownloads(bool value) =>
+      _update(state.copyWith(allowBackgroundDownloads: value));
+  void setDownloadOverWifiOnly(bool value) =>
+      _update(state.copyWith(downloadOverWifiOnly: value));
   void setDefaultSystemPrompt(String value) =>
       _update(state.copyWith(defaultSystemPrompt: value.trim()));
+
+  // -- Memory (#114) --
+  void setMemoryEnabled(bool value) =>
+      _update(state.copyWith(memoryEnabled: value));
+  void setMemoryProfile(String value) =>
+      _update(state.copyWith(memoryProfile: value.trim()));
+
+  void addMemory(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    final now = DateTime.now();
+    final memory = UserMemory(
+      id: 'mem-${now.microsecondsSinceEpoch}',
+      text: trimmed,
+      createdAt: now,
+    );
+    _update(state.copyWith(memories: [...state.memories, memory]));
+  }
+
+  void updateMemory(String id, String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return removeMemory(id);
+    _update(
+      state.copyWith(
+        memories: [
+          for (final m in state.memories)
+            m.id == id ? m.copyWith(text: trimmed) : m,
+        ],
+      ),
+    );
+  }
+
+  void removeMemory(String id) => _update(
+    state.copyWith(memories: state.memories.where((m) => m.id != id).toList()),
+  );
+
+  void clearMemory() =>
+      _update(state.copyWith(memoryProfile: '', memories: const []));
 
   void addSavedMcpIntegration(McpIntegration integration) {
     final current = List<McpIntegration>.from(state.savedMcpIntegrations);
@@ -181,6 +271,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   }
 
   Future<void> _update(AppSettings updated) async {
+    if (!ref.mounted) return;
     state = updated;
     final prefs = ref.read(sharedPreferencesProvider);
     // Fire-and-forget persistence: in-memory state is updated synchronously
@@ -194,6 +285,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   }
 
   Future<void> resetToDefaults() async {
+    if (!ref.mounted) return;
     state = AppSettings();
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setString('appSettings', state.toJson());

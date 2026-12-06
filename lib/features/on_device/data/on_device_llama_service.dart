@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:llamadart/llamadart.dart' as llama;
 
 import '../../../core/inference/local_inference.dart';
@@ -15,6 +16,8 @@ import '../../chat/data/models/message.dart' hide ToolCallData;
 import '../../chat/data/tools/tool_definition.dart';
 import '../../chat/utils/attachment_helpers.dart';
 import '../../servers/data/models/server.dart';
+import 'gguf_diagnostics.dart';
+import 'gguf_header_inspector.dart';
 import 'models/on_device_model.dart';
 
 class OnDeviceLlamaService {
@@ -22,11 +25,27 @@ class OnDeviceLlamaService {
     this.reasoningPreference,
     this.engineFactory,
     this.coordinator,
-  });
+    this.restoreThreadPriority,
+    GgufDiagnostics? diagnostics,
+  }) : diagnostics = diagnostics ?? GgufDiagnostics();
+
+  /// How often a running generation re-checks thread priority.
+  static const priorityCheckInterval = Duration(seconds: 2);
 
   final InferenceCoordinator? coordinator;
 
+  /// Engine and generation history a user can copy when generation is slow.
+  final GgufDiagnostics diagnostics;
+
   final llama.LlamaEngine Function()? engineFactory;
+
+  /// Moves background-priority worker threads back to the default priority
+  /// and returns how many it moved. llama.cpp creates its compute threads
+  /// from the worker that runs the engine and they inherit its priority, so a
+  /// background worker keeps every later GGUF generation slow (#157).
+  final Future<int> Function()? restoreThreadPriority;
+
+  Stopwatch? _sincePriorityCheck;
 
   /// Read at generation time so edits also apply to a model already in memory.
   final bool? Function(String modelId)? reasoningPreference;
@@ -38,14 +57,9 @@ class OnDeviceLlamaService {
   int? _currentContextLength;
   bool? _currentUseGpu;
   final _lifecycle = AsyncOperationQueue();
-  String? _currentSystemPrompt;
   bool _isDisposed = false;
   Object? _retirementError;
 
-  /// Tracks the most recent user message we processed, so we can detect
-  /// out-of-band edits or regenerations and rebuild the chat history.
-  String? _lastUserMessageId;
-  int _userMessageCount = 0;
   Future<void>? _activeGenerationFuture;
 
   String? get currentModelId => _currentModelId;
@@ -98,51 +112,68 @@ class OnDeviceLlamaService {
       return;
     }
 
+    // Models imported before this check existed can still be MTP-only files
+    // that would crash llama.cpp natively; fail them in Dart instead.
+    await ensureGgufIsRunnable(File(model.localPath!));
+
     await _unloadModel();
 
     Log.info(
       'Loading GGUF model ${model.id} from ${model.localPath} '
       '(context=$contextLength, gpuLayers=$gpuLayers)',
     );
+    final loadStartedAt = diagnostics.loadStarted(
+      model.id,
+      contextLength: contextLength,
+      gpuLayers: gpuLayers,
+    );
+    await _restoreThreadPriority();
     final engine =
         engineFactory?.call() ?? llama.LlamaEngine(llama.LlamaBackend());
+    diagnostics.engineCreated();
     try {
-      await engine.loadModel(
-        model.localPath!,
-        modelParams: llama.ModelParams(
+      final projectorPath = model.projectorPath;
+      final hasProjector = projectorPath != null && projectorPath.isNotEmpty;
+      if (hasProjector && !await File(projectorPath).exists()) {
+        throw FileSystemException(
+          'Configured multimodal projector file was not found',
+          projectorPath,
+        );
+      }
+      if (hasProjector) {
+        Log.info('Loading multimodal projector from $projectorPath');
+      }
+      await engine.setModel(
+        llama.LlamaModel(
+          llama.ModelSource.path(model.localPath!),
+          projector: hasProjector
+              ? llama.ModelSource.path(projectorPath)
+              : null,
+        ),
+        params: llama.ModelParams(
           contextSize: contextLength,
           gpuLayers: gpuLayers,
         ),
       );
 
-      if (model.projectorPath != null && model.projectorPath!.isNotEmpty) {
-        final projFile = File(model.projectorPath!);
-        if (!await projFile.exists()) {
-          throw FileSystemException(
-            'Configured multimodal projector file was not found',
-            model.projectorPath,
+      if (hasProjector) {
+        final hasVision = await engine.supportsVision;
+        if (!hasVision) {
+          throw StateError(
+            'Failed to load multimodal projector: the selected projector did '
+            'not enable vision support.',
           );
         }
-        Log.info('Loading multimodal projector from ${model.projectorPath}');
-        try {
-          await engine.loadMultimodalProjector(model.projectorPath!);
-          final hasVision = await engine.supportsVision;
-          if (!hasVision) {
-            throw StateError(
-              'The selected projector did not enable vision support.',
-            );
-          }
-          Log.info('Multimodal projector loaded (supportsVision=$hasVision)');
-        } catch (e) {
-          Log.error('Failed to load multimodal projector: $e');
-          throw StateError('Failed to load multimodal projector: $e');
-        }
+        Log.info('Multimodal projector loaded (supportsVision=$hasVision)');
       }
-    } catch (_) {
+    } catch (loadError) {
+      diagnostics.loadFinished(model.id, loadStartedAt, error: loadError);
       try {
         await engine.dispose();
+        diagnostics.engineDisposed();
       } catch (error) {
         _retirementError = error;
+        diagnostics.engineDisposed(error: error);
       }
       rethrow;
     }
@@ -153,9 +184,7 @@ class OnDeviceLlamaService {
     _currentProjectorPath = model.projectorPath;
     _currentContextLength = contextLength;
     _session = null;
-    _currentSystemPrompt = null;
-    _lastUserMessageId = null;
-    _userMessageCount = 0;
+    diagnostics.loadFinished(model.id, loadStartedAt);
     Log.info('GGUF model ${model.id} loaded successfully');
   }
 
@@ -164,9 +193,6 @@ class OnDeviceLlamaService {
   /// edited or regenerated outside of this service.
   void resetSession() {
     _session = null;
-    _currentSystemPrompt = null;
-    _lastUserMessageId = null;
-    _userMessageCount = 0;
   }
 
   Stream<ChatResponse> sendMessage({
@@ -183,11 +209,13 @@ class OnDeviceLlamaService {
       yield const ChatResponse(type: ChatResponseType.done);
       return;
     }
+    GgufGenerationTrace? trace;
     final prev = _activeGenerationFuture;
     final generationCompleter = Completer<void>();
     _activeGenerationFuture = generationCompleter.future;
 
     if (prev != null) {
+      diagnostics.record('chat generation waiting for the previous one');
       try {
         await prev;
       } catch (_) {}
@@ -226,54 +254,47 @@ class OnDeviceLlamaService {
       }
 
       final latestUserMessage = userMessages.last;
-      final systemPrompt = params.systemPrompt?.isNotEmpty == true
-          ? params.systemPrompt
-          : null;
-      final sessionContextChanged =
-          _session != null && _currentContextLength != params.contextLength;
-
-      if (_session == null ||
-          _currentSystemPrompt != systemPrompt ||
-          sessionContextChanged) {
+      if (_session == null || _currentContextLength != params.contextLength) {
         _session = llama.ChatSession(
           engine,
           maxContextTokens: params.contextLength,
-          systemPrompt: systemPrompt,
         );
-        _currentSystemPrompt = systemPrompt;
         _currentContextLength = params.contextLength;
-        _userMessageCount = 0;
-        _lastUserMessageId = null;
-      } else if (userMessages.length < _userMessageCount ||
-          (_lastUserMessageId != null &&
-              latestUserMessage.id != _lastUserMessageId)) {
-        // Upstream history diverged from our internal tracking (edit, retry,
-        // regeneration). Discard the cached history and rebuild it from the
-        // caller-supplied messages on the next create() call.
-        _session!.reset(keepSystemPrompt: true);
-        _userMessageCount = 0;
-        _lastUserMessageId = null;
       }
 
-      var text = latestUserMessage.content;
-      final paths = latestUserMessage.attachmentPaths;
-      final imagePaths = <String>[];
-      if (paths != null && paths.isNotEmpty) {
-        for (final path in paths) {
-          if (AttachmentHelpers.isDocumentPath(path)) {
-            final docText = await AttachmentHelpers.readDocumentFile(path);
-            if (docText != null && docText.trim().isNotEmpty) {
-              text = AttachmentHelpers.appendTextAttachment(
-                text,
-                AttachmentHelpers.fileNameOf(path),
-                docText,
-              );
-            }
-          } else if (AttachmentHelpers.isImagePath(path)) {
-            imagePaths.add(path);
-          }
-        }
+      // The caller's messages are the source of truth for the conversation:
+      // they already reflect edits, regenerations, chat switches and context
+      // truncation. Rebuild the session from them on every turn instead of
+      // trusting what the session kept from an earlier call.
+      final session = _session!;
+      session.systemPrompt = systemPromptFor(messages, params);
+      session.reset(keepSystemPrompt: true);
+      final latestIndex = messages.lastIndexOf(latestUserMessage);
+      for (final message in messages.take(latestIndex)) {
+        final role = switch (message.role) {
+          MessageRole.user => llama.LlamaChatRole.user,
+          MessageRole.assistant => llama.LlamaChatRole.assistant,
+          _ => null,
+        };
+        if (role == null) continue;
+        final text = role == llama.LlamaChatRole.user
+            ? await _withDocuments(message.content, message.attachmentPaths)
+            : message.content.trim();
+        if (text.isEmpty) continue;
+        session.addMessage(
+          llama.LlamaChatMessage.fromText(role: role, text: text),
+        );
       }
+
+      final text = await _withDocuments(
+        latestUserMessage.content,
+        latestUserMessage.attachmentPaths,
+      );
+      final imagePaths = [
+        for (final path
+            in latestUserMessage.attachmentPaths ?? const <String>[])
+          if (AttachmentHelpers.isImagePath(path)) path,
+      ];
 
       if (imagePaths.isNotEmpty) {
         final supportsVision = await engine.supportsVision;
@@ -292,7 +313,6 @@ class OnDeviceLlamaService {
         }
       }
 
-      text = text.trim();
       if (text.isEmpty && imagePaths.isEmpty) {
         yield const ChatResponse(
           type: ChatResponseType.error,
@@ -312,6 +332,13 @@ class OnDeviceLlamaService {
         contentParts.add(llama.LlamaImageContent(path: imagePath));
       }
 
+      trace = diagnostics.startGeneration(
+        'chat',
+        modelId: modelId,
+        promptChars: text.length,
+        historyMessages: latestIndex,
+      );
+      await _restoreThreadPriority();
       try {
         await for (final chunk in _session!.create(
           contentParts,
@@ -329,6 +356,8 @@ class OnDeviceLlamaService {
           ),
         )) {
           if (chunk.choices.isEmpty) continue;
+          trace.chunk();
+          _restoreThreadPriorityIfDue();
           final delta = chunk.choices.first.delta;
           final reasoning = delta.thinking;
           if (reasoning != null && reasoning.isNotEmpty) {
@@ -345,10 +374,10 @@ class OnDeviceLlamaService {
             );
           }
         }
-        _userMessageCount = userMessages.length;
-        _lastUserMessageId = latestUserMessage.id;
+        trace.finish('done');
         yield const ChatResponse(type: ChatResponseType.done);
       } catch (e) {
+        trace.finish('error');
         Log.error('GGUF inference error: $e');
         yield ChatResponse(
           type: ChatResponseType.error,
@@ -357,6 +386,8 @@ class OnDeviceLlamaService {
         yield const ChatResponse(type: ChatResponseType.done);
       }
     } finally {
+      // A listener that stops early (Stop, chat switch) lands here.
+      trace?.finish('cancelled');
       lease?.release();
       if (!generationCompleter.isCompleted) {
         generationCompleter.complete();
@@ -365,6 +396,44 @@ class OnDeviceLlamaService {
         _activeGenerationFuture = null;
       }
     }
+  }
+
+  /// The system prompt for a chat turn: the system message the chat built
+  /// (which carries memory, web results and one-reply instructions on top of
+  /// the chat's own prompt), or the chat's saved prompt when there is none.
+  @visibleForTesting
+  static String? systemPromptFor(
+    List<Message> messages,
+    ChatParameters params,
+  ) {
+    final fromChat = [
+      for (final m in messages)
+        if (m.role == MessageRole.system && m.content.trim().isNotEmpty)
+          m.content.trim(),
+    ].join('\n\n');
+    if (fromChat.isNotEmpty) return fromChat;
+    final saved = params.systemPrompt?.trim();
+    return (saved == null || saved.isEmpty) ? null : saved;
+  }
+
+  /// [content] with the text of any attached documents appended.
+  static Future<String> _withDocuments(
+    String content,
+    List<String>? paths,
+  ) async {
+    var text = content;
+    for (final path in paths ?? const <String>[]) {
+      if (!AttachmentHelpers.isDocumentPath(path)) continue;
+      final docText = await AttachmentHelpers.readDocumentFile(path);
+      if (docText != null && docText.trim().isNotEmpty) {
+        text = AttachmentHelpers.appendTextAttachment(
+          text,
+          AttachmentHelpers.fileNameOf(path),
+          docText,
+        );
+      }
+    }
+    return text.trim();
   }
 
   /// Uses the model without touching the retained in-app ChatSession.
@@ -387,6 +456,12 @@ class OnDeviceLlamaService {
           text: message.text,
         ),
     ];
+    final trace = diagnostics.startGeneration(
+      'external',
+      modelId: request.model,
+      historyMessages: messages.length,
+    );
+    await _restoreThreadPriority();
     final iterator = StreamIterator(
       engine.create(
         messages,
@@ -400,6 +475,8 @@ class OnDeviceLlamaService {
     );
     try {
       while (await cancellation.moveNext(iterator)) {
+        trace.chunk();
+        _restoreThreadPriorityIfDue();
         for (final choice in iterator.current.choices) {
           final text = choice.delta.content;
           if (text != null && text.isNotEmpty) yield InferenceText(text);
@@ -408,10 +485,39 @@ class OnDeviceLlamaService {
           }
         }
       }
+      trace.finish('done');
+    } catch (_) {
+      trace.finish('error');
+      rethrow;
     } finally {
+      trace.finish('cancelled');
       if (cancellation.isCancelled) engine.cancelGeneration();
       await iterator.cancel();
     }
+  }
+
+  Future<void> _restoreThreadPriority() async {
+    final restore = restoreThreadPriority;
+    if (restore == null) return;
+    _sincePriorityCheck = Stopwatch()..start();
+    try {
+      final restored = await restore();
+      if (restored > 0) {
+        diagnostics.record(
+          'restored $restored background worker thread(s) to default priority',
+        );
+      }
+    } catch (e) {
+      Log.warning('Could not restore worker thread priority: $e');
+    }
+  }
+
+  /// A Dart worker made from a background thread can appear mid-generation,
+  /// so a long generation keeps checking.
+  void _restoreThreadPriorityIfDue() {
+    final since = _sincePriorityCheck;
+    if (since != null && since.elapsed < priorityCheckInterval) return;
+    unawaited(_restoreThreadPriority());
   }
 
   /// Cancels the currently running inference, if any. Safe to call when no
@@ -419,6 +525,9 @@ class OnDeviceLlamaService {
   void cancelGeneration() {
     final engine = _engine;
     if (engine == null) return;
+    diagnostics.record(
+      'cancel requested (active=${diagnostics.activeGenerations})',
+    );
     try {
       engine.backend.cancelGeneration();
     } catch (e) {
@@ -437,14 +546,13 @@ class OnDeviceLlamaService {
     _currentUseGpu = null;
     _currentProjectorPath = null;
     _currentContextLength = null;
-    _currentSystemPrompt = null;
-    _lastUserMessageId = null;
-    _userMessageCount = 0;
     if (engine != null) {
       try {
         await engine.dispose();
+        diagnostics.engineDisposed();
       } catch (e) {
         _retirementError = e;
+        diagnostics.engineDisposed(error: e);
         Log.error('Error disposing GGUF engine: $e');
         rethrow;
       }

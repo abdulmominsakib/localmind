@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/server.dart';
+import '../data/models/stable_diffusion_options.dart';
 import '../../../core/models/enums.dart';
 import '../../../core/providers/storage_providers.dart';
 import '../../../core/providers/service_providers.dart';
@@ -33,8 +34,12 @@ final activeServerIdProvider =
       return ActiveServerIdNotifier();
     });
 
+/// The id of the On-Device server created at startup.
+const onDeviceServerId = 'on-device';
+
 class ActiveServerIdNotifier extends Notifier<String?> {
-  static const _key = 'defaultServerId';
+  static const storageKey = 'defaultServerId';
+  static const _key = storageKey;
 
   @override
   String? build() {
@@ -124,6 +129,7 @@ final loadedModelsProvider = FutureProvider.family<Set<String>, Server>((
   if (server.type == ServerType.openAICompatible ||
       server.type == ServerType.openRouter ||
       server.type == ServerType.requesty ||
+      server.type == ServerType.standardCompute ||
       server.type == ServerType.martllm) {
     return <String>{};
   }
@@ -169,6 +175,39 @@ class ManualImageModelIdsNotifier extends Notifier<List<String>> {
         : await prefs.setStringList(key, ids);
     if (!saved) throw StateError('Could not save image model IDs');
     if (ref.mounted) state = ids;
+  }
+}
+
+String _stableDiffusionOptionsKey(String serverId) =>
+    'stableDiffusionOptions.$serverId';
+
+final stableDiffusionOptionsProvider =
+    NotifierProvider.family<
+      StableDiffusionOptionsNotifier,
+      StableDiffusionOptions,
+      String
+    >(StableDiffusionOptionsNotifier.new);
+
+class StableDiffusionOptionsNotifier extends Notifier<StableDiffusionOptions> {
+  StableDiffusionOptionsNotifier(this.serverId);
+
+  final String serverId;
+
+  @override
+  StableDiffusionOptions build() => StableDiffusionOptions.decode(
+    ref
+        .watch(sharedPreferencesProvider)
+        .getString(_stableDiffusionOptionsKey(serverId)),
+  );
+
+  Future<void> save(StableDiffusionOptions options) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final key = _stableDiffusionOptionsKey(serverId);
+    final saved = options.isDefault
+        ? await prefs.remove(key)
+        : await prefs.setString(key, options.encode());
+    if (!saved) throw StateError('Could not save Stable Diffusion options');
+    if (ref.mounted) state = options;
   }
 }
 
@@ -313,7 +352,52 @@ class ServersNotifier extends AsyncNotifier<List<Server>> {
       }
     }
 
+    _mergeOnDeviceServers(sanitizedEntities);
+
     return sanitizedEntities.map((e) => e.toDomain()).toList();
+  }
+
+  /// Keeps a single On-Device server. Onboarding used to add a second one
+  /// beside the one created at startup, and On-Device servers can't be
+  /// deleted from the UI (#165). Chats, the default flag and the active
+  /// selection of each duplicate move to the one that is kept.
+  void _mergeOnDeviceServers(List<ServerEntity> entities) {
+    final onDevice = [
+      for (final entity in entities)
+        if (entity.toDomain().isOnDevice) entity,
+    ];
+    if (onDevice.length < 2) return;
+    final keep = onDevice.firstWhere(
+      (entity) => entity.id == onDeviceServerId,
+      orElse: () => onDevice.first,
+    );
+    final db = ref.read(databaseProvider);
+    final prefs = ref.read(sharedPreferencesProvider);
+    var keepIsDefault = keep.isDefault;
+    for (final duplicate in onDevice) {
+      if (identical(duplicate, keep)) continue;
+      keepIsDefault = keepIsDefault || duplicate.isDefault;
+      // Runs once per affected install, so a full scan is fine.
+      final conversations = [
+        for (final conversation in db.conversationBox.getAll())
+          if (conversation.serverId == duplicate.id) conversation,
+      ];
+      for (final conversation in conversations) {
+        conversation.serverId = keep.id;
+      }
+      if (conversations.isNotEmpty) {
+        db.conversationBox.putMany(conversations);
+      }
+      if (prefs.getString(ActiveServerIdNotifier.storageKey) == duplicate.id) {
+        prefs.setString(ActiveServerIdNotifier.storageKey, keep.id);
+      }
+      db.serverBox.remove(duplicate.internalId);
+      entities.remove(duplicate);
+    }
+    if (keepIsDefault != keep.isDefault) {
+      keep.isDefault = keepIsDefault;
+      db.serverBox.put(keep);
+    }
   }
 
   Future<void> addServer(Server server) async {
@@ -367,15 +451,20 @@ class ServersNotifier extends AsyncNotifier<List<Server>> {
     final prefs = ref.read(sharedPreferencesProvider);
     final imageKey = _imageModelIdsKey(serverId);
     if (prefs.containsKey(imageKey)) await prefs.remove(imageKey);
+    final sdKey = _stableDiffusionOptionsKey(serverId);
+    if (prefs.containsKey(sdKey)) await prefs.remove(sdKey);
     if (!ref.mounted) return;
     ref.invalidate(manualImageModelIdsProvider(serverId));
+    ref.invalidate(stableDiffusionOptionsProvider(serverId));
     final data = await _loadAll();
     if (ref.mounted) {
       state = AsyncData(data);
     }
   }
 
-  Future<void> setDefault(String serverId) async {
+  /// Marks [serverId] as the default server, or clears the default when it
+  /// is null.
+  Future<void> setDefault(String? serverId) async {
     if (!ref.mounted) return;
     final db = ref.read(databaseProvider);
     final servers = state.value ?? [];
@@ -527,3 +616,33 @@ class ConnectionStatusNotifier extends Notifier<ConnectionStatus> {
     }
   }
 }
+
+/// Every image model on every server, for pickers that are not tied to the
+/// active server (the picture-tag image model). A server that cannot be
+/// reached is skipped rather than failing the whole list.
+final allImageModelsProvider = FutureProvider.autoDispose<List<ModelInfo>>((
+  ref,
+) async {
+  final servers = (ref.watch(serversProvider).value ?? const <Server>[]).where(
+    (server) => !server.isOnDevice,
+  );
+  final models = <String, ModelInfo>{};
+  void addAll(Iterable<dynamic> items) {
+    for (final model in items.whereType<ModelInfo>()) {
+      if (!model.isImageGeneration) continue;
+      models.putIfAbsent('${model.serverId}\n${model.id}', () => model);
+    }
+  }
+
+  await Future.wait([
+    for (final server in servers) ...[
+      ref
+          .watch(availableModelsProvider(server.id).future)
+          .then(addAll, onError: (_) {}),
+      ref
+          .watch(additionalImageModelsProvider(server.id).future)
+          .then(addAll, onError: (_) {}),
+    ],
+  ]);
+  return models.values.toList();
+});

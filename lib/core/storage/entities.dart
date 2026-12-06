@@ -83,6 +83,15 @@ class ServerEntity {
     required int port,
     String? apiKey,
   }) {
+    // Types added after the Ollama Cloud enum shift were never stored under a
+    // drifted index, so the saved type wins over the host and name guesses
+    // below. A leftover host must not turn them into another provider.
+    if (typeIndex == ServerType.requesty.index ||
+        typeIndex == ServerType.standardCompute.index ||
+        typeIndex == ServerType.stableDiffusion.index) {
+      return ServerType.values[typeIndex];
+    }
+
     final trimmedHost = host.trim();
     final lowerId = id.trim().toLowerCase();
     final lowerName = name.trim().toLowerCase();
@@ -275,10 +284,12 @@ class ConversationEntity {
   String? smartRepliesJson;
   String? smartRepliesLastMessageId;
   String? folderId;
+  String? tagsJson;
   bool isTemporary;
   bool isArchived;
   int characterCount;
   int? totalTokenCount;
+  int promptsProcessed;
 
   @Backlink()
   final messages = ToMany<MessageEntity>();
@@ -304,10 +315,12 @@ class ConversationEntity {
     this.smartRepliesJson,
     this.smartRepliesLastMessageId,
     this.folderId,
+    this.tagsJson,
     this.isTemporary = false,
     this.isArchived = false,
     this.characterCount = 0,
     this.totalTokenCount,
+    this.promptsProcessed = 0,
   });
 
   factory ConversationEntity.fromDomain(Conversation conversation) {
@@ -333,10 +346,14 @@ class ConversationEntity {
           : null,
       smartRepliesLastMessageId: conversation.smartRepliesLastMessageId,
       folderId: conversation.folderId,
+      tagsJson: conversation.tags.isEmpty
+          ? null
+          : jsonEncode(conversation.tags),
       isTemporary: conversation.isTemporary,
       isArchived: conversation.isArchived,
       characterCount: conversation.characterCount,
       totalTokenCount: conversation.totalTokenCount,
+      promptsProcessed: conversation.promptsProcessed,
     );
   }
 
@@ -373,11 +390,24 @@ class ConversationEntity {
           : null,
       smartRepliesLastMessageId: smartRepliesLastMessageId,
       folderId: folderId,
+      tags: _decodeTags(tagsJson),
       isTemporary: isTemporary,
       isArchived: isArchived,
       characterCount: characterCount,
       totalTokenCount: totalTokenCount,
+      promptsProcessed: promptsProcessed,
     );
+  }
+
+  static List<String> _decodeTags(String? json) {
+    if (json == null || json.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is List) {
+        return List<String>.unmodifiable(decoded.whereType<String>());
+      }
+    } catch (_) {}
+    return const [];
   }
 }
 
@@ -664,4 +694,60 @@ class MessageEntity {
       contentTokenCount: contentTokenCount,
     );
   }
+}
+
+/// A file the user added to their document library.
+@Entity()
+class LibraryDocumentEntity {
+  @Id()
+  int internalId = 0;
+
+  @Index()
+  String id;
+  String name;
+
+  /// Lowercase extension without the dot, e.g. `pdf` or `md`.
+  String extension;
+
+  /// The app's own copy of the file, under the documents directory.
+  String storedPath;
+  int sizeBytes;
+  int characterCount;
+  int chunkCount;
+
+  @Property(type: PropertyType.date)
+  DateTime addedAt;
+
+  LibraryDocumentEntity({
+    this.internalId = 0,
+    required this.id,
+    required this.name,
+    required this.extension,
+    required this.storedPath,
+    required this.sizeBytes,
+    required this.characterCount,
+    required this.chunkCount,
+    required this.addedAt,
+  });
+}
+
+/// One searchable passage of a [LibraryDocumentEntity].
+@Entity()
+class LibraryChunkEntity {
+  @Id()
+  int internalId = 0;
+
+  @Index()
+  String documentId;
+
+  /// Position of the passage within its document, from 0.
+  int ordinal;
+  String text;
+
+  LibraryChunkEntity({
+    this.internalId = 0,
+    required this.documentId,
+    required this.ordinal,
+    required this.text,
+  });
 }

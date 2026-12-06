@@ -18,10 +18,20 @@ class Conversation {
   final List<String>? smartReplies;
   final String? smartRepliesLastMessageId;
   final String? folderId;
+
+  /// Free-form labels, stored lowercase-insensitively unique and in the
+  /// order the user added them. A chat sits in one folder but can carry
+  /// any number of tags.
+  final List<String> tags;
   final bool isTemporary;
   final bool isArchived;
   final int characterCount;
   final int? totalTokenCount;
+
+  /// Number of user prompts in this conversation that generated a reply
+  /// successfully. Persisted with the conversation; never written for
+  /// temporary/incognito chats.
+  final int promptsProcessed;
 
   Conversation({
     required this.id,
@@ -43,10 +53,12 @@ class Conversation {
     this.smartReplies,
     this.smartRepliesLastMessageId,
     this.folderId,
+    this.tags = const [],
     this.isTemporary = false,
     this.isArchived = false,
     this.characterCount = 0,
     this.totalTokenCount,
+    this.promptsProcessed = 0,
   });
 
   Conversation copyWith({
@@ -79,10 +91,12 @@ class Conversation {
     bool clearSmartRepliesLastMessageId = false,
     String? folderId,
     bool clearFolderId = false,
+    List<String>? tags,
     bool? isTemporary,
     bool? isArchived,
     int? characterCount,
     int? totalTokenCount,
+    int? promptsProcessed,
   }) {
     return Conversation(
       id: id ?? this.id,
@@ -112,10 +126,12 @@ class Conversation {
           ? null
           : (smartRepliesLastMessageId ?? this.smartRepliesLastMessageId),
       folderId: clearFolderId ? null : (folderId ?? this.folderId),
+      tags: tags ?? this.tags,
       isTemporary: isTemporary ?? this.isTemporary,
       isArchived: isArchived ?? this.isArchived,
       characterCount: characterCount ?? this.characterCount,
       totalTokenCount: totalTokenCount ?? this.totalTokenCount,
+      promptsProcessed: promptsProcessed ?? this.promptsProcessed,
     );
   }
 }

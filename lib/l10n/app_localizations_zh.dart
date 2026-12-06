@@ -147,6 +147,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connection_failed => '连接失败。请检查您的设置。';
 
   @override
+  String get connection_failed_unreachable =>
+      '无法连接到服务器。请检查地址和端口、服务器是否在网络上监听（而不只是 localhost），以及 LocalMind 是否已获准访问本地网络。';
+
+  @override
+  String get connection_failed_timeout => '服务器未能及时响应。请检查设备和服务器是否连接到同一网络或 VPN。';
+
+  @override
+  String get connection_failed_tls =>
+      '安全连接失败。请检查服务器证书；如果服务器未使用 HTTPS，请改用 http://。';
+
+  @override
+  String connection_failed_unauthorized(int status) {
+    return '服务器拒绝了请求（HTTP $status）。请检查 API 密钥。';
+  }
+
+  @override
+  String get connection_failed_not_found =>
+      '服务器已响应，但未找到预期的 API 路由。请检查服务器类型、端口和路径前缀。';
+
+  @override
+  String connection_failed_status(int status) {
+    return '服务器返回了 HTTP $status。';
+  }
+
+  @override
+  String get connection_failed_missing_key => '此服务提供方需要 API 密钥。';
+
+  @override
+  String get connection_warning_lmstudio_native =>
+      '已连接，但只能通过兼容 OpenAI 的 /v1 路由访问。聊天使用 LM Studio 原生的 /api/v1 路由，请确认代理会转发这些路由。';
+
+  @override
+  String get context_length_server_default => '服务器默认值';
+
+  @override
+  String get context_length_use_server_default => '使用服务器默认值';
+
+  @override
   String get save_continue => '保存并继续';
 
   @override
@@ -359,6 +397,22 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get role_swap_button_enabled_desc =>
       '在聊天输入框中显示一个按钮，允许您以助手而非用户的身份发送消息，而不生成任何回复';
+
+  @override
+  String get processing_prompt_label => '正在处理提示词…';
+
+  @override
+  String get generating_label => '正在生成…';
+
+  @override
+  String get prompts_processed_label => '已处理提示词';
+
+  @override
+  String get prompt_processing_indicator_enabled => '显示提示词处理状态';
+
+  @override
+  String get prompt_processing_indicator_enabled_desc =>
+      '在聊天输入框上方显示实时提示词处理进度和每个聊天已处理的提示词数量。';
 
   @override
   String get send_as_user_tooltip => '以用户身份发送';
@@ -902,12 +956,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String mcp_connection_failed(String error) {
-    return 'Couldn\'t connect: $error';
+    return '连接失败：$error';
   }
 
   @override
   String get mcp_tools_unsupported_runtime =>
-      'This model\'s runtime can\'t call tools yet. Switch to a Gemma (LiteRT) model or a server model to use MCP tools.';
+      '此模型的运行环境暂不支持调用工具。切换到 Gemma (LiteRT) 模型或服务器模型即可使用 MCP 工具。';
 
   @override
   String get auto_execute_tools => '自动执行工具';
@@ -1097,6 +1151,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '使用有效的 API 密钥通过 Requesty 连接，并为此配置文件做好模型路由准备。';
 
   @override
+  String get add_server_standard_compute_subtitle =>
+      '使用有效的 API 密钥通过 Standard Compute 连接，并为此配置文件做好模型路由准备。';
+
+  @override
   String get add_server_martllm_subtitle =>
       '使用有效的 API 密钥通过 MartLLM 连接，并为此配置文件做好模型路由准备。';
 
@@ -1110,6 +1168,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get server_type_requesty => 'Requesty';
 
   @override
+  String get server_type_standard_compute => 'Standard Compute';
+
+  @override
   String get server_type_martllm => 'MartLLM';
 
   @override
@@ -1117,6 +1178,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get server_type_requesty_sub => '统一云';
+
+  @override
+  String get server_type_standard_compute_sub => '统一云';
 
   @override
   String get server_type_martllm_sub => '统一云';
@@ -1175,6 +1239,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get api_key_required_requesty => 'Requesty 需要 API 密钥';
 
   @override
+  String get api_key_required_standard_compute => 'Standard Compute 需要 API 密钥';
+
+  @override
   String get api_key_required_martllm => 'MartLLM 需要 API 密钥';
 
   @override
@@ -1194,6 +1261,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get api_key_hint_requesty => 'rqsty-...';
+
+  @override
+  String get api_key_hint_standard_compute => 'sk_live_...';
 
   @override
   String get api_key_hint_martllm => 'ull_...';
@@ -1220,34 +1290,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get download_model_desc => '选择要下载的模型。\n它将在您的设备上本地运行。';
 
   @override
-  String get no_model_downloaded_title => 'No Model Downloaded';
+  String get no_model_downloaded_title => '尚未下载模型';
 
   @override
   String get no_model_downloaded_desc =>
-      'To use on-device AI, you need to download or select at least one model. You can choose a model now, or skip and download one later in settings.';
+      '如要使用设备端 AI，至少需要下载或选择一个模型。你可以现在选择模型，也可以先跳过，稍后在设置中下载。';
 
   @override
-  String get choose_a_model => 'Choose Model';
+  String get choose_a_model => '选择模型';
 
   @override
-  String get skip_for_now => 'Skip for Now';
+  String get skip_for_now => '暂时跳过';
 
   @override
-  String get download_in_progress_title => 'Download in Progress';
+  String get download_in_progress_title => '正在下载';
 
   @override
   String get download_in_progress_desc =>
-      'A model is currently downloading. You can wait for it to complete or continue in the background.';
+      '模型正在下载。你可以等待下载完成，也可以让下载在后台继续并接着使用应用。';
 
   @override
-  String get wait_for_download => 'Wait';
+  String get wait_for_download => '等待';
 
   @override
-  String get continue_anyway => 'Continue Anyway';
+  String get continue_anyway => '仍要继续';
 
   @override
-  String get download_model_required_hint =>
-      'At least one downloaded model is required for on-device chat.';
+  String get download_model_required_hint => '设备端聊天至少需要一个已下载的模型。';
 
   @override
   String get on_device_android_only => '设备端推理当前仅可在 Android 上使用。';
@@ -1384,6 +1453,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get server_type_requesty_display => 'Requesty';
 
   @override
+  String get server_type_standard_compute_display => 'Standard Compute';
+
+  @override
   String get server_type_martllm_display => 'MartLLM';
 
   @override
@@ -1394,6 +1466,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get server_address_requesty => 'router.requesty.ai';
+
+  @override
+  String get server_address_standard_compute => 'api.stdcmpt.com';
 
   @override
   String get server_address_martllm => 'api.martllm.com';
@@ -2102,11 +2177,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gguf_import_action => 'Import GGUF';
 
   @override
-  String get gguf_overview_title => 'Bring your own GGUF models';
+  String get gguf_overview_title => 'Add/import your models';
 
   @override
   String get gguf_overview_subtitle =>
-      'Import a .gguf from local storage or download one straight from Hugging Face. Imported models stay on this device and load with llama.cpp.';
+      'Import a GGUF or LiteRT model from local storage, from a URL, or search Hugging Face. Imported models stay on this device.';
 
   @override
   String get gguf_imported_count_label => 'imported';
@@ -2210,36 +2285,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gguf_curated_models_short => 'Curated on-device models';
 
   @override
-  String get gguf_vision_projector => 'Vision Projector';
+  String get gguf_vision_projector => '视觉投影器';
 
   @override
-  String get gguf_attach_projector => 'Attach Vision Projector';
+  String get gguf_attach_projector => '添加视觉投影器';
 
   @override
-  String get gguf_change_projector => 'Change Vision Projector';
+  String get gguf_change_projector => '更换视觉投影器';
 
   @override
-  String get gguf_remove_projector => 'Remove Projector';
+  String get gguf_remove_projector => '移除投影器';
 
   @override
-  String get gguf_projector_attached =>
-      'Vision projector attached successfully';
+  String get gguf_projector_attached => '已成功添加视觉投影器';
 
   @override
-  String get gguf_projector_removed => 'Vision projector removed';
+  String get gguf_projector_removed => '已移除视觉投影器';
 
   @override
   String gguf_projector_auto_detected(String name) {
-    return 'Auto-detected and linked vision projector: $name';
+    return '已自动检测并关联视觉投影器：$name';
   }
 
   @override
-  String get gguf_is_projector_file =>
-      'The selected file is a vision projector (mmproj), not a standalone model.';
+  String get gguf_is_projector_file => '所选文件是视觉投影器（mmproj），不是独立模型。';
 
   @override
-  String get gguf_projector_url_label =>
-      'Vision Projector URL (optional mmproj)';
+  String get gguf_projector_url_label => '视觉投影器 URL（可选 mmproj）';
 
   @override
   String get gguf_projector_url_hint =>
@@ -2247,7 +2319,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gguf_vision_not_supported_error =>
-      'The active model does not support image attachments. Please attach a vision projector (mmproj) or select a vision-supported model.';
+      '当前模型不支持图片附件。请添加视觉投影器（mmproj），或选择支持视觉的模型。';
 
   @override
   String get execute_tool_title => 'Execute Tool';
@@ -2290,6 +2362,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get server_authentication_required_desc_requesty =>
       'Requesty requires an API key before testing.';
+
+  @override
+  String get server_authentication_required_desc_standard_compute =>
+      'Standard Compute requires an API key before testing.';
 
   @override
   String get server_authentication_required_desc_martllm =>
@@ -2380,7 +2456,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get model_note_hint => '为此模型添加个人备注...';
 
   @override
+  String get model_update_available => 'Update available';
+
+  @override
+  String get model_update_button => 'Update';
+
+  @override
   String get unload_models_before_load => '加载前卸载模型';
+
+  @override
+  String get settings_allow_background_downloads =>
+      'Allow background downloads';
+
+  @override
+  String get settings_allow_background_downloads_desc =>
+      'Continue downloading models when you switch apps or lock your screen.';
+
+  @override
+  String get settings_download_over_wifi_only => 'Download over WiFi only';
+
+  @override
+  String get settings_download_over_wifi_only_desc =>
+      'Only download models when an eligible WiFi or unmetered connection is available.';
 
   @override
   String get temp_chat_keyboard_incognito => '临时聊天中的隐私键盘';
@@ -2673,6 +2770,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attach_text_document => '附加文本文件';
 
   @override
+  String get attach_shortcut_camera => '相机';
+
+  @override
   String get attach_shortcut_images => '照片';
 
   @override
@@ -2928,6 +3028,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '连接此提供商后，您的聊天消息和输入将被发送到他们的服务器。LocalMind 不会跟踪或存储您的对话。';
 
   @override
+  String get standard_compute_disclosure =>
+      '连接此提供商后，您的聊天消息和输入将被发送到他们的服务器。LocalMind 不会跟踪或存储您的对话。';
+
+  @override
   String get martllm_disclosure =>
       '连接此提供商后，您的聊天消息和输入将被发送到他们的服务器。LocalMind 不会跟踪或存储您的对话。';
 
@@ -3072,59 +3176,53 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get file_explorer_not_found =>
-      'No file explorer found. Please make sure a file manager app is installed and enabled on your device.';
+  String get file_explorer_not_found => '未找到文件管理器。请确认设备已安装并启用了文件管理应用。';
 
   @override
   String export_data_failed(String error) {
-    return 'Failed to export backup: $error';
+    return '导出备份失败：$error';
   }
 
   @override
   String file_pick_failed(String error) {
-    return 'Failed to select file: $error';
+    return '选择文件失败：$error';
   }
 
   @override
   String image_pick_failed(String error) {
-    return 'Failed to select image: $error';
+    return '选择图片失败：$error';
   }
 
   @override
-  String get calendar_access => 'Calendar Access';
+  String get calendar_access => '日历访问权限';
 
   @override
-  String get calendar_access_desc =>
-      'Allow AI to read and create calendar events';
+  String get calendar_access_desc => '允许 AI 读取和创建日历事件';
 
   @override
-  String get calendar_permission_denied =>
-      'Calendar permission denied. Please grant calendar access in your device settings.';
+  String get calendar_permission_denied => '日历权限被拒绝。请在设备设置中授予日历访问权限。';
 
   @override
-  String get location_access => 'Location Access';
+  String get location_access => '位置访问权限';
 
   @override
-  String get location_access_desc =>
-      'Allow AI to get your current location with place name';
+  String get location_access_desc => '允许 AI 获取你当前的位置和地点名称';
 
   @override
-  String get location_permission_denied =>
-      'Location permission denied. Please grant location access in your device settings.';
+  String get location_permission_denied => '位置权限被拒绝。请在设备设置中授予位置访问权限。';
 
   @override
-  String get builtin_ai_not_supported =>
-      'Built-in AI is not supported on this device.';
+  String get builtin_ai_not_supported => '此设备不支持内置 AI。';
 
   @override
   String get builtin_ai_unsupported_desc =>
-      'Your device hardware or OS does not support on-device system AI (e.g. Gemini Nano / Apple Intelligence). Please choose a downloadable model instead.';
+      '你的设备硬件或操作系统不支持设备端系统 AI（例如 Gemini Nano / Apple Intelligence）。请选择可下载的模型。';
 
   @override
-  String get builtin_ai_unsupported_chip => 'Not Supported';
+  String get builtin_ai_unsupported_chip => '不支持';
 
   @override
-  String get builtin_ai_enable => 'Enable';
+  String get builtin_ai_enable => '启用';
 
   @override
   String get model_reasoning_default => '模型默认';
@@ -3319,105 +3417,194 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sidebar_section_app => '应用';
 
   @override
-  String get model_still_stopping => '模型仍在停止中，请稍后重试。';
+  String get add_models_button => '添加模型';
 
   @override
-  String get localApiTitle => 'Local API';
+  String get curated_models_title => '精选模型';
 
   @override
-  String get localApiIntro =>
-      'Use your loaded model in other apps with an OpenAI-compatible API. Start the server before switching apps.';
-
-  @override
-  String get localApiRunning => 'Local API is running';
-
-  @override
-  String get localApiStopped => 'Server stopped';
-
-  @override
-  String get localApiStarting => 'Starting server…';
-
-  @override
-  String get localApiStopping => 'Stopping server…';
-
-  @override
-  String get localApiRotating => 'Replacing API key…';
-
-  @override
-  String get localApiModelRequired =>
-      'Load a downloaded LiteRT or imported GGUF model first.';
-
-  @override
-  String get localApiInvalidPort => 'Enter a port from 1024 to 65535.';
-
-  @override
-  String get localApiStartFailed =>
-      'Android could not start the server. Try again while LocalMind is open.';
-
-  @override
-  String get localApiPortUnavailable =>
-      'Could not listen on this port. Try another port.';
-
-  @override
-  String get localApiKeyFailed => 'Could not access the API key.';
-
-  @override
-  String get localApiModelId => 'Model ID';
-
-  @override
-  String get localApiTextAndTools => 'Text and tool calls';
-
-  @override
-  String get localApiTextOnly => 'Text only';
-
-  @override
-  String get localApiPort => 'Port';
-
-  @override
-  String get localApiLan => 'Allow other devices on the local network';
-
-  @override
-  String get localApiLanHint =>
-      'Use this only on a trusted network. HTTP does not encrypt prompts or the API key.';
-
-  @override
-  String get localApiStart => 'Start server';
-
-  @override
-  String get localApiStop => 'Stop server';
-
-  @override
-  String get localApiUrl => 'Same-device base URL';
-
-  @override
-  String get localApiLanUrl => 'Local network base URL';
-
-  @override
-  String get localApiNoLan => 'No local network address is available.';
-
-  @override
-  String get localApiKey => 'API key';
-
-  @override
-  String get localApiShowKey => 'Show API key';
-
-  @override
-  String get localApiHideKey => 'Hide API key';
-
-  @override
-  String get localApiRotateKey => 'Replace API key';
-
-  @override
-  String get localApiRotateHint =>
-      'The current key will stop working. Update your connected apps with the new key.';
-
-  @override
-  String localApiCopy(String label) {
-    return 'Copy $label';
+  String curated_models_count(Object count) {
+    return '$count 个模型';
   }
 
   @override
-  String get localApiCopied => 'Copied to clipboard';
+  String get your_models_title => '你的模型';
+
+  @override
+  String your_models_count(Object count) {
+    return '已添加 $count 个';
+  }
+
+  @override
+  String get remove_model_from_list => '从列表中移除';
+
+  @override
+  String get delete_model_file_first => '请先删除模型文件';
+
+  @override
+  String get add_model_title => '添加模型';
+
+  @override
+  String get add_model_gguf_tab => 'GGUF';
+
+  @override
+  String get add_model_litert_tab => 'LiteRT';
+
+  @override
+  String get add_model_gguf_url_label => 'Hugging Face GGUF URL';
+
+  @override
+  String get add_model_litert_url_label => 'Hugging Face LiteRT URL';
+
+  @override
+  String get add_model_add_from_url => '通过 URL 添加';
+
+  @override
+  String get add_model_pick_local_file => '选择本地文件';
+
+  @override
+  String get add_model_search_gguf => '搜索 GGUF 模型';
+
+  @override
+  String get add_model_search_litert => '搜索 LiteRT 模型';
+
+  @override
+  String get add_model_searching => '正在搜索...';
+
+  @override
+  String get add_model_search => '搜索';
+
+  @override
+  String get add_model_loading_files => '正在加载文件...';
+
+  @override
+  String get add_model_cancel => '取消';
+
+  @override
+  String add_model_files_in(Object repo) {
+    return '$repo 中的文件';
+  }
+
+  @override
+  String get add_model_no_gguf_files => '未找到 GGUF 文件。';
+
+  @override
+  String get add_model_no_litert_files => '未找到 LiteRT 文件。';
+
+  @override
+  String get add_model_added => '已添加';
+
+  @override
+  String get add_model_add => '添加';
+
+  @override
+  String get add_model_gguf_added => '已添加 GGUF 模型';
+
+  @override
+  String get add_model_litert_added => '已添加 LiteRT 模型';
+
+  @override
+  String add_model_file_added(Object name) {
+    return '已添加 $name';
+  }
+
+  @override
+  String get add_model_already_added => '模型已添加';
+
+  @override
+  String get model_still_stopping => '模型仍在停止中，请稍后重试。';
+
+  @override
+  String get localApiTitle => '本地 API';
+
+  @override
+  String get localApiIntro => '通过兼容 OpenAI 的 API，在其他应用中使用已加载的模型。切换应用前请先启动服务器。';
+
+  @override
+  String get localApiRunning => '本地 API 正在运行';
+
+  @override
+  String get localApiStopped => '服务器已停止';
+
+  @override
+  String get localApiStarting => '正在启动服务器…';
+
+  @override
+  String get localApiStopping => '正在停止服务器…';
+
+  @override
+  String get localApiRotating => '正在更换 API 密钥…';
+
+  @override
+  String get localApiModelRequired => '请先加载已下载的 LiteRT 模型或导入的 GGUF 模型。';
+
+  @override
+  String get localApiInvalidPort => '请输入 1024 到 65535 之间的端口号。';
+
+  @override
+  String get localApiStartFailed => 'Android 无法启动服务器。请在 LocalMind 打开时重试。';
+
+  @override
+  String get localApiPortUnavailable => '无法监听此端口。请尝试其他端口。';
+
+  @override
+  String get localApiKeyFailed => '无法访问 API 密钥。';
+
+  @override
+  String get localApiModelId => '模型 ID';
+
+  @override
+  String get localApiTextAndTools => '文本和工具调用';
+
+  @override
+  String get localApiTextOnly => '仅文本';
+
+  @override
+  String get localApiPort => '端口';
+
+  @override
+  String get localApiLan => '允许本地网络中的其他设备访问';
+
+  @override
+  String get localApiLanHint => '仅在可信网络中使用。HTTP 不会加密提示词或 API 密钥。';
+
+  @override
+  String get localApiStart => '启动服务器';
+
+  @override
+  String get localApiStop => '停止服务器';
+
+  @override
+  String get localApiUrl => '本设备的基础 URL';
+
+  @override
+  String get localApiLanUrl => '本地网络的基础 URL';
+
+  @override
+  String get localApiNoLan => '没有可用的本地网络地址。';
+
+  @override
+  String get localApiKey => 'API 密钥';
+
+  @override
+  String get localApiShowKey => '显示 API 密钥';
+
+  @override
+  String get localApiHideKey => '隐藏 API 密钥';
+
+  @override
+  String get localApiRotateKey => '更换 API 密钥';
+
+  @override
+  String get localApiRotateHint => '当前密钥将停止使用。请在已连接的应用中更新为新密钥。';
+
+  @override
+  String localApiCopy(String label) {
+    return '复制$label';
+  }
+
+  @override
+  String get localApiCopied => '已复制到剪贴板';
 
   @override
   String get image_generation => '图像生成';
@@ -3439,38 +3626,474 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get image_generation_unavailable =>
-      'This server or model does not expose a compatible Images API. Check the server URL and model ID.';
+      '此服务器或模型未提供兼容的 Images API。请检查服务器 URL 和模型 ID。';
 
   @override
-  String get image_generation_auth =>
-      'Check the API key and whether it can access this image model.';
+  String get image_generation_auth => '请检查 API 密钥，以及该密钥是否有权访问此图像模型。';
 
   @override
-  String get image_generation_quota =>
-      'The provider reached its rate limit or quota. Check your account before retrying.';
+  String get image_generation_quota => '服务提供方已达到速率限制或配额上限。请检查账户后重试。';
 
   @override
-  String get image_generation_rejected =>
-      'The provider rejected the image request. Check the prompt and try again.';
+  String get image_generation_rejected => '服务提供方拒绝了图像请求。请检查提示词后重试。';
 
   @override
-  String get image_generation_timeout =>
-      'Image generation timed out. Try again when the provider is available.';
+  String get image_generation_timeout => '图像生成超时。请等服务提供方恢复后重试。';
 
   @override
-  String get image_generation_invalid =>
-      'The provider returned an invalid or unsupported image.';
+  String get image_generation_invalid => '服务提供方返回了无效或不受支持的图像。';
 
   @override
-  String get image_generation_failed =>
-      'Could not generate an image. Check the connection and try again.';
+  String get image_generation_failed => '无法生成图像。请检查连接后重试。';
 
   @override
-  String get image_generation_save_failed =>
-      'Could not save the generated image. Check available storage and try again.';
+  String get image_generation_save_failed => '无法保存生成的图像。请检查可用存储空间后重试。';
 
   @override
   String get image_generation_share => '分享图像';
+
+  @override
+  String get onDeviceSearchModels => '搜索模型';
+
+  @override
+  String get onDeviceSearching => '正在搜索...';
+
+  @override
+  String get onDeviceSearch => '搜索';
+
+  @override
+  String get onDeviceModelTypeBoth => '两者';
+
+  @override
+  String get onDeviceModelTypeLitert => 'LiteRT';
+
+  @override
+  String get onDeviceModelTypeGguf => 'llama.cpp (GGUF)';
+
+  @override
+  String get onDeviceModelTypeNone => '无';
+
+  @override
+  String get onDeviceModalityAll => '全部';
+
+  @override
+  String get onDeviceModalityText => '文本';
+
+  @override
+  String get onDeviceModalityVision => '视觉';
+
+  @override
+  String get onDeviceModalityAudio => '音频';
+
+  @override
+  String get onDeviceModalityEmbedding => '嵌入';
+
+  @override
+  String get onDeviceModalityOmni => 'Omni';
+
+  @override
+  String get onDeviceModalityUnknown => 'Unknown';
+
+  @override
+  String get downloadBackgroundActive => 'Background';
+
+  @override
+  String get downloadBackgroundDescription =>
+      'This download is managed by Android and may continue while LocalMind is closed. Android may pause or defer it depending on system conditions.';
+
+  @override
+  String get downloadQueued => 'Queued';
+
+  @override
+  String get downloadWaitingToRetry => 'Waiting to retry';
+
+  @override
+  String get onDeviceEnterSearchTerm => 'Enter a search term';
+
+  @override
+  String get onDeviceFilters => 'Filters';
+
+  @override
+  String get onDeviceFramework => 'Framework';
+
+  @override
+  String get onDeviceModality => 'Modality';
+
+  @override
+  String get onDeviceParameterSize => 'Parameter size';
+
+  @override
+  String get onDeviceMinParam => '最小参数量（B）';
+
+  @override
+  String get onDeviceMaxParam => '最大参数量（B）';
+
+  @override
+  String get onDeviceIncludeUnknownSizes => '包含大小未知的模型';
+
+  @override
+  String get onDeviceSplitModels => '拆分模型';
+
+  @override
+  String get onDeviceImportFromUrl => '通过 URL 导入';
+
+  @override
+  String get onDeviceImportFromDevice => 'Import from device';
+
+  @override
+  String get onDeviceAddModelFromUrl => '通过 URL 添加模型';
+
+  @override
+  String get onDeviceHuggingFaceUrl => 'Hugging Face URL';
+
+  @override
+  String get onDeviceUpdateAvailable => '有可用更新';
+
+  @override
+  String get onDeviceCheckForUpdates => '检查更新';
+
+  @override
+  String get onDeviceAdded => '已添加';
+
+  @override
+  String get onDeviceSplitModel => '拆分模型';
+
+  @override
+  String get onDevicePickGguf => '选择 GGUF';
+
+  @override
+  String get onDevicePickLitert => '选择 LiteRT';
+
+  @override
+  String onDeviceUnknownSizeHidden(int count) {
+    return '已隐藏 $count 个大小未知的模型';
+  }
+
+  @override
+  String get conversation_tags => '标签';
+
+  @override
+  String get conversation_tags_desc => '按主题归类对话。除文件夹外，一个对话还可以有多个标签。';
+
+  @override
+  String get conversation_tags_add_hint => '输入标签后按回车';
+
+  @override
+  String get conversation_tags_existing => '你的标签';
+
+  @override
+  String get conversation_tags_add => '添加标签';
+
+  @override
+  String get conversation_tags_edit => '编辑标签';
+
+  @override
+  String get turn_instruction_title => '下一条回复的指令';
+
+  @override
+  String get turn_instruction_desc => '仅作用于你的下一条消息，附加在对话的提示词之后。';
+
+  @override
+  String get turn_instruction_hint => '例如：用三个要点回答';
+
+  @override
+  String get turn_instruction_remove => '移除指令';
+
+  @override
+  String get turn_instruction_chip_label => '下一条回复：';
+
+  @override
+  String get read_images_on_device => '为纯文本模型读取照片';
+
+  @override
+  String get read_images_on_device_desc =>
+      '当设备上的模型无法查看图片时，会在本机识别照片中的文字和物体，并以文本形式发送。数据不会离开你的手机。';
+
+  @override
+  String get web_search_title => '网页搜索';
+
+  @override
+  String get web_search_enable_desc =>
+      '允许对话在网上查找信息。搜索词会发送给你选择的服务商，网页由本设备直接获取。默认关闭。';
+
+  @override
+  String get web_search_provider => '搜索服务商';
+
+  @override
+  String get web_search_searxng_url => 'SearXNG 地址';
+
+  @override
+  String get web_search_searxng_hint => 'https://searx.example.com';
+
+  @override
+  String get web_search_searxng_help =>
+      '使用你自己的 SearXNG 实例。在其 settings.yml 的 search → formats 中启用 JSON 格式。';
+
+  @override
+  String get web_search_api_key => 'API 密钥';
+
+  @override
+  String get web_search_api_key_saved => '已保存密钥。输入新密钥即可替换。';
+
+  @override
+  String get web_search_remove_key => '移除已保存的密钥';
+
+  @override
+  String get web_search_test => '测试搜索';
+
+  @override
+  String web_search_test_ok(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '搜索可用：$count 条结果。',
+      zero: '搜索成功，但没有返回结果。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String web_search_test_failed(String error) {
+    return '搜索失败：$error';
+  }
+
+  @override
+  String get web_search_tools_note =>
+      '支持工具的模型在对话开启工具时，也可以调用 web.search 和 web.fetch。每次调用都需要你批准。';
+
+  @override
+  String get attach_search_web => '搜索网页';
+
+  @override
+  String get attach_search_web_desc => '回复前先在网上查找这条消息';
+
+  @override
+  String get web_search_next_chip => '此消息已开启网页搜索';
+
+  @override
+  String get web_search_next_off => '关闭网页搜索';
+
+  @override
+  String get gguf_mtp_only_file =>
+      '此 GGUF 仅包含多 token 预测（MTP）草稿层，并非完整模型，因此无法单独运行。请从同一仓库下载主模型文件。';
+
+  @override
+  String get app_update_ready => '更新已下载。重启 LocalMind 即可安装。';
+
+  @override
+  String get app_update_restart => '重启';
+
+  @override
+  String get server_type_stable_diffusion => 'Stable Diffusion';
+
+  @override
+  String get server_type_stable_diffusion_display => 'Stable Diffusion';
+
+  @override
+  String get add_server_stable_diffusion_subtitle =>
+      '连接到使用 --api 启动的 Automatic1111、Forge 或 SD.Next 服务器。其模型可在图像聊天和 [picture] 标签中绘制图像。';
+
+  @override
+  String get stable_diffusion_options => '图像选项';
+
+  @override
+  String get stable_diffusion_steps => '步数';
+
+  @override
+  String get stable_diffusion_width => '宽度';
+
+  @override
+  String get stable_diffusion_height => '高度';
+
+  @override
+  String get stable_diffusion_options_hint => '留空则使用 25 步和 512 × 512 的尺寸。';
+
+  @override
+  String get picture_tags_title => '图片标签';
+
+  @override
+  String get picture_tags_desc =>
+      '允许聊天模型通过编写 [picture]图片描述[/picture] 在回复中添加图片。你选择的图像模型会绘制这些图片。';
+
+  @override
+  String get picture_tags_enable => '在回复中绘制图片';
+
+  @override
+  String get picture_tags_model => '图像模型';
+
+  @override
+  String get picture_tags_choose_model => '选择图像模型';
+
+  @override
+  String get picture_tags_no_models =>
+      '未找到图像模型。请添加 Stable Diffusion 服务器，或在兼容 OpenAI 的服务器中添加图像模型 ID。';
+
+  @override
+  String get picture_tags_model_missing => '所选图像模型已不可用。请选择其他模型。';
+
+  @override
+  String get picture_tag_drawing => '正在绘制图片…';
+
+  @override
+  String get picture_tag_failed => '无法绘制此图片。';
+
+  @override
+  String get picture_tag_no_model => '请在“设置 › 图片标签”中选择图像模型，以绘制此图片。';
+
+  @override
+  String get memory_title => '记忆';
+
+  @override
+  String get memory_intro =>
+      '只需向 LocalMind 介绍一次自己，每个对话都会知道。记忆保存在此设备上，并添加到每个对话的系统提示词中，因此你所对话的服务器会收到它。';
+
+  @override
+  String get memory_enabled => '在对话中使用记忆';
+
+  @override
+  String get memory_enabled_desc => '在任何人设之外，将你的资料和已保存的记忆添加到每个对话。临时对话从不使用。';
+
+  @override
+  String get memory_about_you => '关于你';
+
+  @override
+  String get memory_about_you_hint => '你的名字、工作、兴趣、喜欢的回复方式…';
+
+  @override
+  String get memory_about_you_empty => '还没有内容。点按写几句关于你自己的话。';
+
+  @override
+  String get memory_saved => '已保存的记忆';
+
+  @override
+  String get memory_empty => '还没有记忆。添加你希望每个对话都记住的事情。';
+
+  @override
+  String get memory_add => '添加记忆';
+
+  @override
+  String get memory_edit => '编辑记忆';
+
+  @override
+  String get memory_hint => '例如：我是素食者';
+
+  @override
+  String get memory_clear_all => '全部忘记';
+
+  @override
+  String get memory_clear_all_confirm => '删除你的资料和所有已保存的记忆？此操作无法撤销。';
+
+  @override
+  String get nav_library => '资料库';
+
+  @override
+  String get library_title => '资料库';
+
+  @override
+  String get library_add => '添加文档';
+
+  @override
+  String get library_empty_title => '你的文档资料库';
+
+  @override
+  String get library_empty_body =>
+      '添加 PDF、笔记和文本文件。LocalMind 会在本设备上为它们建立索引，任何对话都可以使用。';
+
+  @override
+  String get library_search_hint => '搜索资料库';
+
+  @override
+  String get library_indexing => '正在为文档建立索引…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个段落',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return '第 $number 部分';
+  }
+
+  @override
+  String get library_delete_title => '移除文档？';
+
+  @override
+  String library_delete_body(String name) {
+    return '“$name”将从资料库中移除，并从本设备删除。';
+  }
+
+  @override
+  String get library_remove => '移除';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $count 个文档',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return '无法添加：$names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      '文档仅在本设备上建立索引和存储。当对话使用资料库时，匹配的段落会发送给该对话的模型，该模型可能运行在服务器上。';
+
+  @override
+  String get library_use_in_chat => '使用我的资料库';
+
+  @override
+  String get library_use_in_chat_desc => '在此对话中每条消息都搜索你的文档';
+
+  @override
+  String get library_chip => '此对话已启用资料库';
+
+  @override
+  String get library_chip_off => '停止使用资料库';
+
+  @override
+  String get gguf_diagnostics_copy => 'Copy GGUF diagnostics';
+
+  @override
+  String get gguf_diagnostics_copy_hint =>
+      'Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.';
+
+  @override
+  String get gguf_diagnostics_copied => 'Diagnostics copied to the clipboard';
+
+  @override
+  String get web_search_save_and_test => '保存并测试';
+
+  @override
+  String get web_search_api_key_hint => '粘贴你的 API 密钥';
+
+  @override
+  String get web_search_replace_key_hint => '粘贴新密钥以替换已保存的密钥';
+
+  @override
+  String get web_search_key_saved => 'API 密钥已保存';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '获取 $provider 密钥';
+  }
+
+  @override
+  String get web_search_show_key => '显示密钥';
+
+  @override
+  String get web_search_hide_key => '隐藏密钥';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -3614,6 +4237,44 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get connection_failed => '連線失敗。請檢查您的設定。';
+
+  @override
+  String get connection_failed_unreachable =>
+      '無法連線至伺服器。請確認位址和連接埠、伺服器是否在你的網路上監聽（而非僅限 localhost），以及 LocalMind 是否已獲准存取區域網路。';
+
+  @override
+  String get connection_failed_timeout => '伺服器未能及時回應。請確認裝置與伺服器連線至相同網路或 VPN。';
+
+  @override
+  String get connection_failed_tls =>
+      '安全連線失敗。請檢查伺服器憑證；如果伺服器未使用 HTTPS，請改用 http://。';
+
+  @override
+  String connection_failed_unauthorized(int status) {
+    return '伺服器拒絕了請求（HTTP $status）。請檢查 API 金鑰。';
+  }
+
+  @override
+  String get connection_failed_not_found =>
+      '伺服器有回應，但找不到預期的 API 路由。請檢查伺服器類型、連接埠和路徑前綴。';
+
+  @override
+  String connection_failed_status(int status) {
+    return '伺服器回應 HTTP $status。';
+  }
+
+  @override
+  String get connection_failed_missing_key => '此供應商需要 API 金鑰。';
+
+  @override
+  String get connection_warning_lmstudio_native =>
+      '已連線，但僅能透過相容 OpenAI 的 /v1 路由連線。聊天功能會使用 LM Studio 原生的 /api/v1 路由，請確認你的 Proxy 有轉送這些路由。';
+
+  @override
+  String get context_length_server_default => '伺服器預設值';
+
+  @override
+  String get context_length_use_server_default => '使用伺服器預設值';
 
   @override
   String get save_continue => '儲存並繼續';
@@ -3828,6 +4489,22 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get role_swap_button_enabled_desc =>
       '在聊天輸入框中顯示一個按鈕，允許您以助手而非用戶的身份發送消息，而不生成任何回覆';
+
+  @override
+  String get processing_prompt_label => '正在處理提示…';
+
+  @override
+  String get generating_label => '正在生成…';
+
+  @override
+  String get prompts_processed_label => '已處理提示數';
+
+  @override
+  String get prompt_processing_indicator_enabled => '顯示提示處理進度';
+
+  @override
+  String get prompt_processing_indicator_enabled_desc =>
+      '在聊天輸入框上方顯示即時提示處理進度和每個聊天的已處理提示數。';
 
   @override
   String get send_as_user_tooltip => '以用戶身份發送';
@@ -4370,6 +5047,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get mcp_enable_chat => '為此對話啟用 MCP';
 
   @override
+  String mcp_connection_failed(String error) {
+    return '無法連線：$error';
+  }
+
+  @override
+  String get mcp_tools_unsupported_runtime =>
+      '此模型的執行環境目前無法呼叫工具。請切換至 Gemma（LiteRT）模型或伺服器模型，以使用 MCP 工具。';
+
+  @override
   String get auto_execute_tools => '自動執行工具';
 
   @override
@@ -4557,6 +5243,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
       '使用有效的 API 金鑰透過 Requesty 連線，並為此設定檔做好模型路由準備。';
 
   @override
+  String get add_server_standard_compute_subtitle =>
+      '使用有效的 API 金鑰透過 Standard Compute 連線，並為此設定檔做好模型路由準備。';
+
+  @override
   String get add_server_martllm_subtitle =>
       '使用有效的 API 金鑰透過 MartLLM 連線，並為此設定檔做好模型路由準備。';
 
@@ -4570,6 +5260,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get server_type_requesty => 'Requesty';
 
   @override
+  String get server_type_standard_compute => 'Standard Compute';
+
+  @override
   String get server_type_martllm => 'MartLLM';
 
   @override
@@ -4577,6 +5270,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get server_type_requesty_sub => '統一雲端';
+
+  @override
+  String get server_type_standard_compute_sub => '統一雲端';
 
   @override
   String get server_type_martllm_sub => '統一雲端';
@@ -4635,6 +5331,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get api_key_required_requesty => 'Requesty 需要 API 金鑰';
 
   @override
+  String get api_key_required_standard_compute => 'Standard Compute 需要 API 金鑰';
+
+  @override
   String get api_key_required_martllm => 'MartLLM 需要 API 金鑰';
 
   @override
@@ -4654,6 +5353,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get api_key_hint_requesty => 'rqsty-...';
+
+  @override
+  String get api_key_hint_standard_compute => 'sk_live_...';
 
   @override
   String get api_key_hint_martllm => 'ull_...';
@@ -4678,6 +5380,34 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get download_model_desc => '選擇要下載的模型。\n它將在您的裝置上本機執行。';
+
+  @override
+  String get no_model_downloaded_title => '尚未下載模型';
+
+  @override
+  String get no_model_downloaded_desc =>
+      '若要使用裝置端 AI，你需要下載或選取至少一個模型。你可以現在選擇模型，或先略過，之後再到設定下載。';
+
+  @override
+  String get choose_a_model => '選擇模型';
+
+  @override
+  String get skip_for_now => '暫時略過';
+
+  @override
+  String get download_in_progress_title => '正在下載';
+
+  @override
+  String get download_in_progress_desc => '模型正在下載中。你可以等下載完成，或讓下載在背景繼續並先進行其他操作。';
+
+  @override
+  String get wait_for_download => '等待';
+
+  @override
+  String get continue_anyway => '仍要繼續';
+
+  @override
+  String get download_model_required_hint => '裝置端聊天至少需要一個已下載的模型。';
 
   @override
   String get on_device_android_only => '裝置端推論目前僅可在 Android 上使用。';
@@ -4814,6 +5544,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get server_type_requesty_display => 'Requesty';
 
   @override
+  String get server_type_standard_compute_display => 'Standard Compute';
+
+  @override
   String get server_type_martllm_display => 'MartLLM';
 
   @override
@@ -4824,6 +5557,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get server_address_requesty => 'router.requesty.ai';
+
+  @override
+  String get server_address_standard_compute => 'api.stdcmpt.com';
 
   @override
   String get server_address_martllm => 'api.martllm.com';
@@ -5533,11 +6269,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get gguf_import_action => 'Import GGUF';
 
   @override
-  String get gguf_overview_title => 'Bring your own GGUF models';
+  String get gguf_overview_title => 'Add/import your models';
 
   @override
   String get gguf_overview_subtitle =>
-      'Import a .gguf from local storage or download one straight from Hugging Face. Imported models stay on this device and load with llama.cpp.';
+      'Import a GGUF or LiteRT model from local storage, from a URL, or search Hugging Face. Imported models stay on this device.';
 
   @override
   String get gguf_imported_count_label => 'imported';
@@ -5641,6 +6377,43 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get gguf_curated_models_short => 'Curated on-device models';
 
   @override
+  String get gguf_vision_projector => '視覺投影器';
+
+  @override
+  String get gguf_attach_projector => '附加視覺投影器';
+
+  @override
+  String get gguf_change_projector => '變更視覺投影器';
+
+  @override
+  String get gguf_remove_projector => '移除投影器';
+
+  @override
+  String get gguf_projector_attached => '已成功附加視覺投影器';
+
+  @override
+  String get gguf_projector_removed => '已移除視覺投影器';
+
+  @override
+  String gguf_projector_auto_detected(String name) {
+    return '已自動偵測並連結視覺投影器：$name';
+  }
+
+  @override
+  String get gguf_is_projector_file => '所選檔案是視覺投影器（mmproj），不是獨立模型。';
+
+  @override
+  String get gguf_projector_url_label => '視覺投影器 URL（選填 mmproj）';
+
+  @override
+  String get gguf_projector_url_hint =>
+      'https://huggingface.co/.../mmproj-...gguf';
+
+  @override
+  String get gguf_vision_not_supported_error =>
+      '目前使用的模型不支援圖片附件。請附加視覺投影器（mmproj），或選擇支援視覺的模型。';
+
+  @override
   String get execute_tool_title => 'Execute Tool';
 
   @override
@@ -5681,6 +6454,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get server_authentication_required_desc_requesty =>
       'Requesty requires an API key before testing.';
+
+  @override
+  String get server_authentication_required_desc_standard_compute =>
+      'Standard Compute requires an API key before testing.';
 
   @override
   String get server_authentication_required_desc_martllm =>
@@ -5771,7 +6548,28 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get model_note_hint => '為此模型添加個人備註...';
 
   @override
+  String get model_update_available => 'Update available';
+
+  @override
+  String get model_update_button => 'Update';
+
+  @override
   String get unload_models_before_load => '載入前卸載模型';
+
+  @override
+  String get settings_allow_background_downloads =>
+      'Allow background downloads';
+
+  @override
+  String get settings_allow_background_downloads_desc =>
+      'Continue downloading models when you switch apps or lock your screen.';
+
+  @override
+  String get settings_download_over_wifi_only => 'Download over WiFi only';
+
+  @override
+  String get settings_download_over_wifi_only_desc =>
+      'Only download models when an eligible WiFi or unmetered connection is available.';
 
   @override
   String get temp_chat_keyboard_incognito => '臨時聊天中的隱私鍵盤';
@@ -6064,6 +6862,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get attach_text_document => '附加文字檔案';
 
   @override
+  String get attach_shortcut_camera => '相機';
+
+  @override
   String get attach_shortcut_images => '相片';
 
   @override
@@ -6319,6 +7120,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
       '連接此提供者後，您的聊天訊息和輸入將被發送到他們的伺服器。LocalMind 不會追蹤或儲存您的對話。';
 
   @override
+  String get standard_compute_disclosure =>
+      '連接此提供者後，您的聊天訊息和輸入將被發送到他們的伺服器。LocalMind 不會追蹤或儲存您的對話。';
+
+  @override
   String get martllm_disclosure =>
       '連接此提供者後，您的聊天訊息和輸入將被發送到他們的伺服器。LocalMind 不會追蹤或儲存您的對話。';
 
@@ -6461,6 +7266,55 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String failed_to_copy(String error) {
     return '複製失敗: $error';
   }
+
+  @override
+  String get file_explorer_not_found => '找不到檔案瀏覽器。請確認裝置已安裝並啟用檔案管理應用程式。';
+
+  @override
+  String export_data_failed(String error) {
+    return '無法匯出備份：$error';
+  }
+
+  @override
+  String file_pick_failed(String error) {
+    return '無法選取檔案：$error';
+  }
+
+  @override
+  String image_pick_failed(String error) {
+    return '無法選取圖片：$error';
+  }
+
+  @override
+  String get calendar_access => '行事曆存取權';
+
+  @override
+  String get calendar_access_desc => '允許 AI 讀取及建立行事曆活動';
+
+  @override
+  String get calendar_permission_denied => '行事曆權限遭拒。請前往裝置設定授予行事曆存取權。';
+
+  @override
+  String get location_access => '位置存取權';
+
+  @override
+  String get location_access_desc => '允許 AI 取得你目前的位置和地點名稱';
+
+  @override
+  String get location_permission_denied => '位置權限遭拒。請前往裝置設定授予位置存取權。';
+
+  @override
+  String get builtin_ai_not_supported => '此裝置不支援內建 AI。';
+
+  @override
+  String get builtin_ai_unsupported_desc =>
+      '你的裝置硬體或作業系統不支援裝置端系統 AI（例如 Gemini Nano／Apple Intelligence）。請改選可下載的模型。';
+
+  @override
+  String get builtin_ai_unsupported_chip => '不支援';
+
+  @override
+  String get builtin_ai_enable => '啟用';
 
   @override
   String get model_reasoning_default => '模型預設';
@@ -6655,7 +7509,195 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get sidebar_section_app => '應用程式';
 
   @override
+  String get add_models_button => '新增模型';
+
+  @override
+  String get curated_models_title => '精選模型';
+
+  @override
+  String curated_models_count(Object count) {
+    return '$count 個模型';
+  }
+
+  @override
+  String get your_models_title => '你的模型';
+
+  @override
+  String your_models_count(Object count) {
+    return '已新增 $count 個';
+  }
+
+  @override
+  String get remove_model_from_list => '從清單移除';
+
+  @override
+  String get delete_model_file_first => '請先刪除模型檔案';
+
+  @override
+  String get add_model_title => '新增模型';
+
+  @override
+  String get add_model_gguf_tab => 'GGUF';
+
+  @override
+  String get add_model_litert_tab => 'LiteRT';
+
+  @override
+  String get add_model_gguf_url_label => 'Hugging Face GGUF URL';
+
+  @override
+  String get add_model_litert_url_label => 'Hugging Face LiteRT URL';
+
+  @override
+  String get add_model_add_from_url => '從 URL 新增';
+
+  @override
+  String get add_model_pick_local_file => '選取本機檔案';
+
+  @override
+  String get add_model_search_gguf => '搜尋 GGUF 模型';
+
+  @override
+  String get add_model_search_litert => '搜尋 LiteRT 模型';
+
+  @override
+  String get add_model_searching => '搜尋中...';
+
+  @override
+  String get add_model_search => '搜尋';
+
+  @override
+  String get add_model_loading_files => '正在載入檔案...';
+
+  @override
+  String get add_model_cancel => '取消';
+
+  @override
+  String add_model_files_in(Object repo) {
+    return '$repo 中的檔案';
+  }
+
+  @override
+  String get add_model_no_gguf_files => '找不到 GGUF 檔案。';
+
+  @override
+  String get add_model_no_litert_files => '找不到 LiteRT 檔案。';
+
+  @override
+  String get add_model_added => '已新增';
+
+  @override
+  String get add_model_add => '新增';
+
+  @override
+  String get add_model_gguf_added => '已新增 GGUF 模型';
+
+  @override
+  String get add_model_litert_added => '已新增 LiteRT 模型';
+
+  @override
+  String add_model_file_added(Object name) {
+    return '已新增 $name';
+  }
+
+  @override
+  String get add_model_already_added => '已新增此模型';
+
+  @override
   String get model_still_stopping => '模型仍在停止中，請稍後再試。';
+
+  @override
+  String get localApiTitle => '本機 API';
+
+  @override
+  String get localApiIntro =>
+      '啟動伺服器後，即可在切換至其他應用程式時，透過相容 OpenAI 的 API 使用已載入的模型。';
+
+  @override
+  String get localApiRunning => '本機 API 正在執行';
+
+  @override
+  String get localApiStopped => '伺服器已停止';
+
+  @override
+  String get localApiStarting => '正在啟動伺服器…';
+
+  @override
+  String get localApiStopping => '正在停止伺服器…';
+
+  @override
+  String get localApiRotating => '正在更換 API 金鑰…';
+
+  @override
+  String get localApiModelRequired => '請先載入已下載的 LiteRT 或匯入的 GGUF 模型。';
+
+  @override
+  String get localApiInvalidPort => '請輸入 1024 到 65535 之間的連接埠。';
+
+  @override
+  String get localApiStartFailed => 'Android 無法啟動伺服器。請在 LocalMind 開啟時重試。';
+
+  @override
+  String get localApiPortUnavailable => '無法在此連接埠監聽。請改用其他連接埠。';
+
+  @override
+  String get localApiKeyFailed => '無法存取 API 金鑰。';
+
+  @override
+  String get localApiModelId => '模型 ID';
+
+  @override
+  String get localApiTextAndTools => '文字與工具呼叫';
+
+  @override
+  String get localApiTextOnly => '僅文字';
+
+  @override
+  String get localApiPort => '連接埠';
+
+  @override
+  String get localApiLan => '允許區域網路上的其他裝置連線';
+
+  @override
+  String get localApiLanHint => '僅在可信任的網路上使用。HTTP 不會加密提示內容或 API 金鑰。';
+
+  @override
+  String get localApiStart => '啟動伺服器';
+
+  @override
+  String get localApiStop => '停止伺服器';
+
+  @override
+  String get localApiUrl => '此裝置的基礎 URL';
+
+  @override
+  String get localApiLanUrl => '區域網路基礎 URL';
+
+  @override
+  String get localApiNoLan => '沒有可用的區域網路位址。';
+
+  @override
+  String get localApiKey => 'API 金鑰';
+
+  @override
+  String get localApiShowKey => '顯示 API 金鑰';
+
+  @override
+  String get localApiHideKey => '隱藏 API 金鑰';
+
+  @override
+  String get localApiRotateKey => '更換 API 金鑰';
+
+  @override
+  String get localApiRotateHint => '目前的金鑰將會失效。請在已連線的應用程式中更新為新金鑰。';
+
+  @override
+  String localApiCopy(String label) {
+    return '複製$label';
+  }
+
+  @override
+  String get localApiCopied => '已複製到剪貼簿';
 
   @override
   String get image_generation => '圖片生成';
@@ -6676,5 +7718,463 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get image_generation_remove_attachments => '請先移除附件，再生成圖片。';
 
   @override
+  String get image_generation_unavailable =>
+      '此伺服器或模型未提供相容的 Images API。請檢查伺服器 URL 和模型 ID。';
+
+  @override
+  String get image_generation_auth => '請檢查 API 金鑰，以及該金鑰是否有權存取此圖片模型。';
+
+  @override
+  String get image_generation_quota => '供應商已達速率限制或配額上限。請檢查帳戶後再重試。';
+
+  @override
+  String get image_generation_rejected => '供應商拒絕了圖片請求。請檢查提示詞後重試。';
+
+  @override
+  String get image_generation_timeout => '圖片生成逾時。請等供應商恢復服務後重試。';
+
+  @override
+  String get image_generation_invalid => '供應商傳回了無效或不支援的圖片。';
+
+  @override
+  String get image_generation_failed => '無法生成圖片。請檢查連線後重試。';
+
+  @override
+  String get image_generation_save_failed => '無法儲存生成的圖片。請確認可用儲存空間後重試。';
+
+  @override
   String get image_generation_share => '分享圖片';
+
+  @override
+  String get onDeviceSearchModels => '搜尋模型';
+
+  @override
+  String get onDeviceSearching => '搜尋中...';
+
+  @override
+  String get onDeviceSearch => '搜尋';
+
+  @override
+  String get onDeviceModelTypeBoth => '兩者';
+
+  @override
+  String get onDeviceModelTypeLitert => 'LiteRT';
+
+  @override
+  String get onDeviceModelTypeGguf => 'Llama.cpp (GGUF)';
+
+  @override
+  String get onDeviceModelTypeNone => '無';
+
+  @override
+  String get onDeviceModalityAll => '全部';
+
+  @override
+  String get onDeviceModalityText => '文字';
+
+  @override
+  String get onDeviceModalityVision => '視覺';
+
+  @override
+  String get onDeviceModalityAudio => '音訊';
+
+  @override
+  String get onDeviceModalityEmbedding => '嵌入';
+
+  @override
+  String get onDeviceModalityOmni => 'Omni';
+
+  @override
+  String get onDeviceModalityUnknown => 'Unknown';
+
+  @override
+  String get downloadBackgroundActive => 'Background';
+
+  @override
+  String get downloadBackgroundDescription =>
+      'This download is managed by Android and may continue while LocalMind is closed. Android may pause or defer it depending on system conditions.';
+
+  @override
+  String get downloadQueued => 'Queued';
+
+  @override
+  String get downloadWaitingToRetry => 'Waiting to retry';
+
+  @override
+  String get onDeviceEnterSearchTerm => 'Enter a search term';
+
+  @override
+  String get onDeviceFilters => 'Filters';
+
+  @override
+  String get onDeviceFramework => 'Framework';
+
+  @override
+  String get onDeviceModality => 'Modality';
+
+  @override
+  String get onDeviceParameterSize => 'Parameter size';
+
+  @override
+  String get onDeviceMinParam => '最小參數量 (B)';
+
+  @override
+  String get onDeviceMaxParam => '最大參數量 (B)';
+
+  @override
+  String get onDeviceIncludeUnknownSizes => '包含大小未知的模型';
+
+  @override
+  String get onDeviceSplitModels => '分割模型';
+
+  @override
+  String get onDeviceImportFromUrl => '從 URL 匯入';
+
+  @override
+  String get onDeviceImportFromDevice => 'Import from device';
+
+  @override
+  String get onDeviceAddModelFromUrl => '從 URL 新增模型';
+
+  @override
+  String get onDeviceHuggingFaceUrl => 'Hugging Face URL';
+
+  @override
+  String get onDeviceUpdateAvailable => '有可用更新';
+
+  @override
+  String get onDeviceCheckForUpdates => '檢查更新';
+
+  @override
+  String get onDeviceAdded => '已新增';
+
+  @override
+  String get onDeviceSplitModel => '分割模型';
+
+  @override
+  String get onDevicePickGguf => '選取 GGUF';
+
+  @override
+  String get onDevicePickLitert => '選取 LiteRT';
+
+  @override
+  String onDeviceUnknownSizeHidden(int count) {
+    return '已隱藏 $count 個大小未知的模型';
+  }
+
+  @override
+  String get conversation_tags => '標籤';
+
+  @override
+  String get conversation_tags_desc => '依主題歸類對話。除了資料夾外，一則對話還可以有多個標籤。';
+
+  @override
+  String get conversation_tags_add_hint => '輸入標籤後按 Enter';
+
+  @override
+  String get conversation_tags_existing => '你的標籤';
+
+  @override
+  String get conversation_tags_add => '新增標籤';
+
+  @override
+  String get conversation_tags_edit => '編輯標籤';
+
+  @override
+  String get turn_instruction_title => '下一則回覆的指示';
+
+  @override
+  String get turn_instruction_desc => '只套用於你的下一則訊息，附加在對話的提示詞之後。';
+
+  @override
+  String get turn_instruction_hint => '例如：用三個重點回答';
+
+  @override
+  String get turn_instruction_remove => '移除指示';
+
+  @override
+  String get turn_instruction_chip_label => '下一則回覆：';
+
+  @override
+  String get read_images_on_device => '為純文字模型讀取照片';
+
+  @override
+  String get read_images_on_device_desc =>
+      '當裝置上的模型無法查看圖片時，會在本機辨識照片中的文字和物體，並以文字形式傳送。資料不會離開你的手機。';
+
+  @override
+  String get web_search_title => '網頁搜尋';
+
+  @override
+  String get web_search_enable_desc =>
+      '允許對話在網路上查找資訊。搜尋字詞會傳送給你選擇的服務商，網頁由這台裝置直接取得。預設關閉。';
+
+  @override
+  String get web_search_provider => '搜尋服務商';
+
+  @override
+  String get web_search_searxng_url => 'SearXNG 位址';
+
+  @override
+  String get web_search_searxng_hint => 'https://searx.example.com';
+
+  @override
+  String get web_search_searxng_help =>
+      '使用你自己的 SearXNG 執行個體。在其 settings.yml 的 search → formats 中啟用 JSON 格式。';
+
+  @override
+  String get web_search_api_key => 'API 金鑰';
+
+  @override
+  String get web_search_api_key_saved => '已儲存金鑰。輸入新金鑰即可取代。';
+
+  @override
+  String get web_search_remove_key => '移除已儲存的金鑰';
+
+  @override
+  String get web_search_test => '測試搜尋';
+
+  @override
+  String web_search_test_ok(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '搜尋可用：$count 筆結果。',
+      zero: '搜尋成功，但沒有傳回結果。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String web_search_test_failed(String error) {
+    return '搜尋失敗：$error';
+  }
+
+  @override
+  String get web_search_tools_note =>
+      '支援工具的模型在對話開啟工具時，也可以呼叫 web.search 和 web.fetch。每次呼叫都需要你核准。';
+
+  @override
+  String get attach_search_web => '搜尋網頁';
+
+  @override
+  String get attach_search_web_desc => '回覆前先在網路上查找這則訊息';
+
+  @override
+  String get web_search_next_chip => '此訊息已開啟網頁搜尋';
+
+  @override
+  String get web_search_next_off => '關閉網頁搜尋';
+
+  @override
+  String get gguf_mtp_only_file =>
+      '此 GGUF 只包含多 token 預測（MTP）草稿層，並非完整模型，因此無法單獨執行。請改從同一個儲存庫下載主模型檔案。';
+
+  @override
+  String get app_update_ready => '更新已下載。重新啟動 LocalMind 即可安裝。';
+
+  @override
+  String get app_update_restart => '重新啟動';
+
+  @override
+  String get server_type_stable_diffusion => 'Stable Diffusion';
+
+  @override
+  String get server_type_stable_diffusion_display => 'Stable Diffusion';
+
+  @override
+  String get add_server_stable_diffusion_subtitle =>
+      '連線至以 --api 啟動的 Automatic1111、Forge 或 SD.Next 伺服器。其模型可在圖片聊天中生成圖片，也能用於圖片標籤。';
+
+  @override
+  String get stable_diffusion_options => '圖片選項';
+
+  @override
+  String get stable_diffusion_steps => '步數';
+
+  @override
+  String get stable_diffusion_width => '寬度';
+
+  @override
+  String get stable_diffusion_height => '高度';
+
+  @override
+  String get stable_diffusion_options_hint => '留空則使用 25 步和 512 × 512。';
+
+  @override
+  String get picture_tags_title => '圖片標籤';
+
+  @override
+  String get picture_tags_desc =>
+      '允許聊天模型在回覆中加入圖片，格式為 [picture]描述[/picture]。你選擇的圖片模型會繪製每張圖片。';
+
+  @override
+  String get picture_tags_enable => '在回覆中繪製圖片';
+
+  @override
+  String get picture_tags_model => '圖片模型';
+
+  @override
+  String get picture_tags_choose_model => '選擇圖片模型';
+
+  @override
+  String get picture_tags_no_models =>
+      '找不到圖片模型。請新增 Stable Diffusion 伺服器，或在相容 OpenAI 的伺服器新增圖片模型 ID。';
+
+  @override
+  String get picture_tags_model_missing => '所選的圖片模型已無法使用。請選擇其他模型。';
+
+  @override
+  String get picture_tag_drawing => '正在繪製圖片…';
+
+  @override
+  String get picture_tag_failed => '無法繪製此圖片。';
+
+  @override
+  String get picture_tag_no_model => '請前往「設定 › 圖片標籤」選擇圖片模型，以繪製此圖片。';
+
+  @override
+  String get memory_title => '記憶';
+
+  @override
+  String get memory_intro =>
+      '只要向 LocalMind 介紹一次自己，每個對話都會知道。記憶儲存在此裝置上，並加入每個對話的系統提示詞，因此你對話的伺服器會收到它。';
+
+  @override
+  String get memory_enabled => '在對話中使用記憶';
+
+  @override
+  String get memory_enabled_desc => '在任何角色之外，將你的資料和已儲存的記憶加入每個對話。臨時對話從不使用。';
+
+  @override
+  String get memory_about_you => '關於你';
+
+  @override
+  String get memory_about_you_hint => '你的名字、工作、興趣、喜歡的回覆方式…';
+
+  @override
+  String get memory_about_you_empty => '尚無內容。點一下寫幾句關於你自己的話。';
+
+  @override
+  String get memory_saved => '已儲存的記憶';
+
+  @override
+  String get memory_empty => '尚無記憶。加入你希望每個對話都記得的事情。';
+
+  @override
+  String get memory_add => '新增記憶';
+
+  @override
+  String get memory_edit => '編輯記憶';
+
+  @override
+  String get memory_hint => '例如：我吃素';
+
+  @override
+  String get memory_clear_all => '全部忘記';
+
+  @override
+  String get memory_clear_all_confirm => '刪除你的資料和所有已儲存的記憶？此動作無法復原。';
+
+  @override
+  String get nav_library => '資料庫';
+
+  @override
+  String get library_title => '資料庫';
+
+  @override
+  String get library_add => '新增文件';
+
+  @override
+  String get library_empty_title => '你的文件資料庫';
+
+  @override
+  String get library_empty_body =>
+      '新增 PDF、筆記和文字檔。LocalMind 會在這台裝置上為它們建立索引，任何對話都能使用。';
+
+  @override
+  String get library_search_hint => '搜尋資料庫';
+
+  @override
+  String get library_indexing => '正在為文件建立索引…';
+
+  @override
+  String library_passages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個段落',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_part(int number) {
+    return '第 $number 部分';
+  }
+
+  @override
+  String get library_delete_title => '移除文件？';
+
+  @override
+  String library_delete_body(String name) {
+    return '「$name」將從資料庫中移除，並從這台裝置刪除。';
+  }
+
+  @override
+  String get library_remove => '移除';
+
+  @override
+  String library_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已新增 $count 份文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String library_not_added(String names) {
+    return '無法新增：$names';
+  }
+
+  @override
+  String get library_privacy_note =>
+      '文件只會在這台裝置上建立索引和儲存。當對話使用資料庫時，相符的段落會傳送給該對話的模型，而該模型可能在伺服器上執行。';
+
+  @override
+  String get library_use_in_chat => '使用我的資料庫';
+
+  @override
+  String get library_use_in_chat_desc => '在此對話中每則訊息都搜尋你的文件';
+
+  @override
+  String get library_chip => '此對話已啟用資料庫';
+
+  @override
+  String get library_chip_off => '停止使用資料庫';
+
+  @override
+  String get web_search_save_and_test => '儲存並測試';
+
+  @override
+  String get web_search_api_key_hint => '貼上你的 API 金鑰';
+
+  @override
+  String get web_search_replace_key_hint => '貼上新金鑰以取代已儲存的金鑰';
+
+  @override
+  String get web_search_key_saved => 'API 金鑰已儲存';
+
+  @override
+  String web_search_get_key(String provider) {
+    return '取得 $provider 金鑰';
+  }
+
+  @override
+  String get web_search_show_key => '顯示金鑰';
+
+  @override
+  String get web_search_hide_key => '隱藏金鑰';
 }

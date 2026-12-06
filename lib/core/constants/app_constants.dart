@@ -22,8 +22,13 @@ class AppConstants {
   static const int openAICompatibleDefaultPort = 8080;
   static const int ollamaDefaultPort = 11434;
 
+  /// Automatic1111, Forge and SD.Next listen here by default.
+  static const int stableDiffusionDefaultPort = 7860;
+
   static const String openRouterBaseUrl = 'https://openrouter.ai/api/v1';
   static const String requestyBaseUrl = 'https://router.requesty.ai/v1';
+  static const String standardComputeBaseUrl = 'https://api.stdcmpt.com/v1';
+  static const String standardComputeRoutedModelId = 'StandardCompute';
   static const String martllmBaseUrl = 'https://api.martllm.com/v1';
   static const String ollamaCloudBaseUrl = 'https://ollama.com';
   static const int ollamaCloudDefaultPort = 443;

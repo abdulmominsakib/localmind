@@ -54,6 +54,10 @@ abstract class ChatService {
         );
       case ServerType.openAICompatible:
       case ServerType.requesty:
+      case ServerType.standardCompute:
+      // Image-only: chat never routes here, image turns use
+      // ImageGenerationService instead.
+      case ServerType.stableDiffusion:
       case ServerType.martllm:
         return OpenAICompatibleChatService(
           dio,
@@ -96,6 +100,7 @@ class ChatResponse {
   final ToolCallData? toolCall;
   final InvalidToolCallData? invalidToolCall;
   final ChatStats? stats;
+  final double? progress;
 
   const ChatResponse({
     required this.type,
@@ -104,6 +109,7 @@ class ChatResponse {
     this.toolCall,
     this.invalidToolCall,
     this.stats,
+    this.progress,
   });
 }
 
@@ -114,6 +120,7 @@ enum ChatResponseType {
   invalidToolCall,
   done,
   processing,
+  prefillProgress,
   timeoutError,
   error,
 }
@@ -265,8 +272,11 @@ class LMStudioChatService implements ChatService {
     if (reasoningValue != null) {
       body['reasoning'] = reasoningValue;
     }
-    if (params.contextLength > 0) {
-      body['context_length'] = params.contextLength;
+    // Optional in LM Studio: omitting it keeps the context the model was
+    // loaded with instead of forcing the app's default (4096) onto it.
+    final requestedContextLength = params.requestedContextLength;
+    if (requestedContextLength != null) {
+      body['context_length'] = requestedContextLength;
     }
 
     // MCP integrations are the only tool path supported by /api/v1/chat.
@@ -277,19 +287,40 @@ class LMStudioChatService implements ChatService {
       body['integrations'] = integrations.map((i) => i.toApiJson()).toList();
     }
 
+    Future<Response<ResponseBody>> post() => _dio.post<ResponseBody>(
+      server.chatEndpoint,
+      data: body,
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: {
+          'Content-Type': 'application/json',
+          ...buildServerAuthHeaders(server),
+        },
+      ),
+      cancelToken: _cancelToken,
+    );
+
     try {
-      final response = await _dio.post<ResponseBody>(
-        server.chatEndpoint,
-        data: body,
-        options: Options(
-          responseType: ResponseType.stream,
-          headers: {
-            'Content-Type': 'application/json',
-            ...buildServerAuthHeaders(server),
-          },
-        ),
-        cancelToken: _cancelToken,
-      );
+      Response<ResponseBody> response;
+      try {
+        response = await post();
+      } on DioException catch (e) {
+        // A context_length that differs from the loaded instance makes LM
+        // Studio load a new instance. With Just-In-Time loading disabled that
+        // fails ("model not found"), so retry once against the model that is
+        // already loaded, keeping its context (#159).
+        final status = e.response?.statusCode;
+        if (!body.containsKey('context_length') ||
+            (status != 400 && status != 404)) {
+          rethrow;
+        }
+        Log.warning(
+          'LM Studio rejected context_length=${body['context_length']} '
+          '(HTTP $status); retrying with the loaded context.',
+        );
+        body.remove('context_length');
+        response = await post();
+      }
 
       final stream = response.data!.stream.cast<List<int>>().transform(
         utf8.decoder,
@@ -475,6 +506,15 @@ class LMStudioChatService implements ChatService {
               // the debug log — they don't carry user-visible content.
               if (eventType.isNotEmpty) {
                 Log.debug('LMStudio stream event: $eventType');
+              }
+              if (eventType.contains('prompt_processing')) {
+                final progress = json['progress'];
+                if (progress is num) {
+                  yield ChatResponse(
+                    type: ChatResponseType.prefillProgress,
+                    progress: progress.toDouble().clamp(0.0, 1.0),
+                  );
+                }
               }
           }
         }
@@ -1715,9 +1755,11 @@ ToolTransportAdapter createAdapterForServerType(ServerType type) =>
       ServerType.openAICompatible => OpenAiToolAdapter(),
       ServerType.openRouter => OpenRouterToolAdapter(),
       ServerType.requesty => OpenAiToolAdapter(),
+      ServerType.standardCompute => OpenAiToolAdapter(),
       ServerType.martllm => OpenAiToolAdapter(),
       ServerType.lmStudio => OpenAiToolAdapter(),
       ServerType.onDevice => OpenAiToolAdapter(),
       ServerType.ollama => OllamaToolAdapter(),
       ServerType.ollamaCloud => OllamaToolAdapter(),
+      ServerType.stableDiffusion => OpenAiToolAdapter(),
     };

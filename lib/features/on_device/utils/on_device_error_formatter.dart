@@ -1,4 +1,6 @@
 import '../../../../l10n/app_localizations.dart';
+import '../data/gguf_header_inspector.dart';
+import '../data/models/download_status.dart';
 
 /// Formats raw on-device engine, download, or initialization errors into
 /// clean, user-friendly, and localized error messages.
@@ -7,6 +9,9 @@ String formatOnDeviceError(
   bool isBuiltIn = false,
   AppLocalizations? l10n,
 }) {
+  if (error is UnsupportedGgufException) {
+    return l10n?.gguf_mtp_only_file ?? error.message;
+  }
   final raw = error.toString();
   const stopping =
       'The model is still stopping. Please wait before trying again.';
@@ -61,4 +66,29 @@ String formatOnDeviceError(
   }
 
   return clean;
+}
+
+DownloadErrorCategory categorizeDownloadError(Object error) {
+  final raw = error.toString().toLowerCase();
+  if (raw.contains('enospc') ||
+      raw.contains('no space left') ||
+      raw.contains('not enough storage')) {
+    return DownloadErrorCategory.storage;
+  }
+  if (raw.contains('401') || raw.contains('403') || raw.contains('gatedrepo')) {
+    return DownloadErrorCategory.httpAuth;
+  }
+  if (raw.contains('404') || raw.contains('not found')) {
+    return DownloadErrorCategory.httpNotFound;
+  }
+  if (raw.contains('socketexception') ||
+      raw.contains('connection closed') ||
+      raw.contains('failed host lookup') ||
+      raw.contains('timeoutexception')) {
+    return DownloadErrorCategory.network;
+  }
+  if (raw.contains('registration') || raw.contains('installmodel')) {
+    return DownloadErrorCategory.registration;
+  }
+  return DownloadErrorCategory.unknown;
 }

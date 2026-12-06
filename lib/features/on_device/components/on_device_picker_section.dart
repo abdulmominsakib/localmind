@@ -1,4 +1,4 @@
-import 'package:flutter_gemma_builtin_ai/flutter_gemma_builtin_ai.dart';
+import 'package:flutter_edge_ai_builtin_ai/flutter_edge_ai_builtin_ai.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'dart:io';
 
@@ -237,6 +237,7 @@ class _OnDeviceModelTile extends ConsumerWidget {
         (downloadProgress.status == DownloadStatus.running ||
             downloadProgress.status == DownloadStatus.pending);
     final isPaused = downloadProgress?.status == DownloadStatus.paused;
+    final isFailed = downloadProgress?.status == DownloadStatus.failed;
     final builtInAvailability = model.isBuiltIn
         ? ref.watch(builtInAiAvailabilityProvider).value
         : null;
@@ -261,6 +262,11 @@ class _OnDeviceModelTile extends ConsumerWidget {
           _selectModel(context, ref);
         } else if (isDownloaded && !isCurrentlyLoading && !isDownloading) {
           _loadModel(context, ref);
+        } else if (!isDownloaded &&
+            !isCurrentlyLoading &&
+            !isDownloading &&
+            !isPaused) {
+          _install(context, ref);
         }
       },
       borderRadius: BorderRadius.circular(8),
@@ -565,52 +571,15 @@ class _OnDeviceModelTile extends ConsumerWidget {
                       ),
                     ),
                   ] else ...[
-                    _IconButton(
-                      icon: HugeIcon(
-                        icon: model.isBuiltIn
-                            ? HugeIcons.strokeRoundedFlash
-                            : HugeIcons.strokeRoundedCloudDownload,
-                        size: 18,
-                        color: isDark
-                            ? AppColors.darkMutedText
-                            : AppColors.lightMutedText,
-                      ),
-                      tooltip: model.isBuiltIn
+                    _InstallActionButton(
+                      label: model.isBuiltIn
                           ? l10n.builtin_ai_enable
                           : l10n.download,
-                      onPressed: () async {
-                        final result = await ref
-                            .read(foregroundDownloadNotifierProvider.notifier)
-                            .startDownload(model.id);
-                        if (result == 'missing_huggingface_token' &&
-                            context.mounted) {
-                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                l10n.model_missing_huggingface_token,
-                              ),
-                              duration: const Duration(seconds: 6),
-                              action: SnackBarAction(
-                                label: l10n.settings_title,
-                                onPressed: () =>
-                                    context.push(AppRoutes.settings),
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      model.isBuiltIn
-                          ? l10n.builtin_ai_enable
-                          : l10n.not_downloaded,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: isDark
-                            ? AppColors.darkMutedText
-                            : AppColors.lightMutedText,
-                      ),
+                      icon: model.isBuiltIn
+                          ? HugeIcons.strokeRoundedFlash
+                          : HugeIcons.strokeRoundedCloudDownload,
+                      accent: accent,
+                      onPressed: () => _install(context, ref),
                     ),
                   ],
                 ],
@@ -634,6 +603,10 @@ class _OnDeviceModelTile extends ConsumerWidget {
                 ],
               ],
             ),
+            if (isFailed && !isDownloaded)
+              _InstallErrorLine(
+                message: _installErrorMessage(l10n, downloadProgress?.error),
+              ),
             if (isCurrentlyLoading) ...[
               const SizedBox(height: 8),
               ClipRRect(
@@ -649,6 +622,58 @@ class _OnDeviceModelTile extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Downloads (or, for a built-in OS model, enables) [model], then reports
+  /// the outcome: a failure is shown instead of the row silently resetting,
+  /// and an enabled built-in model is loaded and selected straight away.
+  Future<void> _install(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final downloads = ref.read(foregroundDownloadNotifierProvider.notifier);
+    final result = await downloads.startDownload(model.id);
+    if (!context.mounted) return;
+
+    if (result == 'missing_huggingface_token') {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(l10n.model_missing_huggingface_token),
+          duration: const Duration(seconds: 6),
+          action: SnackBarAction(
+            label: l10n.settings_title,
+            onPressed: () => context.push(AppRoutes.settings),
+          ),
+        ),
+      );
+      return;
+    }
+
+    final outcome = ref.read(foregroundDownloadNotifierProvider)[model.id];
+    if (outcome?.status == DownloadStatus.failed) {
+      if (model.isBuiltIn) ref.invalidate(builtInAiAvailabilityProvider);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(_installErrorMessage(l10n, outcome?.error)),
+          duration: const Duration(seconds: 6),
+        ),
+      );
+      return;
+    }
+
+    if (model.isBuiltIn && outcome?.status == DownloadStatus.complete) {
+      ref.invalidate(builtInAiAvailabilityProvider);
+      _loadModel(context, ref);
+    }
+  }
+
+  String _installErrorMessage(AppLocalizations l10n, String? rawError) {
+    if (model.isBuiltIn &&
+        rawError != null &&
+        (rawError.contains('unavailableDeviceUnsupported') ||
+            rawError.contains('BuiltInAiUnavailableException') ||
+            rawError.contains('unavailableOther'))) {
+      return l10n.builtin_ai_not_supported;
+    }
+    return rawError ?? l10n.download_failed;
   }
 
   void _loadModel(BuildContext context, WidgetRef ref) async {
@@ -794,6 +819,81 @@ class _IconButton extends StatelessWidget {
         onTap: onPressed,
         borderRadius: BorderRadius.circular(4),
         child: Padding(padding: const EdgeInsets.all(4), child: icon),
+      ),
+    );
+  }
+}
+
+class _InstallActionButton extends StatelessWidget {
+  const _InstallActionButton({
+    required this.label,
+    required this.icon,
+    required this.accent,
+    required this.onPressed,
+  });
+
+  final String label;
+  final List<List<dynamic>> icon;
+  final Color accent;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      child: Material(
+        color: accent.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                HugeIcon(icon: icon, size: 14, color: accent),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InstallErrorLine extends StatelessWidget {
+  const _InstallErrorLine({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Colors.red[400]!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HugeIcon(
+            icon: HugeIcons.strokeRoundedAlertCircle,
+            size: 14,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(message, style: TextStyle(fontSize: 11, color: color)),
+          ),
+        ],
       ),
     );
   }

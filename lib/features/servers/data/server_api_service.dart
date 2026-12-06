@@ -1,9 +1,12 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../../core/models/enums.dart';
 import '../../models/data/models/model_info.dart';
+import 'models/connection_diagnosis.dart';
 import 'models/server.dart';
 
 class ServerApiService {
@@ -11,9 +14,21 @@ class ServerApiService {
 
   ServerApiService(this._dio);
 
-  Future<bool> testConnection(Server server) async {
+  Future<bool> testConnection(Server server) async =>
+      (await diagnoseConnection(server)).ok;
+
+  /// Probes the server's model-listing endpoints and reports which stage
+  /// failed instead of collapsing every failure into `false`.
+  Future<ConnectionDiagnosis> diagnoseConnection(Server server) async {
     if (server.isOnDevice) {
-      return true;
+      return const ConnectionDiagnosis.success();
+    }
+    if (server.type == ServerType.standardCompute &&
+        (server.apiKey?.trim().isEmpty ?? true)) {
+      // The public model catalog can return 200 without a key.
+      return const ConnectionDiagnosis.failure(
+        ConnectionFailureKind.missingApiKey,
+      );
     }
 
     final endpointsToTry = <String>[];
@@ -32,6 +47,14 @@ class ServerApiService {
       endpointsToTry.add('${server.baseUrl}$prefix/api/version');
     }
 
+    ConnectionDiagnosis? worst;
+    void record(ConnectionDiagnosis diagnosis) {
+      if (worst == null ||
+          _failureRank(diagnosis.failure!) > _failureRank(worst!.failure!)) {
+        worst = diagnosis;
+      }
+    }
+
     for (final endpoint in endpointsToTry.toSet()) {
       if (endpoint.isEmpty) continue;
       try {
@@ -42,14 +65,86 @@ class ServerApiService {
             validateStatus: (status) => status != null && status < 500,
           ),
         );
-        if (response.statusCode == 200) {
-          return true;
+        final status = response.statusCode;
+        if (status == 200) {
+          return ConnectionDiagnosis.success(
+            endpoint: endpoint,
+            // Chat goes to /api/v1/chat; reaching only the compat routes
+            // means a proxy (or an old LM Studio) won't serve chat.
+            nativeApiUnavailable:
+                server.type == ServerType.lmStudio &&
+                endpoint == '${server.baseUrl}$prefix/v1/models',
+          );
         }
-      } catch (_) {
-        // Try next endpoint
+        record(_failureForStatus(status, endpoint));
+      } on DioException catch (e) {
+        Log.warning(
+          'Connection probe failed (${e.type.name}, '
+          'status ${e.response?.statusCode})',
+        );
+        record(_failureForDioException(e, endpoint));
+      } catch (e) {
+        record(
+          ConnectionDiagnosis.failure(
+            ConnectionFailureKind.unreachable,
+            endpoint: endpoint,
+          ),
+        );
       }
     }
-    return false;
+    return worst ??
+        const ConnectionDiagnosis.failure(ConnectionFailureKind.unreachable);
+  }
+
+  /// Higher ranks carry more information: an HTTP answer says more about
+  /// the problem than a socket that never opened.
+  static int _failureRank(ConnectionFailureKind kind) => switch (kind) {
+    ConnectionFailureKind.unreachable => 0,
+    ConnectionFailureKind.timeout => 1,
+    ConnectionFailureKind.tls => 2,
+    ConnectionFailureKind.notFound => 3,
+    ConnectionFailureKind.unexpectedStatus => 4,
+    ConnectionFailureKind.unauthorized => 5,
+    ConnectionFailureKind.missingApiKey => 6,
+  };
+
+  static ConnectionDiagnosis _failureForStatus(int? status, String endpoint) {
+    final kind = switch (status) {
+      401 || 403 => ConnectionFailureKind.unauthorized,
+      404 => ConnectionFailureKind.notFound,
+      _ => ConnectionFailureKind.unexpectedStatus,
+    };
+    return ConnectionDiagnosis.failure(
+      kind,
+      endpoint: endpoint,
+      statusCode: status,
+    );
+  }
+
+  static ConnectionDiagnosis _failureForDioException(
+    DioException e,
+    String endpoint,
+  ) {
+    final response = e.response;
+    if (response != null) {
+      return _failureForStatus(response.statusCode, endpoint);
+    }
+    final kind = switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.sendTimeout => ConnectionFailureKind.timeout,
+      DioExceptionType.badCertificate => ConnectionFailureKind.tls,
+      _ when _looksLikeTlsError(e) => ConnectionFailureKind.tls,
+      _ => ConnectionFailureKind.unreachable,
+    };
+    return ConnectionDiagnosis.failure(kind, endpoint: endpoint);
+  }
+
+  static bool _looksLikeTlsError(DioException e) {
+    final text = '${e.error ?? ''} ${e.message ?? ''}'.toLowerCase();
+    return text.contains('handshake') ||
+        text.contains('certificate') ||
+        text.contains('tls');
   }
 
   Future<int?> pingServer(Server server) async {
@@ -105,11 +200,17 @@ class ServerApiService {
         case ServerType.requesty:
           models = await _fetchRequestyModels(response.data, server);
           break;
+        case ServerType.standardCompute:
+          models = _parseStandardComputeModels(response.data, server);
+          break;
         case ServerType.martllm:
           models = _parseMartLlmModels(response.data, server);
           break;
         case ServerType.onDevice:
           models = [];
+          break;
+        case ServerType.stableDiffusion:
+          models = parseStableDiffusionModels(response.data, server);
           break;
       }
       return models;
@@ -153,8 +254,10 @@ class ServerApiService {
   Future<Set<String>> fetchRunningModels(Server server) async {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
+        server.type == ServerType.standardCompute ||
         server.type == ServerType.martllm ||
         server.type == ServerType.openAICompatible ||
+        server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
       return {};
     }
@@ -177,6 +280,8 @@ class ServerApiService {
   Future<void> loadModel(Server server, String modelId) async {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
+        server.type == ServerType.standardCompute ||
+        server.type == ServerType.stableDiffusion ||
         server.type == ServerType.martllm ||
         server.isOnDevice) {
       return;
@@ -204,8 +309,10 @@ class ServerApiService {
         return;
       case ServerType.openRouter:
       case ServerType.requesty:
+      case ServerType.standardCompute:
       case ServerType.martllm:
       case ServerType.onDevice:
+      case ServerType.stableDiffusion:
         break;
     }
   }
@@ -217,6 +324,8 @@ class ServerApiService {
   }) async {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
+        server.type == ServerType.standardCompute ||
+        server.type == ServerType.stableDiffusion ||
         server.type == ServerType.martllm ||
         server.isOnDevice) {
       return null;
@@ -267,8 +376,10 @@ class ServerApiService {
         return null;
       case ServerType.openRouter:
       case ServerType.requesty:
+      case ServerType.standardCompute:
       case ServerType.martllm:
       case ServerType.onDevice:
+      case ServerType.stableDiffusion:
         return null;
     }
   }
@@ -302,6 +413,8 @@ class ServerApiService {
   }) async {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
+        server.type == ServerType.standardCompute ||
+        server.type == ServerType.stableDiffusion ||
         server.type == ServerType.martllm ||
         server.isOnDevice) {
       return;
@@ -333,8 +446,10 @@ class ServerApiService {
         return;
       case ServerType.openRouter:
       case ServerType.requesty:
+      case ServerType.standardCompute:
       case ServerType.martllm:
       case ServerType.onDevice:
+      case ServerType.stableDiffusion:
         break;
     }
   }
@@ -354,7 +469,8 @@ class ServerApiService {
 
     try {
       final response = await _dio.get(
-        '${server.baseUrl}/api/v0/models/${Uri.encodeComponent(modelId)}',
+        '${server.baseUrl}${server.apiPathPrefix}/api/v0/models/'
+        '${Uri.encodeComponent(modelId)}',
         options: Options(
           headers: buildServerAuthHeaders(server),
           validateStatus: (status) => status != null && status < 500,
@@ -975,6 +1091,81 @@ class ServerApiService {
           ),
         ),
       );
+    }
+    return models;
+  }
+
+  /// Standard Compute's `/models` endpoint is OpenRouter-shaped
+  /// (`context_length`, `architecture.input_modalities`,
+  /// `supported_parameters`) and uses `display_name` for labels. The routed
+  /// `StandardCompute` id is listed first so it is the obvious pick.
+  /// Automatic1111's `/sdapi/v1/sd-models` returns a bare list of
+  /// checkpoints. `title` is what `override_settings.sd_model_checkpoint`
+  /// accepts, so it is the model id.
+  @visibleForTesting
+  static List<ModelInfo> parseStableDiffusionModels(
+    dynamic data,
+    Server server,
+  ) {
+    if (data is String && data.trim().startsWith('[')) {
+      data = jsonDecode(data);
+    }
+    if (data is! List) {
+      throw const FormatException('Invalid Stable Diffusion model list');
+    }
+    final models = <String, ModelInfo>{};
+    for (final item in data.whereType<Map>()) {
+      final title = item['title']?.toString().trim() ?? '';
+      final name = item['model_name']?.toString().trim() ?? '';
+      final id = title.isNotEmpty ? title : name;
+      if (id.isEmpty) continue;
+      models[id] = ModelInfo(
+        id: id,
+        name: name.isNotEmpty ? name : id,
+        serverType: server.type,
+        serverId: server.id,
+        isImageGeneration: true,
+      );
+    }
+    return models.values.toList();
+  }
+
+  List<ModelInfo> _parseStandardComputeModels(dynamic data, Server server) {
+    final List<ModelInfo> models = [];
+    if (data is! Map) return models;
+    final items = data['data'];
+    if (items is! List) return models;
+    for (final item in items) {
+      if (item is! Map) continue;
+      final id = item['id']?.toString() ?? '';
+      if (id.isEmpty) continue;
+      final architecture = item['architecture'];
+      final output = architecture is Map
+          ? architecture['output_modalities']
+          : null;
+      if (output is List &&
+          !output.map((e) => e.toString().toLowerCase()).contains('text')) {
+        continue;
+      }
+      final capabilities = _parseOpenRouterCapabilities(item);
+      final isRoutedModel = id == AppConstants.standardComputeRoutedModelId;
+      final model = ModelInfo(
+        id: id,
+        name: item['display_name']?.toString() ?? id,
+        contextLength: _toInt(item['context_length']),
+        serverType: server.type,
+        serverId: server.id,
+        // The router accepts images even though its catalog entry omits
+        // input modalities.
+        supportsVision: isRoutedModel || capabilities.supportsVision,
+        supportsReasoning: capabilities.supportsReasoning,
+        supportsToolUse: capabilities.supportsToolUse,
+      );
+      if (isRoutedModel) {
+        models.insert(0, model);
+      } else {
+        models.add(model);
+      }
     }
     return models;
   }
