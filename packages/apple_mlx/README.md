@@ -1,21 +1,27 @@
 # Apple MLX Support (`apple_mlx`)
 
-Local package collecting experimental Dart wrappers around `lib_mlx`,
-`speech_mlx`, and `mlx_audio`.
+Local Flutter plugin for LocalMind's Apple MLX support: on-device LLM text
+generation through a native Swift bridge, plus experimental Dart wrappers around
+`speech_mlx` and `mlx_audio`.
 
-> **Development status:** Native LLM inference is disabled in LocalMind. The
-> current `lib_mlx` 0.1.1 dependency ships a mock model core that returns stub
-> responses; it does not execute downloaded MLX weights. Its bridge targets
-> iOS only. The speech dependencies target macOS Apple Silicon and are not
-> integrated into the LocalMind mobile app.
+> **Development status:** LLM inference runs on iOS through
+> [`mlx-swift-lm`](https://github.com/ml-explore/mlx-swift-lm) and needs a
+> physical device (MLX does not run in the iOS Simulator). Building the plugin
+> needs Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).
+> The speech dependencies target macOS Apple Silicon and are not integrated into
+> the LocalMind mobile app.
 
 ## Capabilities
 
-### 1. LLM Text Generation (`AppleMlxLlmManager` & `lib_mlx`)
-- **Prototype only**: Exercises the native lifecycle and local OpenAI-compatible
-  HTTP/SSE contract against the upstream mock core.
-- **Not user-facing**: `AppleMlxCapabilities.nativeLlmInferenceAvailable` stays
-  `false` until a real, device-validated backend replaces the mock.
+### 1. LLM Text Generation (`AppleMlxLlmManager` & `AppleMlxPlugin`)
+- **Native Swift plugin** (`ios/apple_mlx`): loads a downloaded mlx-community
+  model folder (`config.json`, tokenizer files, `*.safetensors`) with
+  `mlx-swift-lm` and streams the reply.
+- **Channels, not FFI**: MethodChannel `apple_mlx/llm` (`load({modelPath})`,
+  `unload`, `isLoaded`) and EventChannel `apple_mlx/llm/generate`. Each listen
+  takes `{messages, temperature, maxTokens?, thinking}` and emits
+  `{type: chunk|reasoning, text}` events, then `{type: done}`. Cancelling the
+  subscription stops generation.
 
 ### 2. Speech-To-Text (`AppleMlxSpeechManager` & `speech_mlx` / `mlx_audio`)
 - **macOS only**: These dependencies do not provide iOS speech inference.
@@ -35,22 +41,14 @@ Local package collecting experimental Dart wrappers around `lib_mlx`,
 
 ### LLM Text Generation
 
-The following example is for bridge development and contract testing only. It
-does not perform real inference with `lib_mlx` 0.1.1.
-
 ```dart
 import 'package:apple_mlx/apple_mlx.dart';
 
 Future<void> main() async {
   final llm = AppleMlxLlmManager();
 
-  // 1. Load MLX model and launch local server
-  final serverInfo = await llm.loadAndStartServer(
-    modelPath: '/path/to/mlx-community/gemma-4-e2b-it-4bit',
-    modelId: AppleMlxModelIds.gemma4E2b,
-    thinkingEnabled: true,
-  );
-  print('MLX Server running on ${serverInfo.baseUrl}');
+  // 1. Load a downloaded MLX model folder
+  await llm.loadModel(modelPath: '/path/to/Qwen2.5-0.5B-Instruct-4bit');
 
   // 2. Stream generation
   final stream = llm.generateStream(

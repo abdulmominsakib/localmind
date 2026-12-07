@@ -357,11 +357,7 @@ class OnDeviceMlxService {
 
     Log.info('Loading MLX model ${model.id} from ${dir.path}');
     final manager = _llmManagerFactory();
-    await manager.loadAndStartServer(
-      modelPath: dir.path,
-      modelId: _extractRepoId(model.huggingFaceUrl),
-      thinkingEnabled: model.supportsThinking,
-    );
+    await manager.loadModel(modelPath: dir.path);
 
     _llmManager = manager;
     _currentModelId = model.id;

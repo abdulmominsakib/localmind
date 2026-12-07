@@ -663,7 +663,7 @@ class OnDeviceEngineNotifier extends Notifier<OnDeviceEngineState> {
 
     try {
       if (!ref.mounted) return;
-      final effectiveBackend = model.isCpuOnly ? PreferredBackend.cpu : backend;
+      final effectiveBackend = effectiveOnDeviceBackend(model, backend);
 
       // Yield control to the event loop so the UI has time to draw the loading indicator
       // and stabilize before the native platform thread begins heavy model loading.
@@ -875,3 +875,14 @@ final isOnDevicePlatformSupportedProvider = Provider<bool>((ref) {
   if (kIsWeb) return true;
   return Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
 });
+
+/// The backend [model] actually runs on. MLX always uses the Metal GPU, so the
+/// user's backend preference only applies to the LiteRT and llama.cpp runtimes.
+PreferredBackend effectiveOnDeviceBackend(
+  OnDeviceModel model,
+  PreferredBackend preferred,
+) {
+  if (model.isMlx) return PreferredBackend.gpu;
+  if (model.isCpuOnly) return PreferredBackend.cpu;
+  return preferred;
+}

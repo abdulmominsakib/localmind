@@ -206,22 +206,8 @@ class _FakeMlxManager extends AppleMlxLlmManager {
   bool get isModelLoaded => _isLoaded;
 
   @override
-  Future<MlxServerInfo> loadAndStartServer({
-    required String modelPath,
-    String modelId = MlxAvailableModel.defaultHuggingFaceModelId,
-    bool thinkingEnabled = true,
-    bool lazyEncoders = true,
-    int port = 0,
-    int queueLimit = 1,
-  }) async {
+  Future<void> loadModel({required String modelPath}) async {
     _isLoaded = true;
-    return MlxServerInfo(
-      host: '127.0.0.1',
-      port: 12345,
-      baseUrl: 'http://127.0.0.1:12345',
-      modelId: modelId,
-      status: 'running',
-    );
   }
 
   @override

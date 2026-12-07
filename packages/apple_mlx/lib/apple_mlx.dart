@@ -1,7 +1,6 @@
 library;
 
 // Core MLX packages
-export 'package:lib_mlx/lib_mlx.dart';
 export 'package:speech_mlx/speech_mlx.dart';
 export 'package:mlx_audio/mlx_audio.dart';
 export 'package:speech_core/speech_core.dart';

@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'package:lib_mlx/lib_mlx.dart';
+
+import 'package:flutter/services.dart';
 
 import 'mlx_capabilities.dart';
-
-typedef AppleMlxOpenAiClientFactory = LibMlxOpenAiClient Function(Uri baseUri);
 
 /// Represents streaming chunk delta from an MLX LLM generation.
 class AppleMlxChatDelta {
@@ -27,190 +26,151 @@ class AppleMlxChatDelta {
   });
 }
 
-/// High-level client for the native `lib_mlx` lifecycle and localhost server.
+/// Native bridge used by [AppleMlxLlmManager].
+///
+/// The default implementation talks to the iOS plugin over platform channels.
+/// Tests can provide a fake.
+abstract interface class AppleMlxLlmPlatform {
+  /// Loads the model stored in [modelPath] (the directory holding config.json
+  /// and the weights). Throws a [PlatformException] on failure.
+  Future<void> load(String modelPath);
+
+  Future<void> unload();
+
+  Future<bool> isLoaded();
+
+  /// Starts one generation. Each event is a map with `type` of `chunk`,
+  /// `reasoning` or `done` and an optional `text`. Cancelling the
+  /// subscription stops native generation.
+  Stream<Map<Object?, Object?>> generate(Map<String, Object?> arguments);
+}
+
+/// [AppleMlxLlmPlatform] backed by the `apple_mlx/llm` platform channels.
+class AppleMlxChannelPlatform implements AppleMlxLlmPlatform {
+  AppleMlxChannelPlatform({MethodChannel? methodChannel, EventChannel? events})
+    : _methods = methodChannel ?? const MethodChannel('apple_mlx/llm'),
+      _events = events ?? const EventChannel('apple_mlx/llm/generate');
+
+  final MethodChannel _methods;
+  final EventChannel _events;
+
+  @override
+  Future<void> load(String modelPath) =>
+      _methods.invokeMethod<void>('load', {'modelPath': modelPath});
+
+  @override
+  Future<void> unload() => _methods.invokeMethod<void>('unload');
+
+  @override
+  Future<bool> isLoaded() async =>
+      await _methods.invokeMethod<bool>('isLoaded') ?? false;
+
+  @override
+  Stream<Map<Object?, Object?>> generate(Map<String, Object?> arguments) {
+    return _events
+        .receiveBroadcastStream(arguments)
+        .map((event) => event is Map ? event : const <Object?, Object?>{});
+  }
+}
+
+/// High-level client for native on-device MLX text generation.
 ///
 /// Check [AppleMlxCapabilities.nativeLlmInferenceAvailable] before exposing
 /// this manager as an inference backend.
 class AppleMlxLlmManager {
-  final LibMlxRuntime _runtime;
-  final AppleMlxOpenAiClientFactory _clientFactory;
-  LibMlxOpenAiClient? _client;
-  MlxModelHandle? _handle;
-  MlxServerInfo? _serverInfo;
+  AppleMlxLlmManager({AppleMlxLlmPlatform? platform})
+    : _platform = platform ?? AppleMlxChannelPlatform();
 
-  AppleMlxLlmManager({
-    LibMlxRuntime? runtime,
-    AppleMlxOpenAiClientFactory? clientFactory,
-  }) : _runtime = runtime ?? const LibMlxRuntime(),
-       _clientFactory =
-           clientFactory ?? ((baseUri) => LibMlxOpenAiClient(baseUri: baseUri));
+  final AppleMlxLlmPlatform _platform;
+  bool _isModelLoaded = false;
 
-  bool get isModelLoaded => _handle != null;
-  bool get isServerRunning => _serverInfo != null;
-  MlxServerInfo? get serverInfo => _serverInfo;
-  MlxModelHandle? get modelHandle => _handle;
+  bool get isModelLoaded => _isModelLoaded;
 
-  /// Loads an MLX model from disk and starts the local OpenAI-compatible inference server.
-  Future<MlxServerInfo> loadAndStartServer({
-    required String modelPath,
-    String modelId = MlxAvailableModel.defaultHuggingFaceModelId,
-    bool thinkingEnabled = true,
-    bool lazyEncoders = true,
-    int port = 0,
-    int queueLimit = 1,
-  }) async {
-    await dispose();
-
-    final config = MlxModelConfig(
-      modelPath: modelPath,
-      modelId: modelId,
-      thinkingEnabled: thinkingEnabled,
-      lazyEncoders: lazyEncoders,
-    );
-
-    try {
-      _handle = await _runtime.loadModel(config);
-
-      final serverConfig = MlxServerConfig(
-        port: port,
-        modelId: modelId,
-        queueLimit: queueLimit,
-      );
-
-      final serverInfo = await _runtime.startServer(
-        _handle!,
-        config: serverConfig,
-      );
-      _serverInfo = serverInfo;
-      _client = _clientFactory(serverInfo.uri);
-      return serverInfo;
-    } catch (_) {
-      // Loading succeeds before the server is started. If either server start
-      // or client construction fails, release that resident native handle so
-      // the next attempt does not leak model memory.
-      await dispose();
-      rethrow;
-    }
+  /// Loads the MLX model in [modelPath] (directory containing config.json,
+  /// tokenizer files and *.safetensors). Replaces any previously loaded model.
+  Future<void> loadModel({required String modelPath}) async {
+    _isModelLoaded = false;
+    await _platform.load(modelPath);
+    _isModelLoaded = true;
   }
 
-  /// Streams chat completions using Server-Sent Events (SSE).
+  /// Streams generated deltas. Always ends with exactly one `isDone` delta
+  /// unless the native side reports an error, which is forwarded as an error.
+  ///
+  /// Cancelling the returned subscription immediately cancels the native
+  /// generation. (A plain `async*` would defer cancellation until the next
+  /// event arrives, so a controller is used instead.)
   Stream<AppleMlxChatDelta> generateStream({
     required List<Map<String, String>> messages,
     double temperature = 0.7,
     int? maxTokens,
     bool thinking = true,
-  }) async* {
-    final client = _client;
-    final serverInfo = _serverInfo;
-    if (client == null || serverInfo == null) {
-      throw StateError(
-        'AppleMlxLlmManager: Model is not loaded or server is not running. Call loadAndStartServer() first.',
+  }) {
+    if (!_isModelLoaded) {
+      return Stream.error(
+        StateError(
+          'AppleMlxLlmManager: Model is not loaded. Call loadModel() first.',
+        ),
       );
     }
 
-    final request = <String, Object?>{
-      'model': serverInfo.modelId,
-      'messages': messages,
-      'temperature': temperature,
-      'thinking': thinking,
-      'max_tokens': ?maxTokens,
-    };
+    late final StreamController<AppleMlxChatDelta> controller;
+    StreamSubscription<Map<Object?, Object?>>? subscription;
 
-    final sseStream = client.chatCompletionsStream(request);
-
-    await for (final event in sseStream) {
-      if (event.done) {
-        break;
-      }
-
-      final choices = event.data?['choices'];
-      if (choices is! List || choices.isEmpty) continue;
-
-      final choice = choices.first;
-      if (choice is! Map) continue;
-
-      final delta = choice['delta'];
-      if (delta is! Map) continue;
-
-      final rawContent = delta['content'];
-      final rawReasoning = delta['reasoning_content'];
-      final content = rawContent is String ? rawContent : null;
-      final reasoning = rawReasoning is String ? rawReasoning : null;
-
-      if (content != null || reasoning != null) {
-        yield AppleMlxChatDelta(
-          content: content,
-          reasoningContent: reasoning,
-          rawData: event.data,
+    controller = StreamController<AppleMlxChatDelta>(
+      onListen: () {
+        final events = _platform.generate({
+          'messages': messages,
+          'temperature': temperature,
+          'maxTokens': maxTokens,
+          'thinking': thinking,
+        });
+        subscription = events.listen(
+          (event) {
+            final type = event['type'];
+            if (type == 'done') {
+              unawaited(subscription?.cancel());
+              controller.add(const AppleMlxChatDelta(isDone: true));
+              controller.close();
+              return;
+            }
+            final text = event['text'];
+            if (text is! String || text.isEmpty) return;
+            final raw = event.map((k, v) => MapEntry(k.toString(), v));
+            if (type == 'chunk') {
+              controller.add(AppleMlxChatDelta(content: text, rawData: raw));
+            } else if (type == 'reasoning') {
+              controller.add(
+                AppleMlxChatDelta(reasoningContent: text, rawData: raw),
+              );
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            controller.addError(error, stackTrace);
+            controller.close();
+          },
+          onDone: () {
+            // The native stream closed without an explicit done event.
+            if (!controller.isClosed) {
+              controller.add(const AppleMlxChatDelta(isDone: true));
+              controller.close();
+            }
+          },
+          cancelOnError: true,
         );
-      }
-    }
-
-    // Some HTTP servers close a valid SSE response without a final [DONE]
-    // sentinel. Always terminate the higher-level stream consistently.
-    yield const AppleMlxChatDelta(isDone: true);
+      },
+      onPause: () => subscription?.pause(),
+      onResume: () => subscription?.resume(),
+      onCancel: () => subscription?.cancel(),
+    );
+    return controller.stream;
   }
 
-  /// Generates non-streaming completion response.
-  Future<String> generate({
-    required List<Map<String, String>> messages,
-    double temperature = 0.7,
-    int? maxTokens,
-  }) async {
-    final client = _client;
-    final serverInfo = _serverInfo;
-    if (client == null || serverInfo == null) {
-      throw StateError(
-        'AppleMlxLlmManager: Model is not loaded or server is not running. Call loadAndStartServer() first.',
-      );
-    }
-
-    final request = <String, Object?>{
-      'model': serverInfo.modelId,
-      'messages': messages,
-      'temperature': temperature,
-      'max_tokens': ?maxTokens,
-    };
-
-    final response = await client.chatCompletions(request);
-    final choices = response['choices'];
-    if (choices is! List || choices.isEmpty) return '';
-
-    final first = choices.first;
-    if (first is! Map) return '';
-
-    final message = first['message'];
-    if (message is! Map) return '';
-
-    final content = message['content'];
-    if (content is String) return content;
-    return '';
-  }
-
-  /// Checks the current runtime and model status.
-  Future<MlxRuntimeStatus?> checkStatus() async {
-    final handle = _handle;
-    if (handle == null) return null;
-    return _runtime.serverStatus(handle);
-  }
-
-  /// Stops server, unloads model, and releases memory.
+  /// Unloads the model and releases native memory.
   Future<void> dispose() async {
-    final client = _client;
-    final handle = _handle;
-
-    _client = null;
-    _handle = null;
-    _serverInfo = null;
-    client?.close(force: true);
-
-    if (handle != null) {
-      try {
-        await _runtime.stopServer(handle);
-      } catch (_) {}
-      try {
-        await _runtime.unloadModel(handle);
-      } catch (_) {}
-    }
+    _isModelLoaded = false;
+    try {
+      await _platform.unload();
+    } catch (_) {}
   }
 }

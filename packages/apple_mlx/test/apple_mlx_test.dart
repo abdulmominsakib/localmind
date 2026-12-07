@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:apple_mlx/apple_mlx.dart';
 
@@ -28,11 +31,8 @@ void main() {
 
   group('AppleMlxLlmManager', () {
     test('instantiates with uninitialized state', () {
-      final llm = AppleMlxLlmManager();
+      final llm = AppleMlxLlmManager(platform: _FakePlatform());
       expect(llm.isModelLoaded, isFalse);
-      expect(llm.isServerRunning, isFalse);
-      expect(llm.serverInfo, isNull);
-      expect(llm.modelHandle, isNull);
     });
 
     test('exposes popular MLX model identifiers', () {
@@ -42,73 +42,102 @@ void main() {
       expect(AppleMlxModelIds.qwen2505b, isNotEmpty);
     });
 
-    test('cleans up a loaded model when server startup fails', () async {
-      final runtime = _FakeRuntime(failServerStart: true);
-      final llm = AppleMlxLlmManager(runtime: runtime);
-
-      await expectLater(
-        llm.loadAndStartServer(modelPath: '/models/test'),
-        throwsStateError,
-      );
-
-      expect(runtime.loadCount, 1);
-      expect(runtime.unloadCount, 1);
-      expect(llm.isModelLoaded, isFalse);
-      expect(llm.isServerRunning, isFalse);
+    test('loadModel marks the model loaded', () async {
+      final platform = _FakePlatform();
+      final llm = AppleMlxLlmManager(platform: platform);
+      await llm.loadModel(modelPath: '/models/test');
+      expect(llm.isModelLoaded, isTrue);
+      expect(platform.loadedPath, '/models/test');
     });
 
-    test('emits one terminal delta when SSE includes DONE', () async {
-      final client = _FakeClient([
-        const MlxSseEvent(
-          data: {
-            'choices': [
-              {
-                'delta': {'content': 'answer', 'reasoning_content': 'thought'},
-              },
-            ],
-          },
+    test('a failed load leaves the model unloaded', () async {
+      final llm = AppleMlxLlmManager(
+        platform: _FakePlatform(
+          loadError: PlatformException(code: 'load_failed'),
         ),
-        const MlxSseEvent(done: true),
-      ]);
-      final llm = AppleMlxLlmManager(
-        runtime: _FakeRuntime(),
-        clientFactory: (_) => client,
       );
-      await llm.loadAndStartServer(modelPath: '/models/test');
-
-      final deltas = await llm
-          .generateStream(
-            messages: const [
-              {'role': 'user', 'content': 'hello'},
-            ],
-          )
-          .toList();
-
-      expect(deltas, hasLength(2));
-      expect(deltas.first.content, 'answer');
-      expect(deltas.first.reasoningContent, 'thought');
-      expect(deltas.last.isDone, isTrue);
-      expect(deltas.where((delta) => delta.isDone), hasLength(1));
+      await expectLater(
+        llm.loadModel(modelPath: '/models/test'),
+        throwsA(isA<PlatformException>()),
+      );
+      expect(llm.isModelLoaded, isFalse);
     });
 
-    test('emits a terminal delta when SSE closes without DONE', () async {
-      final client = _FakeClient(const []);
-      final llm = AppleMlxLlmManager(
-        runtime: _FakeRuntime(),
-        clientFactory: (_) => client,
-      );
-      await llm.loadAndStartServer(modelPath: '/models/test');
+    test('generateStream requires a loaded model', () {
+      final llm = AppleMlxLlmManager(platform: _FakePlatform());
+      expect(llm.generateStream(messages: const []).toList(), throwsStateError);
+    });
 
-      final deltas = await llm
-          .generateStream(
-            messages: const [
-              {'role': 'user', 'content': 'hello'},
-            ],
-          )
-          .toList();
+    test(
+      'maps chunk, reasoning and done events with one terminal delta',
+      () async {
+        final platform = _FakePlatform(
+          events: const [
+            {'type': 'reasoning', 'text': 'thought'},
+            {'type': 'chunk', 'text': 'answer'},
+            {'type': 'done'},
+          ],
+        );
+        final llm = AppleMlxLlmManager(platform: platform);
+        await llm.loadModel(modelPath: '/models/test');
 
-      expect(deltas, hasLength(1));
-      expect(deltas.single.isDone, isTrue);
+        final deltas = await llm
+            .generateStream(
+              messages: const [
+                {'role': 'user', 'content': 'hello'},
+              ],
+              temperature: 0.5,
+              maxTokens: 64,
+              thinking: false,
+            )
+            .toList();
+
+        expect(deltas, hasLength(3));
+        expect(deltas[0].reasoningContent, 'thought');
+        expect(deltas[1].content, 'answer');
+        expect(deltas.last.isDone, isTrue);
+        expect(deltas.where((d) => d.isDone), hasLength(1));
+        expect(platform.lastArguments?['temperature'], 0.5);
+        expect(platform.lastArguments?['maxTokens'], 64);
+        expect(platform.lastArguments?['thinking'], false);
+      },
+    );
+
+    test(
+      'emits a terminal delta when the stream closes without done',
+      () async {
+        final llm = AppleMlxLlmManager(platform: _FakePlatform());
+        await llm.loadModel(modelPath: '/models/test');
+        final deltas = await llm.generateStream(messages: const []).toList();
+        expect(deltas, hasLength(1));
+        expect(deltas.single.isDone, isTrue);
+      },
+    );
+
+    test('cancelling the subscription cancels the platform stream', () async {
+      final platform = _FakePlatform(hold: true);
+      final llm = AppleMlxLlmManager(platform: platform);
+      await llm.loadModel(modelPath: '/models/test');
+
+      final received = <AppleMlxChatDelta>[];
+      final sub = llm.generateStream(messages: const []).listen(received.add);
+      await Future<void>.delayed(Duration.zero);
+      platform.controller!.add({'type': 'chunk', 'text': 'a'});
+      await Future<void>.delayed(Duration.zero);
+      expect(received, hasLength(1));
+      expect(platform.cancelled, isFalse);
+
+      await sub.cancel();
+      expect(platform.cancelled, isTrue);
+    });
+
+    test('dispose unloads the native model', () async {
+      final platform = _FakePlatform();
+      final llm = AppleMlxLlmManager(platform: platform);
+      await llm.loadModel(modelPath: '/models/test');
+      await llm.dispose();
+      expect(llm.isModelLoaded, isFalse);
+      expect(platform.unloadCount, 1);
     });
   });
 
@@ -121,49 +150,37 @@ void main() {
   });
 }
 
-class _FakeRuntime extends LibMlxRuntime {
-  _FakeRuntime({this.failServerStart = false});
+class _FakePlatform implements AppleMlxLlmPlatform {
+  _FakePlatform({this.loadError, this.events = const [], this.hold = false});
 
-  final bool failServerStart;
-  int loadCount = 0;
+  final Object? loadError;
+  final List<Map<Object?, Object?>> events;
+  final bool hold;
+  String? loadedPath;
   int unloadCount = 0;
+  bool cancelled = false;
+  Map<String, Object?>? lastArguments;
+  StreamController<Map<Object?, Object?>>? controller;
 
   @override
-  Future<MlxModelHandle> loadModel(MlxModelConfig config) async {
-    loadCount++;
-    return MlxModelHandle(value: loadCount, modelId: config.modelId);
+  Future<void> load(String modelPath) async {
+    if (loadError != null) throw loadError!;
+    loadedPath = modelPath;
   }
 
   @override
-  Future<MlxServerInfo> startServer(
-    MlxModelHandle handle, {
-    MlxServerConfig config = const MlxServerConfig(),
-  }) async {
-    if (failServerStart) throw StateError('server failed');
-    return MlxServerInfo(
-      host: '127.0.0.1',
-      port: 12345,
-      baseUrl: 'http://127.0.0.1:12345',
-      modelId: config.modelId,
-      status: 'running',
+  Future<void> unload() async => unloadCount++;
+
+  @override
+  Future<bool> isLoaded() async => loadedPath != null;
+
+  @override
+  Stream<Map<Object?, Object?>> generate(Map<String, Object?> arguments) {
+    lastArguments = arguments;
+    if (!hold) return Stream.fromIterable(events);
+    controller = StreamController<Map<Object?, Object?>>(
+      onCancel: () => cancelled = true,
     );
+    return controller!.stream;
   }
-
-  @override
-  Future<void> stopServer(MlxModelHandle handle) async {}
-
-  @override
-  Future<void> unloadModel(MlxModelHandle handle) async {
-    unloadCount++;
-  }
-}
-
-class _FakeClient extends LibMlxOpenAiClient {
-  _FakeClient(this.events) : super(baseUri: Uri.parse('http://localhost'));
-
-  final List<MlxSseEvent> events;
-
-  @override
-  Stream<MlxSseEvent> chatCompletionsStream(Map<String, Object?> request) =>
-      Stream.fromIterable(events);
 }

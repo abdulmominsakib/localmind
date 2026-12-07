@@ -10,7 +10,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  lib_mlx: ^0.1.1
   speech_mlx: ^0.2.0
   mlx_audio: ^0.2.2
   speech_core: ^0.2.0
@@ -20,3 +19,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: AppleMlxPlugin

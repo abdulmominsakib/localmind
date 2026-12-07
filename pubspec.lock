@@ -1290,14 +1290,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
-  lib_mlx:
-    dependency: transitive
-    description:
-      name: lib_mlx
-      sha256: dcb32359d834425cabb820de7de051a8f85d536e96218abb1d68d5973cf7044d
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.1.1"
   lints:
     dependency: transitive
     description:
