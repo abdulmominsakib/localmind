@@ -3435,6 +3435,12 @@ abstract class AppLocalizations {
   /// **'Fast offline Piper voices with 2 expressive voices.\nRequires {size} download per voice.'**
   String tts_piper_desc(String size);
 
+  /// Kokoro TTS engine description
+  ///
+  /// In en, this message translates to:
+  /// **'Most natural offline voices with 11 English voices.\nRequires {size} download.'**
+  String tts_kokoro_desc(String size);
+
   /// Engine specification display
   ///
   /// In en, this message translates to:
@@ -7676,6 +7682,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide key'**
   String get web_search_hide_key;
+
+  /// Heading of the system voice picker
+  ///
+  /// In en, this message translates to:
+  /// **'Device voice'**
+  String get sys_voice_title;
+
+  /// Option that uses the device default voice
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get sys_voice_default;
+
+  /// Description of the default voice option
+  ///
+  /// In en, this message translates to:
+  /// **'The voice your device chooses'**
+  String get sys_voice_default_desc;
+
+  /// Quality badge on a system voice
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get sys_voice_quality_premium;
+
+  /// Quality badge on a system voice
+  ///
+  /// In en, this message translates to:
+  /// **'Enhanced'**
+  String get sys_voice_quality_enhanced;
+
+  /// Quality badge on a system voice
+  ///
+  /// In en, this message translates to:
+  /// **'High quality'**
+  String get sys_voice_quality_high;
+
+  /// Badge for a system voice that works only online
+  ///
+  /// In en, this message translates to:
+  /// **'Needs internet'**
+  String get sys_voice_needs_internet;
+
+  /// Tooltip for reloading the device voice list
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh voices'**
+  String get sys_voice_refresh;
+
+  /// Tooltip for the voice preview button
+  ///
+  /// In en, this message translates to:
+  /// **'Preview voice'**
+  String get sys_voice_preview;
+
+  /// Expands the voice list to every language
+  ///
+  /// In en, this message translates to:
+  /// **'Show all languages and effects'**
+  String get sys_voice_show_all;
+
+  /// Collapses the voice list
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get sys_voice_show_less;
+
+  /// Shown when the device reports no voices
+  ///
+  /// In en, this message translates to:
+  /// **'No voices found on this device'**
+  String get sys_voice_empty;
+
+  /// Title of the get-better-voices hint card
+  ///
+  /// In en, this message translates to:
+  /// **'Want a more natural voice?'**
+  String get sys_voice_hint_title;
+
+  /// Body of the get-better-voices hint card
+  ///
+  /// In en, this message translates to:
+  /// **'Your device can download free, higher quality voices.'**
+  String get sys_voice_hint_body;
+
+  /// Link/button that helps install higher quality voices
+  ///
+  /// In en, this message translates to:
+  /// **'Get better voices'**
+  String get sys_voice_get_better;
+
+  /// Title of the iOS steps sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Download better voices'**
+  String get sys_voice_guide_title;
+
+  /// Intro of the iOS steps sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Enhanced and Premium voices sound far more natural than the default. They are free to download.'**
+  String get sys_voice_guide_intro;
+
+  /// iOS step 1
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Settings app and tap Accessibility.'**
+  String get sys_voice_guide_step1;
+
+  /// iOS step 2
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Spoken Content, then Voices.'**
+  String get sys_voice_guide_step2;
+
+  /// iOS step 3
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language, then a voice.'**
+  String get sys_voice_guide_step3;
+
+  /// iOS step 4
+  ///
+  /// In en, this message translates to:
+  /// **'Download an Enhanced or Premium version.'**
+  String get sys_voice_guide_step4;
+
+  /// iOS step 5
+  ///
+  /// In en, this message translates to:
+  /// **'Come back here and tap Refresh voices.'**
+  String get sys_voice_guide_step5;
+
+  /// Dismiss button of the iOS steps sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get sys_voice_guide_done;
+
+  /// Heading of the card showing the active voice
+  ///
+  /// In en, this message translates to:
+  /// **'Now speaking'**
+  String get tts_now_speaking;
+
+  /// Name shown when the device picks the voice
+  ///
+  /// In en, this message translates to:
+  /// **'Device default'**
+  String get tts_device_default_voice;
+
+  /// Expander title for the custom text preview
+  ///
+  /// In en, this message translates to:
+  /// **'Try your own text'**
+  String get tts_try_your_own_text;
+
+  /// Heading above the list of TTS engines
+  ///
+  /// In en, this message translates to:
+  /// **'Voice engines'**
+  String get tts_engines_title;
+
+  /// Display name of the System TTS engine
+  ///
+  /// In en, this message translates to:
+  /// **'Device voices'**
+  String get tts_engine_device;
+
+  /// Badge on the recommended TTS engine
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get tts_badge_recommended;
+
+  /// Badge on the built-in TTS engine
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in · no download'**
+  String get tts_badge_builtin;
+
+  /// Badge on the smallest TTS engine
+  ///
+  /// In en, this message translates to:
+  /// **'Smallest'**
+  String get tts_badge_smallest;
+
+  /// Spec line for an engine that needs no download
+  ///
+  /// In en, this message translates to:
+  /// **'Built in'**
+  String get tts_engine_built_in;
+
+  /// Compact engine spec line
+  ///
+  /// In en, this message translates to:
+  /// **'{sizeMb} MB · {voiceCount} voices'**
+  String tts_engine_spec_compact(String sizeMb, int voiceCount);
+
+  /// Button offered after an engine finishes downloading
+  ///
+  /// In en, this message translates to:
+  /// **'Use {engine} now'**
+  String tts_use_engine_now(String engine);
+
+  /// Download progress label
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% · {received} / {total} MB'**
+  String tts_download_progress(String percent, String received, String total);
+
+  /// Overflow menu item that deletes a downloaded model
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String tts_delete_engine(String name);
+
+  /// Tooltip of the engine overflow menu
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get tts_more_options;
+
+  /// Tooltip of a voice preview button
+  ///
+  /// In en, this message translates to:
+  /// **'Preview {name}'**
+  String tts_preview_voice_tooltip(String name);
+
+  /// Accent label under a US English voice
+  ///
+  /// In en, this message translates to:
+  /// **'US English'**
+  String get tts_accent_us;
+
+  /// Accent label under a UK English voice
+  ///
+  /// In en, this message translates to:
+  /// **'UK English'**
+  String get tts_accent_uk;
 }
 
 class _AppLocalizationsDelegate

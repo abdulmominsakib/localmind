@@ -8,6 +8,8 @@ import '../data/kitten_tts_model.dart';
 import '../data/kitten_tts_downloader.dart';
 import '../data/piper_tts_model.dart';
 import '../data/piper_tts_downloader.dart';
+import '../data/kokoro_tts_model.dart';
+import '../data/kokoro_tts_downloader.dart';
 
 /// Provider for the KittenTTS downloader instance.
 final kittenTtsDownloaderProvider = Provider<KittenTtsDownloader>((ref) {
@@ -17,6 +19,11 @@ final kittenTtsDownloaderProvider = Provider<KittenTtsDownloader>((ref) {
 /// Provider for the Piper TTS downloader instance.
 final piperTtsDownloaderProvider = Provider<PiperTtsDownloader>((ref) {
   return PiperTtsDownloader();
+});
+
+/// Provider for the Kokoro TTS downloader instance.
+final kokoroTtsDownloaderProvider = Provider<KokoroTtsDownloader>((ref) {
+  return KokoroTtsDownloader();
 });
 
 final modelDownloaderProvider = Provider<ModelDownloader>((ref) {
@@ -41,6 +48,11 @@ final downloadedPiperTtsVariantsProvider =
       final downloader = ref.read(piperTtsDownloaderProvider);
       return downloader.getDownloadedVariants();
     });
+
+/// Whether the Kokoro bundle is fully downloaded.
+final kokoroTtsDownloadedProvider = FutureProvider<bool>((ref) async {
+  return ref.read(kokoroTtsDownloaderProvider).isDownloaded();
+});
 
 // ── KittenTTS Download Progress ──
 
@@ -281,6 +293,95 @@ class PiperTtsDownloadNotifier
         .map((f) => f.fraction)
         .fold<double>(0.0, (a, b) => a + b);
     return total / variantProgress.length;
+  }
+}
+
+// ── Kokoro TTS Download Progress ──
+
+/// Tracks download progress for the Kokoro bundle, keyed by archive name.
+final kokoroTtsDownloadProgressProvider =
+    NotifierProvider<
+      KokoroTtsDownloadNotifier,
+      Map<String, KokoroTtsFileProgress>
+    >(() => KokoroTtsDownloadNotifier());
+
+class KokoroTtsDownloadNotifier
+    extends Notifier<Map<String, KokoroTtsFileProgress>> {
+  StreamSubscription<KokoroTtsFileProgress>? _subscription;
+  Completer<void>? _completer;
+
+  @override
+  Map<String, KokoroTtsFileProgress> build() {
+    ref.onDispose(() {
+      _subscription?.cancel();
+      _subscription = null;
+      _completer = null;
+    });
+    return {};
+  }
+
+  Future<void> startDownload() async {
+    final completer = Completer<void>();
+    _completer = completer;
+    state = {...state};
+
+    final downloader = ref.read(kokoroTtsDownloaderProvider);
+
+    _subscription?.cancel();
+    _subscription = downloader.downloadModel().listen(
+      (progress) {
+        if (!ref.mounted) return;
+        state = {...state, progress.fileName: progress};
+      },
+      onDone: () {
+        _subscription = null;
+        _completer = null;
+        if (ref.mounted) {
+          ref.invalidate(kokoroTtsDownloadedProvider);
+        }
+        if (!completer.isCompleted) completer.complete();
+      },
+      onError: (e) {
+        _ModelLog.error('Kokoro TTS download error: $e');
+        _subscription = null;
+        _completer = null;
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+    return completer.future;
+  }
+
+  void cancelDownload() {
+    if (!ref.mounted) return;
+    ref.read(kokoroTtsDownloaderProvider).cancelDownload();
+    _subscription?.cancel();
+    _subscription = null;
+    final completer = _completer;
+    _completer = null;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete();
+    }
+    state = {};
+  }
+
+  Future<void> deleteModel() async {
+    if (!ref.mounted) return;
+    cancelDownload();
+    await ref.read(kokoroTtsDownloaderProvider).deleteModel();
+    if (!ref.mounted) return;
+    state = {};
+    ref.invalidate(kokoroTtsDownloadedProvider);
+  }
+
+  bool get isDownloading =>
+      state.isNotEmpty && !state.values.every((f) => f.isComplete);
+
+  double get overallFraction {
+    if (state.isEmpty) return 0.0;
+    final total = state.values
+        .map((f) => f.fraction)
+        .fold<double>(0.0, (a, b) => a + b);
+    return total / state.length;
   }
 }
 

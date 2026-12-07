@@ -39,6 +39,7 @@ class DataBackupService {
     'preferredBackend',
     'ttsEngine',
     'ttsVoiceId',
+    'systemTtsVoice',
     'ttsSpeed',
     'kittenTtsModelVariant',
     'autoSpeakEnabled',

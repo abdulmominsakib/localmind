@@ -1,6 +1,6 @@
 import '../constants/app_constants.dart';
 
-enum EngineId { system, kitten, piper }
+enum EngineId { system, kitten, piper, kokoro }
 
 class EngineMeta {
   final String name;
@@ -46,8 +46,19 @@ class EngineMeta {
     accentColor: 0xFF4CAF50,
   );
 
+  static const kokoro = EngineMeta(
+    name: 'Kokoro',
+    tagline: 'Most natural offline voices',
+    sizeMb: 99,
+    ramMb: 350,
+    voiceCount: 11,
+    accentColor: 0xFF7C4DFF,
+  );
+
   static EngineMeta forEngine(EngineId engine) {
     switch (engine) {
+      case EngineId.kokoro:
+        return kokoro;
       case EngineId.kitten:
         return kitten;
       case EngineId.piper:
@@ -66,6 +77,9 @@ class Voice {
   final String? language;
   final String gender;
 
+  /// Accent code shown as a subtitle: 'US' or 'UK'; null shows none.
+  final String? accent;
+
   const Voice({
     required this.id,
     required this.name,
@@ -73,6 +87,7 @@ class Voice {
     required this.family,
     this.language,
     required this.gender,
+    this.accent,
   });
 }
 
@@ -82,6 +97,8 @@ List<Voice> voicesForEngine(EngineId engine) {
       return kittenVoices;
     case EngineId.piper:
       return piperVoices;
+    case EngineId.kokoro:
+      return kokoroVoices;
     default:
       return [];
   }
@@ -165,19 +182,125 @@ const List<Voice> kittenVoices = [
 const List<Voice> piperVoices = [
   Voice(
     id: 'en_US-lessac-medium',
-    name: 'Lessac (US)',
+    name: 'Lessac',
     engine: EngineId.piper,
     family: 'Piper',
     language: 'en',
     gender: 'f',
+    accent: 'US',
   ),
   Voice(
     id: 'en_US-ryan-medium',
-    name: 'Ryan (US)',
+    name: 'Ryan',
     engine: EngineId.piper,
     family: 'Piper',
     language: 'en',
     gender: 'm',
+    accent: 'US',
+  ),
+];
+
+/// Kokoro v0.19 speakers. The order is the model's speaker id (sid) order,
+/// 0 through 10, so the index of a voice here is the sid sent to sherpa-onnx.
+const List<Voice> kokoroVoices = [
+  Voice(
+    id: 'af',
+    name: 'Default',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'f',
+    accent: 'US',
+  ),
+  Voice(
+    id: 'af_bella',
+    name: 'Bella',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'f',
+    accent: 'US',
+  ),
+  Voice(
+    id: 'af_nicole',
+    name: 'Nicole',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'f',
+    accent: 'US',
+  ),
+  Voice(
+    id: 'af_sarah',
+    name: 'Sarah',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'f',
+    accent: 'US',
+  ),
+  Voice(
+    id: 'af_sky',
+    name: 'Sky',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'f',
+    accent: 'US',
+  ),
+  Voice(
+    id: 'am_adam',
+    name: 'Adam',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'm',
+    accent: 'US',
+  ),
+  Voice(
+    id: 'am_michael',
+    name: 'Michael',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'm',
+    accent: 'US',
+  ),
+  Voice(
+    id: 'bf_emma',
+    name: 'Emma',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'f',
+    accent: 'UK',
+  ),
+  Voice(
+    id: 'bf_isabella',
+    name: 'Isabella',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'f',
+    accent: 'UK',
+  ),
+  Voice(
+    id: 'bm_george',
+    name: 'George',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'm',
+    accent: 'UK',
+  ),
+  Voice(
+    id: 'bm_lewis',
+    name: 'Lewis',
+    engine: EngineId.kokoro,
+    family: 'Kokoro',
+    language: 'en',
+    gender: 'm',
+    accent: 'UK',
   ),
 ];
 
@@ -187,6 +310,8 @@ EngineId engineIdFromString(String value) {
       return EngineId.kitten;
     case 'piper':
       return EngineId.piper;
+    case 'kokoro':
+      return EngineId.kokoro;
     default:
       return EngineId.system;
   }

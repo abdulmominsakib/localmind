@@ -130,6 +130,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(ttsEngine: value, ttsVoiceId: null));
   void setTtsVoiceId(String? value) =>
       _update(state.copyWith(ttsVoiceId: value));
+  void setSystemTtsVoice(String? value) =>
+      _update(state.copyWith(systemTtsVoice: value));
   void setTtsSpeed(double value) => _update(state.copyWith(ttsSpeed: value));
   void setKittenTtsModelVariant(KittenTtsModelVariant value) =>
       _update(state.copyWith(kittenTtsModelVariant: value));

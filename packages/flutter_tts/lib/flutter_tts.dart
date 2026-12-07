@@ -525,6 +525,22 @@ class FlutterTts {
     return voices;
   }
 
+  /// LocalMind patch. Opens the system text-to-speech settings so the user can
+  /// install higher-quality voices. Returns `true` if a settings screen was
+  /// opened; `false` on failure or on platforms without one (iOS).
+  /// ***Android supported only***
+  /// Static so it never constructs an instance (which would take over the
+  /// channel callback handler from the playback instance).
+  static Future<bool> openTtsSettings() async {
+    try {
+      return await _channel.invokeMethod('openTtsSettings') == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   /// [Future] which invokes the platform specific method for isLanguageAvailable
   /// Returns `true` or `false`
   Future<dynamic> isLanguageAvailable(String language) async =>

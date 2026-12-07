@@ -1819,6 +1819,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String tts_kokoro_desc(String size) {
+    return 'Most natural offline voices with 11 English voices.\nRequires $size download.';
+  }
+
+  @override
   String engine_spec(String sizeMb, String ramMb, int voiceCount) {
     return '$sizeMb MB · $ramMb MB RAM · $voiceCountটি ভয়েস';
   }
@@ -4221,4 +4226,138 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get web_search_hide_key => 'কী লুকান';
+
+  @override
+  String get sys_voice_title => 'Device voice';
+
+  @override
+  String get sys_voice_default => 'Default';
+
+  @override
+  String get sys_voice_default_desc => 'The voice your device chooses';
+
+  @override
+  String get sys_voice_quality_premium => 'Premium';
+
+  @override
+  String get sys_voice_quality_enhanced => 'Enhanced';
+
+  @override
+  String get sys_voice_quality_high => 'High quality';
+
+  @override
+  String get sys_voice_needs_internet => 'Needs internet';
+
+  @override
+  String get sys_voice_refresh => 'Refresh voices';
+
+  @override
+  String get sys_voice_preview => 'Preview voice';
+
+  @override
+  String get sys_voice_show_all => 'Show all languages and effects';
+
+  @override
+  String get sys_voice_show_less => 'Show fewer';
+
+  @override
+  String get sys_voice_empty => 'No voices found on this device';
+
+  @override
+  String get sys_voice_hint_title => 'Want a more natural voice?';
+
+  @override
+  String get sys_voice_hint_body =>
+      'Your device can download free, higher quality voices.';
+
+  @override
+  String get sys_voice_get_better => 'Get better voices';
+
+  @override
+  String get sys_voice_guide_title => 'Download better voices';
+
+  @override
+  String get sys_voice_guide_intro =>
+      'Enhanced and Premium voices sound far more natural than the default. They are free to download.';
+
+  @override
+  String get sys_voice_guide_step1 =>
+      'Open the Settings app and tap Accessibility.';
+
+  @override
+  String get sys_voice_guide_step2 => 'Tap Spoken Content, then Voices.';
+
+  @override
+  String get sys_voice_guide_step3 => 'Choose your language, then a voice.';
+
+  @override
+  String get sys_voice_guide_step4 =>
+      'Download an Enhanced or Premium version.';
+
+  @override
+  String get sys_voice_guide_step5 => 'Come back here and tap Refresh voices.';
+
+  @override
+  String get sys_voice_guide_done => 'Got it';
+
+  @override
+  String get tts_now_speaking => 'Now speaking';
+
+  @override
+  String get tts_device_default_voice => 'Device default';
+
+  @override
+  String get tts_try_your_own_text => 'Try your own text';
+
+  @override
+  String get tts_engines_title => 'Voice engines';
+
+  @override
+  String get tts_engine_device => 'Device voices';
+
+  @override
+  String get tts_badge_recommended => 'Recommended';
+
+  @override
+  String get tts_badge_builtin => 'Built-in · no download';
+
+  @override
+  String get tts_badge_smallest => 'Smallest';
+
+  @override
+  String get tts_engine_built_in => 'Built in';
+
+  @override
+  String tts_engine_spec_compact(String sizeMb, int voiceCount) {
+    return '$sizeMb MB · $voiceCount voices';
+  }
+
+  @override
+  String tts_use_engine_now(String engine) {
+    return 'Use $engine now';
+  }
+
+  @override
+  String tts_download_progress(String percent, String received, String total) {
+    return '$percent% · $received / $total MB';
+  }
+
+  @override
+  String tts_delete_engine(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String get tts_more_options => 'More options';
+
+  @override
+  String tts_preview_voice_tooltip(String name) {
+    return 'Preview $name';
+  }
+
+  @override
+  String get tts_accent_us => 'মার্কিন ইংরেজি';
+
+  @override
+  String get tts_accent_uk => 'ব্রিটিশ ইংরেজি';
 }

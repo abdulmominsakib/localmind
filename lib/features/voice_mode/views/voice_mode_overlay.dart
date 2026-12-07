@@ -106,6 +106,9 @@ class _VoiceModeOverlayState extends ConsumerState<VoiceModeOverlay> {
       case EngineId.piper:
         final voice = voiceFromSettings(settings.ttsVoiceId, EngineId.piper);
         label = 'Piper • ${voice?.name ?? 'Ryan'}';
+      case EngineId.kokoro:
+        final voice = voiceFromSettings(settings.ttsVoiceId, EngineId.kokoro);
+        label = 'Kokoro • ${voice?.name ?? kokoroVoices.first.name}';
       case EngineId.kitten:
         label = 'Kitten • ${settings.kittenTtsModelVariant.displayName}';
     }

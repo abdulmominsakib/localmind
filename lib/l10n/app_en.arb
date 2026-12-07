@@ -498,15 +498,21 @@
   "@bulk_ai_rename_progress": {
     "description": "Progress text while AI-renaming multiple conversations",
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "selected_count": "{count} selected",
   "@selected_count": {
     "description": "Header shown in selection mode",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "ai_rename_tooltip": "Rename selected with AI",
@@ -521,7 +527,9 @@
   "@total_tokens_count": {
     "description": "Total token count shown under the chat text field",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "smart_replies_use_persona": "Use persona in smart replies",
@@ -608,7 +616,9 @@
   "@bulk_export_conversations_success": {
     "description": "Success message after bulk-exporting conversations",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bulk_ai_rename_confirm_title": "Rename with AI?",
@@ -619,7 +629,9 @@
   "@bulk_ai_rename_confirm_body": {
     "description": "Body text for the bulk AI rename confirmation dialog",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sort_by_modified_date": "Last modified",
@@ -2459,6 +2471,16 @@
       }
     }
   },
+  "tts_kokoro_desc": "Most natural offline voices with 11 English voices.\nRequires {size} download.",
+  "@tts_kokoro_desc": {
+    "description": "Kokoro TTS engine description",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "98 MB"
+      }
+    }
+  },
   "engine_spec": "{sizeMb} MB · {ramMb} MB RAM · {voiceCount} voices",
   "@engine_spec": {
     "description": "Engine specification display",
@@ -3185,13 +3207,17 @@
   "token_count": "{count} tokens",
   "@token_count": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "estimated_token_count": "~{count} tokens (estimated)",
   "@estimated_token_count": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "test_tts_section_title": "Test voice",
@@ -3307,7 +3333,9 @@
   "lm_studio_models_count": "{count} models",
   "@lm_studio_models_count": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "lm_studio_browse_models": "Browse & download",
@@ -3350,13 +3378,17 @@
   "lm_studio_download_size": "Download {size}",
   "@lm_studio_download_size": {
     "placeholders": {
-      "size": { "type": "String" }
+      "size": {
+        "type": "String"
+      }
     }
   },
   "lm_studio_downloading_percent": "Downloading {percent}%",
   "@lm_studio_downloading_percent": {
     "placeholders": {
-      "percent": { "type": "int" }
+      "percent": {
+        "type": "int"
+      }
     }
   },
   "lm_studio_readme_unavailable": "README not available for this model.",
@@ -3653,7 +3685,14 @@
   "stt_error_language": "The speech recognizer on this device doesn't support your language.",
   "stt_error_unavailable": "No speech recognition service found on this device. Install a voice input app (for example FUTO Voice Input) and set it as the default speech recognizer.",
   "stt_error_generic": "Speech recognition error: {code}",
-  "@stt_error_generic": {"description": "Fallback speech recognition error with the platform error name", "placeholders": {"code": {"type": "String"}}},
+  "@stt_error_generic": {
+    "description": "Fallback speech recognition error with the platform error name",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "send_temperature_to_api": "Send temperature",
   "send_top_p_to_api": "Send Top P",
   "send_sampling_params_desc": "Turn off for providers or models that reject this parameter (for example some reasoning models). Applies to all chats with remote servers.",
@@ -3661,13 +3700,34 @@
   "default_system_prompt_desc": "Used for chats that have no persona and no chat-specific system prompt.",
   "default_system_prompt_hint": "You are a helpful assistant…",
   "background_generation_notice": "Still replying in \"{title}\". You can send here once it finishes. Tap to open.",
-  "@background_generation_notice": {"description": "Notice above the input while another chat's reply generates in the background", "placeholders": {"title": {"type": "String"}}},
+  "@background_generation_notice": {
+    "description": "Notice above the input while another chat's reply generates in the background",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "background_generation_notice_untitled": "Another chat is still replying. You can send here once it finishes. Tap to open.",
   "background_generation_notice_info": "Replying in \"{title}\" in the background. Tap to open.",
-  "@background_generation_notice_info": {"description": "Non-blocking notice when a remote chat is replying in the background", "placeholders": {"title": {"type": "String"}}},
+  "@background_generation_notice_info": {
+    "description": "Non-blocking notice when a remote chat is replying in the background",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "background_generation_notice_info_untitled": "Another chat is replying in the background. Tap to open.",
   "background_generation_notice_multiple": "{count} chats are replying in the background.",
-  "@background_generation_notice_multiple": {"description": "Notice when multiple chats are replying in the background", "placeholders": {"count": {"type": "int"}}},
+  "@background_generation_notice_multiple": {
+    "description": "Notice when multiple chats are replying in the background",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "background_generation_chat_untitled": "Untitled chat",
   "model_loaded_status": "Loaded",
   "@model_loaded_status": {
@@ -3677,13 +3737,34 @@
   "new_chat_on_device_headline": "It stays on this phone.",
   "new_chat_on_device_detail": "Replies are generated right here — no upload, no account, works offline.",
   "new_chat_self_hosted_headline": "Answered by {server}.",
-  "@new_chat_self_hosted_headline": {"description": "Second line of the new-chat heading for a self-hosted or OpenAI-compatible server", "placeholders": {"server": {"type": "String"}}},
+  "@new_chat_self_hosted_headline": {
+    "description": "Second line of the new-chat heading for a self-hosted or OpenAI-compatible server",
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
   "new_chat_self_hosted_detail": "Messages go to your own server, not to a third party.",
   "new_chat_endpoint_detail": "Messages are sent to {server}, an OpenAI-compatible endpoint.",
-  "@new_chat_endpoint_detail": {"description": "New-chat note for an OpenAI-compatible server", "placeholders": {"server": {"type": "String"}}},
+  "@new_chat_endpoint_detail": {
+    "description": "New-chat note for an OpenAI-compatible server",
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
   "new_chat_cloud_headline": "Answered in the cloud.",
   "new_chat_router_detail": "Messages are sent to {provider} and the model provider it routes to.",
-  "@new_chat_router_detail": {"description": "New-chat note for a routing cloud provider such as OpenRouter or Requesty", "placeholders": {"provider": {"type": "String"}}},
+  "@new_chat_router_detail": {
+    "description": "New-chat note for a routing cloud provider such as OpenRouter or Requesty",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "new_chat_ollama_cloud_detail": "Messages are sent to Ollama's cloud service.",
   "new_chat_no_server_headline": "Pick a model to begin.",
   "new_chat_no_server_detail": "Run one on this phone or connect a server.",
@@ -3788,7 +3869,6 @@
   "image_generation_failed": "Could not generate an image. Check the connection and try again.",
   "image_generation_save_failed": "Could not save the generated image. Check available storage and try again.",
   "image_generation_share": "Share image",
-
   "onDeviceSearchModels": "Search models",
   "onDeviceSearching": "Searching...",
   "onDeviceSearch": "Search",
@@ -3829,111 +3909,225 @@
   "onDeviceUnknownSizeHidden": "{count} models with unknown size hidden",
   "@onDeviceUnknownSizeHidden": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "conversation_tags": "Tags",
-  "@conversation_tags": {"description": "Title of the sheet that edits a chat's tags"},
+  "@conversation_tags": {
+    "description": "Title of the sheet that edits a chat's tags"
+  },
   "conversation_tags_desc": "Group chats by topic. A chat can have several tags as well as a folder.",
-  "@conversation_tags_desc": {"description": "Explains what conversation tags are for"},
+  "@conversation_tags_desc": {
+    "description": "Explains what conversation tags are for"
+  },
   "conversation_tags_add_hint": "Add a tag, then press Enter",
-  "@conversation_tags_add_hint": {"description": "Hint in the field that adds a tag"},
+  "@conversation_tags_add_hint": {
+    "description": "Hint in the field that adds a tag"
+  },
   "conversation_tags_existing": "Your tags",
-  "@conversation_tags_existing": {"description": "Heading above tags already used on other chats"},
+  "@conversation_tags_existing": {
+    "description": "Heading above tags already used on other chats"
+  },
   "conversation_tags_add": "Add tags",
-  "@conversation_tags_add": {"description": "Chat action: add tags to a chat with none"},
+  "@conversation_tags_add": {
+    "description": "Chat action: add tags to a chat with none"
+  },
   "conversation_tags_edit": "Edit tags",
-  "@conversation_tags_edit": {"description": "Chat action: edit a chat's tags"},
+  "@conversation_tags_edit": {
+    "description": "Chat action: edit a chat's tags"
+  },
   "turn_instruction_title": "Instruction for next reply",
-  "@turn_instruction_title": {"description": "Composer option: an extra instruction for the next reply only"},
+  "@turn_instruction_title": {
+    "description": "Composer option: an extra instruction for the next reply only"
+  },
   "turn_instruction_desc": "Applies to your next message only, on top of the chat's prompt.",
-  "@turn_instruction_desc": {"description": "Explains that the instruction applies to one reply"},
+  "@turn_instruction_desc": {
+    "description": "Explains that the instruction applies to one reply"
+  },
   "turn_instruction_hint": "e.g. Answer in three bullet points",
-  "@turn_instruction_hint": {"description": "Example instruction shown as a hint"},
+  "@turn_instruction_hint": {
+    "description": "Example instruction shown as a hint"
+  },
   "turn_instruction_remove": "Remove instruction",
-  "@turn_instruction_remove": {"description": "Removes the one-reply instruction"},
+  "@turn_instruction_remove": {
+    "description": "Removes the one-reply instruction"
+  },
   "turn_instruction_chip_label": "Next reply:",
-  "@turn_instruction_chip_label": {"description": "Label before the instruction text in the composer"},
+  "@turn_instruction_chip_label": {
+    "description": "Label before the instruction text in the composer"
+  },
   "read_images_on_device": "Read photos for text-only models",
-  "@read_images_on_device": {"description": "Setting: read photos on-device for on-device models without vision"},
+  "@read_images_on_device": {
+    "description": "Setting: read photos on-device for on-device models without vision"
+  },
   "read_images_on_device_desc": "When an on-device model can't see images, read text and objects in your photo on this device and send them as text. Nothing leaves your phone.",
-  "@read_images_on_device_desc": {"description": "Explains the read-photos setting"},
+  "@read_images_on_device_desc": {
+    "description": "Explains the read-photos setting"
+  },
   "web_search_title": "Web search",
-  "@web_search_title": {"description": "Web search UI: web_search_title"},
+  "@web_search_title": {
+    "description": "Web search UI: web_search_title"
+  },
   "web_search_enable_desc": "Let chats look things up on the web. Your search words go to the provider you choose, and pages are fetched from this device. Off by default.",
-  "@web_search_enable_desc": {"description": "Web search UI: web_search_enable_desc"},
+  "@web_search_enable_desc": {
+    "description": "Web search UI: web_search_enable_desc"
+  },
   "web_search_provider": "Search provider",
-  "@web_search_provider": {"description": "Web search UI: web_search_provider"},
+  "@web_search_provider": {
+    "description": "Web search UI: web_search_provider"
+  },
   "web_search_searxng_url": "SearXNG address",
-  "@web_search_searxng_url": {"description": "Web search UI: web_search_searxng_url"},
+  "@web_search_searxng_url": {
+    "description": "Web search UI: web_search_searxng_url"
+  },
   "web_search_searxng_hint": "https://searx.example.com",
-  "@web_search_searxng_hint": {"description": "Web search UI: web_search_searxng_hint"},
+  "@web_search_searxng_hint": {
+    "description": "Web search UI: web_search_searxng_hint"
+  },
   "web_search_searxng_help": "Use your own SearXNG instance. Turn on the JSON format under search → formats in its settings.yml.",
-  "@web_search_searxng_help": {"description": "Web search UI: web_search_searxng_help"},
+  "@web_search_searxng_help": {
+    "description": "Web search UI: web_search_searxng_help"
+  },
   "web_search_api_key": "API key",
-  "@web_search_api_key": {"description": "Web search UI: web_search_api_key"},
+  "@web_search_api_key": {
+    "description": "Web search UI: web_search_api_key"
+  },
   "web_search_api_key_saved": "A key is saved. Type a new one to replace it.",
-  "@web_search_api_key_saved": {"description": "Web search UI: web_search_api_key_saved"},
+  "@web_search_api_key_saved": {
+    "description": "Web search UI: web_search_api_key_saved"
+  },
   "web_search_remove_key": "Remove saved key",
-  "@web_search_remove_key": {"description": "Web search UI: web_search_remove_key"},
+  "@web_search_remove_key": {
+    "description": "Web search UI: web_search_remove_key"
+  },
   "web_search_test": "Test search",
-  "@web_search_test": {"description": "Web search UI: web_search_test"},
+  "@web_search_test": {
+    "description": "Web search UI: web_search_test"
+  },
   "web_search_test_ok": "{count, plural, =0{The search worked but returned no results.} =1{Search works: 1 result.} other{Search works: {count} results.}}",
-  "@web_search_test_ok": {"description": "Result of the test search", "placeholders": {"count": {"type": "int"}}},
+  "@web_search_test_ok": {
+    "description": "Result of the test search",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "web_search_test_failed": "Search failed: {error}",
-  "@web_search_test_failed": {"description": "Test search error", "placeholders": {"error": {"type": "String"}}},
+  "@web_search_test_failed": {
+    "description": "Test search error",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "web_search_tools_note": "Models that use tools can also call web.search and web.fetch when tools are on for a chat. You approve each call.",
-  "@web_search_tools_note": {"description": "Web search UI: web_search_tools_note"},
+  "@web_search_tools_note": {
+    "description": "Web search UI: web_search_tools_note"
+  },
   "attach_search_web": "Search the web",
-  "@attach_search_web": {"description": "Web search UI: attach_search_web"},
+  "@attach_search_web": {
+    "description": "Web search UI: attach_search_web"
+  },
   "attach_search_web_desc": "Look this message up online before replying",
-  "@attach_search_web_desc": {"description": "Web search UI: attach_search_web_desc"},
+  "@attach_search_web_desc": {
+    "description": "Web search UI: attach_search_web_desc"
+  },
   "web_search_next_chip": "Web search on for this message",
-  "@web_search_next_chip": {"description": "Web search UI: web_search_next_chip"},
+  "@web_search_next_chip": {
+    "description": "Web search UI: web_search_next_chip"
+  },
   "web_search_next_off": "Turn off web search",
-  "@web_search_next_off": {"description": "Web search UI: web_search_next_off"},
+  "@web_search_next_off": {
+    "description": "Web search UI: web_search_next_off"
+  },
   "gguf_mtp_only_file": "This GGUF holds only the multi-token prediction (MTP) draft layers, not the full model, so it cannot run on its own. Download the main model file from the same repository instead.",
-  "@gguf_mtp_only_file": {"description": "Error shown when a GGUF file contains only MTP draft layers and cannot run as a model"},
+  "@gguf_mtp_only_file": {
+    "description": "Error shown when a GGUF file contains only MTP draft layers and cannot run as a model"
+  },
   "app_update_ready": "An update has been downloaded. Restart LocalMind to install it.",
-  "@app_update_ready": {"description": "Snackbar shown when a Google Play update finished downloading in the background"},
+  "@app_update_ready": {
+    "description": "Snackbar shown when a Google Play update finished downloading in the background"
+  },
   "app_update_restart": "Restart",
-  "@app_update_restart": {"description": "Snackbar action that restarts the app to install a downloaded update"},
+  "@app_update_restart": {
+    "description": "Snackbar action that restarts the app to install a downloaded update"
+  },
   "server_type_stable_diffusion": "Stable Diffusion",
-  "@server_type_stable_diffusion": {"description": "Stable Diffusion (Automatic1111 API) server type card title"},
+  "@server_type_stable_diffusion": {
+    "description": "Stable Diffusion (Automatic1111 API) server type card title"
+  },
   "server_type_stable_diffusion_display": "Stable Diffusion",
-  "@server_type_stable_diffusion_display": {"description": "Stable Diffusion server type display"},
+  "@server_type_stable_diffusion_display": {
+    "description": "Stable Diffusion server type display"
+  },
   "add_server_stable_diffusion_subtitle": "Connect to an Automatic1111, Forge or SD.Next server started with --api. Its models draw images in image chats and picture tags.",
-  "@add_server_stable_diffusion_subtitle": {"description": "Add server screen subtitle for Stable Diffusion"},
+  "@add_server_stable_diffusion_subtitle": {
+    "description": "Add server screen subtitle for Stable Diffusion"
+  },
   "stable_diffusion_options": "Image options",
-  "@stable_diffusion_options": {"description": "Section title for Stable Diffusion steps and size on the add server screen"},
+  "@stable_diffusion_options": {
+    "description": "Section title for Stable Diffusion steps and size on the add server screen"
+  },
   "stable_diffusion_steps": "Steps",
-  "@stable_diffusion_steps": {"description": "Label for the Stable Diffusion sampling steps field"},
+  "@stable_diffusion_steps": {
+    "description": "Label for the Stable Diffusion sampling steps field"
+  },
   "stable_diffusion_width": "Width",
-  "@stable_diffusion_width": {"description": "Label for the Stable Diffusion image width field"},
+  "@stable_diffusion_width": {
+    "description": "Label for the Stable Diffusion image width field"
+  },
   "stable_diffusion_height": "Height",
-  "@stable_diffusion_height": {"description": "Label for the Stable Diffusion image height field"},
+  "@stable_diffusion_height": {
+    "description": "Label for the Stable Diffusion image height field"
+  },
   "stable_diffusion_options_hint": "Leave empty to use 25 steps at 512 × 512.",
-  "@stable_diffusion_options_hint": {"description": "Helper text under the Stable Diffusion image options"},
+  "@stable_diffusion_options_hint": {
+    "description": "Helper text under the Stable Diffusion image options"
+  },
   "picture_tags_title": "Picture tags",
-  "@picture_tags_title": {"description": "Settings card title for drawing [picture] tags in chat replies"},
+  "@picture_tags_title": {
+    "description": "Settings card title for drawing [picture] tags in chat replies"
+  },
   "picture_tags_desc": "Let chat models add pictures to replies by writing [picture]a description[/picture]. The image model you choose draws each one.",
-  "@picture_tags_desc": {"description": "Settings card description for picture tags"},
+  "@picture_tags_desc": {
+    "description": "Settings card description for picture tags"
+  },
   "picture_tags_enable": "Draw pictures in replies",
-  "@picture_tags_enable": {"description": "Switch label that turns picture tags on"},
+  "@picture_tags_enable": {
+    "description": "Switch label that turns picture tags on"
+  },
   "picture_tags_model": "Image model",
-  "@picture_tags_model": {"description": "Label for the picture tag image model picker"},
+  "@picture_tags_model": {
+    "description": "Label for the picture tag image model picker"
+  },
   "picture_tags_choose_model": "Choose an image model",
-  "@picture_tags_choose_model": {"description": "Placeholder when no picture tag image model is chosen"},
+  "@picture_tags_choose_model": {
+    "description": "Placeholder when no picture tag image model is chosen"
+  },
   "picture_tags_no_models": "No image models found. Add a Stable Diffusion server, or an image model ID to an OpenAI-compatible server.",
-  "@picture_tags_no_models": {"description": "Shown when no server lists image models"},
+  "@picture_tags_no_models": {
+    "description": "Shown when no server lists image models"
+  },
   "picture_tags_model_missing": "The chosen image model is no longer available. Choose another one.",
-  "@picture_tags_model_missing": {"description": "Warning when the saved picture tag model or its server was removed"},
+  "@picture_tags_model_missing": {
+    "description": "Warning when the saved picture tag model or its server was removed"
+  },
   "picture_tag_drawing": "Drawing picture…",
-  "@picture_tag_drawing": {"description": "Placeholder shown while a picture tag is being drawn"},
+  "@picture_tag_drawing": {
+    "description": "Placeholder shown while a picture tag is being drawn"
+  },
   "picture_tag_failed": "Could not draw this picture.",
-  "@picture_tag_failed": {"description": "Shown in place of a picture tag that failed"},
+  "@picture_tag_failed": {
+    "description": "Shown in place of a picture tag that failed"
+  },
   "picture_tag_no_model": "Choose an image model in Settings › Picture tags to draw this picture.",
-  "@picture_tag_no_model": {"description": "Shown in place of a picture tag when no image model is set"},
+  "@picture_tag_no_model": {
+    "description": "Shown in place of a picture tag when no image model is set"
+  },
   "memory_title": "Memory",
   "memory_intro": "Tell LocalMind about yourself once and every chat will know it. Memory is saved on this device and added to each chat's system prompt, so the server you chat with receives it.",
   "memory_enabled": "Use memory in chats",
@@ -4012,23 +4206,250 @@
   "library_chip": "Library on for this chat",
   "library_chip_off": "Stop using library",
   "gguf_diagnostics_copy": "Copy GGUF diagnostics",
-  "@gguf_diagnostics_copy": {"description": "Button on the on-device models screen that copies a GGUF performance report to the clipboard"},
+  "@gguf_diagnostics_copy": {
+    "description": "Button on the on-device models screen that copies a GGUF performance report to the clipboard"
+  },
   "gguf_diagnostics_copy_hint": "Share this report if on-device replies become slow. It holds timings and memory figures, not your messages.",
-  "@gguf_diagnostics_copy_hint": {"description": "Explanation under the Copy GGUF diagnostics button"},
+  "@gguf_diagnostics_copy_hint": {
+    "description": "Explanation under the Copy GGUF diagnostics button"
+  },
   "gguf_diagnostics_copied": "Diagnostics copied to the clipboard",
-  "@gguf_diagnostics_copied": {"description": "Snackbar after copying the GGUF diagnostics report"},
+  "@gguf_diagnostics_copied": {
+    "description": "Snackbar after copying the GGUF diagnostics report"
+  },
   "web_search_save_and_test": "Save and test",
-  "@web_search_save_and_test": {"description": "Single button that saves the typed key or address, then runs a test search"},
+  "@web_search_save_and_test": {
+    "description": "Single button that saves the typed key or address, then runs a test search"
+  },
   "web_search_api_key_hint": "Paste your API key",
-  "@web_search_api_key_hint": {"description": "Hint in the empty API key field"},
+  "@web_search_api_key_hint": {
+    "description": "Hint in the empty API key field"
+  },
   "web_search_replace_key_hint": "Paste a new key to replace the saved one",
-  "@web_search_replace_key_hint": {"description": "Hint in the API key field when a key is already saved"},
+  "@web_search_replace_key_hint": {
+    "description": "Hint in the API key field when a key is already saved"
+  },
   "web_search_key_saved": "API key saved",
-  "@web_search_key_saved": {"description": "Status line shown when a key is stored"},
+  "@web_search_key_saved": {
+    "description": "Status line shown when a key is stored"
+  },
   "web_search_get_key": "Get a {provider} key",
-  "@web_search_get_key": {"description": "Link to the provider's page for getting an API key", "placeholders": {"provider": {"type": "String"}}},
+  "@web_search_get_key": {
+    "description": "Link to the provider's page for getting an API key",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "web_search_show_key": "Show key",
-  "@web_search_show_key": {"description": "Tooltip to reveal the typed key"},
+  "@web_search_show_key": {
+    "description": "Tooltip to reveal the typed key"
+  },
   "web_search_hide_key": "Hide key",
-  "@web_search_hide_key": {"description": "Tooltip to hide the typed key"}
+  "@web_search_hide_key": {
+    "description": "Tooltip to hide the typed key"
+  },
+  "sys_voice_title": "Device voice",
+  "@sys_voice_title": {
+    "description": "Heading of the system voice picker"
+  },
+  "sys_voice_default": "Default",
+  "@sys_voice_default": {
+    "description": "Option that uses the device default voice"
+  },
+  "sys_voice_default_desc": "The voice your device chooses",
+  "@sys_voice_default_desc": {
+    "description": "Description of the default voice option"
+  },
+  "sys_voice_quality_premium": "Premium",
+  "@sys_voice_quality_premium": {
+    "description": "Quality badge on a system voice"
+  },
+  "sys_voice_quality_enhanced": "Enhanced",
+  "@sys_voice_quality_enhanced": {
+    "description": "Quality badge on a system voice"
+  },
+  "sys_voice_quality_high": "High quality",
+  "@sys_voice_quality_high": {
+    "description": "Quality badge on a system voice"
+  },
+  "sys_voice_needs_internet": "Needs internet",
+  "@sys_voice_needs_internet": {
+    "description": "Badge for a system voice that works only online"
+  },
+  "sys_voice_refresh": "Refresh voices",
+  "@sys_voice_refresh": {
+    "description": "Tooltip for reloading the device voice list"
+  },
+  "sys_voice_preview": "Preview voice",
+  "@sys_voice_preview": {
+    "description": "Tooltip for the voice preview button"
+  },
+  "sys_voice_show_all": "Show all languages and effects",
+  "@sys_voice_show_all": {
+    "description": "Expands the voice list to every language"
+  },
+  "sys_voice_show_less": "Show fewer",
+  "@sys_voice_show_less": {
+    "description": "Collapses the voice list"
+  },
+  "sys_voice_empty": "No voices found on this device",
+  "@sys_voice_empty": {
+    "description": "Shown when the device reports no voices"
+  },
+  "sys_voice_hint_title": "Want a more natural voice?",
+  "@sys_voice_hint_title": {
+    "description": "Title of the get-better-voices hint card"
+  },
+  "sys_voice_hint_body": "Your device can download free, higher quality voices.",
+  "@sys_voice_hint_body": {
+    "description": "Body of the get-better-voices hint card"
+  },
+  "sys_voice_get_better": "Get better voices",
+  "@sys_voice_get_better": {
+    "description": "Link/button that helps install higher quality voices"
+  },
+  "sys_voice_guide_title": "Download better voices",
+  "@sys_voice_guide_title": {
+    "description": "Title of the iOS steps sheet"
+  },
+  "sys_voice_guide_intro": "Enhanced and Premium voices sound far more natural than the default. They are free to download.",
+  "@sys_voice_guide_intro": {
+    "description": "Intro of the iOS steps sheet"
+  },
+  "sys_voice_guide_step1": "Open the Settings app and tap Accessibility.",
+  "@sys_voice_guide_step1": {
+    "description": "iOS step 1"
+  },
+  "sys_voice_guide_step2": "Tap Spoken Content, then Voices.",
+  "@sys_voice_guide_step2": {
+    "description": "iOS step 2"
+  },
+  "sys_voice_guide_step3": "Choose your language, then a voice.",
+  "@sys_voice_guide_step3": {
+    "description": "iOS step 3"
+  },
+  "sys_voice_guide_step4": "Download an Enhanced or Premium version.",
+  "@sys_voice_guide_step4": {
+    "description": "iOS step 4"
+  },
+  "sys_voice_guide_step5": "Come back here and tap Refresh voices.",
+  "@sys_voice_guide_step5": {
+    "description": "iOS step 5"
+  },
+  "sys_voice_guide_done": "Got it",
+  "@sys_voice_guide_done": {
+    "description": "Dismiss button of the iOS steps sheet"
+  },
+  "tts_now_speaking": "Now speaking",
+  "@tts_now_speaking": {
+    "description": "Heading of the card showing the active voice"
+  },
+  "tts_device_default_voice": "Device default",
+  "@tts_device_default_voice": {
+    "description": "Name shown when the device picks the voice"
+  },
+  "tts_try_your_own_text": "Try your own text",
+  "@tts_try_your_own_text": {
+    "description": "Expander title for the custom text preview"
+  },
+  "tts_engines_title": "Voice engines",
+  "@tts_engines_title": {
+    "description": "Heading above the list of TTS engines"
+  },
+  "tts_engine_device": "Device voices",
+  "@tts_engine_device": {
+    "description": "Display name of the System TTS engine"
+  },
+  "tts_badge_recommended": "Recommended",
+  "@tts_badge_recommended": {
+    "description": "Badge on the recommended TTS engine"
+  },
+  "tts_badge_builtin": "Built-in · no download",
+  "@tts_badge_builtin": {
+    "description": "Badge on the built-in TTS engine"
+  },
+  "tts_badge_smallest": "Smallest",
+  "@tts_badge_smallest": {
+    "description": "Badge on the smallest TTS engine"
+  },
+  "tts_engine_built_in": "Built in",
+  "@tts_engine_built_in": {
+    "description": "Spec line for an engine that needs no download"
+  },
+  "tts_engine_spec_compact": "{sizeMb} MB · {voiceCount} voices",
+  "@tts_engine_spec_compact": {
+    "description": "Compact engine spec line",
+    "placeholders": {
+      "sizeMb": {
+        "type": "String",
+        "example": "99"
+      },
+      "voiceCount": {
+        "type": "int",
+        "example": "11"
+      }
+    }
+  },
+  "tts_use_engine_now": "Use {engine} now",
+  "@tts_use_engine_now": {
+    "description": "Button offered after an engine finishes downloading",
+    "placeholders": {
+      "engine": {
+        "type": "String",
+        "example": "Kokoro"
+      }
+    }
+  },
+  "tts_download_progress": "{percent}% · {received} / {total} MB",
+  "@tts_download_progress": {
+    "description": "Download progress label",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "42"
+      },
+      "received": {
+        "type": "String",
+        "example": "12"
+      },
+      "total": {
+        "type": "String",
+        "example": "99"
+      }
+    }
+  },
+  "tts_delete_engine": "Delete {name}",
+  "@tts_delete_engine": {
+    "description": "Overflow menu item that deletes a downloaded model",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Kokoro"
+      }
+    }
+  },
+  "tts_more_options": "More options",
+  "@tts_more_options": {
+    "description": "Tooltip of the engine overflow menu"
+  },
+  "tts_preview_voice_tooltip": "Preview {name}",
+  "@tts_preview_voice_tooltip": {
+    "description": "Tooltip of a voice preview button",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Bella"
+      }
+    }
+  },
+  "tts_accent_us": "US English",
+  "tts_accent_uk": "UK English",
+  "@tts_accent_us": {
+    "description": "Accent label under a US English voice"
+  },
+  "@tts_accent_uk": {
+    "description": "Accent label under a UK English voice"
+  }
 }

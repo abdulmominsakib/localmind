@@ -171,7 +171,9 @@ void validateTtsModelFiles(TtsInitRequest request) {
   final required = <String>[
     request.modelPath,
     request.tokensPath,
-    if (request.engineId == EngineId.kitten) request.voicesPath,
+    if (request.engineId == EngineId.kitten ||
+        request.engineId == EngineId.kokoro)
+      request.voicesPath,
   ];
   for (final path in required) {
     final file = File(path);
@@ -209,9 +211,19 @@ sherpa_onnx.OfflineTts _createTts(TtsInitRequest message) {
         )
       : sherpa_onnx.OfflineTtsKittenModelConfig();
 
+  final kokoro = message.engineId == EngineId.kokoro
+      ? sherpa_onnx.OfflineTtsKokoroModelConfig(
+          model: message.modelPath,
+          voices: message.voicesPath,
+          tokens: message.tokensPath,
+          dataDir: message.dataDir,
+        )
+      : sherpa_onnx.OfflineTtsKokoroModelConfig();
+
   final modelConfig = sherpa_onnx.OfflineTtsModelConfig(
     vits: vits,
     kitten: kitten,
+    kokoro: kokoro,
     numThreads: 2,
     debug: false,
     provider: 'cpu',
@@ -224,6 +236,10 @@ sherpa_onnx.OfflineTts _createTts(TtsInitRequest message) {
 
   return sherpa_onnx.OfflineTts(config);
 }
+
+@visibleForTesting
+int resolveTtsSpeakerId(EngineId engine, String voiceId) =>
+    _resolveSpeakerId(engine, voiceId);
 
 int _resolveSpeakerId(EngineId engine, String voiceId) {
   if (engine == EngineId.piper) {

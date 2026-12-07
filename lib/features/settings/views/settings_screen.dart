@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:localmind/core/models/engine_display.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/core/routes/app_routes.dart';
 import 'package:localmind/core/theme/app_theme.dart';
@@ -54,13 +54,6 @@ class _SettingsViewsState extends ConsumerState<SettingsViews> {
         AppThemeType.claude => l10n.theme_claude,
       };
 
-  String _engineLabel(AppLocalizations l10n, EngineId engine) =>
-      switch (engine) {
-        EngineId.system => l10n.tts_engine_system,
-        EngineId.kitten => l10n.tts_engine_kitten,
-        EngineId.piper => EngineMeta.piper.name,
-      };
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -103,7 +96,7 @@ class _SettingsViewsState extends ConsumerState<SettingsViews> {
       id: 'voice',
       icon: HugeIcons.strokeRoundedVoice,
       label: l10n.settings_section_voice,
-      value: _engineLabel(l10n, settings.ttsEngine),
+      value: settings.ttsEngine.displayName(l10n),
       onOpen: _openPage(const VoiceSettingsPage()),
       sections: cards(VoiceSettingsPage.sections),
     );

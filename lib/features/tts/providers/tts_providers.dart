@@ -18,6 +18,8 @@ import '../utils/tts_text_processor.dart';
 import 'tts_model_providers.dart';
 import '../data/piper_tts_model.dart';
 import '../data/system_tts_configuration.dart';
+import '../data/system_voice.dart';
+import '../data/system_voice_catalog.dart';
 import 'tts_worker.dart';
 import '../utils/wav_merge.dart';
 
@@ -128,6 +130,7 @@ class TtsNotifier extends Notifier<TtsState> {
 
   FlutterTts? _flutterTts;
   final _systemTtsConfiguration = SystemTtsConfiguration();
+  final _systemVoiceApplier = SystemVoiceApplier();
   final AudioPlayer _player;
   final void Function(SendPort) _workerEntry;
   bool _isPlayerDisposed = false;
@@ -624,6 +627,25 @@ class TtsNotifier extends Notifier<TtsState> {
         tokensPath = tPath;
         dataDir = dDir.path;
         break;
+      case EngineId.kokoro:
+        final kokoroDl = ref.read(kokoroTtsDownloaderProvider);
+        final mPath = await kokoroDl.getModelPath();
+        final vPath = await kokoroDl.getVoicesPath();
+        final tPath = await kokoroDl.getTokensPath();
+        final dDir = await kokoroDl.getDataDir();
+        if (mPath == null ||
+            vPath == null ||
+            tPath == null ||
+            !await dDir.exists()) {
+          throw StateError(
+            'Kokoro voice files not found. Please download them in the Model Manager.',
+          );
+        }
+        modelPath = mPath;
+        voicesPath = vPath;
+        tokensPath = tPath;
+        dataDir = dDir.path;
+        break;
       default:
         return;
     }
@@ -670,6 +692,7 @@ class TtsNotifier extends Notifier<TtsState> {
     String text, {
     EngineId? engineId,
     String? voiceId,
+    SystemVoiceRef? systemVoice,
     bool isPreview = false,
     String? messageId,
     String? conversationId,
@@ -759,6 +782,11 @@ class TtsNotifier extends Notifier<TtsState> {
         );
         if (_isStopping || speakGeneration != _systemSpeakGeneration) return;
         await _applySystemSpeechRate();
+        await _systemVoiceApplier.apply(
+          _flutterTts!,
+          systemVoice ?? SystemVoiceRef.decode(settings.systemTtsVoice),
+        );
+        if (_isStopping || speakGeneration != _systemSpeakGeneration) return;
         _flutterTts!.setStartHandler(() {
           if (_isStopping || speakGeneration != _systemSpeakGeneration) return;
           _systemSpeakStart = DateTime.now();
@@ -939,7 +967,11 @@ class TtsNotifier extends Notifier<TtsState> {
         id: 'tts_chunk_${sessionId}_$chunkIndex',
         album: _isPreview ? 'Voice Preview' : 'LocalMind TTS',
         title: _chunks[chunkIndex],
-        artist: _currentEngine == EngineId.kitten ? 'Kitten TTS' : 'Piper TTS',
+        artist: switch (_currentEngine) {
+          EngineId.kitten => 'Kitten TTS',
+          EngineId.kokoro => 'Kokoro TTS',
+          _ => 'Piper TTS',
+        },
       ),
     );
 
@@ -1346,6 +1378,16 @@ class TtsNotifier extends Notifier<TtsState> {
       Log.warning('Failed to download TTS audio: $e\n$st');
       return false;
     }
+  }
+
+  /// Speaks the preview sample with a device voice from the system picker.
+  Future<void> previewSystemVoice(SystemVoiceRef voice) async {
+    await speak(
+      ttsPreviewSample,
+      engineId: EngineId.system,
+      systemVoice: voice,
+      isPreview: true,
+    );
   }
 
   Future<void> previewVoice(Voice voice) async {

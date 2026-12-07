@@ -2,6 +2,7 @@ package com.eyedeadevelopment.fluttertts
 
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -409,6 +410,7 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
             }
 
             "clearVoice" -> clearVoice(result)
+            "openTtsSettings" -> result.success(openTtsSettings())
 
             "isLanguageAvailable" -> {
                 val language: String = call.arguments.toString()
@@ -510,6 +512,26 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
         }
         Log.d(tag, "Voice name not found: $voice")
         result.success(0)
+    }
+
+    // LocalMind patch: open the system text-to-speech settings so users can
+    // install higher-quality voices. Returns false if no screen could open.
+    private fun openTtsSettings(): Boolean {
+        val ctx = context ?: return false
+        val intents = listOf(
+            Intent("com.android.settings.TTS_SETTINGS"),
+            Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
+        )
+        for (intent in intents) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                Log.d(tag, "openTtsSettings: " + e.message)
+            }
+        }
+        return false
     }
 
     private fun clearVoice(result: Result) {

@@ -44,6 +44,10 @@ class AppSettings {
   final PreferredBackend preferredBackend;
   final EngineId ttsEngine;
   final String? ttsVoiceId;
+
+  /// Encoded `SystemVoiceRef` for the System TTS engine; null = device
+  /// default. Separate from [ttsVoiceId] so switching engines keeps it.
+  final String? systemTtsVoice;
   final double ttsSpeed;
   final KittenTtsModelVariant kittenTtsModelVariant;
   final bool autoSpeakEnabled;
@@ -141,6 +145,7 @@ class AppSettings {
     this.preferredBackend = PreferredBackend.cpu,
     this.ttsEngine = EngineId.system,
     this.ttsVoiceId,
+    this.systemTtsVoice,
     this.ttsSpeed = 1.0,
     this.kittenTtsModelVariant = KittenTtsModelVariant.nanoInt8,
     this.autoSpeakEnabled = false,
@@ -209,6 +214,7 @@ class AppSettings {
     PreferredBackend? preferredBackend,
     EngineId? ttsEngine,
     Object? ttsVoiceId = _unset,
+    Object? systemTtsVoice = _unset,
     double? ttsSpeed,
     KittenTtsModelVariant? kittenTtsModelVariant,
     bool? autoSpeakEnabled,
@@ -290,6 +296,9 @@ class AppSettings {
       ttsVoiceId: identical(ttsVoiceId, _unset)
           ? this.ttsVoiceId
           : ttsVoiceId as String?,
+      systemTtsVoice: identical(systemTtsVoice, _unset)
+          ? this.systemTtsVoice
+          : systemTtsVoice as String?,
       ttsSpeed: ttsSpeed ?? this.ttsSpeed,
       kittenTtsModelVariant:
           kittenTtsModelVariant ?? this.kittenTtsModelVariant,
@@ -376,6 +385,7 @@ class AppSettings {
       'preferredBackend': preferredBackend.index,
       'ttsEngine': ttsEngine.name,
       'ttsVoiceId': ttsVoiceId,
+      'systemTtsVoice': systemTtsVoice,
       'ttsSpeed': ttsSpeed,
       'kittenTtsModelVariant': kittenTtsModelVariant.name,
       'autoSpeakEnabled': autoSpeakEnabled,
@@ -452,6 +462,9 @@ class AppSettings {
       preferredBackend: _parsePreferredBackend(map['preferredBackend']),
       ttsEngine: _parseEngine(map['ttsEngine']),
       ttsVoiceId: map['ttsVoiceId'],
+      systemTtsVoice: map['systemTtsVoice'] is String
+          ? map['systemTtsVoice'] as String
+          : null,
       ttsSpeed: map['ttsSpeed']?.toDouble() ?? 1.0,
       kittenTtsModelVariant: _parseKittenVariant(map['kittenTtsModelVariant']),
       autoSpeakEnabled: map['autoSpeakEnabled'] ?? false,

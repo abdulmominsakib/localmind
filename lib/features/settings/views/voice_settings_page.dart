@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
 
-import 'package:localmind/core/models/enums.dart';
+import 'package:localmind/core/models/engine_display.dart';
 import 'package:localmind/core/providers/app_providers.dart';
+import 'package:localmind/core/providers/voice_selection_provider.dart';
 import 'package:localmind/core/routes/app_routes.dart';
 import 'package:localmind/features/settings/views/components/setting_controls.dart';
 import 'package:localmind/features/settings/views/components/settings_list.dart';
 import 'package:localmind/features/settings/views/components/settings_subpage.dart';
+import 'package:localmind/features/settings/views/components/voice_summary_row.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
-/// Settings › Voice: the read-aloud engine, voice and playback.
+/// Settings › Voice: a summary of the chosen voice (picked on the Voice
+/// screen) and the playback options.
 class VoiceSettingsPage extends ConsumerWidget {
   const VoiceSettingsPage({super.key});
 
@@ -23,31 +25,17 @@ class VoiceSettingsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    final selection = ref.watch(voiceSelectionProvider);
 
     return [
       SettingsSectionCard(
         children: [
-          TtsEngineDropdown(
-            current: settings.ttsEngine,
-            onChanged: notifier.setTtsEngine,
+          VoiceSummaryRow(
+            icon: selection.engine.icon,
+            engineName: selection.engine.displayName(l10n),
+            voiceName: selection.voiceName ?? l10n.tts_device_default_voice,
+            onPressed: () => context.push(AppRoutes.ttsModels),
           ),
-          if (settings.ttsEngine != EngineId.system) ...[
-            VoiceSelector(
-              engine: settings.ttsEngine,
-              currentVoiceId: settings.ttsVoiceId,
-              onChanged: (voice) => notifier.setTtsVoiceId(voice?.id),
-            ),
-            SliderSetting(
-              label: l10n.tts_speed,
-              value: settings.ttsSpeed,
-              min: 0.5,
-              max: 2.0,
-              divisions: 15,
-              description: l10n.tts_speed_desc,
-              onChanged: notifier.setTtsSpeed,
-              valueFormat: (value) => '${value.toStringAsFixed(2)}x',
-            ),
-          ],
           ToggleSetting(
             label: l10n.settings_concise_voice_responses,
             description: l10n.settings_concise_voice_responses_desc,
@@ -63,11 +51,6 @@ class VoiceSettingsPage extends ConsumerWidget {
           TtsSkipSecondsSetting(
             value: settings.ttsSkipSeconds,
             onChanged: notifier.setTtsSkipSeconds,
-          ),
-          SettingActionRow(
-            icon: HugeIcons.strokeRoundedVoice,
-            label: l10n.manage_tts_models,
-            onPressed: () => context.push(AppRoutes.ttsModels),
           ),
         ],
       ),
