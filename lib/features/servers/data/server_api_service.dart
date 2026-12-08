@@ -203,6 +203,9 @@ class ServerApiService {
         case ServerType.standardCompute:
           models = _parseStandardComputeModels(response.data, server);
           break;
+        case ServerType.martllm:
+          models = _parseMartLlmModels(response.data, server);
+          break;
         case ServerType.onDevice:
           models = [];
           break;
@@ -252,6 +255,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.martllm ||
         server.type == ServerType.openAICompatible ||
         server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
@@ -278,6 +282,7 @@ class ServerApiService {
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
         server.type == ServerType.stableDiffusion ||
+        server.type == ServerType.martllm ||
         server.isOnDevice) {
       return;
     }
@@ -305,6 +310,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.martllm:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
         break;
@@ -320,6 +326,7 @@ class ServerApiService {
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
         server.type == ServerType.stableDiffusion ||
+        server.type == ServerType.martllm ||
         server.isOnDevice) {
       return null;
     }
@@ -370,6 +377,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.martllm:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
         return null;
@@ -407,6 +415,7 @@ class ServerApiService {
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
         server.type == ServerType.stableDiffusion ||
+        server.type == ServerType.martllm ||
         server.isOnDevice) {
       return;
     }
@@ -438,6 +447,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.martllm:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
         break;
@@ -1156,6 +1166,37 @@ class ServerApiService {
       } else {
         models.add(model);
       }
+    }
+    return models;
+  }
+
+  /// MartLLM's `/models` lists its chat models with OpenRouter-style
+  /// per-token `pricing`, plus `supports_*` flags and an `available` flag.
+  /// Models marked unavailable are skipped.
+  List<ModelInfo> _parseMartLlmModels(dynamic data, Server server) {
+    final List<ModelInfo> models = [];
+    if (data is! Map) return models;
+    final items = data['data'];
+    if (items is! List) return models;
+    for (final item in items) {
+      if (item is! Map) continue;
+      final id = item['id']?.toString() ?? '';
+      if (id.isEmpty || item['available'] == false) continue;
+      final pricing = _parseOpenRouterPricing(item['pricing']);
+      models.add(
+        ModelInfo(
+          id: id,
+          name: item['display_name']?.toString() ?? id,
+          contextLength: _toInt(item['context_length']),
+          serverType: server.type,
+          serverId: server.id,
+          supportsVision: item['supports_vision'] == true,
+          supportsReasoning: item['supports_reasoning'] == true,
+          supportsToolUse: item['supports_tools'] == true,
+          inputPricePerMillion: pricing.inputPricePerMillion,
+          outputPricePerMillion: pricing.outputPricePerMillion,
+        ),
+      );
     }
     return models;
   }

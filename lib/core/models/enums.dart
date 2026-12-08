@@ -340,6 +340,7 @@ enum ServerType {
   /// Automatic1111-style Stable Diffusion API (`/sdapi/v1`). Image only:
   /// it has no chat endpoint, and every model it lists draws images.
   stableDiffusion,
+  martllm,
 }
 
 extension ServerTypeLogoExtension on ServerType {
@@ -358,6 +359,7 @@ extension ServerTypeLogoExtension on ServerType {
       case ServerType.onDevice:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.martllm:
         return null;
     }
   }

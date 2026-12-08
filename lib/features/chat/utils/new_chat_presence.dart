@@ -17,7 +17,7 @@ enum NewChatReach {
   /// the screen makes no privacy claim either way.
   endpoint,
 
-  /// A hosted service such as OpenRouter, Requesty or Ollama Cloud.
+  /// A hosted service such as OpenRouter, Requesty, MartLLM or Ollama Cloud.
   cloud,
 }
 
@@ -52,6 +52,7 @@ class NewChatPresence {
       ServerType.requesty => (NewChatReach.cloud, AsciiLogo.requesty),
       ServerType.standardCompute => (NewChatReach.cloud, AsciiLogo.server),
       ServerType.stableDiffusion => (NewChatReach.endpoint, AsciiLogo.server),
+      ServerType.martllm => (NewChatReach.cloud, AsciiLogo.server),
     };
     return NewChatPresence(reach: reach, logo: logo, serverType: serverType);
   }

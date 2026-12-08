@@ -81,6 +81,11 @@ class _OnboardingServerSetupScreenState
         defaultName = 'Standard Compute';
         defaultPort = '443';
         break;
+      case ServerType.martllm:
+        defaultName = 'MartLLM';
+        defaultHost = AppConstants.martllmBaseUrl;
+        defaultPort = '443';
+        break;
       case ServerType.onDevice:
         defaultName = 'On-Device';
         defaultPort = '0';
@@ -111,6 +116,7 @@ class _OnboardingServerSetupScreenState
       ServerType.openRouter => 443,
       ServerType.requesty => 443,
       ServerType.standardCompute => 443,
+      ServerType.martllm => 443,
       ServerType.onDevice => 0,
       ServerType.stableDiffusion => AppConstants.stableDiffusionDefaultPort,
     };
@@ -159,6 +165,9 @@ class _OnboardingServerSetupScreenState
     if (requiresCloudConfig) {
       host = AppConstants.ollamaCloudBaseUrl;
       port = AppConstants.ollamaCloudDefaultPort;
+    } else if (widget.selectedType == ServerType.martllm) {
+      host = AppConstants.martllmBaseUrl;
+      port = 443;
     } else {
       final rawHost = _hostController.text.trim();
       final parsed = parseServerAddressInput(rawHost);
@@ -202,6 +211,7 @@ class _OnboardingServerSetupScreenState
       widget.selectedType == ServerType.openRouter ||
       widget.selectedType == ServerType.requesty ||
       widget.selectedType == ServerType.standardCompute ||
+      widget.selectedType == ServerType.martllm ||
       widget.selectedType == ServerType.ollamaCloud;
 
   String? _validateHost(String? value) {
@@ -335,6 +345,8 @@ class _OnboardingServerSetupScreenState
         return l10n.server_type_requesty;
       case ServerType.standardCompute:
         return l10n.server_type_standard_compute;
+      case ServerType.martllm:
+        return l10n.server_type_martllm;
       case ServerType.onDevice:
         return l10n.server_type_on_device;
       case ServerType.stableDiffusion:
@@ -350,6 +362,7 @@ class _OnboardingServerSetupScreenState
     final isOllamaCloud = widget.selectedType == ServerType.ollamaCloud;
     final isRequesty = widget.selectedType == ServerType.requesty;
     final isStandardCompute = widget.selectedType == ServerType.standardCompute;
+    final isMartLlm = widget.selectedType == ServerType.martllm;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.setup_connection)),
@@ -485,6 +498,8 @@ class _OnboardingServerSetupScreenState
                                     ? l10n.api_key_hint_requesty
                                     : isStandardCompute
                                     ? l10n.api_key_hint_standard_compute
+                                    : isMartLlm
+                                    ? l10n.api_key_hint_martllm
                                     : l10n.api_key_hint_openrouter)
                               : null,
                         ),
@@ -496,6 +511,8 @@ class _OnboardingServerSetupScreenState
                                 ? l10n.api_key_required_requesty
                                 : isStandardCompute
                                 ? l10n.api_key_required_standard_compute
+                                : isMartLlm
+                                ? l10n.api_key_required_martllm
                                 : l10n.api_key_required_openrouter;
                           }
                           if (isCloud &&
@@ -540,6 +557,8 @@ class _OnboardingServerSetupScreenState
                                       ? l10n.requesty_disclosure
                                       : isStandardCompute
                                       ? l10n.standard_compute_disclosure
+                                      : isMartLlm
+                                      ? l10n.martllm_disclosure
                                       : l10n.openrouter_disclosure,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurface

@@ -1190,6 +1190,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Połącz się ze Standard Compute za pomocą prawidłowego klucza API, aby móc kierować zapytania do modeli przez ten profil.';
 
   @override
+  String get add_server_martllm_subtitle =>
+      'Połącz się z MartLLM za pomocą prawidłowego klucza API, aby móc kierować zapytania do modeli przez ten profil.';
+
+  @override
   String get add_server_endpoint_subtitle =>
       'Skonfiguruj lokalny lub samodzielnie hostowany punkt końcowy i sprawdź połączenie przed zapisaniem.';
 
@@ -1203,6 +1207,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get server_type_standard_compute => 'Standard Compute';
 
   @override
+  String get server_type_martllm => 'MartLLM';
+
+  @override
   String get server_type_openrouter_sub => 'UJEDNOLICONA CHMURA';
 
   @override
@@ -1210,6 +1217,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get server_type_standard_compute_sub => 'UJEDNOLICONA CHMURA';
+
+  @override
+  String get server_type_martllm_sub => 'UJEDNOLICONA CHMURA';
 
   @override
   String get ready_continue => 'MOŻESZ KONTYNUOWAĆ';
@@ -1269,6 +1279,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Standard Compute wymaga klucza API';
 
   @override
+  String get api_key_required_martllm => 'MartLLM wymaga klucza API';
+
+  @override
   String get api_key_format => 'Klucze API OpenRouter zaczynają się od sk-';
 
   @override
@@ -1288,6 +1301,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get api_key_hint_standard_compute => 'sk_live_...';
+
+  @override
+  String get api_key_hint_martllm => 'ull_...';
 
   @override
   String get api_key_hint_generic =>
@@ -1484,6 +1500,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get server_type_standard_compute_display => 'Standard Compute';
 
   @override
+  String get server_type_martllm_display => 'MartLLM';
+
+  @override
   String get server_type_on_device_display => 'Na urządzeniu';
 
   @override
@@ -1494,6 +1513,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get server_address_standard_compute => 'api.stdcmpt.com';
+
+  @override
+  String get server_address_martllm => 'api.martllm.com';
 
   @override
   String get server_address_on_device => 'Wnioskowanie lokalne';
@@ -2418,6 +2440,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Aby sprawdzić połączenie ze Standard Compute, podaj klucz API.';
 
   @override
+  String get server_authentication_required_desc_martllm =>
+      'Aby sprawdzić połączenie z MartLLM, podaj klucz API.';
+
+  @override
   String get server_authentication_optional_desc =>
       'Jeśli serwer nie wymaga klucza API, pozostaw to pole puste.';
 
@@ -3129,6 +3155,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get standard_compute_disclosure =>
+      'Po połączeniu z tym dostawcą wiadomości i dane wejściowe będą wysyłane na jego serwery. LocalMind nie śledzi ani nie przechowuje Twoich rozmów.';
+
+  @override
+  String get martllm_disclosure =>
       'Po połączeniu z tym dostawcą wiadomości i dane wejściowe będą wysyłane na jego serwery. LocalMind nie śledzi ani nie przechowuje Twoich rozmów.';
 
   @override

@@ -1197,6 +1197,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Conectează-te prin Standard Compute cu o cheie API validă și păstrează acest profil pregătit pentru rutarea modelelor.';
 
   @override
+  String get add_server_martllm_subtitle =>
+      'Conectează-te prin MartLLM cu o cheie API validă și păstrează acest profil pregătit pentru rutarea modelelor.';
+
+  @override
   String get add_server_endpoint_subtitle =>
       'Configurează un endpoint local sau găzduit de tine, apoi verifică conexiunea înainte de salvare.';
 
@@ -1210,6 +1214,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get server_type_standard_compute => 'Standard Compute';
 
   @override
+  String get server_type_martllm => 'MartLLM';
+
+  @override
   String get server_type_openrouter_sub => 'CLOUD UNIFICAT';
 
   @override
@@ -1217,6 +1224,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get server_type_standard_compute_sub => 'CLOUD UNIFICAT';
+
+  @override
+  String get server_type_martllm_sub => 'CLOUD UNIFICAT';
 
   @override
   String get ready_continue => 'GATA DE CONTINUARE';
@@ -1278,6 +1288,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Este necesară o cheie API pentru Standard Compute';
 
   @override
+  String get api_key_required_martllm =>
+      'Este necesară o cheie API pentru MartLLM';
+
+  @override
   String get api_key_format => 'Cheile API OpenRouter încep cu sk-';
 
   @override
@@ -1298,6 +1312,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get api_key_hint_standard_compute => 'sk_live_...';
+
+  @override
+  String get api_key_hint_martllm => 'ull_...';
 
   @override
   String get api_key_hint_generic => 'Pentru servere cu autentificare';
@@ -1494,6 +1511,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get server_type_standard_compute_display => 'Standard Compute';
 
   @override
+  String get server_type_martllm_display => 'MartLLM';
+
+  @override
   String get server_type_on_device_display => 'Pe dispozitiv';
 
   @override
@@ -1504,6 +1524,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get server_address_standard_compute => 'api.stdcmpt.com';
+
+  @override
+  String get server_address_martllm => 'api.martllm.com';
 
   @override
   String get server_address_on_device => 'Inferență locală';
@@ -2431,6 +2454,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Standard Compute necesită o cheie API înainte de testare.';
 
   @override
+  String get server_authentication_required_desc_martllm =>
+      'MartLLM necesită o cheie API înainte de testare.';
+
+  @override
   String get server_authentication_optional_desc =>
       'Lasă cheia API necompletată dacă serverul nu necesită una.';
 
@@ -3131,6 +3158,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get standard_compute_disclosure =>
+      'Prin conectarea acestui furnizor, mesajele și datele introduse în chat vor fi trimise către serverele sale. LocalMind nu urmărește și nu stochează conversațiile tale.';
+
+  @override
+  String get martllm_disclosure =>
       'Prin conectarea acestui furnizor, mesajele și datele introduse în chat vor fi trimise către serverele sale. LocalMind nu urmărește și nu stochează conversațiile tale.';
 
   @override

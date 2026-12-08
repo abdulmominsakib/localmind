@@ -1181,6 +1181,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Connect through Standard Compute with a valid API key and keep this profile ready for model routing.';
 
   @override
+  String get add_server_martllm_subtitle =>
+      'Connect through MartLLM with a valid API key and keep this profile ready for model routing.';
+
+  @override
   String get add_server_endpoint_subtitle =>
       'Configure a local or self-hosted endpoint, then verify the connection before saving.';
 
@@ -1194,6 +1198,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get server_type_standard_compute => 'Standard Compute';
 
   @override
+  String get server_type_martllm => 'MartLLM';
+
+  @override
   String get server_type_openrouter_sub => 'UNIFIED CLOUD';
 
   @override
@@ -1201,6 +1208,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get server_type_standard_compute_sub => 'UNIFIED CLOUD';
+
+  @override
+  String get server_type_martllm_sub => 'UNIFIED CLOUD';
 
   @override
   String get ready_continue => 'READY TO CONTINUE';
@@ -1260,6 +1270,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'API Key required for Standard Compute';
 
   @override
+  String get api_key_required_martllm => 'API Key required for MartLLM';
+
+  @override
   String get api_key_format => 'OpenRouter API keys start with sk-';
 
   @override
@@ -1279,6 +1292,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get api_key_hint_standard_compute => 'sk_live_...';
+
+  @override
+  String get api_key_hint_martllm => 'ull_...';
 
   @override
   String get api_key_hint_generic => 'For authenticated servers';
@@ -1474,6 +1490,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get server_type_standard_compute_display => 'Standard Compute';
 
   @override
+  String get server_type_martllm_display => 'MartLLM';
+
+  @override
   String get server_type_on_device_display => 'On-Device';
 
   @override
@@ -1484,6 +1503,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get server_address_standard_compute => 'api.stdcmpt.com';
+
+  @override
+  String get server_address_martllm => 'api.martllm.com';
 
   @override
   String get server_address_on_device => 'Local inference';
@@ -2402,6 +2424,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Standard Compute requires an API key before testing.';
 
   @override
+  String get server_authentication_required_desc_martllm =>
+      'MartLLM requires an API key before testing.';
+
+  @override
   String get server_authentication_optional_desc =>
       'Leave the API key empty if this server does not require one.';
 
@@ -3094,6 +3120,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get standard_compute_disclosure =>
+      'By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.';
+
+  @override
+  String get martllm_disclosure =>
       'By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.';
 
   @override

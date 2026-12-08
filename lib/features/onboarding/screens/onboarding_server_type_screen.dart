@@ -263,6 +263,20 @@ class _OnboardingServerTypeScreenState
                                     ),
                                     theme: theme,
                                   ),
+                                  _buildServerCard(
+                                    type: ServerType.martllm,
+                                    title: l10n.server_type_martllm,
+                                    subtitle: l10n.server_type_martllm_sub,
+                                    iconWidget: ServerLogo(
+                                      type: ServerType.martllm,
+                                      size: 20,
+                                      iconColor:
+                                          _selectedType == ServerType.martllm
+                                          ? theme.colorScheme.primary
+                                          : theme.colorScheme.onSurface,
+                                    ),
+                                    theme: theme,
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 12),

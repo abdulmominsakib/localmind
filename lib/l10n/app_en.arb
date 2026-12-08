@@ -1606,6 +1606,10 @@
   "@add_server_standard_compute_subtitle": {
     "description": "Add server screen subtitle for Standard Compute"
   },
+  "add_server_martllm_subtitle": "Connect through MartLLM with a valid API key and keep this profile ready for model routing.",
+  "@add_server_martllm_subtitle": {
+    "description": "Add server screen subtitle for MartLLM"
+  },
   "add_server_endpoint_subtitle": "Configure a local or self-hosted endpoint, then verify the connection before saving.",
   "@add_server_endpoint_subtitle": {
     "description": "Add server screen subtitle for endpoint-based servers"
@@ -1622,6 +1626,10 @@
   "@server_type_standard_compute": {
     "description": "Standard Compute server type card title"
   },
+  "server_type_martllm": "MartLLM",
+  "@server_type_martllm": {
+    "description": "MartLLM server type card title"
+  },
   "server_type_openrouter_sub": "UNIFIED CLOUD",
   "@server_type_openrouter_sub": {
     "description": "OpenRouter server type card subtitle"
@@ -1633,6 +1641,10 @@
   "server_type_standard_compute_sub": "UNIFIED CLOUD",
   "@server_type_standard_compute_sub": {
     "description": "Standard Compute server type card subtitle"
+  },
+  "server_type_martllm_sub": "UNIFIED CLOUD",
+  "@server_type_martllm_sub": {
+    "description": "MartLLM server type card subtitle"
   },
   "ready_continue": "READY TO CONTINUE",
   "@ready_continue": {
@@ -1712,6 +1724,10 @@
   "@api_key_required_standard_compute": {
     "description": "Validation: API key for Standard Compute"
   },
+  "api_key_required_martllm": "API Key required for MartLLM",
+  "@api_key_required_martllm": {
+    "description": "Validation: API key for MartLLM"
+  },
   "api_key_format": "OpenRouter API keys start with sk-",
   "@api_key_format": {
     "description": "Validation: API key format"
@@ -1739,6 +1755,10 @@
   "api_key_hint_standard_compute": "sk_live_...",
   "@api_key_hint_standard_compute": {
     "description": "Standard Compute API key hint"
+  },
+  "api_key_hint_martllm": "ull_...",
+  "@api_key_hint_martllm": {
+    "description": "MartLLM API key hint"
   },
   "api_key_hint_generic": "For authenticated servers",
   "@api_key_hint_generic": {
@@ -2022,6 +2042,10 @@
   "@server_type_standard_compute_display": {
     "description": "Standard Compute server type display"
   },
+  "server_type_martllm_display": "MartLLM",
+  "@server_type_martllm_display": {
+    "description": "MartLLM server type display"
+  },
   "server_type_on_device_display": "On-Device",
   "@server_type_on_device_display": {
     "description": "On-device server type display"
@@ -2037,6 +2061,10 @@
   "server_address_standard_compute": "api.stdcmpt.com",
   "@server_address_standard_compute": {
     "description": "Standard Compute default address"
+  },
+  "server_address_martllm": "api.martllm.com",
+  "@server_address_martllm": {
+    "description": "MartLLM default address"
   },
   "server_address_on_device": "Local inference",
   "@server_address_on_device": {
@@ -3060,6 +3088,7 @@
   "server_authentication_required_desc": "OpenRouter requires an API key before testing.",
   "server_authentication_required_desc_requesty": "Requesty requires an API key before testing.",
   "server_authentication_required_desc_standard_compute": "Standard Compute requires an API key before testing.",
+  "server_authentication_required_desc_martllm": "MartLLM requires an API key before testing.",
   "server_authentication_optional_desc": "Leave the API key empty if this server does not require one.",
   "mcp_tools_title": "MCP Tools",
   "available_tools": "Available tools",
@@ -3483,6 +3512,10 @@
   "standard_compute_disclosure": "By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.",
   "@standard_compute_disclosure": {
     "description": "Disclosure shown when connecting to Standard Compute about data being sent to their servers"
+  },
+  "martllm_disclosure": "By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.",
+  "@martllm_disclosure": {
+    "description": "Disclosure shown when connecting to MartLLM about data being sent to their servers"
   },
   "welcome_message_cloud": "Your messages are sent to your connected provider.",
   "@welcome_message_cloud": {

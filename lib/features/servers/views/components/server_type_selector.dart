@@ -69,6 +69,12 @@ class ServerTypeSelector extends StatelessWidget {
         HugeIcons.strokeRoundedImage02,
         Colors.pink,
       ),
+      (
+        ServerType.martllm,
+        l10n.server_type_martllm,
+        HugeIcons.strokeRoundedCloudServer,
+        Colors.indigo,
+      ),
     ];
 
     return LayoutBuilder(
