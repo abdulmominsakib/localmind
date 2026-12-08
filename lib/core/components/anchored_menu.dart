@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -66,7 +68,10 @@ Future<String?> showAnchoredMenu(
         children: [
           Positioned(
             top: anchor.bottom + 2,
-            right: (screen.width - anchor.right + 4).clamp(8.0, screen.width),
+            right: (screen.width - anchor.right + 4).clamp(
+              8.0,
+              math.max(8.0, screen.width - _menuWidth - 8),
+            ),
             child: AnchoredMenu(entries: entries),
           ),
         ],
