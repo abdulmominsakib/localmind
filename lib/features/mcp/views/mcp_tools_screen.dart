@@ -117,6 +117,7 @@ class McpToolsScreen extends ConsumerWidget {
                         );
                         if (value) {
                           final cal = ref.read(calendarServiceProvider);
+                          if (cal.isRequestingAccess) return;
                           final granted = await cal.requestAccess();
                           if (granted) {
                             settingsNotifier.setCalendarToolsEnabled(true);
@@ -149,6 +150,7 @@ class McpToolsScreen extends ConsumerWidget {
                         );
                         if (value) {
                           final location = ref.read(locationServiceProvider);
+                          if (location.isRequestingAccess) return;
                           final granted = await location.requestAccess();
                           if (granted) {
                             settingsNotifier.setLocationToolsEnabled(true);

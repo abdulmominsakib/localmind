@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -13,23 +14,70 @@ import 'package:geolocator/geolocator.dart';
 /// no persistence). Reverse-geocoding is best-effort: when it fails the
 /// raw coordinates are still returned with a `geocoding_error` note.
 class LocationService {
-  LocationService._();
+  LocationService._({
+    Future<bool> Function()? isLocationServiceEnabled,
+    Future<LocationPermission> Function()? checkPermission,
+    Future<LocationPermission> Function()? requestPermission,
+  }) : _isLocationServiceEnabled =
+           isLocationServiceEnabled ?? Geolocator.isLocationServiceEnabled,
+       _checkPermission = checkPermission ?? Geolocator.checkPermission,
+       _requestPermission = requestPermission ?? Geolocator.requestPermission;
+
+  @visibleForTesting
+  LocationService.forTesting({
+    Future<bool> Function()? isLocationServiceEnabled,
+    Future<LocationPermission> Function()? checkPermission,
+    Future<LocationPermission> Function()? requestPermission,
+  }) : this._(
+         isLocationServiceEnabled: isLocationServiceEnabled,
+         checkPermission: checkPermission,
+         requestPermission: requestPermission,
+       );
+
   static final instance = LocationService._();
 
-  final Geocoding _geocoding = Geocoding();
+  late final Geocoding _geocoding = Geocoding();
+  final Future<bool> Function() _isLocationServiceEnabled;
+  final Future<LocationPermission> Function() _checkPermission;
+  final Future<LocationPermission> Function() _requestPermission;
+  Future<bool>? _pendingAccessRequest;
+
+  /// Whether a location permission request is currently in flight.
+  bool get isRequestingAccess => _pendingAccessRequest != null;
 
   // ---------------------------------------------------------------------------
   // Permissions
   // ---------------------------------------------------------------------------
 
   /// Request when-in-use location access. Returns `true` when granted.
-  Future<bool> requestAccess() async {
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  ///
+  /// Concurrent calls coalesce onto the in-flight request so rapid taps or
+  /// overlapping callers do not trigger [PermissionRequestInProgressException]
+  /// from the native geolocator plugin.
+  Future<bool> requestAccess() {
+    final pending = _pendingAccessRequest;
+    if (pending != null) return pending;
+
+    final request = _requestAccessImpl();
+    _pendingAccessRequest = request;
+    return request.whenComplete(() {
+      if (identical(_pendingAccessRequest, request)) {
+        _pendingAccessRequest = null;
+      }
+    });
+  }
+
+  Future<bool> _requestAccessImpl() async {
+    final serviceEnabled = await _isLocationServiceEnabled();
     if (!serviceEnabled) return false;
 
-    var permission = await Geolocator.checkPermission();
+    var permission = await _checkPermission();
     if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+      try {
+        permission = await _requestPermission();
+      } on PermissionRequestInProgressException {
+        return false;
+      }
     }
     return permission == LocationPermission.always ||
         permission == LocationPermission.whileInUse;
@@ -37,7 +85,7 @@ class LocationService {
 
   /// Check current permission status without prompting.
   Future<bool> hasAccess() async {
-    final permission = await Geolocator.checkPermission();
+    final permission = await _checkPermission();
     return permission == LocationPermission.always ||
         permission == LocationPermission.whileInUse;
   }

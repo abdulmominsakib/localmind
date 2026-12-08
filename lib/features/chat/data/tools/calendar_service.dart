@@ -9,15 +9,29 @@ class CalendarService {
   static final instance = CalendarService._();
 
   final _plugin = DeviceCalendar.instance;
+  Future<bool>? _pendingAccessRequest;
+
+  /// Whether a calendar permission request is currently in flight.
+  bool get isRequestingAccess => _pendingAccessRequest != null;
 
   // ---------------------------------------------------------------------------
   // Permissions
   // ---------------------------------------------------------------------------
 
   /// Request full calendar access. Returns `true` when granted.
-  Future<bool> requestAccess() async {
-    final status = await _plugin.requestPermissions();
-    return status == CalendarPermissionStatus.granted;
+  Future<bool> requestAccess() {
+    final pending = _pendingAccessRequest;
+    if (pending != null) return pending;
+
+    final request = _plugin.requestPermissions().then(
+      (status) => status == CalendarPermissionStatus.granted,
+    );
+    _pendingAccessRequest = request;
+    return request.whenComplete(() {
+      if (identical(_pendingAccessRequest, request)) {
+        _pendingAccessRequest = null;
+      }
+    });
   }
 
   /// Check current permission status without prompting.
