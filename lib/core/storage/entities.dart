@@ -537,6 +537,7 @@ class MessageEntity {
   bool isActiveVariant;
   String? parentMessageId;
   int? contentTokenCount;
+  double? costUsd;
 
   MessageEntity({
     this.internalId = 0,
@@ -567,6 +568,7 @@ class MessageEntity {
     this.isActiveVariant = true,
     this.parentMessageId,
     this.contentTokenCount,
+    this.costUsd,
   });
 
   factory MessageEntity.fromDomain(Message message) {
@@ -604,6 +606,7 @@ class MessageEntity {
       isActiveVariant: message.isActiveVariant,
       parentMessageId: message.parentMessageId,
       contentTokenCount: message.contentTokenCount,
+      costUsd: message.costUsd,
     );
   }
 
@@ -686,6 +689,7 @@ class MessageEntity {
       isActiveVariant: isActiveVariant,
       parentMessageId: parentMessageId,
       contentTokenCount: contentTokenCount,
+      costUsd: costUsd,
     );
   }
 }

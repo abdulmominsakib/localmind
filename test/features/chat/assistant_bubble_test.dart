@@ -209,4 +209,133 @@ void main() {
       expect(find.text('Final completed response.'), findsOneWidget);
     },
   );
+
+  group('reply cost badge', () {
+    testWidgets('renders inline cost and shows cost in actions sheet on tap', (
+      tester,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      final message = Message(
+        id: 'msg-cost',
+        conversationId: 'conv-1',
+        role: MessageRole.assistant,
+        content: 'Paid reply.',
+        createdAt: DateTime.now(),
+        status: MessageStatus.complete,
+        costUsd: 0.0012,
+      );
+
+      await tester.pumpWidget(
+        buildHarness(prefs: prefs, message: message, isStreaming: false),
+      );
+      await tester.pumpAndSettle();
+
+      final badgeFinder = find.byKey(const ValueKey('reply_cost_badge'));
+      expect(badgeFinder, findsOneWidget);
+      expect(find.text('\$0.0012'), findsOneWidget);
+
+      await tester.tap(badgeFinder);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Cost \$0.0012', findRichText: true),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('renders Free for zero cost and hides badge when null', (
+      tester,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      final freeMessage = Message(
+        id: 'msg-free',
+        conversationId: 'conv-1',
+        role: MessageRole.assistant,
+        content: 'Free reply.',
+        createdAt: DateTime.now(),
+        status: MessageStatus.complete,
+        costUsd: 0.0,
+      );
+
+      await tester.pumpWidget(
+        buildHarness(prefs: prefs, message: freeMessage, isStreaming: false),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('reply_cost_badge')), findsOneWidget);
+      expect(find.text('Free'), findsOneWidget);
+
+      final localMessage = Message(
+        id: 'msg-local',
+        conversationId: 'conv-1',
+        role: MessageRole.assistant,
+        content: 'Local reply.',
+        createdAt: DateTime.now(),
+        status: MessageStatus.complete,
+      );
+
+      await tester.pumpWidget(
+        buildHarness(prefs: prefs, message: localMessage, isStreaming: false),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('reply_cost_badge')), findsNothing);
+    });
+
+    testWidgets('does not overflow on narrow 320px viewport with variants', (
+      tester,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      final v1 = Message(
+        id: 'v1',
+        conversationId: 'conv-1',
+        role: MessageRole.assistant,
+        content: 'Variant 1',
+        createdAt: DateTime.now(),
+        status: MessageStatus.complete,
+        variantGroupId: 'grp-1',
+        variantIndex: 0,
+        isActiveVariant: true,
+        costUsd: 0.000032,
+      );
+      final v2 = Message(
+        id: 'v2',
+        conversationId: 'conv-1',
+        role: MessageRole.assistant,
+        content: 'Variant 2',
+        createdAt: DateTime.now(),
+        status: MessageStatus.complete,
+        variantGroupId: 'grp-1',
+        variantIndex: 1,
+        isActiveVariant: false,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SizedBox(
+                width: 320,
+                child: AssistantBubble(
+                  message: v1,
+                  allMessages: [v1, v2],
+                  onRetry: () {},
+                  onCycleVariant: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('reply_cost_badge')), findsOneWidget);
+      expect(find.text('<\$0.0001'), findsOneWidget);
+      expect(find.text('1 / 2'), findsOneWidget);
+    });
+  });
 }

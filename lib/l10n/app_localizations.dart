@@ -5241,6 +5241,18 @@ abstract class AppLocalizations {
   /// **'Generation time'**
   String get stream_generation_time;
 
+  /// Label for the per-reply monetary cost in the message stats footer
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get stream_cost;
+
+  /// Tooltip shown on the inline per-reply cost badge
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated cost: {cost}'**
+  String reply_cost_tooltip(String cost);
+
   /// No description provided for @attach_image.
   ///
   /// In en, this message translates to:

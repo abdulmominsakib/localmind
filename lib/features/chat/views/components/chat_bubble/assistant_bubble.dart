@@ -10,6 +10,7 @@ import 'package:localmind/features/chat/views/components/reasoning_widget.dart';
 import 'package:localmind/features/chat/views/components/message_action_bar.dart';
 import 'package:localmind/features/chat/views/components/message_actions_sheet.dart';
 import 'package:localmind/features/chat/views/components/message_variant_navigator.dart';
+import 'package:localmind/features/chat/views/components/reply_cost_badge.dart';
 import 'markdown/themed_gpt_markdown.dart';
 import 'tool_bubble/tool_timeline.dart';
 import 'chat_error_display.dart';
@@ -139,57 +140,79 @@ class AssistantBubble extends StatelessWidget {
               padding: EdgeInsets.only(top: 8),
               child: _StreamingIndicator(),
             ),
-          // The model name, time and generation stats live in the
-          // actions sheet ("more") rather than under every reply.
+          // Per-reply provider cost (when reported, e.g. OpenRouter) is shown
+          // inline alongside the action bar; full generation stats live in the
+          // actions sheet ("more").
           if (!isStreaming)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Row(
-                children: [
-                  Transform.translate(
-                    offset: const Offset(-10, 0),
-                    child: MessageActionBar(
-                      actions: MessageActions(
-                        content: imageOnly || imageError
-                            ? ''
-                            : message.content.isEmpty
-                            ? AppLocalizations.of(context)!.no_response
-                            : stripPictureTags(message.content),
-                        messageId: message.id,
-                        conversationId: message.conversationId,
-                        modelId: message.modelId,
-                        createdAt: message.createdAt,
-                        tokenCount: message.tokenCount,
-                        inputTokenCount: message.inputTokenCount,
-                        generationTimeMs: message.generationTimeMs,
-                        ttftMs: message.ttftMs,
-                        tokensPerSecond: message.tokensPerSecond,
-                        stopReason: message.stopReason,
-                        onCopy: onCopy,
-                        onRetry: onRetry,
-                        onDelete: onDelete,
-                        onEdit: imageOnly || imageError ? null : onEdit,
-                        onBranch: onBranch,
-                        onContinue: imageOnly || imageError ? null : onContinue,
-                        onSave: imageOnly || imageError || onSave == null
-                            ? null
-                            : () => onSave!(message),
-                        onShare: imageError ? null : onShare,
-                        onModelInfo: imageOnly || imageError
-                            ? null
-                            : onModelLongPress,
-                      ),
+            Builder(
+              builder: (context) {
+                final actions = MessageActions(
+                  content: imageOnly || imageError
+                      ? ''
+                      : message.content.isEmpty
+                      ? AppLocalizations.of(context)!.no_response
+                      : stripPictureTags(message.content),
+                  messageId: message.id,
+                  conversationId: message.conversationId,
+                  modelId: message.modelId,
+                  createdAt: message.createdAt,
+                  tokenCount: message.tokenCount,
+                  inputTokenCount: message.inputTokenCount,
+                  generationTimeMs: message.generationTimeMs,
+                  ttftMs: message.ttftMs,
+                  tokensPerSecond: message.tokensPerSecond,
+                  stopReason: message.stopReason,
+                  costUsd: message.costUsd,
+                  onCopy: onCopy,
+                  onRetry: onRetry,
+                  onDelete: onDelete,
+                  onEdit: imageOnly || imageError ? null : onEdit,
+                  onBranch: onBranch,
+                  onContinue: imageOnly || imageError ? null : onContinue,
+                  onSave: imageOnly || imageError || onSave == null
+                      ? null
+                      : () => onSave!(message),
+                  onShare: imageError ? null : onShare,
+                  onModelInfo: imageOnly || imageError
+                      ? null
+                      : onModelLongPress,
+                );
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 2,
+                      children: [
+                        Transform.translate(
+                          offset: const Offset(-10, 0),
+                          child: MessageActionBar(actions: actions),
+                        ),
+                        if (message.costUsd != null || onCycleVariant != null)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (message.costUsd != null)
+                                ReplyCostBadge(
+                                  costUsd: message.costUsd!,
+                                  onTap: () =>
+                                      showMessageActionsSheet(context, actions),
+                                ),
+                              if (onCycleVariant != null)
+                                MessageVariantNavigator(
+                                  message: message,
+                                  allMessages: allMessages,
+                                  onCycle: onCycleVariant!,
+                                ),
+                            ],
+                          ),
+                      ],
                     ),
                   ),
-                  const Spacer(),
-                  if (onCycleVariant != null)
-                    MessageVariantNavigator(
-                      message: message,
-                      allMessages: allMessages,
-                      onCycle: onCycleVariant!,
-                    ),
-                ],
-              ),
+                );
+              },
             ),
         ],
       ),

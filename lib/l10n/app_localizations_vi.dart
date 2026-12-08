@@ -2826,6 +2826,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get stream_generation_time => 'Thời gian tạo phản hồi';
 
   @override
+  String get stream_cost => 'Cost';
+
+  @override
+  String reply_cost_tooltip(String cost) {
+    return 'Estimated cost: $cost';
+  }
+
+  @override
   String get attach_image => 'Ảnh';
 
   @override

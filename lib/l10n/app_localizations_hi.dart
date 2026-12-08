@@ -2827,6 +2827,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stream_generation_time => 'जेनरेशन का समय';
 
   @override
+  String get stream_cost => 'Cost';
+
+  @override
+  String reply_cost_tooltip(String cost) {
+    return 'Estimated cost: $cost';
+  }
+
+  @override
   String get attach_image => 'छवि संलग्न करें';
 
   @override

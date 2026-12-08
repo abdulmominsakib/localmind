@@ -2809,6 +2809,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stream_generation_time => 'وقت الإنشاء';
 
   @override
+  String get stream_cost => 'Cost';
+
+  @override
+  String reply_cost_tooltip(String cost) {
+    return 'Estimated cost: $cost';
+  }
+
+  @override
   String get attach_image => 'إرفاق صورة';
 
   @override

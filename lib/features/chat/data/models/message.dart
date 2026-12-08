@@ -31,6 +31,7 @@ class Message {
   final bool isActiveVariant;
   final String? parentMessageId;
   final int? contentTokenCount;
+  final double? costUsd;
 
   Message({
     required this.id,
@@ -60,6 +61,7 @@ class Message {
     this.isActiveVariant = true,
     this.parentMessageId,
     this.contentTokenCount,
+    this.costUsd,
   });
 
   Message copyWith({
@@ -90,6 +92,7 @@ class Message {
     bool? isActiveVariant,
     String? parentMessageId,
     int? contentTokenCount,
+    double? costUsd,
   }) {
     return Message(
       id: id ?? this.id,
@@ -119,6 +122,7 @@ class Message {
       isActiveVariant: isActiveVariant ?? this.isActiveVariant,
       parentMessageId: parentMessageId ?? this.parentMessageId,
       contentTokenCount: contentTokenCount ?? this.contentTokenCount,
+      costUsd: costUsd ?? this.costUsd,
     );
   }
 }

@@ -2767,6 +2767,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stream_generation_time => '生成時間';
 
   @override
+  String get stream_cost => 'Cost';
+
+  @override
+  String reply_cost_tooltip(String cost) {
+    return 'Estimated cost: $cost';
+  }
+
+  @override
   String get attach_image => '画像を添付';
 
   @override

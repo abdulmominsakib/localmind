@@ -72,6 +72,28 @@ void main() {
     expect(edited, isTrue);
     expect(find.byType(MessageActionsSheet), findsNothing);
   });
+
+  testWidgets('stats footer shows detailed Cost when costUsd is provided', (
+    tester,
+  ) async {
+    await pumpBar(
+      tester,
+      MessageActions(
+        content: 'Hello',
+        modelId: 'openai/gpt-4o-mini',
+        costUsd: 0.000032,
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('message_action_more')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MessageActionsSheet), findsOneWidget);
+    expect(
+      find.textContaining('Cost \$0.000032', findRichText: true),
+      findsOneWidget,
+    );
+  });
 }
 
 class _StubTtsNotifier extends TtsNotifier {

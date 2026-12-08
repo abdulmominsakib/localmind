@@ -2743,6 +2743,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stream_generation_time => '生成时间';
 
   @override
+  String get stream_cost => 'Cost';
+
+  @override
+  String reply_cost_tooltip(String cost) {
+    return 'Estimated cost: $cost';
+  }
+
+  @override
   String get attach_image => '附加图片';
 
   @override

@@ -2834,6 +2834,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get stream_generation_time => 'তৈরি করার সময়';
 
   @override
+  String get stream_cost => 'Cost';
+
+  @override
+  String reply_cost_tooltip(String cost) {
+    return 'Estimated cost: $cost';
+  }
+
+  @override
   String get attach_image => 'ছবি সংযুক্ত করুন';
 
   @override

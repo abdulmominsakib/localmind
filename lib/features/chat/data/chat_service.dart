@@ -183,6 +183,7 @@ class ChatStats {
   final double? tokensPerSecond;
   final double? timeToFirstTokenSeconds;
   final double? modelLoadTimeSeconds;
+  final double? costUsd;
 
   const ChatStats({
     required this.inputTokens,
@@ -191,6 +192,7 @@ class ChatStats {
     this.tokensPerSecond,
     this.timeToFirstTokenSeconds,
     this.modelLoadTimeSeconds,
+    this.costUsd,
   });
 }
 
@@ -1252,6 +1254,7 @@ class OpenRouterChatService implements ChatService {
     final toolAdapter = OpenRouterToolAdapter();
     final contentDecoder = ThinkTagDecoder();
     var hasNativeReasoning = false;
+    ChatStats? latestStats;
 
     final apiMessages = await Future.wait(
       messages.map(
@@ -1339,8 +1342,9 @@ class OpenRouterChatService implements ChatService {
               Log.debug('OpenRouter SSE line #$logCounter: $line');
             }
 
-            if (line.startsWith('data: ')) {
-              final data = line.substring(6);
+            if (line.startsWith('data:')) {
+              final data = line.substring(5).trim();
+              if (data.isEmpty) continue;
               if (data == '[DONE]') {
                 _timeoutTimer?.cancel();
                 yield* _thinkPartResponses(contentDecoder.flush());
@@ -1354,7 +1358,10 @@ class OpenRouterChatService implements ChatService {
                     ),
                   );
                 }
-                yield const ChatResponse(type: ChatResponseType.done);
+                yield ChatResponse(
+                  type: ChatResponseType.done,
+                  stats: latestStats,
+                );
                 return;
               }
               try {
@@ -1371,6 +1378,18 @@ class OpenRouterChatService implements ChatService {
                     content: errorContent,
                   );
                   return;
+                }
+
+                // OpenRouter sends usage (token counts + exact USD cost) in the
+                // terminal SSE chunk, sometimes with an empty choices list.
+                final usage = json['usage'];
+                if (usage is Map) {
+                  final parsed = _extractOpenRouterUsageStats(
+                    Map<String, dynamic>.from(usage),
+                  );
+                  if (parsed != null) {
+                    latestStats = parsed;
+                  }
                 }
 
                 final choices = json['choices'] as List<dynamic>?;
@@ -1463,8 +1482,53 @@ class OpenRouterChatService implements ChatService {
       _timeoutTimer?.cancel();
     }
 
-    yield const ChatResponse(type: ChatResponseType.done);
+    yield ChatResponse(type: ChatResponseType.done, stats: latestStats);
     Log.debug('OpenRouter: Stream ended');
+  }
+
+  /// Extracts token counts and USD cost from OpenRouter's `usage` payload.
+  ///
+  /// For BYOK requests (`is_byok == true`), OpenRouter's `cost` only tracks
+  /// platform fees, while `cost_details.upstream_inference_cost` carries the
+  /// underlying provider charge. For non-BYOK requests, `cost` already includes
+  /// upstream inference so `upstream_inference_cost` must not be added.
+  ChatStats? _extractOpenRouterUsageStats(Map<String, dynamic> usage) {
+    final promptTokens = (usage['prompt_tokens'] as num?)?.toInt();
+    final completionTokens = (usage['completion_tokens'] as num?)?.toInt();
+    final details = usage['completion_tokens_details'];
+    final reasoningTokens = details is Map
+        ? (details['reasoning_tokens'] as num?)?.toInt()
+        : null;
+
+    final rawCost = (usage['cost'] as num?)?.toDouble();
+    final isByok = usage['is_byok'] == true;
+    final costDetails = usage['cost_details'];
+    final upstreamCost = costDetails is Map
+        ? (costDetails['upstream_inference_cost'] as num?)?.toDouble()
+        : null;
+
+    double? resolvedCost;
+    if (isByok && upstreamCost != null) {
+      resolvedCost = (rawCost ?? 0.0) + upstreamCost;
+    } else {
+      resolvedCost = rawCost;
+    }
+    if (resolvedCost != null && (!resolvedCost.isFinite || resolvedCost < 0)) {
+      resolvedCost = null;
+    }
+
+    if (promptTokens == null &&
+        completionTokens == null &&
+        resolvedCost == null) {
+      return null;
+    }
+
+    return ChatStats(
+      inputTokens: promptTokens ?? 0,
+      totalOutputTokens: completionTokens ?? 0,
+      reasoningOutputTokens: reasoningTokens,
+      costUsd: resolvedCost,
+    );
   }
 
   @override

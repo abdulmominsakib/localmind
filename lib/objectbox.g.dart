@@ -195,7 +195,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(2, 196881068437544233),
     name: 'MessageEntity',
-    lastPropertyId: const obx_int.IdUid(29, 6028398201373029019),
+    lastPropertyId: const obx_int.IdUid(30, 5877144821558142006),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -375,6 +375,12 @@ final _entities = <obx_int.ModelEntity>[
         id: const obx_int.IdUid(29, 6028398201373029019),
         name: 'contentTokenCount',
         type: 6,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(30, 5877144821558142006),
+        name: 'costUsd',
+        type: 8,
         flags: 0,
       ),
     ],
@@ -1153,7 +1159,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final stopReasonOffset = object.stopReason == null
             ? null
             : fbb.writeString(object.stopReason!);
-        fbb.startTable(30);
+        fbb.startTable(31);
         fbb.addInt64(0, object.internalId);
         fbb.addOffset(1, idOffset);
         fbb.addInt64(2, object.conversation.targetId);
@@ -1183,6 +1189,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addInt64(26, object.ttftMs);
         fbb.addOffset(27, stopReasonOffset);
         fbb.addInt64(28, object.contentTokenCount);
+        fbb.addFloat64(29, object.costUsd);
         fbb.finish(fbb.endTable());
         return object.internalId;
       },
@@ -1306,6 +1313,11 @@ obx_int.ModelDefinition getObjectBoxModel() {
           rootOffset,
           60,
         );
+        final costUsdParam = const fb.Float64Reader().vTableGetNullable(
+          buffer,
+          rootOffset,
+          62,
+        );
         final object = MessageEntity(
           internalId: internalIdParam,
           id: idParam,
@@ -1335,6 +1347,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
           isActiveVariant: isActiveVariantParam,
           parentMessageId: parentMessageIdParam,
           contentTokenCount: contentTokenCountParam,
+          costUsd: costUsdParam,
         );
         object.conversation.targetId = const fb.Int64Reader().vTableGet(
           buffer,
@@ -2203,6 +2216,11 @@ class MessageEntity_ {
   /// See [MessageEntity.contentTokenCount].
   static final contentTokenCount = obx.QueryIntegerProperty<MessageEntity>(
     _entities[1].properties[28],
+  );
+
+  /// See [MessageEntity.costUsd].
+  static final costUsd = obx.QueryDoubleProperty<MessageEntity>(
+    _entities[1].properties[29],
   );
 }
 

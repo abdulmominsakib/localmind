@@ -3279,6 +3279,19 @@
   "stream_input_tokens": "Input tokens",
   "stream_output_tokens": "Output tokens",
   "stream_generation_time": "Generation time",
+  "stream_cost": "Cost",
+  "@stream_cost": {
+    "description": "Label for the per-reply monetary cost in the message stats footer"
+  },
+  "reply_cost_tooltip": "Estimated cost: {cost}",
+  "@reply_cost_tooltip": {
+    "description": "Tooltip shown on the inline per-reply cost badge",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
   "attach_image": "Photos",
   "attach_text_document": "Documents",
   "attach_shortcut_camera": "Camera",

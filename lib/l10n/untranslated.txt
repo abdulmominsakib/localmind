@@ -1,5 +1,7 @@
 {
   "ar": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -8,6 +10,8 @@
   ],
 
   "bn": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -16,6 +20,8 @@
   ],
 
   "de": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -24,6 +30,8 @@
   ],
 
   "es": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -32,6 +40,8 @@
   ],
 
   "fr": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -40,6 +50,8 @@
   ],
 
   "hi": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -48,6 +60,8 @@
   ],
 
   "it": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -56,6 +70,8 @@
   ],
 
   "ja": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -64,6 +80,8 @@
   ],
 
   "ko": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -72,6 +90,8 @@
   ],
 
   "pl": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -80,6 +100,8 @@
   ],
 
   "pt": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -88,6 +110,8 @@
   ],
 
   "ro": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -96,6 +120,8 @@
   ],
 
   "ru": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -104,6 +130,8 @@
   ],
 
   "tr": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -112,6 +140,8 @@
   ],
 
   "vi": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -120,6 +150,8 @@
   ],
 
   "zh": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
@@ -128,6 +160,8 @@
   ],
 
   "zh_TW": [
+    "stream_cost",
+    "reply_cost_tooltip",
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",

@@ -146,7 +146,7 @@
     },
     {
       "id": "2:196881068437544233",
-      "lastPropertyId": "29:6028398201373029019",
+      "lastPropertyId": "30:5877144821558142006",
       "name": "MessageEntity",
       "properties": [
         {
@@ -301,6 +301,11 @@
           "id": "29:6028398201373029019",
           "name": "contentTokenCount",
           "type": 6
+        },
+        {
+          "id": "30:5877144821558142006",
+          "name": "costUsd",
+          "type": 8
         }
       ],
       "relations": []

@@ -95,6 +95,7 @@ class DataBackupService {
     'isActiveVariant': message.isActiveVariant,
     'parentMessageId': message.parentMessageId,
     'contentTokenCount': message.contentTokenCount,
+    'costUsd': message.costUsd,
   };
 
   Map<String, dynamic> _conversationToMap(Conversation domain) => {
@@ -803,6 +804,7 @@ class DataBackupService {
             tokenCount: item['tokenCount'] as int?,
             inputTokenCount: item['inputTokenCount'] as int?,
             tokensPerSecond: (item['tokensPerSecond'] as num?)?.toDouble(),
+            costUsd: (item['costUsd'] as num?)?.toDouble(),
             ttftMs: item['ttftMs'] as int?,
             stopReason: item['stopReason'] as String?,
             errorMessage: item['errorMessage'] as String?,

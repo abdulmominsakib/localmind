@@ -377,6 +377,7 @@ class ChatNotifier extends Notifier<ChatState> {
     Message msg, {
     String? stopReason,
     GenerationSession? session,
+    bool accumulateCost = false,
   }) {
     final effectiveStats = session?.stats;
     final effectiveStart = session?.startTime;
@@ -401,6 +402,12 @@ class ChatNotifier extends Notifier<ChatState> {
       tps = outputTokens / (genMs / 1000);
     }
 
+    final double? statsCost = effectiveStats?.costUsd;
+    final double? costUsd =
+        accumulateCost && statsCost != null && msg.costUsd != null
+        ? msg.costUsd! + statsCost
+        : (statsCost ?? msg.costUsd);
+
     return msg.copyWith(
       tokenCount: outputTokens ?? msg.tokenCount,
       inputTokenCount: effectiveStats?.inputTokens ?? msg.inputTokenCount,
@@ -408,6 +415,7 @@ class ChatNotifier extends Notifier<ChatState> {
       generationTimeMs: genMs ?? msg.generationTimeMs,
       ttftMs: ttftMs ?? msg.ttftMs,
       stopReason: stopReason ?? msg.stopReason,
+      costUsd: costUsd,
     );
   }
 
@@ -3137,6 +3145,7 @@ class ChatNotifier extends Notifier<ChatState> {
                     ),
                     stopReason: 'error',
                     session: session,
+                    accumulateCost: continueGeneration,
                   );
                   await _saveMessage(
                     streamingAssistantMessage,
@@ -3197,6 +3206,7 @@ class ChatNotifier extends Notifier<ChatState> {
                 ),
                 stopReason: completed ? 'complete' : 'error',
                 session: session,
+                accumulateCost: continueGeneration,
               );
               if (hasCalls) {
                 final lastUser = messagesForApi.reversed
