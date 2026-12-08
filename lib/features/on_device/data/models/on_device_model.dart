@@ -37,6 +37,7 @@ class OnDeviceModel {
   final bool isImported;
   final OnDeviceImportedSource? importedSource;
   final bool requiresHuggingFaceToken;
+  final int? maxContextLength;
 
   const OnDeviceModel({
     required this.id,
@@ -69,7 +70,55 @@ class OnDeviceModel {
     this.isImported = false,
     this.importedSource,
     this.requiresHuggingFaceToken = false,
+    this.maxContextLength,
   });
+
+  static final RegExp _litertKvCacheRegex = RegExp(
+    r'(?:^|[_\-.])ekv(\d+)(?:$|[_\-.])',
+    caseSensitive: false,
+  );
+
+  /// Extracts a positive KV-cache context limit encoded as `ekv<N>` in a
+  /// LiteRT filename or URL, or returns `null` if absent or non-positive.
+  static int? parseLitertKvCacheLimit(String value) {
+    final match = _litertKvCacheRegex.firstMatch(value);
+    if (match == null) return null;
+    final parsed = int.tryParse(match.group(1)!);
+    if (parsed == null || parsed <= 0) return null;
+    return parsed;
+  }
+
+  /// Maximum context length supported by this model, if known.
+  ///
+  /// For LiteRT-LM bundles whose filename or URL encodes a compiled KV-cache
+  /// ceiling (`ekv<N>`), that hard limit takes precedence over any larger
+  /// architectural `maxContextLength` reported by model metadata.
+  int? get effectiveMaxContextLength {
+    final declared = maxContextLength != null && maxContextLength! > 0
+        ? maxContextLength
+        : null;
+    final kvLimit =
+        (format == OnDeviceModelFormat.litertlm ||
+            runtime == OnDeviceModelRuntime.gemma)
+        ? (parseLitertKvCacheLimit(fileName) ??
+              parseLitertKvCacheLimit(huggingFaceUrl))
+        : null;
+    if (declared != null && kvLimit != null) {
+      return declared < kvLimit ? declared : kvLimit;
+    }
+    return kvLimit ?? declared;
+  }
+
+  /// Clamps [requested] to [effectiveMaxContextLength] when a positive cap
+  /// is known.
+  int clampContextLength(int requested) {
+    if (requested <= 0) return requested;
+    final cap = effectiveMaxContextLength;
+    if (cap != null && requested > cap) {
+      return cap;
+    }
+    return requested;
+  }
 
   String get fileSizeFormatted {
     if (isBuiltIn || fileSizeBytes == 0) {

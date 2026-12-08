@@ -32,6 +32,7 @@ abstract interface class OnDeviceInferenceService {
     String? systemInstruction,
     List<Tool> tools,
     bool? supportImage,
+    int? maxTokens,
   });
 
   /// Rebuilds the native engine after a failed inference left it unusable.
@@ -47,6 +48,17 @@ bool isCorruptedOnDeviceEngineError(Object error) {
       message.contains('per_layer_embedding_lookup') ||
       message.contains('failed_precondition') ||
       message.contains('internal: error');
+}
+
+/// Whether [error] indicates the prompt or conversation exceeded the active
+/// on-device model's context window or KV-cache token limit.
+bool isOnDeviceContextLimitError(Object error) {
+  final message = error.toString().toLowerCase();
+  return message.contains('contextlimitexception') ||
+      message.contains('exceeding the maximum number of tokens allowed') ||
+      message.contains('input token count does not fit') ||
+      message.contains('context window space left') ||
+      (message.contains('resource_exhausted') && message.contains('token'));
 }
 
 /// How long a teardown waits for a stopped native generation to wind down
@@ -440,10 +452,14 @@ class OnDeviceGemmaService implements OnDeviceInferenceService {
     PreferredBackend backend, {
     int? maxTokens,
   }) async {
-    final effectiveMaxTokens = maxTokens ?? _currentMaxTokens;
     if (_isDisposed) {
       throw StateError('OnDeviceGemmaService has been disposed');
     }
+
+    final model = _resolveModel(modelId);
+    final effectiveMaxTokens = model.clampContextLength(
+      maxTokens ?? _currentMaxTokens,
+    );
 
     if (_model != null &&
         _currentModelId == modelId &&
@@ -460,8 +476,6 @@ class OnDeviceGemmaService implements OnDeviceInferenceService {
       'Loading model $modelId with backend=$backend, '
       'maxTokens=$effectiveMaxTokens',
     );
-
-    final model = _resolveModel(modelId);
 
     final InferenceModelSpec spec;
     if (model.isBuiltIn) {
@@ -521,11 +535,13 @@ class OnDeviceGemmaService implements OnDeviceInferenceService {
     String? systemInstruction,
     List<Tool> tools = const [],
     bool? supportImage,
+    int? maxTokens,
   }) => _lifecycle.run(
     () => _createChat(
       systemInstruction: systemInstruction,
       tools: tools,
       supportImage: supportImage,
+      maxTokens: maxTokens,
     ),
   );
 
@@ -533,12 +549,32 @@ class OnDeviceGemmaService implements OnDeviceInferenceService {
     String? systemInstruction,
     List<Tool> tools = const [],
     bool? supportImage,
+    int? maxTokens,
   }) async {
     if (_isDisposed) throw StateError('OnDeviceGemmaService has been disposed');
     if (_sessions.any((session) => session.isStopping)) {
       throw NativeGenerationDrainTimeout(onDeviceGenerationDrainTimeout);
     }
-    await _ensureModelLoaded();
+    if (maxTokens != null &&
+        maxTokens > 0 &&
+        _currentModelId != null &&
+        _currentBackend != null) {
+      int requested = maxTokens;
+      try {
+        requested = _resolveModel(
+          _currentModelId!,
+        ).clampContextLength(maxTokens);
+      } catch (_) {}
+      if (_model == null || _currentMaxTokens != requested) {
+        await _loadModel(
+          _currentModelId!,
+          _currentBackend!,
+          maxTokens: requested,
+        );
+      }
+    } else {
+      await _ensureModelLoaded();
+    }
 
     try {
       return await _openChat(

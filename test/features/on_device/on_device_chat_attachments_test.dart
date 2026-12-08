@@ -533,6 +533,7 @@ class _FakeInferenceService implements OnDeviceInferenceService {
     String? systemInstruction,
     List<gemma.Tool> tools = const [],
     bool? supportImage,
+    int? maxTokens,
   }) async {
     createCount++;
     systemInstructions.add(systemInstruction);

@@ -155,6 +155,7 @@ class OnDeviceChatService implements ChatService {
         return;
       }
       run.input = input;
+      run.contextLength = params.contextLength;
 
       // Auxiliary runs (titles, smart replies) never call tools. A turn that
       // already carries tool results must answer with them rather than call
@@ -170,7 +171,12 @@ class OnDeviceChatService implements ChatService {
       late final bool reusedSession;
       if (retained != null &&
           _gemmaService.supportsChatSessionReuse &&
-          retained.canContinueWith(input, modelId, run.toolNames)) {
+          retained.canContinueWith(
+            input,
+            modelId,
+            run.toolNames,
+            params.contextLength,
+          )) {
         _retainedConversation = null;
         _cancelRetainedExpiration();
         session = retained.session;
@@ -187,6 +193,7 @@ class OnDeviceChatService implements ChatService {
           systemInstruction: input.baseSystemInstruction,
           tools: sessionTools,
           supportImage: modelSupportsVision,
+          maxTokens: params.contextLength,
         );
         run.sessionSupportsImages = modelSupportsVision;
         reusedSession = false;
@@ -247,6 +254,18 @@ class OnDeviceChatService implements ChatService {
     _InferenceRun run,
     Object error,
   ) async {
+    if (isOnDeviceContextLimitError(error)) {
+      await _finishWithError(
+        run,
+        ChatApiError(
+          message: 'Inference error: $error',
+          code: ChatApiError.onDeviceContextLimitExceededCode,
+        ).encode(),
+        recover: _clearRetainedConversation,
+      );
+      return;
+    }
+
     if (!isCorruptedOnDeviceEngineError(error)) {
       await _finishWithError(run, 'Inference error: $error');
       return;
@@ -490,6 +509,7 @@ class OnDeviceChatService implements ChatService {
       timeline: input.completedTimeline(run.generatedContent.toString()),
       supportsImages: run.sessionSupportsImages,
       toolNames: run.toolNames,
+      contextLength: run.contextLength,
     );
     coordinator?.retain(_clearRetainedConversation);
     _armRetainedExpiration();
@@ -726,6 +746,7 @@ class _InferenceRun {
   bool generationStarted = false;
   bool sessionSupportsImages = false;
   List<String> toolNames = const [];
+  int contextLength = 0;
   bool isCancelled = false;
   bool _isFinishing = false;
 
@@ -845,6 +866,7 @@ class _RetainedConversation {
     required this.timeline,
     required this.supportsImages,
     required this.toolNames,
+    required this.contextLength,
   });
 
   final OnDeviceInferenceSession session;
@@ -856,17 +878,20 @@ class _RetainedConversation {
 
   /// Tools the session was opened with; they are fixed for its lifetime.
   final List<String> toolNames;
+  final int contextLength;
 
   bool canContinueWith(
     _PreparedInput input,
     String requestedModelId,
     List<String> requestedToolNames,
+    int requestedContextLength,
   ) {
     if (input.hasImages && !supportsImages) {
       return false;
     }
     return input.currentMessage.role == MessageRole.user &&
         input.toolResults.isEmpty &&
+        contextLength == requestedContextLength &&
         _namesEqual(toolNames, requestedToolNames) &&
         conversationId == input.conversationId &&
         modelId == requestedModelId &&

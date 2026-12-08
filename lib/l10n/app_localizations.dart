@@ -7922,6 +7922,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'UK English'**
   String get tts_accent_uk;
+
+  /// Shown when an on-device inference fails because the prompt exceeds the model context limit
+  ///
+  /// In en, this message translates to:
+  /// **'This message exceeded the on-device model\'s context limit. Try increasing Context Length in model settings (if supported by the model), shortening the message or tool output, or starting a new chat.'**
+  String get on_device_context_limit_error;
+
+  /// Helper text under the context length dialog showing the on-device model's maximum context length
+  ///
+  /// In en, this message translates to:
+  /// **'Model maximum: {tokens} tokens'**
+  String on_device_context_length_limit(int tokens);
 }
 
 class _AppLocalizationsDelegate

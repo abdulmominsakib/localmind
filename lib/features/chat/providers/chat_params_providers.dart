@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/features/conversations/providers/conversation_providers.dart'
     as conv;
@@ -46,6 +47,12 @@ final chatParamsProvider = Provider<ChatParameters>((ref) {
     if (loadedContext != null && loadedContext > 0) {
       contextLength = loadedContext;
     }
+  }
+  final onDeviceCap = selectedModel?.serverType == ServerType.onDevice
+      ? selectedModel?.contextLength
+      : null;
+  if (onDeviceCap != null && onDeviceCap > 0 && contextLength > onDeviceCap) {
+    contextLength = onDeviceCap;
   }
 
   String? systemPrompt;

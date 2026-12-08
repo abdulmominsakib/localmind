@@ -4384,4 +4384,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tts_accent_uk => 'Inglês (Reino Unido)';
+
+  @override
+  String get on_device_context_limit_error =>
+      'This message exceeded the on-device model\'s context limit. Try increasing Context Length in model settings (if supported by the model), shortening the message or tool output, or starting a new chat.';
+
+  @override
+  String on_device_context_length_limit(int tokens) {
+    return 'Model maximum: $tokens tokens';
+  }
 }

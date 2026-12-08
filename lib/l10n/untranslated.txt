@@ -2,102 +2,136 @@
   "ar": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "bn": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "de": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "es": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "fr": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "hi": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "it": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "ja": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "ko": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "pl": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "pt": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "ro": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "ru": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "tr": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "vi": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "zh": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ],
 
   "zh_TW": [
     "gguf_diagnostics_copy",
     "gguf_diagnostics_copy_hint",
-    "gguf_diagnostics_copied"
+    "gguf_diagnostics_copied",
+    "on_device_context_limit_error",
+    "on_device_context_length_limit"
   ]
 }

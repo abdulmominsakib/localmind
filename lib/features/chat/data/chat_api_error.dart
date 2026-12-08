@@ -9,6 +9,9 @@ class ChatApiError {
 
   static const onDeviceEngineFailedCode = 'on_device_engine_failed';
 
+  static const onDeviceContextLimitExceededCode =
+      'on_device_context_limit_exceeded';
+
   final String message;
   final String? type;
   final String? code;

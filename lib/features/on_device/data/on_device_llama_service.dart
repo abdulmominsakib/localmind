@@ -52,6 +52,7 @@ class OnDeviceLlamaService {
 
   llama.LlamaEngine? _engine;
   llama.ChatSession? _session;
+  OnDeviceModel? _currentModel;
   String? _currentModelId;
   String? _currentProjectorPath;
   int? _currentContextLength;
@@ -100,9 +101,10 @@ class OnDeviceLlamaService {
       throw StateError('Imported GGUF model is missing a local file path');
     }
 
+    final effectiveContextLength = model.clampContextLength(contextLength);
     final gpuLayers = useGpu ? llama.ModelParams.maxGpuLayers : 0;
     final alreadyLoaded = _engine != null && _currentModelId == model.id;
-    final contextChanged = _currentContextLength != contextLength;
+    final contextChanged = _currentContextLength != effectiveContextLength;
     final projectorChanged = _currentProjectorPath != model.projectorPath;
 
     if (alreadyLoaded &&
@@ -120,11 +122,11 @@ class OnDeviceLlamaService {
 
     Log.info(
       'Loading GGUF model ${model.id} from ${model.localPath} '
-      '(context=$contextLength, gpuLayers=$gpuLayers)',
+      '(context=$effectiveContextLength, gpuLayers=$gpuLayers)',
     );
     final loadStartedAt = diagnostics.loadStarted(
       model.id,
-      contextLength: contextLength,
+      contextLength: effectiveContextLength,
       gpuLayers: gpuLayers,
     );
     await _restoreThreadPriority();
@@ -151,7 +153,7 @@ class OnDeviceLlamaService {
               : null,
         ),
         params: llama.ModelParams(
-          contextSize: contextLength,
+          contextSize: effectiveContextLength,
           gpuLayers: gpuLayers,
         ),
       );
@@ -179,10 +181,11 @@ class OnDeviceLlamaService {
     }
 
     _engine = engine;
+    _currentModel = model;
     _currentModelId = model.id;
     _currentUseGpu = useGpu;
     _currentProjectorPath = model.projectorPath;
-    _currentContextLength = contextLength;
+    _currentContextLength = effectiveContextLength;
     _session = null;
     diagnostics.loadFinished(model.id, loadStartedAt);
     Log.info('GGUF model ${model.id} loaded successfully');
@@ -231,6 +234,22 @@ class OnDeviceLlamaService {
         return;
       }
 
+      final effectiveContextLength =
+          _currentModel?.clampContextLength(params.contextLength) ??
+          params.contextLength;
+      if (_engine != null &&
+          _currentModelId == modelId &&
+          _currentModel != null &&
+          _currentContextLength != effectiveContextLength) {
+        await _lifecycle.run(
+          () => _loadModel(
+            _currentModel!,
+            contextLength: effectiveContextLength,
+            useGpu: _currentUseGpu ?? false,
+          ),
+        );
+      }
+
       final engine = _engine;
       if (engine == null || _currentModelId != modelId) {
         yield const ChatResponse(
@@ -254,12 +273,12 @@ class OnDeviceLlamaService {
       }
 
       final latestUserMessage = userMessages.last;
-      if (_session == null || _currentContextLength != params.contextLength) {
+      if (_session == null || _currentContextLength != effectiveContextLength) {
         _session = llama.ChatSession(
           engine,
-          maxContextTokens: params.contextLength,
+          maxContextTokens: effectiveContextLength,
         );
-        _currentContextLength = params.contextLength;
+        _currentContextLength = effectiveContextLength;
       }
 
       // The caller's messages are the source of truth for the conversation:
@@ -542,6 +561,7 @@ class OnDeviceLlamaService {
     final engine = _engine;
     _engine = null;
     _session = null;
+    _currentModel = null;
     _currentModelId = null;
     _currentUseGpu = null;
     _currentProjectorPath = null;

@@ -257,6 +257,7 @@ final availableModelsProvider = FutureProvider.family<List<dynamic>, String>((
             parameterCount: double.tryParse(
               m.parameterLabel.replaceAll(RegExp(r'[^0-9\.]'), ''),
             ),
+            contextLength: m.effectiveMaxContextLength,
             fileSize: m.fileSizeBytes,
             quantization: m.format == OnDeviceModelFormat.gguf
                 ? 'GGUF'

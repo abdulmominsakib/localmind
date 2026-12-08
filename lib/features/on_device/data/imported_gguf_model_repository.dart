@@ -251,6 +251,7 @@ class ImportedGgufModelMetadata {
       isImported: true,
       importedSource: source,
       reasoningEnabled: reasoningEnabled,
+      maxContextLength: contextLength,
     );
   }
 

@@ -104,6 +104,7 @@ class _Runtime extends OnDeviceGemmaService {
     String? systemInstruction,
     List<gemma.Tool> tools = const [],
     bool? supportImage,
+    int? maxTokens,
   }) async {
     expect(supportImage, isFalse);
     if (sessions.isEmpty) {

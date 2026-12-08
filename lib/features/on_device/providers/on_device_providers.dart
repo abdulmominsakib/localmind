@@ -607,7 +607,7 @@ class OnDeviceEngineNotifier extends Notifier<OnDeviceEngineState> {
     // Sync the service so createChat can lazy-load on first use.
     _gemmaService.syncFromRestoredSpec(
       backend,
-      maxTokens: settings.contextLength,
+      maxTokens: model.clampContextLength(settings.contextLength),
       model: model,
     );
 
@@ -693,7 +693,7 @@ class OnDeviceEngineNotifier extends Notifier<OnDeviceEngineState> {
         if (!ref.mounted) return;
         await _llamaService.loadModel(
           model,
-          contextLength: settings.contextLength,
+          contextLength: model.clampContextLength(settings.contextLength),
           useGpu: !model.isCpuOnly && effectiveBackend == PreferredBackend.gpu,
         );
         if (!ref.mounted) return;
@@ -737,7 +737,7 @@ class OnDeviceEngineNotifier extends Notifier<OnDeviceEngineState> {
         await _gemmaService.loadModel(
           modelId,
           effectiveBackend,
-          maxTokens: settings.contextLength,
+          maxTokens: model.clampContextLength(settings.contextLength),
         );
         if (!ref.mounted) return;
       }

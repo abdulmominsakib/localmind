@@ -47,6 +47,8 @@ class ChatErrorDisplay extends StatelessWidget {
         l10n.gguf_vision_not_supported_error,
       ChatApiError.onDeviceEngineFailedCode =>
         l10n.on_device_engine_failed_error,
+      ChatApiError.onDeviceContextLimitExceededCode =>
+        l10n.on_device_context_limit_error,
       _ => parsed.message,
     };
 

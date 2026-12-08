@@ -261,6 +261,7 @@ class ImportedLitertModelMetadata {
       isImported: true,
       importedSource: source,
       reasoningEnabled: reasoningEnabled,
+      maxContextLength: contextLength,
     );
   }
 

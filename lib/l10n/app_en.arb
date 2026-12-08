@@ -4451,5 +4451,19 @@
   },
   "@tts_accent_uk": {
     "description": "Accent label under a UK English voice"
+  },
+  "on_device_context_limit_error": "This message exceeded the on-device model's context limit. Try increasing Context Length in model settings (if supported by the model), shortening the message or tool output, or starting a new chat.",
+  "@on_device_context_limit_error": {
+    "description": "Shown when an on-device inference fails because the prompt exceeds the model context limit"
+  },
+  "on_device_context_length_limit": "Model maximum: {tokens} tokens",
+  "@on_device_context_length_limit": {
+    "description": "Helper text under the context length dialog showing the on-device model's maximum context length",
+    "placeholders": {
+      "tokens": {
+        "type": "int",
+        "example": "4096"
+      }
+    }
   }
 }
