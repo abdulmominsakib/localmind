@@ -3753,6 +3753,33 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => '排序方式';
+
+  @override
+  String get onDeviceSortTrending => '趋势';
+
+  @override
+  String get onDeviceSortMostLikes => '最多点赞';
+
+  @override
+  String get onDeviceSortMostDownloads => '最多下载';
+
+  @override
+  String get onDeviceSortRecentlyCreated => '最近创建';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => '最近更新';
+
+  @override
+  String get onDeviceSortMostParameters => '参数最多';
+
+  @override
+  String get onDeviceSortLeastParameters => '参数最少';
+
+  @override
+  String get onDeviceSortParamHint => '参数排序使用前 100 个匹配结果';
+
+  @override
   String get conversation_tags => '标签';
 
   @override
@@ -7962,6 +7989,33 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String onDeviceUnknownSizeHidden(int count) {
     return '已隱藏 $count 個大小未知的模型';
   }
+
+  @override
+  String get onDeviceSortBy => '排序方式';
+
+  @override
+  String get onDeviceSortTrending => '熱門';
+
+  @override
+  String get onDeviceSortMostLikes => '最多讚';
+
+  @override
+  String get onDeviceSortMostDownloads => '最多下載';
+
+  @override
+  String get onDeviceSortRecentlyCreated => '最近建立';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => '最近更新';
+
+  @override
+  String get onDeviceSortMostParameters => '參數最多';
+
+  @override
+  String get onDeviceSortLeastParameters => '參數最少';
+
+  @override
+  String get onDeviceSortParamHint => '參數排序使用前 100 個相符結果';
 
   @override
   String get conversation_tags => '標籤';

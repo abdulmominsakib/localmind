@@ -7131,6 +7131,60 @@ abstract class AppLocalizations {
   /// **'{count} models with unknown size hidden'**
   String onDeviceUnknownSizeHidden(int count);
 
+  /// No description provided for @onDeviceSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get onDeviceSortBy;
+
+  /// No description provided for @onDeviceSortTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get onDeviceSortTrending;
+
+  /// No description provided for @onDeviceSortMostLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Most likes'**
+  String get onDeviceSortMostLikes;
+
+  /// No description provided for @onDeviceSortMostDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Most downloads'**
+  String get onDeviceSortMostDownloads;
+
+  /// No description provided for @onDeviceSortRecentlyCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently created'**
+  String get onDeviceSortRecentlyCreated;
+
+  /// No description provided for @onDeviceSortRecentlyUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get onDeviceSortRecentlyUpdated;
+
+  /// No description provided for @onDeviceSortMostParameters.
+  ///
+  /// In en, this message translates to:
+  /// **'Most parameters'**
+  String get onDeviceSortMostParameters;
+
+  /// No description provided for @onDeviceSortLeastParameters.
+  ///
+  /// In en, this message translates to:
+  /// **'Least parameters'**
+  String get onDeviceSortLeastParameters;
+
+  /// No description provided for @onDeviceSortParamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Parameter sort uses the top 100 matches'**
+  String get onDeviceSortParamHint;
+
   /// Title of the sheet that edits a chat's tags
   ///
   /// In en, this message translates to:

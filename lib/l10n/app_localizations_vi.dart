@@ -3894,6 +3894,34 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => 'Sắp xếp theo';
+
+  @override
+  String get onDeviceSortTrending => 'Xu hướng';
+
+  @override
+  String get onDeviceSortMostLikes => 'Nhiều lượt thích nhất';
+
+  @override
+  String get onDeviceSortMostDownloads => 'Nhiều lượt tải nhất';
+
+  @override
+  String get onDeviceSortRecentlyCreated => 'Mới tạo gần đây';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => 'Mới cập nhật gần đây';
+
+  @override
+  String get onDeviceSortMostParameters => 'Nhiều tham số nhất';
+
+  @override
+  String get onDeviceSortLeastParameters => 'Ít tham số nhất';
+
+  @override
+  String get onDeviceSortParamHint =>
+      'Sắp xếp theo tham số dùng 100 kết quả khớp hàng đầu';
+
+  @override
   String get conversation_tags => 'Thẻ';
 
   @override

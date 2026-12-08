@@ -3927,6 +3927,15 @@
       }
     }
   },
+  "onDeviceSortBy": "Sort by",
+  "onDeviceSortTrending": "Trending",
+  "onDeviceSortMostLikes": "Most likes",
+  "onDeviceSortMostDownloads": "Most downloads",
+  "onDeviceSortRecentlyCreated": "Recently created",
+  "onDeviceSortRecentlyUpdated": "Recently updated",
+  "onDeviceSortMostParameters": "Most parameters",
+  "onDeviceSortLeastParameters": "Least parameters",
+  "onDeviceSortParamHint": "Parameter sort uses the top 100 matches",
   "conversation_tags": "Tags",
   "@conversation_tags": {
     "description": "Title of the sheet that edits a chat's tags"

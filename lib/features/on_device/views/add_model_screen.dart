@@ -11,6 +11,7 @@ import 'package:localmind/features/on_device/providers/unified_model_search_prov
 import 'package:localmind/features/on_device/views/components/model_file_sheet.dart';
 import 'package:localmind/features/on_device/views/components/model_search_filter_bar.dart';
 import 'package:localmind/features/on_device/views/components/model_search_result_row.dart';
+import 'package:localmind/features/on_device/views/components/model_search_sort_button.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
 class AddOnDeviceModelScreen extends ConsumerStatefulWidget {
@@ -161,7 +162,10 @@ class _AddOnDeviceModelScreenState
                       Expanded(
                         child: TextField(
                           controller: _searchController,
-                          onChanged: (_) => setState(() {}),
+                          onChanged: (value) {
+                            notifier.setQuery(value);
+                            setState(() {});
+                          },
                           decoration: InputDecoration(
                             labelText: _l10n.onDeviceSearchModels,
                             border: const OutlineInputBorder(),
@@ -207,6 +211,7 @@ class _AddOnDeviceModelScreenState
                               : _l10n.onDeviceSearch,
                         ),
                       ),
+                      ModelSearchSortButton(state: state, notifier: notifier),
                     ],
                   ),
                   if (state.error != null) ...[
@@ -227,6 +232,13 @@ class _AddOnDeviceModelScreenState
                     const SizedBox(height: 4),
                     Text(
                       _l10n.onDeviceUnknownSizeHidden(state.hiddenUnknownCount),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
+                  if (state.hasSearched && state.sort.clientSideParameters) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      _l10n.onDeviceSortParamHint,
                       style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],

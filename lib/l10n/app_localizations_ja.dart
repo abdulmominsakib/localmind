@@ -3798,6 +3798,33 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => '並べ替え';
+
+  @override
+  String get onDeviceSortTrending => 'トレンド';
+
+  @override
+  String get onDeviceSortMostLikes => 'いいねが多い順';
+
+  @override
+  String get onDeviceSortMostDownloads => 'ダウンロード数が多い順';
+
+  @override
+  String get onDeviceSortRecentlyCreated => '新しく作成された順';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => '最近更新された順';
+
+  @override
+  String get onDeviceSortMostParameters => 'パラメータが多い順';
+
+  @override
+  String get onDeviceSortLeastParameters => 'パラメータが少ない順';
+
+  @override
+  String get onDeviceSortParamHint => 'パラメータの並べ替えは上位100件の一致を使用します';
+
+  @override
   String get conversation_tags => 'タグ';
 
   @override

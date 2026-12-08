@@ -3904,6 +3904,34 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => 'Сортировать по';
+
+  @override
+  String get onDeviceSortTrending => 'В тренде';
+
+  @override
+  String get onDeviceSortMostLikes => 'Больше всего лайков';
+
+  @override
+  String get onDeviceSortMostDownloads => 'Больше всего загрузок';
+
+  @override
+  String get onDeviceSortRecentlyCreated => 'Недавно созданные';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => 'Недавно обновлённые';
+
+  @override
+  String get onDeviceSortMostParameters => 'Больше всего параметров';
+
+  @override
+  String get onDeviceSortLeastParameters => 'Меньше всего параметров';
+
+  @override
+  String get onDeviceSortParamHint =>
+      'Сортировка по параметрам использует первые 100 совпадений';
+
+  @override
   String get conversation_tags => 'Теги';
 
   @override
