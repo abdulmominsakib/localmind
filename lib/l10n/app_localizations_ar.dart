@@ -3893,7 +3893,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'فرز المعاملات يستخدم أفضل 100 نتيجة مطابقة';
+      'فرز المعاملات يعيد ترتيب أكثر 100 نتيجة تم تنزيلها';
 
   @override
   String get conversation_tags => 'الوسوم';

@@ -1209,7 +1209,7 @@
   "onDeviceSortRecentlyUpdated": "最近更新された順",
   "onDeviceSortMostParameters": "パラメータが多い順",
   "onDeviceSortLeastParameters": "パラメータが少ない順",
-  "onDeviceSortParamHint": "パラメータの並べ替えは上位100件の一致を使用します",
+  "onDeviceSortParamHint": "パラメータの並べ替えは、最もダウンロードされた100件の一致を並べ替えます",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "--api を付けて起動した Automatic1111、Forge、または SD.Next サーバーに接続します。これらのモデルは画像チャットや画像タグで画像を生成します。",

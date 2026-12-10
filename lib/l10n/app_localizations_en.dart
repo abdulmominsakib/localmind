@@ -3895,7 +3895,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onDeviceSortLeastParameters => 'Least parameters';
 
   @override
-  String get onDeviceSortParamHint => 'Parameter sort uses the top 100 matches';
+  String get onDeviceSortParamHint =>
+      'Parameter sort reorders the 100 most downloaded matches';
 
   @override
   String get conversation_tags => 'Tags';

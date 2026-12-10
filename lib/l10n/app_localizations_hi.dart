@@ -3910,7 +3910,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'पैरामीटर क्रमबद्धता शीर्ष 100 मिलानों का उपयोग करती है';
+      'पैरामीटर क्रमबद्धता सबसे ज़्यादा डाउनलोड हुए 100 मिलानों को फिर से क्रम में लगाती है';
 
   @override
   String get conversation_tags => 'टैग';

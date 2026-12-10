@@ -3937,7 +3937,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'Sortowanie parametrów używa 100 najlepszych dopasowań';
+      'Sortowanie parametrów zmienia kolejność 100 najczęściej pobieranych dopasowań';
 
   @override
   String get conversation_tags => 'Tagi';

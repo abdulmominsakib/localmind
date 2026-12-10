@@ -3919,7 +3919,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'Sắp xếp theo tham số dùng 100 kết quả khớp hàng đầu';
+      'Sắp xếp theo tham số sắp xếp lại 100 kết quả khớp được tải nhiều nhất';
 
   @override
   String get conversation_tags => 'Thẻ';

@@ -3822,7 +3822,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onDeviceSortLeastParameters => 'パラメータが少ない順';
 
   @override
-  String get onDeviceSortParamHint => 'パラメータの並べ替えは上位100件の一致を使用します';
+  String get onDeviceSortParamHint => 'パラメータの並べ替えは、最もダウンロードされた100件の一致を並べ替えます';
 
   @override
   String get conversation_tags => 'タグ';

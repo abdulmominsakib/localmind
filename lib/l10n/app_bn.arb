@@ -1209,7 +1209,7 @@
   "onDeviceSortRecentlyUpdated": "সাম্প্রতিক আপডেট",
   "onDeviceSortMostParameters": "সর্বাধিক প্যারামিটার",
   "onDeviceSortLeastParameters": "সর্বনিম্ন প্যারামিটার",
-  "onDeviceSortParamHint": "প্যারামিটার সাজানো শীর্ষ 100 মিল ব্যবহার করে",
+  "onDeviceSortParamHint": "প্যারামিটার সাজানো সবচেয়ে বেশি ডাউনলোড করা ১০০টি মিল পুনরায় সাজায়",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "Automatic1111, Forge বা SD.Next সার্ভার চালু করতে --api ব্যবহার করুন। এর মডেলগুলো ছবি চ্যাট ও picture ট্যাগে ছবি আঁকে।",

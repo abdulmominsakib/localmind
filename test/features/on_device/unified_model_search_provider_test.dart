@@ -1,0 +1,314 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:localmind/core/providers/app_providers.dart';
+import 'package:localmind/core/providers/service_providers.dart';
+import 'package:localmind/core/providers/storage_providers.dart';
+import 'package:localmind/features/on_device/data/huggingface_model_search_service.dart';
+import 'package:localmind/features/on_device/providers/unified_model_search_provider.dart';
+import 'package:localmind/features/settings/data/models/app_settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Answers `huggingface.co/api/models` requests with a per-request payload and
+/// records every call, so tests can assert on caching and request counts.
+class _FakeSearchInterceptor extends Interceptor {
+  _FakeSearchInterceptor({required this.payloadFor});
+
+  /// Returns the JSON rows for a request, or throws to simulate a failure.
+  List<Map<String, dynamic>> Function(Map<String, dynamic> query) payloadFor;
+
+  final List<Map<String, dynamic>> calls = <Map<String, dynamic>>[];
+  Completer<void>? gate;
+
+  int get callCount => calls.length;
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    final query = Map<String, dynamic>.from(options.queryParameters);
+    calls.add(query);
+    final gate = this.gate;
+    if (gate != null) {
+      await gate.future;
+    }
+    try {
+      final rows = payloadFor(query);
+      handler.resolve(
+        Response<List<dynamic>>(
+          requestOptions: options,
+          statusCode: 200,
+          data: rows,
+        ),
+      );
+    } catch (error) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          error: error,
+          message: error.toString(),
+        ),
+      );
+    }
+  }
+}
+
+Map<String, dynamic> _row(
+  String repoId, {
+  int downloads = 0,
+  int likes = 0,
+  int trendingScore = 0,
+}) {
+  return <String, dynamic>{
+    'modelId': repoId,
+    'downloads': downloads,
+    'likes': likes,
+    'trendingScore': trendingScore,
+    'tags': const <String>[],
+  };
+}
+
+/// One isolated subject per test: its own Dio, fake interceptor, prefs and
+/// container. Sharing them would let a pending background refresh from an
+/// earlier test write into the next one.
+class _Harness {
+  _Harness._({
+    required this.container,
+    required this.interceptor,
+    required this.prefs,
+  });
+
+  final ProviderContainer container;
+  final _FakeSearchInterceptor interceptor;
+  final SharedPreferences prefs;
+
+  UnifiedModelSearchNotifier get notifier =>
+      container.read(unifiedModelSearchProvider.notifier);
+
+  UnifiedModelSearchState get state =>
+      container.read(unifiedModelSearchProvider);
+
+  Future<void> searchFor(String query) async {
+    notifier.setQuery(query);
+    await notifier.search();
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<_Harness> createHarness({
+    Map<String, Object> storedPrefs = const {},
+    Duration cacheTtl = kModelSearchCacheTtl,
+  }) async {
+    SharedPreferences.setMockInitialValues(storedPrefs);
+    final prefs = await SharedPreferences.getInstance();
+    final interceptor = _FakeSearchInterceptor(
+      payloadFor: (query) => [_row('owner/${query['search']}')],
+    );
+    final dio = Dio()..interceptors.add(interceptor);
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        dioProvider.overrideWithValue(dio),
+        settingsProvider.overrideWith(_StubSettingsNotifier.new),
+        modelSearchCacheTtlProvider.overrideWithValue(cacheTtl),
+      ],
+    );
+    addTearDown(container.dispose);
+    return _Harness._(
+      container: container,
+      interceptor: interceptor,
+      prefs: prefs,
+    );
+  }
+
+  group('search cache', () {
+    test('switching back to a previous sort is served from cache', () async {
+      final h = await createHarness();
+      await h.searchFor('gemma');
+      final afterFirst = h.interceptor.callCount;
+      expect(afterFirst, greaterThan(0));
+
+      h.notifier.setSort(ModelSearchSort.trending);
+      await h.notifier.search();
+      final afterTrending = h.interceptor.callCount;
+      expect(afterTrending, greaterThan(afterFirst));
+
+      h.notifier.setSort(ModelSearchSort.mostDownloads);
+      await h.notifier.search();
+
+      expect(
+        h.interceptor.callCount,
+        afterTrending,
+        reason: 'returning to a cached sort must not hit the network',
+      );
+      expect(h.state.sort, ModelSearchSort.mostDownloads);
+      expect(h.state.isLoading, isFalse);
+      expect(h.state.results, isNotEmpty);
+    });
+
+    test(
+      'expired entries still render immediately and refresh after',
+      () async {
+        final h = await createHarness(cacheTtl: Duration.zero);
+        await h.searchFor('gemma');
+        h.notifier.setSort(ModelSearchSort.trending);
+        await h.notifier.search();
+        final beforeReturn = h.interceptor.callCount;
+
+        h.interceptor.payloadFor = (query) => [
+          _row('owner/${query['search']}'),
+          _row('fresh/new-model'),
+        ];
+        h.notifier.setSort(ModelSearchSort.mostDownloads);
+        await h.notifier.search();
+
+        // The expired cache entry is shown at once, with no loading state.
+        expect(h.state.results, isNotEmpty);
+        expect(h.state.isLoading, isFalse);
+
+        // Then a background refresh replaces it.
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(h.interceptor.callCount, greaterThan(beforeReturn));
+        expect(
+          h.state.results.map((r) => r.repoId),
+          contains('fresh/new-model'),
+          reason: 'a stale entry is refreshed in the background',
+        );
+      },
+    );
+  });
+
+  group('refresh behaviour', () {
+    test('keeps old results visible while a sort refresh runs', () async {
+      final h = await createHarness();
+      await h.searchFor('gemma');
+      final oldResults = h.state.results;
+      expect(oldResults, isNotEmpty);
+
+      h.interceptor.gate = Completer<void>();
+      h.notifier.setSort(ModelSearchSort.trending);
+      final pending = h.notifier.search();
+
+      expect(h.state.isLoading, isTrue);
+      expect(h.state.isRefreshing, isTrue);
+      expect(
+        h.state.results,
+        oldResults,
+        reason: 'the previous list stays on screen during a refresh',
+      );
+
+      h.interceptor.gate!.complete();
+      h.interceptor.gate = null;
+      await pending;
+
+      expect(h.state.isLoading, isFalse);
+      expect(h.state.isRefreshing, isFalse);
+    });
+
+    test('shows old results and the error when a refresh fails', () async {
+      final h = await createHarness();
+      await h.searchFor('gemma');
+      final oldResults = h.state.results;
+      expect(oldResults, isNotEmpty);
+
+      h.interceptor.payloadFor = (_) => throw StateError('network down');
+      h.notifier.setSort(ModelSearchSort.trending);
+      await h.notifier.search();
+
+      expect(h.state.error, isNotNull);
+      expect(
+        h.state.results,
+        oldResults,
+        reason: 'a failed refresh must not clear the list',
+      );
+      expect(h.state.isLoading, isFalse);
+      expect(h.state.isRefreshing, isFalse);
+    });
+  });
+
+  group('submitted query handling', () {
+    test(
+      'a sort change with unsubmitted field text keeps the old query',
+      () async {
+        final h = await createHarness();
+        await h.searchFor('gemma');
+        final callsBefore = h.interceptor.callCount;
+
+        // The user typed something new but did not submit it, then changes the
+        // sort. The button passes no query in that case, so the already
+        // submitted search is re-sorted instead.
+        h.notifier.changeSort(ModelSearchSort.trending);
+
+        final newSearches = h.interceptor.calls
+            .skip(callsBefore)
+            .map((c) => c['search']);
+        expect(newSearches, everyElement('gemma'));
+        expect(h.state.query, 'gemma');
+      },
+    );
+
+    test('a sort change with matching field text re-searches it', () async {
+      final h = await createHarness();
+      await h.searchFor('gemma');
+
+      h.notifier.changeSort(ModelSearchSort.trending, query: 'gemma');
+
+      expect(h.state.sort, ModelSearchSort.trending);
+      expect(h.state.query, 'gemma');
+      expect(h.state.results, isNotEmpty);
+    });
+  });
+
+  group('sort preference', () {
+    test('defaults to most downloads', () async {
+      final h = await createHarness();
+      expect(h.state.sort, ModelSearchSort.mostDownloads);
+    });
+
+    test('restores the stored sort after a restart', () async {
+      final h = await createHarness(
+        storedPrefs: {kModelSearchSortPref: ModelSearchSort.trending.name},
+      );
+      expect(h.state.sort, ModelSearchSort.trending);
+
+      // A fresh container over the same prefs simulates an app restart.
+      final restarted = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(h.prefs),
+          settingsProvider.overrideWith(_StubSettingsNotifier.new),
+        ],
+      );
+      addTearDown(restarted.dispose);
+      expect(
+        restarted.read(unifiedModelSearchProvider).sort,
+        ModelSearchSort.trending,
+      );
+    });
+
+    test('persists the sort when it changes', () async {
+      final h = await createHarness();
+      h.notifier.setSort(ModelSearchSort.recentlyUpdated);
+      expect(
+        h.prefs.getString(kModelSearchSortPref),
+        ModelSearchSort.recentlyUpdated.name,
+      );
+    });
+
+    test('ignores an unknown stored sort name', () async {
+      final h = await createHarness(
+        storedPrefs: {kModelSearchSortPref: 'not-a-real-sort'},
+      );
+      expect(h.state.sort, ModelSearchSort.mostDownloads);
+    });
+  });
+}
+
+class _StubSettingsNotifier extends SettingsNotifier {
+  @override
+  AppSettings build() => AppSettings();
+}

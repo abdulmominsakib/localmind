@@ -3777,7 +3777,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceSortLeastParameters => '参数最少';
 
   @override
-  String get onDeviceSortParamHint => '参数排序使用前 100 个匹配结果';
+  String get onDeviceSortParamHint => '参数排序会重新排列下载量最高的 100 个匹配结果';
 
   @override
   String get conversation_tags => '标签';
@@ -8015,7 +8015,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get onDeviceSortLeastParameters => '參數最少';
 
   @override
-  String get onDeviceSortParamHint => '參數排序使用前 100 個相符結果';
+  String get onDeviceSortParamHint => '參數排序會重新排列下載次數最高的 100 個相符結果';
 
   @override
   String get conversation_tags => '標籤';

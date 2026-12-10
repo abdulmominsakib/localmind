@@ -1209,7 +1209,7 @@
   "onDeviceSortRecentlyUpdated": "最近更新",
   "onDeviceSortMostParameters": "參數最多",
   "onDeviceSortLeastParameters": "參數最少",
-  "onDeviceSortParamHint": "參數排序使用前 100 個相符結果",
+  "onDeviceSortParamHint": "參數排序會重新排列下載次數最高的 100 個相符結果",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "連線至以 --api 啟動的 Automatic1111、Forge 或 SD.Next 伺服器。其模型可在圖片聊天中生成圖片，也能用於圖片標籤。",

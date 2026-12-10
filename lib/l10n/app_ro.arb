@@ -1173,7 +1173,7 @@
   "onDeviceSortRecentlyUpdated": "Actualizat recent",
   "onDeviceSortMostParameters": "Cei mai mulți parametri",
   "onDeviceSortLeastParameters": "Cei mai puțini parametri",
-  "onDeviceSortParamHint": "Sortarea după parametri folosește primele 100 de potriviri",
+  "onDeviceSortParamHint": "Sortarea după parametri reordonează primele 100 de potriviri cele mai descărcate",
   "conversation_tags": "Etichete",
   "conversation_tags_desc": "Grupează conversațiile după subiect. O conversație poate avea mai multe etichete, pe lângă un dosar.",
   "conversation_tags_add_hint": "Adaugă o etichetă, apoi apasă Enter",

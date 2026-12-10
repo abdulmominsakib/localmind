@@ -3917,7 +3917,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'Le tri par paramètres utilise les 100 meilleures correspondances';
+      'Le tri par paramètres réordonne les 100 correspondances les plus téléchargées';
 
   @override
   String get conversation_tags => 'Étiquettes';

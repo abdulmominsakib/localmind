@@ -7182,7 +7182,7 @@ abstract class AppLocalizations {
   /// No description provided for @onDeviceSortParamHint.
   ///
   /// In en, this message translates to:
-  /// **'Parameter sort uses the top 100 matches'**
+  /// **'Parameter sort reorders the 100 most downloaded matches'**
   String get onDeviceSortParamHint;
 
   /// Title of the sheet that edits a chat's tags

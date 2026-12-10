@@ -162,10 +162,11 @@ class _AddOnDeviceModelScreenState
                       Expanded(
                         child: TextField(
                           controller: _searchController,
-                          onChanged: (value) {
-                            notifier.setQuery(value);
-                            setState(() {});
-                          },
+                          // Typing only rebuilds this screen so the search
+                          // button can enable itself. The query reaches the
+                          // provider on submit, so a sort change cannot search
+                          // text the user never submitted.
+                          onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                             labelText: _l10n.onDeviceSearchModels,
                             border: const OutlineInputBorder(),
@@ -211,7 +212,11 @@ class _AddOnDeviceModelScreenState
                               : _l10n.onDeviceSearch,
                         ),
                       ),
-                      ModelSearchSortButton(state: state, notifier: notifier),
+                      ModelSearchSortButton(
+                        state: state,
+                        notifier: notifier,
+                        query: _searchController.text,
+                      ),
                     ],
                   ),
                   if (state.error != null) ...[

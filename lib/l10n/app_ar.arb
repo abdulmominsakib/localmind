@@ -1209,7 +1209,7 @@
   "onDeviceSortRecentlyUpdated": "حُدّث حديثًا",
   "onDeviceSortMostParameters": "الأكثر معاملات",
   "onDeviceSortLeastParameters": "الأقل معاملات",
-  "onDeviceSortParamHint": "فرز المعاملات يستخدم أفضل 100 نتيجة مطابقة",
+  "onDeviceSortParamHint": "فرز المعاملات يعيد ترتيب أكثر 100 نتيجة تم تنزيلها",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "اتصل بخادم Automatic1111 أو Forge أو SD.Next مشغّل باستخدام --api. ترسم نماذجه الصور في محادثات الصور ووسوم الصور.",

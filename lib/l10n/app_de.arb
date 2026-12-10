@@ -1206,7 +1206,7 @@
   "onDeviceSortRecentlyUpdated": "Kürzlich aktualisiert",
   "onDeviceSortMostParameters": "Meiste Parameter",
   "onDeviceSortLeastParameters": "Wenigste Parameter",
-  "onDeviceSortParamHint": "Die Parametersortierung verwendet die 100 besten Treffer",
+  "onDeviceSortParamHint": "Die Parametersortierung ordnet die 100 meist heruntergeladenen Treffer neu",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "Verbinde dich mit einem Automatic1111-, Forge- oder SD.Next-Server, der mit --api gestartet wurde. Seine Modelle erzeugen Bilder in Bild-Chats und für Bild-Tags.",

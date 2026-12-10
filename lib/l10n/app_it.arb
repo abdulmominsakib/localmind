@@ -1209,7 +1209,7 @@
   "onDeviceSortRecentlyUpdated": "Aggiornato di recente",
   "onDeviceSortMostParameters": "Più parametri",
   "onDeviceSortLeastParameters": "Meno parametri",
-  "onDeviceSortParamHint": "L'ordinamento per parametri usa le 100 corrispondenze migliori",
+  "onDeviceSortParamHint": "L'ordinamento per parametri riordina le 100 corrispondenze più scaricate",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "Connettiti a un server Automatic1111, Forge o SD.Next avviato con --api. I suoi modelli generano immagini nelle chat con immagini e tramite i tag [picture].",

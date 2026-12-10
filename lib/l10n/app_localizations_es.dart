@@ -3928,7 +3928,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'La ordenación por parámetros usa las 100 mejores coincidencias';
+      'La ordenación por parámetros reordena las 100 coincidencias más descargadas';
 
   @override
   String get conversation_tags => 'Etiquetas';

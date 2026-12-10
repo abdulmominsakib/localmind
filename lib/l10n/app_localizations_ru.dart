@@ -3929,7 +3929,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'Сортировка по параметрам использует первые 100 совпадений';
+      'Сортировка по параметрам переупорядочивает 100 самых скачиваемых совпадений';
 
   @override
   String get conversation_tags => 'Теги';

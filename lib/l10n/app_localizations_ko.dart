@@ -3808,7 +3808,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onDeviceSortLeastParameters => '매개변수 적은 순';
 
   @override
-  String get onDeviceSortParamHint => '매개변수 정렬은 상위 100개 일치 항목을 사용합니다';
+  String get onDeviceSortParamHint =>
+      '매개변수 정렬은 가장 많이 다운로드된 100개 일치 항목을 다시 정렬합니다';
 
   @override
   String get conversation_tags => '태그';

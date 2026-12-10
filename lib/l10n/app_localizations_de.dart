@@ -3912,7 +3912,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'Die Parametersortierung verwendet die 100 besten Treffer';
+      'Die Parametersortierung ordnet die 100 meist heruntergeladenen Treffer neu';
 
   @override
   String get conversation_tags => 'Tags';

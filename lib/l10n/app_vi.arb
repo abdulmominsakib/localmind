@@ -1173,7 +1173,7 @@
   "onDeviceSortRecentlyUpdated": "Mới cập nhật gần đây",
   "onDeviceSortMostParameters": "Nhiều tham số nhất",
   "onDeviceSortLeastParameters": "Ít tham số nhất",
-  "onDeviceSortParamHint": "Sắp xếp theo tham số dùng 100 kết quả khớp hàng đầu",
+  "onDeviceSortParamHint": "Sắp xếp theo tham số sắp xếp lại 100 kết quả khớp được tải nhiều nhất",
   "conversation_tags": "Thẻ",
   "conversation_tags_desc": "Nhóm cuộc trò chuyện theo chủ đề. Một cuộc trò chuyện có thể có nhiều thẻ và thuộc một thư mục.",
   "conversation_tags_add_hint": "Thêm thẻ rồi nhấn Enter",

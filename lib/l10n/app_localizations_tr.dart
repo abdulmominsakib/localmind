@@ -3930,7 +3930,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'Parametre sıralaması en iyi 100 eşleşmeyi kullanır';
+      'Parametre sıralaması en çok indirilen 100 eşleşmeyi yeniden sıralar';
 
   @override
   String get conversation_tags => 'Etiketler';

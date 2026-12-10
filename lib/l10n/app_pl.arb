@@ -1173,7 +1173,7 @@
   "onDeviceSortRecentlyUpdated": "Ostatnio zaktualizowane",
   "onDeviceSortMostParameters": "Najwięcej parametrów",
   "onDeviceSortLeastParameters": "Najmniej parametrów",
-  "onDeviceSortParamHint": "Sortowanie parametrów używa 100 najlepszych dopasowań",
+  "onDeviceSortParamHint": "Sortowanie parametrów zmienia kolejność 100 najczęściej pobieranych dopasowań",
   "conversation_tags": "Tagi",
   "conversation_tags_desc": "Grupuj czaty według tematu. Rozmowa może mieć kilka tagów i należeć do folderu.",
   "conversation_tags_add_hint": "Wpisz tag i naciśnij Enter",

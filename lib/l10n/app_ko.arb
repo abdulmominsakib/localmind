@@ -1206,7 +1206,7 @@
   "onDeviceSortRecentlyUpdated": "최근 업데이트순",
   "onDeviceSortMostParameters": "매개변수 많은 순",
   "onDeviceSortLeastParameters": "매개변수 적은 순",
-  "onDeviceSortParamHint": "매개변수 정렬은 상위 100개 일치 항목을 사용합니다",
+  "onDeviceSortParamHint": "매개변수 정렬은 가장 많이 다운로드된 100개 일치 항목을 다시 정렬합니다",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "--api 옵션으로 실행한 Automatic1111, Forge 또는 SD.Next 서버에 연결합니다. 해당 모델은 이미지 채팅과 그림 태그에서 이미지를 그립니다.",

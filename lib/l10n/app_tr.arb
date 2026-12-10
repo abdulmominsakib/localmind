@@ -1206,7 +1206,7 @@
   "onDeviceSortRecentlyUpdated": "Yeni güncellenen",
   "onDeviceSortMostParameters": "En çok parametre",
   "onDeviceSortLeastParameters": "En az parametre",
-  "onDeviceSortParamHint": "Parametre sıralaması en iyi 100 eşleşmeyi kullanır",
+  "onDeviceSortParamHint": "Parametre sıralaması en çok indirilen 100 eşleşmeyi yeniden sıralar",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "--api ile başlatılmış bir Automatic1111, Forge veya SD.Next sunucusuna bağlanın. Bu sunuculardaki modeller, görsel sohbetlerinde ve görsel etiketlerinde resim oluşturur.",

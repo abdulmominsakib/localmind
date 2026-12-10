@@ -1209,7 +1209,7 @@
   "onDeviceSortRecentlyUpdated": "हाल ही में अपडेट किया गया",
   "onDeviceSortMostParameters": "सबसे अधिक पैरामीटर",
   "onDeviceSortLeastParameters": "सबसे कम पैरामीटर",
-  "onDeviceSortParamHint": "पैरामीटर क्रमबद्धता शीर्ष 100 मिलानों का उपयोग करती है",
+  "onDeviceSortParamHint": "पैरामीटर क्रमबद्धता सबसे ज़्यादा डाउनलोड हुए 100 मिलानों को फिर से क्रम में लगाती है",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "--api के साथ शुरू किए गए Automatic1111, Forge या SD.Next सर्वर से कनेक्ट करें। इसके मॉडल इमेज चैट और पिक्चर टैग में इमेज बनाते हैं।",

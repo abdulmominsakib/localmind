@@ -3919,7 +3919,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'প্যারামিটার সাজানো শীর্ষ 100 মিল ব্যবহার করে';
+      'প্যারামিটার সাজানো সবচেয়ে বেশি ডাউনলোড করা ১০০টি মিল পুনরায় সাজায়';
 
   @override
   String get conversation_tags => 'ট্যাগ';

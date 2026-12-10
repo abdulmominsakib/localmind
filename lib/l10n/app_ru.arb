@@ -1206,7 +1206,7 @@
   "onDeviceSortRecentlyUpdated": "Недавно обновлённые",
   "onDeviceSortMostParameters": "Больше всего параметров",
   "onDeviceSortLeastParameters": "Меньше всего параметров",
-  "onDeviceSortParamHint": "Сортировка по параметрам использует первые 100 совпадений",
+  "onDeviceSortParamHint": "Сортировка по параметрам переупорядочивает 100 самых скачиваемых совпадений",
   "server_type_stable_diffusion": "Stable Diffusion",
   "server_type_stable_diffusion_display": "Stable Diffusion",
   "add_server_stable_diffusion_subtitle": "Подключитесь к серверу Automatic1111, Forge или SD.Next, запущенному с флагом --api. Его модели создают изображения в чатах с изображениями и по тегам.",

@@ -3940,7 +3940,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'A ordenação por parâmetros usa as 100 melhores correspondências';
+      'A ordenação por parâmetros reordena as 100 correspondências mais baixadas';
 
   @override
   String get conversation_tags => 'Etiquetas';

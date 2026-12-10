@@ -3940,7 +3940,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onDeviceSortParamHint =>
-      'Sortarea după parametri folosește primele 100 de potriviri';
+      'Sortarea după parametri reordonează primele 100 de potriviri cele mai descărcate';
 
   @override
   String get conversation_tags => 'Etichete';
