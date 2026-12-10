@@ -3903,6 +3903,34 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => 'Ordina per';
+
+  @override
+  String get onDeviceSortTrending => 'Di tendenza';
+
+  @override
+  String get onDeviceSortMostLikes => 'Più mi piace';
+
+  @override
+  String get onDeviceSortMostDownloads => 'Più download';
+
+  @override
+  String get onDeviceSortRecentlyCreated => 'Creato di recente';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => 'Aggiornato di recente';
+
+  @override
+  String get onDeviceSortMostParameters => 'Più parametri';
+
+  @override
+  String get onDeviceSortLeastParameters => 'Meno parametri';
+
+  @override
+  String get onDeviceSortParamHint =>
+      'L\'ordinamento per parametri riordina le 100 corrispondenze più scaricate';
+
+  @override
   String get conversation_tags => 'Tag';
 
   @override

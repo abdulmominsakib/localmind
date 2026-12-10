@@ -3784,6 +3784,34 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => '정렬 기준';
+
+  @override
+  String get onDeviceSortTrending => '인기';
+
+  @override
+  String get onDeviceSortMostLikes => '좋아요 많은 순';
+
+  @override
+  String get onDeviceSortMostDownloads => '다운로드 많은 순';
+
+  @override
+  String get onDeviceSortRecentlyCreated => '최근 생성순';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => '최근 업데이트순';
+
+  @override
+  String get onDeviceSortMostParameters => '매개변수 많은 순';
+
+  @override
+  String get onDeviceSortLeastParameters => '매개변수 적은 순';
+
+  @override
+  String get onDeviceSortParamHint =>
+      '매개변수 정렬은 가장 많이 다운로드된 100개 일치 항목을 다시 정렬합니다';
+
+  @override
   String get conversation_tags => '태그';
 
   @override

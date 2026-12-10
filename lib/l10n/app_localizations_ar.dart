@@ -3868,6 +3868,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => 'فرز حسب';
+
+  @override
+  String get onDeviceSortTrending => 'الأكثر رواجًا';
+
+  @override
+  String get onDeviceSortMostLikes => 'الأكثر إعجابًا';
+
+  @override
+  String get onDeviceSortMostDownloads => 'الأكثر تنزيلًا';
+
+  @override
+  String get onDeviceSortRecentlyCreated => 'أُنشئ حديثًا';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => 'حُدّث حديثًا';
+
+  @override
+  String get onDeviceSortMostParameters => 'الأكثر معاملات';
+
+  @override
+  String get onDeviceSortLeastParameters => 'الأقل معاملات';
+
+  @override
+  String get onDeviceSortParamHint =>
+      'فرز المعاملات يعيد ترتيب أكثر 100 نتيجة تم تنزيلها';
+
+  @override
   String get conversation_tags => 'الوسوم';
 
   @override

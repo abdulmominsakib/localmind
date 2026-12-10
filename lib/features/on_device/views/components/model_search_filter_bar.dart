@@ -199,33 +199,25 @@ class _ModelSearchFilterBarState extends State<ModelSearchFilterBar> {
             ],
           ),
           const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Checkbox(
-                    value: state.includeUnknownParam,
-                    onChanged: (v) =>
-                        notifier.setIncludeUnknownParam(v ?? false),
-                  ),
-                  Text(
-                    AppLocalizations.of(context)!.onDeviceIncludeUnknownSizes,
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(AppLocalizations.of(context)!.onDeviceSplitModels),
-                  Switch(
-                    value: state.showSplitModels,
-                    onChanged: notifier.setShowSplitModels,
-                  ),
-                ],
-              ),
-            ],
+          CheckboxListTile(
+            value: state.includeUnknownParam,
+            onChanged: (v) => notifier.setIncludeUnknownParam(v ?? false),
+            title: Text(
+              AppLocalizations.of(context)!.onDeviceIncludeUnknownSizes,
+            ),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            visualDensity: VisualDensity.compact,
+          ),
+          const SizedBox(height: 4),
+          SwitchListTile(
+            value: state.showSplitModels,
+            onChanged: notifier.setShowSplitModels,
+            title: Text(AppLocalizations.of(context)!.onDeviceSplitModels),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            visualDensity: VisualDensity.compact,
           ),
         ],
       ],

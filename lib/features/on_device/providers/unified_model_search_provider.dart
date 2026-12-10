@@ -9,8 +9,22 @@ import '../../../core/providers/storage_providers.dart';
 import '../data/huggingface_model_search_service.dart';
 import '../utils/model_modality_classifier.dart';
 import '../utils/model_param_size_parser.dart';
+import '../utils/model_search_sort.dart';
 
 const String kShowSplitModelsPref = 'on_device_show_split_models';
+const String kModelSearchSortPref = 'on_device_search_sort';
+const int kModelSearchParamSortLimit = 100;
+
+/// How long a successful search stays fresh.
+///
+/// Trending and Recently created are derived from values Hugging Face keeps
+/// updating, and this provider is kept alive for the whole session, so cached
+/// results would otherwise never expire.
+const Duration kModelSearchCacheTtl = Duration(minutes: 5);
+
+final modelSearchCacheTtlProvider = Provider<Duration>(
+  (ref) => kModelSearchCacheTtl,
+);
 
 enum UnifiedModelTypeFilter { both, litert, gguf, none }
 
@@ -23,8 +37,10 @@ class UnifiedModelSearchState {
     this.maxParamBillions,
     this.includeUnknownParam = false,
     this.showSplitModels = false,
+    this.sort = ModelSearchSort.trending,
     this.results = const <HuggingFaceModelSearchResult>[],
     this.isLoading = false,
+    this.isRefreshing = false,
     this.error,
     this.hiddenUnknownCount = 0,
     this.hasSearched = false,
@@ -37,8 +53,10 @@ class UnifiedModelSearchState {
   final double? maxParamBillions;
   final bool includeUnknownParam;
   final bool showSplitModels;
+  final ModelSearchSort sort;
   final List<HuggingFaceModelSearchResult> results;
   final bool isLoading;
+  final bool isRefreshing;
   final String? error;
   final int hiddenUnknownCount;
   final bool hasSearched;
@@ -54,8 +72,10 @@ class UnifiedModelSearchState {
     bool clearMaxParam = false,
     bool? includeUnknownParam,
     bool? showSplitModels,
+    ModelSearchSort? sort,
     List<HuggingFaceModelSearchResult>? results,
     bool? isLoading,
+    bool? isRefreshing,
     String? error,
     bool clearError = false,
     int? hiddenUnknownCount,
@@ -73,8 +93,10 @@ class UnifiedModelSearchState {
           : (maxParamBillions ?? this.maxParamBillions),
       includeUnknownParam: includeUnknownParam ?? this.includeUnknownParam,
       showSplitModels: showSplitModels ?? this.showSplitModels,
+      sort: sort ?? this.sort,
       results: results ?? this.results,
       isLoading: isLoading ?? this.isLoading,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       error: clearError ? null : (error ?? this.error),
       hiddenUnknownCount: hiddenUnknownCount ?? this.hiddenUnknownCount,
       hasSearched: hasSearched ?? this.hasSearched,
@@ -83,8 +105,11 @@ class UnifiedModelSearchState {
 }
 
 class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
+  static const int _cacheMaxEntries = 12;
+
   CancelToken? _cancelToken;
   int _generation = 0;
+  final Map<String, _CachedSearchResults> _cache = {};
 
   @override
   UnifiedModelSearchState build() {
@@ -96,8 +121,28 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
     } catch (_) {
       showSplit = false;
     }
-    return UnifiedModelSearchState(showSplitModels: showSplit);
+    ModelSearchSort sort = _defaultSort;
+    try {
+      final stored = ref
+          .read(sharedPreferencesProvider)
+          .getString(kModelSearchSortPref);
+      if (stored != null) {
+        sort = ModelSearchSort.values.byName(stored);
+      }
+    } catch (_) {
+      sort = _defaultSort;
+    }
+    ref.onDispose(() {
+      _cancelToken?.cancel('Search provider disposed');
+      _cancelToken = null;
+      _cache.clear();
+    });
+    return UnifiedModelSearchState(showSplitModels: showSplit, sort: sort);
   }
+
+  /// Downloads keeps the historical on-device search ordering as the default;
+  /// Trending is one tap away in the sort menu.
+  static const ModelSearchSort _defaultSort = ModelSearchSort.mostDownloads;
 
   HuggingFaceModelSearchService get _service =>
       HuggingFaceModelSearchService(dio: ref.read(dioProvider));
@@ -194,10 +239,32 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
     } catch (_) {}
   }
 
+  void setSort(ModelSearchSort value) {
+    if (value == state.sort) return;
+    state = state.copyWith(sort: value);
+    _persistSort(value);
+  }
+
+  /// Applies a new sort and re-runs the current search when one is on screen.
+  void changeSort(ModelSearchSort value) {
+    setSort(value);
+    if (state.hasSearched && state.query.trim().isNotEmpty) {
+      unawaited(search());
+    }
+  }
+
+  void _persistSort(ModelSearchSort value) {
+    try {
+      ref
+          .read(sharedPreferencesProvider)
+          .setString(kModelSearchSortPref, value.name);
+    } catch (_) {}
+  }
+
   Future<void> search() async {
+    final sort = state.sort;
     _cancelToken?.cancel('New search started');
-    final cancelToken = CancelToken();
-    _cancelToken = cancelToken;
+    _cancelToken = null;
     final generation = ++_generation;
 
     final trimmedQuery = state.query.trim();
@@ -205,6 +272,7 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
     if (trimmedQuery.isEmpty) {
       state = state.copyWith(
         isLoading: false,
+        isRefreshing: false,
         results: const [],
         clearError: true,
         hiddenUnknownCount: 0,
@@ -213,15 +281,45 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
       return;
     }
 
+    final cacheKey = _cacheKey(
+      trimmedQuery,
+      sort,
+      state.modelType,
+      state.modality,
+      state.minParamBillions,
+      state.maxParamBillions,
+      state.includeUnknownParam,
+    );
+    final cached = _cacheLookup(cacheKey);
+    if (cached != null) {
+      state = state.copyWith(
+        results: cached.results,
+        isLoading: false,
+        isRefreshing: false,
+        hasSearched: true,
+        clearError: true,
+      );
+      // Refresh in the background so a long-lived provider cannot serve stale
+      // ordering forever; results above stay on screen while it runs.
+      if (cached.isStale(_cacheTtl)) {
+        unawaited(_refreshIgnoringCache(key: cacheKey, generation: generation));
+      }
+      return;
+    }
+
+    // Keep previous results visible while the new search loads.
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
     state = state.copyWith(
       isLoading: true,
+      isRefreshing: state.hasSearched,
       clearError: true,
-      results: const [],
     );
 
     final filters = _filtersFor(state.modelType);
     final merged = <String, HuggingFaceModelSearchResult>{};
     int hiddenUnknown = 0;
+    String? error;
 
     try {
       for (final filter in filters) {
@@ -232,6 +330,8 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
             filter: filter,
             token: _token,
             cancelToken: cancelToken,
+            sort: sort,
+            limit: sort.clientSideParameters ? kModelSearchParamSortLimit : 20,
           );
           if (cancelToken.isCancelled || generation != _generation) return;
           for (final repo in repos) {
@@ -239,11 +339,23 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
           }
         } on DioException catch (e) {
           if (CancelToken.isCancel(e)) return;
-          // One filter failing should not abort the whole search; continue.
-          state = state.copyWith(error: e.toString());
+          // One filter failing should not abort the whole search; remember the
+          // failure and continue with the others.
+          error = e.toString();
         }
       }
       if (cancelToken.isCancelled || generation != _generation) return;
+
+      // Every request failed, so there is nothing new to show. Keep the
+      // previous list on screen and surface the error next to it.
+      if (merged.isEmpty && error != null && state.results.isNotEmpty) {
+        state = state.copyWith(
+          isLoading: false,
+          isRefreshing: false,
+          error: error,
+        );
+        return;
+      }
 
       // Modality filter (client-side).
       var filtered = merged.values.toList();
@@ -279,15 +391,30 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
         filtered = kept;
       }
 
-      state = state.copyWith(
+      filtered = sortModelSearchResults(filtered, sort);
+
+      final completed = state.copyWith(
         results: filtered,
         isLoading: false,
+        isRefreshing: false,
         hiddenUnknownCount: hiddenUnknown,
         hasSearched: true,
+        error: error,
       );
+      state = completed;
+      // Never cache partial failures: only fully successful searches are
+      // stored, so a half-failed result set is retried next time.
+      if (error == null) {
+        _cacheStore(cacheKey, _CachedSearchResults(results: filtered));
+      }
     } catch (e) {
       if (cancelToken.isCancelled || generation != _generation) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      // Keep previous results on screen; surface the error alongside them.
+      state = state.copyWith(
+        isLoading: false,
+        isRefreshing: false,
+        error: e.toString(),
+      );
     } finally {
       if (identical(_cancelToken, cancelToken)) {
         _cancelToken = null;
@@ -298,11 +425,179 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
   void cancel() {
     _cancelToken?.cancel('User canceled');
     _cancelToken = null;
-    state = state.copyWith(isLoading: false);
+    state = state.copyWith(isLoading: false, isRefreshing: false);
+  }
+
+  /// Re-runs a search that was served from the cache, skipping the cache read.
+  ///
+  /// Runs silently in the background, so results and errors are only replaced
+  /// when the refresh actually succeeds.
+  ///
+  /// Every input is snapshotted here rather than read at the end, and the write
+  /// is skipped if the state moved meanwhile. The filter setters do not bump
+  /// `_generation`, so changing a filter during the request would otherwise
+  /// store results filtered for the new filters under the old cache key.
+  Future<void> _refreshIgnoringCache({
+    required String key,
+    required int generation,
+  }) async {
+    _cancelToken?.cancel('Background refresh started');
+    _cancelToken = null;
+    final query = state.query.trim();
+    final sort = state.sort;
+    final modelType = state.modelType;
+    final modality = state.modality;
+    final minParam = state.minParamBillions;
+    final maxParam = state.maxParamBillions;
+    final includeUnknown = state.includeUnknownParam;
+    final filters = _filtersFor(modelType);
+    final merged = <String, HuggingFaceModelSearchResult>{};
+
+    for (final filter in filters) {
+      if (generation != _generation) return;
+      try {
+        final repos = await _service.searchModels(
+          query: query,
+          filter: filter,
+          token: _token,
+          sort: sort,
+          limit: sort.clientSideParameters ? kModelSearchParamSortLimit : 20,
+        );
+        if (generation != _generation) return;
+        for (final repo in repos) {
+          merged.putIfAbsent(repo.repoId, () => repo);
+        }
+      } catch (_) {
+        // A failed background refresh keeps the cached results on screen.
+        return;
+      }
+    }
+    if (generation != _generation || merged.isEmpty) return;
+
+    // Only write when the live state still describes exactly this request.
+    // The filter setters do not bump `_generation`, so a filter change during
+    // the request would otherwise be filtered with the new values and stored
+    // under the old key.
+    final liveKey = _cacheKey(
+      state.query.trim(),
+      state.sort,
+      state.modelType,
+      state.modality,
+      state.minParamBillions,
+      state.maxParamBillions,
+      state.includeUnknownParam,
+    );
+    if (key != liveKey) return;
+
+    final filtered = _applyClientFilters(
+      merged.values.toList(),
+      sort: sort,
+      modality: modality,
+      minParam: minParam,
+      maxParam: maxParam,
+      includeUnknown: includeUnknown,
+    );
+    _cacheStore(key, _CachedSearchResults(results: filtered.results));
+    state = state.copyWith(
+      results: filtered.results,
+      hiddenUnknownCount: filtered.hiddenUnknownCount,
+    );
+  }
+
+  /// Applies the modality and parameter filters that run on the client.
+  ({List<HuggingFaceModelSearchResult> results, int hiddenUnknownCount})
+  _applyClientFilters(
+    List<HuggingFaceModelSearchResult> input, {
+    required ModelSearchSort sort,
+    required ModelModality? modality,
+    required double? minParam,
+    required double? maxParam,
+    required bool includeUnknown,
+  }) {
+    var filtered = input;
+    if (modality != null) {
+      filtered = filtered.where((r) {
+        final m = classifyModality(
+          pipelineTag: r.pipelineTag,
+          tags: r.tags,
+          name: r.name,
+        );
+        return m == modality;
+      }).toList();
+    }
+
+    int hiddenUnknown = 0;
+    if (minParam != null || maxParam != null) {
+      final kept = <HuggingFaceModelSearchResult>[];
+      for (final r in filtered) {
+        final size = parseParameterSizeBillions(r.repoId);
+        if (size == null) {
+          hiddenUnknown++;
+          if (includeUnknown) kept.add(r);
+        } else {
+          final okMin = minParam == null || size >= minParam;
+          final okMax = maxParam == null || size <= maxParam;
+          if (okMin && okMax) kept.add(r);
+        }
+      }
+      filtered = kept;
+    }
+
+    return (
+      results: sortModelSearchResults(filtered, sort),
+      hiddenUnknownCount: hiddenUnknown,
+    );
+  }
+
+  Duration get _cacheTtl {
+    try {
+      return ref.read(modelSearchCacheTtlProvider);
+    } catch (_) {
+      return kModelSearchCacheTtl;
+    }
+  }
+
+  String _cacheKey(
+    String trimmedQuery,
+    ModelSearchSort sort,
+    UnifiedModelTypeFilter modelType,
+    ModelModality? modality,
+    double? minParamBillions,
+    double? maxParamBillions,
+    bool includeUnknownParam,
+  ) {
+    return [
+      trimmedQuery,
+      sort.name,
+      modelType.name,
+      modality?.name ?? '',
+      '$minParamBillions',
+      '$maxParamBillions',
+      '$includeUnknownParam',
+    ].join('|');
+  }
+
+  _CachedSearchResults? _cacheLookup(String key) {
+    final cached = _cache.remove(key);
+    if (cached == null) return null;
+    _cache[key] = cached; // refresh recency
+    return cached;
+  }
+
+  void _cacheStore(String key, _CachedSearchResults value) {
+    _cache.remove(key);
+    _cache[key] = value;
+    while (_cache.length > _cacheMaxEntries) {
+      _cache.remove(_cache.keys.first);
+    }
   }
 
   void clearResults() {
-    state = state.copyWith(results: const [], hiddenUnknownCount: 0);
+    state = state.copyWith(
+      results: const [],
+      hiddenUnknownCount: 0,
+      isRefreshing: false,
+    );
   }
 
   List<String?> _filtersFor(UnifiedModelTypeFilter type) {
@@ -317,6 +612,16 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
         return [null];
     }
   }
+}
+
+/// Cached outcome of one successful search, keyed by query + filters + sort.
+class _CachedSearchResults {
+  _CachedSearchResults({required this.results}) : storedAt = DateTime.now();
+
+  final List<HuggingFaceModelSearchResult> results;
+  final DateTime storedAt;
+
+  bool isStale(Duration ttl) => DateTime.now().difference(storedAt) > ttl;
 }
 
 final unifiedModelSearchProvider =

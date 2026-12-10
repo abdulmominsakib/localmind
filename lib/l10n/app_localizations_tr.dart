@@ -3905,6 +3905,34 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => 'Sıralama ölçütü';
+
+  @override
+  String get onDeviceSortTrending => 'Trend olanlar';
+
+  @override
+  String get onDeviceSortMostLikes => 'En çok beğenilen';
+
+  @override
+  String get onDeviceSortMostDownloads => 'En çok indirilen';
+
+  @override
+  String get onDeviceSortRecentlyCreated => 'Yeni oluşturulan';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => 'Yeni güncellenen';
+
+  @override
+  String get onDeviceSortMostParameters => 'En çok parametre';
+
+  @override
+  String get onDeviceSortLeastParameters => 'En az parametre';
+
+  @override
+  String get onDeviceSortParamHint =>
+      'Parametre sıralaması en çok indirilen 100 eşleşmeyi yeniden sıralar';
+
+  @override
   String get conversation_tags => 'Etiketler';
 
   @override

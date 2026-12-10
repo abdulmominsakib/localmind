@@ -12,6 +12,8 @@ class HuggingFaceModelSearchResult {
     this.createdAt,
     this.pipelineTag,
     this.libraryName,
+    this.trendingScore = 0,
+    this.lastModified,
   });
 
   final String repoId;
@@ -21,8 +23,30 @@ class HuggingFaceModelSearchResult {
   final DateTime? createdAt;
   final String? pipelineTag;
   final String? libraryName;
+  final int trendingScore;
+  final DateTime? lastModified;
 
   String get name => repoId.split('/').last;
+}
+
+enum ModelSearchSort {
+  trending('trendingScore', -1),
+  mostLikes('likes', -1),
+  mostDownloads('downloads', -1),
+  recentlyCreated('createdAt', -1),
+  recentlyUpdated('lastModified', -1),
+  mostParameters('downloads', -1, clientSideParameters: true),
+  leastParameters('downloads', -1, clientSideParameters: true);
+
+  const ModelSearchSort(
+    this.apiSort,
+    this.direction, {
+    this.clientSideParameters = false,
+  });
+
+  final String apiSort;
+  final int direction;
+  final bool clientSideParameters;
 }
 
 class HuggingFaceModelFile {
@@ -63,12 +87,13 @@ class HuggingFaceModelSearchService {
     String? token,
     CancelToken? cancelToken,
     int limit = 20,
+    ModelSearchSort sort = ModelSearchSort.mostDownloads,
   }) async {
     final trimmed = query.trim();
     final params = <String, dynamic>{
       'limit': limit,
-      'sort': 'downloads',
-      'direction': -1,
+      'sort': sort.apiSort,
+      'direction': sort.direction,
     };
     if (trimmed.isNotEmpty) {
       params['search'] = trimmed;
@@ -93,25 +118,24 @@ class HuggingFaceModelSearchService {
     return data
         .whereType<Map<String, dynamic>>()
         .map((json) {
-          final createdRaw = json['createdAt'] ?? json['created_at'];
-          DateTime? createdAt;
-          if (createdRaw is String) {
-            createdAt = DateTime.tryParse(createdRaw);
-          }
           return HuggingFaceModelSearchResult(
             repoId: (json['modelId'] ?? json['id'] ?? '').toString(),
-            downloads: (json['downloads'] as num?)?.toInt() ?? 0,
-            likes: (json['likes'] as num?)?.toInt() ?? 0,
+            downloads: _parseInt(json['downloads']),
+            likes: _parseInt(json['likes']),
             tags:
                 (json['tags'] as List<dynamic>?)
                     ?.map((tag) => tag.toString())
                     .toList() ??
                 const <String>[],
-            createdAt: createdAt,
+            createdAt: _parseDate(json['createdAt'] ?? json['created_at']),
             pipelineTag: (json['pipeline_tag'] ?? json['pipelineTag'])
                 ?.toString(),
             libraryName: (json['library_name'] ?? json['libraryName'])
                 ?.toString(),
+            trendingScore: _parseInt(json['trendingScore']),
+            lastModified: _parseDate(
+              json['lastModified'] ?? json['last_modified'],
+            ),
           );
         })
         .where((result) => result.repoId.isNotEmpty)
@@ -203,4 +227,22 @@ class HuggingFaceModelSearchService {
           status != null && status >= 200 && status < 400,
     );
   }
+}
+
+/// Parses an ISO-8601 date value from a Hugging Face search hit.
+///
+/// Returns `null` for missing or malformed values.
+DateTime? _parseDate(Object? raw) {
+  if (raw is! String) return null;
+  return DateTime.tryParse(raw);
+}
+
+/// Parses an integer count from a Hugging Face search hit.
+///
+/// Accepts numbers and numeric strings; returns `0` for missing or invalid
+/// values instead of throwing on an unexpected API type.
+int _parseInt(Object? raw) {
+  if (raw is num) return raw.toInt();
+  if (raw is String) return int.tryParse(raw) ?? 0;
+  return 0;
 }

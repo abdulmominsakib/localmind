@@ -3915,6 +3915,34 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => 'Sortează după';
+
+  @override
+  String get onDeviceSortTrending => 'În tendințe';
+
+  @override
+  String get onDeviceSortMostLikes => 'Cele mai multe aprecieri';
+
+  @override
+  String get onDeviceSortMostDownloads => 'Cele mai multe descărcări';
+
+  @override
+  String get onDeviceSortRecentlyCreated => 'Creat recent';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => 'Actualizat recent';
+
+  @override
+  String get onDeviceSortMostParameters => 'Cei mai mulți parametri';
+
+  @override
+  String get onDeviceSortLeastParameters => 'Cei mai puțini parametri';
+
+  @override
+  String get onDeviceSortParamHint =>
+      'Sortarea după parametri reordonează primele 100 de potriviri cele mai descărcate';
+
+  @override
   String get conversation_tags => 'Etichete';
 
   @override

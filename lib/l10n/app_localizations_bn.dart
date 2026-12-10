@@ -3894,6 +3894,34 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get onDeviceSortBy => 'সাজান';
+
+  @override
+  String get onDeviceSortTrending => 'ট্রেন্ডিং';
+
+  @override
+  String get onDeviceSortMostLikes => 'সর্বাধিক পছন্দ';
+
+  @override
+  String get onDeviceSortMostDownloads => 'সর্বাধিক ডাউনলোড';
+
+  @override
+  String get onDeviceSortRecentlyCreated => 'সাম্প্রতিক তৈরি';
+
+  @override
+  String get onDeviceSortRecentlyUpdated => 'সাম্প্রতিক আপডেট';
+
+  @override
+  String get onDeviceSortMostParameters => 'সর্বাধিক প্যারামিটার';
+
+  @override
+  String get onDeviceSortLeastParameters => 'সর্বনিম্ন প্যারামিটার';
+
+  @override
+  String get onDeviceSortParamHint =>
+      'প্যারামিটার সাজানো সবচেয়ে বেশি ডাউনলোড করা ১০০টি মিল পুনরায় সাজায়';
+
+  @override
   String get conversation_tags => 'ট্যাগ';
 
   @override
