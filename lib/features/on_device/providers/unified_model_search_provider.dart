@@ -246,26 +246,7 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
   }
 
   /// Applies a new sort and re-runs the current search when one is on screen.
-  ///
-  /// [query] lets the sort control pass the submitted search text, so a sort
-  /// change never searches text the user typed but did not submit.
-  void changeSort(ModelSearchSort value, {String? query}) {
-    if (query != null && query.trim() != state.query.trim()) {
-      // A different query starts a different search: nothing is on screen to
-      // refresh, so there is nothing to preserve or error over.
-      state = state.copyWith(
-        sort: value,
-        query: query,
-        results: const [],
-        hiddenUnknownCount: 0,
-        hasSearched: false,
-        clearError: true,
-      );
-      _persistSort(value);
-      if (query.trim().isEmpty) return;
-      unawaited(search());
-      return;
-    }
+  void changeSort(ModelSearchSort value) {
     setSort(value);
     if (state.hasSearched && state.query.trim().isNotEmpty) {
       unawaited(search());
@@ -280,7 +261,7 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
     } catch (_) {}
   }
 
-  Future<void> search({bool ignoreCache = false}) async {
+  Future<void> search() async {
     final sort = state.sort;
     _cancelToken?.cancel('New search started');
     _cancelToken = null;
@@ -309,7 +290,7 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
       state.maxParamBillions,
       state.includeUnknownParam,
     );
-    final cached = ignoreCache ? null : _cacheLookup(cacheKey);
+    final cached = _cacheLookup(cacheKey);
     if (cached != null) {
       state = state.copyWith(
         results: cached.results,
@@ -451,21 +432,32 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
   ///
   /// Runs silently in the background, so results and errors are only replaced
   /// when the refresh actually succeeds.
+  ///
+  /// Every input is snapshotted here rather than read at the end, and the write
+  /// is skipped if the state moved meanwhile. The filter setters do not bump
+  /// `_generation`, so changing a filter during the request would otherwise
+  /// store results filtered for the new filters under the old cache key.
   Future<void> _refreshIgnoringCache({
     required String key,
     required int generation,
   }) async {
     _cancelToken?.cancel('Background refresh started');
     _cancelToken = null;
+    final query = state.query.trim();
     final sort = state.sort;
-    final filters = _filtersFor(state.modelType);
+    final modelType = state.modelType;
+    final modality = state.modality;
+    final minParam = state.minParamBillions;
+    final maxParam = state.maxParamBillions;
+    final includeUnknown = state.includeUnknownParam;
+    final filters = _filtersFor(modelType);
     final merged = <String, HuggingFaceModelSearchResult>{};
 
     for (final filter in filters) {
       if (generation != _generation) return;
       try {
         final repos = await _service.searchModels(
-          query: state.query.trim(),
+          query: query,
           filter: filter,
           token: _token,
           sort: sort,
@@ -482,7 +474,29 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
     }
     if (generation != _generation || merged.isEmpty) return;
 
-    final filtered = _applyClientFilters(merged.values.toList());
+    // Only write when the live state still describes exactly this request.
+    // The filter setters do not bump `_generation`, so a filter change during
+    // the request would otherwise be filtered with the new values and stored
+    // under the old key.
+    final liveKey = _cacheKey(
+      state.query.trim(),
+      state.sort,
+      state.modelType,
+      state.modality,
+      state.minParamBillions,
+      state.maxParamBillions,
+      state.includeUnknownParam,
+    );
+    if (key != liveKey) return;
+
+    final filtered = _applyClientFilters(
+      merged.values.toList(),
+      sort: sort,
+      modality: modality,
+      minParam: minParam,
+      maxParam: maxParam,
+      includeUnknown: includeUnknown,
+    );
     _cacheStore(key, _CachedSearchResults(results: filtered.results));
     state = state.copyWith(
       results: filtered.results,
@@ -492,13 +506,14 @@ class UnifiedModelSearchNotifier extends Notifier<UnifiedModelSearchState> {
 
   /// Applies the modality and parameter filters that run on the client.
   ({List<HuggingFaceModelSearchResult> results, int hiddenUnknownCount})
-  _applyClientFilters(List<HuggingFaceModelSearchResult> input) {
-    final modality = state.modality;
-    final minParam = state.minParamBillions;
-    final maxParam = state.maxParamBillions;
-    final includeUnknown = state.includeUnknownParam;
-    final sort = state.sort;
-
+  _applyClientFilters(
+    List<HuggingFaceModelSearchResult> input, {
+    required ModelSearchSort sort,
+    required ModelModality? modality,
+    required double? minParam,
+    required double? maxParam,
+    required bool includeUnknown,
+  }) {
     var filtered = input;
     if (modality != null) {
       filtered = filtered.where((r) {

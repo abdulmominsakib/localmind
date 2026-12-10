@@ -212,11 +212,7 @@ class _AddOnDeviceModelScreenState
                               : _l10n.onDeviceSearch,
                         ),
                       ),
-                      ModelSearchSortButton(
-                        state: state,
-                        notifier: notifier,
-                        query: _searchController.text,
-                      ),
+                      ModelSearchSortButton(state: state, notifier: notifier),
                     ],
                   ),
                   if (state.error != null) ...[

@@ -13,15 +13,10 @@ class ModelSearchSortButton extends StatelessWidget {
     super.key,
     required this.state,
     required this.notifier,
-    required this.query,
   });
 
   final UnifiedModelSearchState state;
   final UnifiedModelSearchNotifier notifier;
-
-  /// The text currently in the search field, used only when it matches the
-  /// query that is already on screen.
-  final String query;
 
   @override
   Widget build(BuildContext context) {
@@ -56,10 +51,9 @@ class ModelSearchSortButton extends StatelessWidget {
     if (action == null) return;
     final value = ModelSearchSort.values.byName(action);
     if (value == state.sort) return;
-    // Only pass the field text when it is the query already on screen; a sort
-    // change must never start a search for unsubmitted text.
-    final submittedQuery = query.trim() == state.query.trim() ? query : null;
-    notifier.changeSort(value, query: submittedQuery);
+    // Re-sorts the search that is already on screen. Typing never reaches the
+    // provider, so this can never search unsubmitted field text.
+    notifier.changeSort(value);
   }
 
   List<List<dynamic>> _icon(ModelSearchSort value) {

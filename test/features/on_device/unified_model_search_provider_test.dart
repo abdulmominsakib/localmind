@@ -8,6 +8,7 @@ import 'package:localmind/core/providers/service_providers.dart';
 import 'package:localmind/core/providers/storage_providers.dart';
 import 'package:localmind/features/on_device/data/huggingface_model_search_service.dart';
 import 'package:localmind/features/on_device/providers/unified_model_search_provider.dart';
+import 'package:localmind/features/on_device/utils/model_modality_classifier.dart';
 import 'package:localmind/features/settings/data/models/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,6 +22,7 @@ class _FakeSearchInterceptor extends Interceptor {
 
   final List<Map<String, dynamic>> calls = <Map<String, dynamic>>[];
   Completer<void>? gate;
+  Duration? delay;
 
   int get callCount => calls.length;
 
@@ -34,6 +36,10 @@ class _FakeSearchInterceptor extends Interceptor {
     final gate = this.gate;
     if (gate != null) {
       await gate.future;
+    }
+    final delay = this.delay;
+    if (delay != null) {
+      await Future<void>.delayed(delay);
     }
     try {
       final rows = payloadFor(query);
@@ -184,6 +190,46 @@ void main() {
   });
 
   group('refresh behaviour', () {
+    test('a filter change during a background refresh is not cached under the '
+        'old key', () async {
+      final h = await createHarness(cacheTtl: Duration.zero);
+      await h.searchFor('gemma');
+      h.notifier.setSort(ModelSearchSort.trending);
+      await h.notifier.search();
+
+      // Returning to `mostDownloads` hits an expired entry, so the list is
+      // shown from cache and a background refresh starts. Do not await: the
+      // refresh has to still be in flight when the filter changes below.
+      h.interceptor.delay = const Duration(milliseconds: 60);
+      h.interceptor.payloadFor = (query) => [
+        _row('owner/${query['search']}'),
+        _row('stale/written-by-refresh'),
+      ];
+      h.notifier.setSort(ModelSearchSort.mostDownloads);
+      final pending = h.notifier.search();
+
+      // The filter setters do not bump the generation counter, and modality
+      // is applied on the client, so a late read would filter these results
+      // for Text and store them under the all-modalities key.
+      h.notifier.setModality(ModelModality.text);
+      await pending;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      // Restore the filter and re-search without the delay. If the stale
+      // refresh wrote the key, this is served from cache and the stale rows
+      // appear. It must reach the network instead.
+      h.interceptor.delay = null;
+      h.interceptor.payloadFor = (query) => [_row('owner/${query['search']}')];
+      h.notifier.setModality(null);
+      await h.notifier.search();
+
+      expect(
+        h.state.results.map((r) => r.repoId),
+        isNot(contains('stale/written-by-refresh')),
+        reason: 'results from a stale refresh must never be cached',
+      );
+    });
+
     test('keeps old results visible while a sort refresh runs', () async {
       final h = await createHarness();
       await h.searchFor('gemma');
@@ -231,37 +277,36 @@ void main() {
     });
   });
 
-  group('submitted query handling', () {
-    test(
-      'a sort change with unsubmitted field text keeps the old query',
-      () async {
-        final h = await createHarness();
-        await h.searchFor('gemma');
-        final callsBefore = h.interceptor.callCount;
-
-        // The user typed something new but did not submit it, then changes the
-        // sort. The button passes no query in that case, so the already
-        // submitted search is re-sorted instead.
-        h.notifier.changeSort(ModelSearchSort.trending);
-
-        final newSearches = h.interceptor.calls
-            .skip(callsBefore)
-            .map((c) => c['search']);
-        expect(newSearches, everyElement('gemma'));
-        expect(h.state.query, 'gemma');
-      },
-    );
-
-    test('a sort change with matching field text re-searches it', () async {
+  group('sort changes', () {
+    test('a sort change re-searches the submitted query', () async {
       final h = await createHarness();
       await h.searchFor('gemma');
+      final callsBefore = h.interceptor.callCount;
 
-      h.notifier.changeSort(ModelSearchSort.trending, query: 'gemma');
+      h.notifier.changeSort(ModelSearchSort.trending);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
       expect(h.state.sort, ModelSearchSort.trending);
       expect(h.state.query, 'gemma');
       expect(h.state.results, isNotEmpty);
+      final newSearches = h.interceptor.calls
+          .skip(callsBefore)
+          .map((c) => c['search']);
+      expect(newSearches, everyElement('gemma'));
     });
+
+    test(
+      'a sort change with nothing searched does not start a search',
+      () async {
+        final h = await createHarness();
+
+        h.notifier.changeSort(ModelSearchSort.trending);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(h.state.sort, ModelSearchSort.trending);
+        expect(h.interceptor.callCount, 0);
+      },
+    );
   });
 
   group('sort preference', () {
