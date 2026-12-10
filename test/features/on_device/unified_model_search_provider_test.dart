@@ -109,6 +109,7 @@ void main() {
   Future<_Harness> createHarness({
     Map<String, Object> storedPrefs = const {},
     Duration cacheTtl = kModelSearchCacheTtl,
+    String? token,
   }) async {
     SharedPreferences.setMockInitialValues(storedPrefs);
     final prefs = await SharedPreferences.getInstance();
@@ -120,7 +121,7 @@ void main() {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         dioProvider.overrideWithValue(dio),
-        settingsProvider.overrideWith(_StubSettingsNotifier.new),
+        settingsProvider.overrideWith(() => _StubSettingsNotifier(token)),
         modelSearchCacheTtlProvider.overrideWithValue(cacheTtl),
       ],
     );
@@ -189,7 +190,88 @@ void main() {
     );
   });
 
+  group('cache correctness', () {
+    test('a cache hit restores the hidden unknown count', () async {
+      final h = await createHarness();
+      h.interceptor.payloadFor = (_) => [
+        _row('owner/model-7B'),
+        _row('owner/no-size-here'),
+      ];
+      h.notifier.setQuery('gemma');
+      h.notifier.setMinParam('1');
+      await h.notifier.search();
+      expect(h.state.hiddenUnknownCount, 1);
+
+      h.notifier.setMinParam('');
+      await h.notifier.search();
+      expect(h.state.hiddenUnknownCount, 0);
+
+      final calls = h.interceptor.callCount;
+      h.notifier.setMinParam('1');
+      await h.notifier.search();
+      expect(h.interceptor.callCount, calls, reason: 'served from cache');
+      expect(h.state.hiddenUnknownCount, 1);
+    });
+
+    test(
+      'a different Hugging Face token does not share cache entries',
+      () async {
+        final h = await createHarness(token: 'token-a');
+        await h.searchFor('gemma');
+        final afterFirst = h.interceptor.callCount;
+
+        await h.notifier.search();
+        expect(
+          h.interceptor.callCount,
+          afterFirst,
+          reason: 'same token: cached',
+        );
+
+        (h.container.read(settingsProvider.notifier) as _StubSettingsNotifier)
+            .setToken('token-b');
+        await h.notifier.search();
+        expect(
+          h.interceptor.callCount,
+          greaterThan(afterFirst),
+          reason: 'a new token must not reuse results fetched with the old one',
+        );
+      },
+    );
+  });
+
   group('refresh behaviour', () {
+    test('total failure for a different query clears old results', () async {
+      final h = await createHarness();
+      await h.searchFor('gemma');
+      expect(h.state.results, isNotEmpty);
+
+      h.interceptor.payloadFor = (_) => throw StateError('network down');
+      await h.searchFor('llama');
+
+      expect(h.state.error, isNotNull);
+      expect(
+        h.state.results,
+        isEmpty,
+        reason: 'results of another query must not stay under the new error',
+      );
+      expect(h.state.hiddenUnknownCount, 0);
+    });
+
+    test('disposing mid background refresh is silent and cancels it', () async {
+      final h = await createHarness(cacheTtl: Duration.zero);
+      await h.searchFor('gemma');
+      h.notifier.setSort(ModelSearchSort.trending);
+      await h.notifier.search();
+
+      h.interceptor.delay = const Duration(milliseconds: 50);
+      h.notifier.setSort(ModelSearchSort.mostDownloads);
+      await h.notifier.search(); // cache hit, refresh now in flight
+      h.container.dispose();
+
+      // Any unhandled error from the refresh would fail the test here.
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+
     test('a filter change during a background refresh is not cached under the '
         'old key', () async {
       final h = await createHarness(cacheTtl: Duration.zero);
@@ -325,7 +407,7 @@ void main() {
       final restarted = ProviderContainer(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(h.prefs),
-          settingsProvider.overrideWith(_StubSettingsNotifier.new),
+          settingsProvider.overrideWith(() => _StubSettingsNotifier(null)),
         ],
       );
       addTearDown(restarted.dispose);
@@ -354,6 +436,14 @@ void main() {
 }
 
 class _StubSettingsNotifier extends SettingsNotifier {
+  _StubSettingsNotifier(this._initialToken);
+
+  final String? _initialToken;
+
   @override
-  AppSettings build() => AppSettings();
+  AppSettings build() => AppSettings(huggingFaceToken: _initialToken);
+
+  void setToken(String? token) {
+    state = AppSettings(huggingFaceToken: token);
+  }
 }
