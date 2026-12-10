@@ -5,6 +5,7 @@ import 'package:localmind/l10n/app_localizations.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/logger/app_logger.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../chat/data/tools/web/web_search_client.dart';
 import '../../../chat/data/tools/web/web_search_service.dart';
@@ -59,8 +60,26 @@ class _WebSearchSettingsCardState extends ConsumerState<WebSearchSettingsCard> {
       if (mounted) setState(() => _hasSavedKey = false);
       return;
     }
-    final key = await ref.read(webSearchKeyStoreProvider).read(kind);
-    if (mounted) setState(() => _hasSavedKey = key != null);
+    try {
+      final key = await ref.read(webSearchKeyStoreProvider).read(kind);
+      if (mounted) setState(() => _hasSavedKey = key != null);
+    } catch (error, stackTrace) {
+      Log.warning('Could not read web search key: $error\n$stackTrace');
+      if (mounted) setState(() => _hasSavedKey = false);
+    }
+  }
+
+  void _showError(Object error, StackTrace stackTrace) {
+    Log.warning('Web search settings action failed: $error\n$stackTrace');
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n?.error_with_message(error.toString()) ?? error.toString(),
+        ),
+      ),
+    );
   }
 
   /// The service keeps the client it built, key included, so drop it
@@ -78,8 +97,12 @@ class _WebSearchSettingsCardState extends ConsumerState<WebSearchSettingsCard> {
       _testMessage = null;
       _showKey = false;
     });
-    await _loadKey();
-    _refreshTools();
+    try {
+      await _loadKey();
+      _refreshTools();
+    } catch (error, stackTrace) {
+      _showError(error, stackTrace);
+    }
   }
 
   /// Typed text that has not been saved yet.
@@ -113,10 +136,15 @@ class _WebSearchSettingsCardState extends ConsumerState<WebSearchSettingsCard> {
   }
 
   Future<void> _removeKey() async {
-    await ref.read(webSearchKeyStoreProvider).write(_kind, null);
-    setState(() => _testMessage = null);
-    await _loadKey();
-    _refreshTools();
+    try {
+      await ref.read(webSearchKeyStoreProvider).write(_kind, null);
+      if (!mounted) return;
+      setState(() => _testMessage = null);
+      await _loadKey();
+      _refreshTools();
+    } catch (error, stackTrace) {
+      _showError(error, stackTrace);
+    }
   }
 
   /// Saves whatever was typed (key or address), then runs a test search.
@@ -162,7 +190,11 @@ class _WebSearchSettingsCardState extends ConsumerState<WebSearchSettingsCard> {
   Future<void> _openKeyPage(WebSearchProviderKind kind) async {
     final url = _keyPages[kind];
     if (url == null) return;
-    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    try {
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (error, stackTrace) {
+      _showError(error, stackTrace);
+    }
   }
 
   @override

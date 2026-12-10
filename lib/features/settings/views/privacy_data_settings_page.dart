@@ -10,6 +10,7 @@ import 'package:localmind/features/conversations/providers/conversation_provider
 import 'package:localmind/features/settings/views/components/settings_list.dart';
 import 'package:localmind/features/settings/views/components/settings_subpage.dart';
 import 'package:localmind/features/settings/views/data_backup_actions.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
 /// Settings › Privacy & data: sync, backups, and deleting or resetting data.
@@ -44,8 +45,18 @@ class PrivacyDataSettingsPage extends ConsumerWidget {
             label: l10n.delete_all_conversations,
             icon: HugeIcons.strokeRoundedDelete01,
             onConfirm: () async {
-              await ref.read(chatProvider.notifier).cancelAllGenerations();
-              await ref.read(conversationsProvider.notifier).deleteAll();
+              final messenger = ScaffoldMessenger.maybeOf(context);
+              try {
+                await ref.read(chatProvider.notifier).cancelAllGenerations();
+                await ref.read(conversationsProvider.notifier).deleteAll();
+              } catch (error) {
+                Log.warning('Failed to delete all conversations: $error');
+                messenger?.showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.error_with_message(error.toString())),
+                  ),
+                );
+              }
             },
           ),
           DangerousActionSetting(

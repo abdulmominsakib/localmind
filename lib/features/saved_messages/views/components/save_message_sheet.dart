@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:localmind/features/chat/data/models/message.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import '../../providers/saved_message_providers.dart';
 
@@ -71,9 +72,22 @@ Future<void> showSaveMessageSheet(
                 if (existing != null)
                   OutlinedButton.icon(
                     onPressed: () async {
-                      await ref
-                          .read(savedMessagesProvider.notifier)
-                          .removeBySourceMessageId(message.id);
+                      try {
+                        await ref
+                            .read(savedMessagesProvider.notifier)
+                            .removeBySourceMessageId(message.id);
+                      } catch (error) {
+                        Log.warning('Failed to remove saved message: $error');
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              l10n.error_with_message(error.toString()),
+                            ),
+                          ),
+                        );
+                        return;
+                      }
                       // Guard every ref-touching statement post-await — the
                       // sheet can be dismissed while the provider mutation runs.
                       if (!context.mounted) return;
@@ -89,13 +103,26 @@ Future<void> showSaveMessageSheet(
                 ShadButton(
                   width: double.infinity,
                   onPressed: () async {
-                    await ref
-                        .read(savedMessagesProvider.notifier)
-                        .saveMessage(
-                          message,
-                          folderId: selectedFolderId,
-                          isTemporaryChat: isTemporaryChat,
-                        );
+                    try {
+                      await ref
+                          .read(savedMessagesProvider.notifier)
+                          .saveMessage(
+                            message,
+                            folderId: selectedFolderId,
+                            isTemporaryChat: isTemporaryChat,
+                          );
+                    } catch (error) {
+                      Log.warning('Failed to save message: $error');
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            l10n.error_with_message(error.toString()),
+                          ),
+                        ),
+                      );
+                      return;
+                    }
                     if (!context.mounted) return;
                     ref.invalidate(isMessageSavedProvider(message.id));
                     if (context.mounted) Navigator.pop(context);

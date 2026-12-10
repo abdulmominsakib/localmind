@@ -152,12 +152,26 @@ class CloudSyncController extends Notifier<CloudSyncStatus> {
     }
     final config = _local.loadConfig();
     if (config == null || !config.enabled) return;
-    final credentials = await _local.loadCredentials();
-    if (!ref.mounted) return;
-    final masterKey = await _local.loadMasterKey();
-    if (!ref.mounted) return;
-    final salt = await _local.loadSalt();
-    if (!ref.mounted) return;
+    final CloudSyncCredentials? credentials;
+    final List<int>? masterKey;
+    final List<int>? salt;
+    try {
+      credentials = await _local.loadCredentials();
+      if (!ref.mounted) return;
+      masterKey = await _local.loadMasterKey();
+      if (!ref.mounted) return;
+      salt = await _local.loadSalt();
+      if (!ref.mounted) return;
+    } catch (error) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        phase: CloudSyncPhase.error,
+        message: error.toString(),
+      );
+      _scheduleRetry();
+      if (rethrowErrors) rethrow;
+      return;
+    }
     if (credentials == null || masterKey == null || salt == null) {
       if (ref.mounted) {
         state = state.copyWith(
@@ -650,7 +664,16 @@ class CloudSyncController extends Notifier<CloudSyncStatus> {
     _operationGeneration++;
     _debounce?.cancel();
     _retryTimer?.cancel();
-    await _local.disconnect();
-    state = const CloudSyncStatus();
+    try {
+      await _local.disconnect();
+      if (!ref.mounted) return;
+      state = const CloudSyncStatus();
+    } catch (error) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        phase: CloudSyncPhase.error,
+        message: error.toString(),
+      );
+    }
   }
 }

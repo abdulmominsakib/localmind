@@ -44,12 +44,17 @@ class OsWidgetService {
       }
 
       // Listen to subsequent clicks while app is alive
-      _widgetClickSubscription = HomeWidget.widgetClicked.listen((uri) {
-        if (uri != null && !_disposed) {
-          Log.info('Widget clicked: $uri');
-          _invocations.add(OsWidgetInvocation.fromUri(uri));
-        }
-      });
+      _widgetClickSubscription = HomeWidget.widgetClicked.listen(
+        (uri) {
+          if (uri != null && !_disposed) {
+            Log.info('Widget clicked: $uri');
+            _invocations.add(OsWidgetInvocation.fromUri(uri));
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          Log.warning('Widget click stream failed: $error');
+        },
+      );
     } catch (e) {
       Log.error('Failed to initialize OsWidgetService: $e');
     }

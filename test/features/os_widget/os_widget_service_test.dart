@@ -4,6 +4,16 @@ import 'package:localmind/features/os_widget/data/os_widget_service.dart';
 
 void main() {
   group('OsWidgetInvocation', () {
+    test('tolerates malformed query encoding', () {
+      final uri = Uri.parse('localmind://widget?action=chat&prompt=%E0%A4%A');
+      expect(() => uri.queryParameters, throwsFormatException);
+
+      final invocation = OsWidgetInvocation.fromUri(uri);
+
+      expect(invocation.action, OsWidgetAction.chat);
+      expect(invocation.prompt, isNull);
+    });
+
     test('parses chat action with prompt', () {
       final uri = Uri.parse('localmind://widget?action=chat&prompt=Hello%20AI');
       final invocation = OsWidgetInvocation.fromUri(uri);

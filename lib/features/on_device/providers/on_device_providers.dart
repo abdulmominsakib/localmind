@@ -447,7 +447,13 @@ class ImportedGgufModelsNotifier extends Notifier<List<OnDeviceModel>> {
   /// manager screen) rather than from `build()` so it never runs against a
   /// disposed provider container.
   Future<void> pruneMissing() async {
-    final existing = await _repository.loadExisting();
+    final List<ImportedGgufModelMetadata> existing;
+    try {
+      existing = await _repository.loadExisting();
+    } catch (e) {
+      Log.warning('pruneMissing failed: $e');
+      return;
+    }
     if (!ref.mounted) return;
 
     final next = existing.map((m) => m.toOnDeviceModel()).toList();
@@ -533,7 +539,13 @@ class ImportedLitertModelsNotifier extends Notifier<List<OnDeviceModel>> {
   }
 
   Future<void> pruneMissing() async {
-    final existing = await _repository.loadExisting();
+    final List<ImportedLitertModelMetadata> existing;
+    try {
+      existing = await _repository.loadExisting();
+    } catch (e) {
+      Log.warning('pruneMissing failed: $e');
+      return;
+    }
     if (!ref.mounted) return;
     final next = existing.map((m) => m.toOnDeviceModel()).toList();
     String signature(List<OnDeviceModel> models) => models

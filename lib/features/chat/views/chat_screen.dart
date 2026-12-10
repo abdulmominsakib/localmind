@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:localmind/core/utils/system_insets.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import 'package:localmind/core/providers/storage_providers.dart';
 import 'package:localmind/core/services/data_backup_service.dart';
@@ -172,8 +173,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final title = isTemporary
         ? AppLocalizations.of(context)!.temporary_chat
         : activeConv?.title;
-    final text = ExportService.exportAsText(messages, title: title);
-    await ShareService.shareText(text, subject: title);
+    try {
+      final text = ExportService.exportAsText(messages, title: title);
+      await ShareService.shareText(text, subject: title);
+    } catch (error) {
+      Log.warning('Sharing conversation failed: $error');
+      if (!context.mounted) return;
+      _showActionError(context, error);
+    }
+  }
+
+  void _showActionError(BuildContext context, Object error) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context)!.error_with_message(error.toString()),
+        ),
+      ),
+    );
   }
 
   Future<void> _exportConversation(BuildContext context) async {
@@ -186,21 +203,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         ? AppLocalizations.of(context)!.temporary_chat
         : activeConv?.title;
 
-    final exportAsJson = activeConv != null && !isTemporary;
-    final content = exportAsJson
-        ? DataBackupService().exportConversationAsJson(
-            ref.read(databaseProvider).store,
-            activeConv.id,
-          )
-        : await ExportService.exportAsMarkdown(messages, title: title);
+    try {
+      final exportAsJson = activeConv != null && !isTemporary;
+      final content = exportAsJson
+          ? DataBackupService().exportConversationAsJson(
+              ref.read(databaseProvider).store,
+              activeConv.id,
+            )
+          : await ExportService.exportAsMarkdown(messages, title: title);
 
-    if (!context.mounted) return;
-    await showExportChoiceDialog(
-      context,
-      content: content,
-      subject: title,
-      format: exportAsJson ? ShareTextFormat.json : ShareTextFormat.markdown,
-    );
+      if (!context.mounted) return;
+      await showExportChoiceDialog(
+        context,
+        content: content,
+        subject: title,
+        format: exportAsJson ? ShareTextFormat.json : ShareTextFormat.markdown,
+      );
+    } catch (error) {
+      Log.warning('Exporting conversation failed: $error');
+      if (!context.mounted) return;
+      _showActionError(context, error);
+    }
   }
 
   void _showRenameDialog(BuildContext context, Conversation conversation) {

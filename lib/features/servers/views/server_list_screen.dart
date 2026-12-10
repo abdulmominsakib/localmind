@@ -2,6 +2,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import '../../../core/providers/service_providers.dart';
 import '../../../core/routes/app_routes.dart';
@@ -239,9 +240,23 @@ class _ServerListScreenState extends ConsumerState<ServerListScreen> {
               child: Text(dlgL10n.cancel),
             ),
             TextButton(
-              onPressed: () {
-                ref.read(serversProvider.notifier).deleteServer(server.id);
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.maybeOf(context);
                 Navigator.pop(context);
+                try {
+                  await ref
+                      .read(serversProvider.notifier)
+                      .deleteServer(server.id);
+                } catch (error) {
+                  Log.warning('Failed to delete server: $error');
+                  messenger?.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        dlgL10n.error_with_message(error.toString()),
+                      ),
+                    ),
+                  );
+                }
               },
               style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: Text(dlgL10n.delete),

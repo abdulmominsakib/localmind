@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:localmind/l10n/app_localizations.dart';
+import '../../../core/logger/app_logger.dart';
 import '../../../core/routes/app_routes.dart';
 import '../data/models/persona.dart';
 import '../providers/personas_providers.dart';
@@ -283,11 +284,24 @@ class PersonaListScreen extends ConsumerWidget {
                             child: Text(dlgL10n.cancel),
                           ),
                           TextButton(
-                            onPressed: () {
-                              ref
-                                  .read(personasNotifierProvider.notifier)
-                                  .deletePersona(persona.id);
+                            onPressed: () async {
+                              final messenger = ScaffoldMessenger.maybeOf(
+                                context,
+                              );
+                              final errorText = dlgL10n.error_with_message;
                               Navigator.pop(dCtx);
+                              try {
+                                await ref
+                                    .read(personasNotifierProvider.notifier)
+                                    .deletePersona(persona.id);
+                              } catch (error) {
+                                Log.warning('Failed to delete persona: $error');
+                                messenger?.showSnackBar(
+                                  SnackBar(
+                                    content: Text(errorText(error.toString())),
+                                  ),
+                                );
+                              }
                             },
                             style: TextButton.styleFrom(
                               foregroundColor: Colors.red,
@@ -303,15 +317,22 @@ class PersonaListScreen extends ConsumerWidget {
               ListTile(
                 leading: const HugeIcon(icon: HugeIcons.strokeRoundedCopy),
                 title: Text(sheetL10n.clone_edit),
-                onTap: () {
+                onTap: () async {
                   Navigator.pop(ctx);
-                  final clone = ref
-                      .read(personasNotifierProvider.notifier)
-                      .clonePersona(persona.id);
-                  clone.then((c) {
+                  final messenger = ScaffoldMessenger.maybeOf(context);
+                  final errorText = sheetL10n.error_with_message;
+                  try {
+                    final c = await ref
+                        .read(personasNotifierProvider.notifier)
+                        .clonePersona(persona.id);
                     if (!context.mounted) return;
                     context.push(AppRoutes.createPersona, extra: c);
-                  });
+                  } catch (error) {
+                    Log.warning('Failed to clone persona: $error');
+                    messenger?.showSnackBar(
+                      SnackBar(content: Text(errorText(error.toString()))),
+                    );
+                  }
                 },
               ),
               const SizedBox(height: 8),

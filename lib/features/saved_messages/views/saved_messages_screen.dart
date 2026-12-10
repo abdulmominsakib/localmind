@@ -7,6 +7,7 @@ import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/routes/app_routes.dart';
 import 'package:localmind/core/components/active_filter_chip.dart';
 import 'package:localmind/core/theme/colors.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import '../../chat/providers/chat_providers.dart';
 import '../../conversations/data/models/conversation.dart';
@@ -195,13 +196,26 @@ class SavedMessagesScreen extends ConsumerWidget {
                       }
                     },
                     onCopy: () async {
-                      await Clipboard.setData(
-                        ClipboardData(text: saved.content),
-                      );
-                      if (context.mounted) {
-                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                          SnackBar(content: Text(l10n.copied_to_clipboard)),
+                      try {
+                        await Clipboard.setData(
+                          ClipboardData(text: saved.content),
                         );
+                        if (context.mounted) {
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(content: Text(l10n.copied_to_clipboard)),
+                          );
+                        }
+                      } catch (error) {
+                        Log.warning('Failed to copy saved message: $error');
+                        if (context.mounted) {
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                l10n.error_with_message(error.toString()),
+                              ),
+                            ),
+                          );
+                        }
                       }
                     },
                     onMoveToFolder: () => showSavedMessageMoveToFolderSheet(

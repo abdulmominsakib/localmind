@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:cue/cue.dart';
 
+import '../../../core/logger/app_logger.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
@@ -46,7 +47,12 @@ class _OnboardingNotificationPermissionScreenState
       final notificationService = ref.read(
         notificationPermissionServiceProvider,
       );
-      await notificationService.requestPermission();
+      try {
+        await notificationService.requestPermission();
+      } catch (error) {
+        // A failed permission request must not trap the user on this screen.
+        Log.warning('Requesting notification permission failed: $error');
+      }
       await _completeOnboarding();
     } finally {
       if (mounted && !_hasNavigated) {

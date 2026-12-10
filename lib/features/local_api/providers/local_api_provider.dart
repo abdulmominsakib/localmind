@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/inference/local_inference.dart';
+import '../../../core/logger/app_logger.dart';
 import '../../../core/providers/storage_providers.dart';
 import '../../../core/utils/async_operation_queue.dart';
 import '../data/local_api_background.dart';
@@ -223,7 +224,8 @@ class LocalApiNotifier extends Notifier<LocalApiState> {
             if (LocalApiServer.isLanAddress(address))
               'http://${address.address}:${config.port}/v1',
       }.toList()..sort();
-    } on SocketException {
+    } catch (error) {
+      Log.warning('Could not list LAN addresses: $error');
       urls = const [];
     }
     if (!ref.mounted || !identical(server, _server) || state.busy) return;

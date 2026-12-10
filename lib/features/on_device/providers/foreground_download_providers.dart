@@ -432,10 +432,13 @@ class ForegroundDownloadNotifier
 
   Future<String?> _startUpdateDownloadImpl(String modelId) async {
     final models = ref.read(onDeviceModelsProvider);
-    final model = models.firstWhere(
-      (m) => m.id == modelId,
-      orElse: () => throw Exception('Model not found: $modelId'),
-    );
+    final model = models.where((m) => m.id == modelId).firstOrNull;
+    if (model == null) {
+      // Stale id (e.g. model removed while the card was visible). Report it
+      // as a result rather than throwing, since callers often drop the future.
+      Log.warning('Model not found for download: $modelId');
+      return 'Model not found: $modelId';
+    }
 
     if (model.requiresHuggingFaceToken) {
       final hfToken = ref.read(
@@ -616,10 +619,13 @@ class ForegroundDownloadNotifier
 
   Future<String?> _startDownloadImpl(String modelId) async {
     final models = ref.read(onDeviceModelsProvider);
-    final model = models.firstWhere(
-      (m) => m.id == modelId,
-      orElse: () => throw Exception('Model not found: $modelId'),
-    );
+    final model = models.where((m) => m.id == modelId).firstOrNull;
+    if (model == null) {
+      // Stale id (e.g. model removed while the card was visible). Report it
+      // as a result rather than throwing, since callers often drop the future.
+      Log.warning('Model not found for download: $modelId');
+      return 'Model not found: $modelId';
+    }
 
     if (model.requiresHuggingFaceToken) {
       final hfToken = ref.read(

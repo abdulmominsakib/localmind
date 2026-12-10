@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:localmind/l10n/app_localizations.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/core/providers/storage_providers.dart';
 import 'package:localmind/core/services/data_backup_service.dart';
 import 'package:localmind/core/services/export_choice_dialog.dart';
@@ -180,15 +181,18 @@ class ConversationList extends ConsumerWidget {
             ),
             TextButton(
               onPressed: () async {
+                final messenger = ScaffoldMessenger.maybeOf(context);
                 Navigator.pop(context);
-                // Stop a reply still generating for this chat first so it
-                // doesn't write messages into a deleted conversation.
-                await ref
-                    .read(chatProvider.notifier)
-                    .cancelGenerationFor(conversation.id);
-                await ref
-                    .read(conversationsProvider.notifier)
-                    .deleteConversation(conversation.id);
+                await _runReportingErrors(messenger, l10n, () async {
+                  // Stop a reply still generating for this chat first so it
+                  // doesn't write messages into a deleted conversation.
+                  await ref
+                      .read(chatProvider.notifier)
+                      .cancelGenerationFor(conversation.id);
+                  await ref
+                      .read(conversationsProvider.notifier)
+                      .deleteConversation(conversation.id);
+                });
               },
               style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: Text(l10n.delete),
@@ -229,6 +233,7 @@ void showMoveToFolderSheet(
   Conversation conversation,
 ) {
   final folders = ref.read(conversationFoldersProvider).value ?? [];
+  final messenger = ScaffoldMessenger.maybeOf(context);
 
   showModalBottomSheet<void>(
     context: context,
@@ -242,9 +247,13 @@ void showMoveToFolderSheet(
               title: Text(l10n.remove_from_folder),
               onTap: () async {
                 Navigator.pop(ctx);
-                await ref
-                    .read(conversationsProvider.notifier)
-                    .moveConversationToFolder(conversation.id, null);
+                await _runReportingErrors(
+                  messenger,
+                  l10n,
+                  () => ref
+                      .read(conversationsProvider.notifier)
+                      .moveConversationToFolder(conversation.id, null),
+                );
               },
             ),
             ...folders.map(
@@ -253,9 +262,13 @@ void showMoveToFolderSheet(
                 title: Text(folder.name),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  await ref
-                      .read(conversationsProvider.notifier)
-                      .moveConversationToFolder(conversation.id, folder.id);
+                  await _runReportingErrors(
+                    messenger,
+                    l10n,
+                    () => ref
+                        .read(conversationsProvider.notifier)
+                        .moveConversationToFolder(conversation.id, folder.id),
+                  );
                 },
               ),
             ),
@@ -273,6 +286,7 @@ Future<void> showBulkMoveToFolderSheet(
 ) async {
   final l10n = AppLocalizations.of(context)!;
   final folders = ref.read(conversationFoldersProvider).value ?? [];
+  final messenger = ScaffoldMessenger.maybeOf(context);
 
   await showModalBottomSheet<void>(
     context: context,
@@ -286,11 +300,13 @@ Future<void> showBulkMoveToFolderSheet(
               title: Text(l10n.remove_from_folder),
               onTap: () async {
                 Navigator.pop(ctx);
-                for (final id in conversationIds) {
-                  await ref
-                      .read(conversationsProvider.notifier)
-                      .moveConversationToFolder(id, null);
-                }
+                await _runReportingErrors(messenger, l10n, () async {
+                  for (final id in conversationIds) {
+                    await ref
+                        .read(conversationsProvider.notifier)
+                        .moveConversationToFolder(id, null);
+                  }
+                });
               },
             ),
             ...folders.map(
@@ -299,11 +315,13 @@ Future<void> showBulkMoveToFolderSheet(
                 title: Text(folder.name),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  for (final id in conversationIds) {
-                    await ref
-                        .read(conversationsProvider.notifier)
-                        .moveConversationToFolder(id, folder.id);
-                  }
+                  await _runReportingErrors(messenger, l10n, () async {
+                    for (final id in conversationIds) {
+                      await ref
+                          .read(conversationsProvider.notifier)
+                          .moveConversationToFolder(id, folder.id);
+                    }
+                  });
                 },
               ),
             ),
@@ -436,5 +454,22 @@ Future<void> _renameAllWithAi(
       // continue renaming remaining conversations
     }
     progress.value += 1;
+  }
+}
+
+/// Runs [action], logging a failure and showing it in a snackbar instead of
+/// letting it reach the zone's crash handler.
+Future<void> _runReportingErrors(
+  ScaffoldMessengerState? messenger,
+  AppLocalizations l10n,
+  Future<void> Function() action,
+) async {
+  try {
+    await action();
+  } catch (error) {
+    Log.warning('Conversation action failed: $error');
+    messenger?.showSnackBar(
+      SnackBar(content: Text(l10n.error_with_message(error.toString()))),
+    );
   }
 }

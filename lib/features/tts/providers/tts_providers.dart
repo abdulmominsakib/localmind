@@ -1160,9 +1160,20 @@ class TtsNotifier extends Notifier<TtsState> {
   void pause() {
     if (state.isPaused || !state.isSpeaking) return;
     if (state.activeEngine == EngineId.system) {
-      _flutterTts?.pause();
+      final pausing = _flutterTts?.pause();
+      if (pausing != null) {
+        unawaited(
+          pausing.then<void>((_) {}).catchError((Object error) {
+            Log.warning('Could not pause system TTS: $error');
+          }),
+        );
+      }
     } else {
-      _player.pause();
+      unawaited(
+        _player.pause().catchError((Object error) {
+          Log.warning('Could not pause TTS player: $error');
+        }),
+      );
     }
     state = state.copyWith(isPaused: true);
   }
@@ -1170,9 +1181,17 @@ class TtsNotifier extends Notifier<TtsState> {
   void resume() {
     if (!state.isPaused) return;
     if (state.activeEngine == EngineId.system) {
-      unawaited(
-        _flutterTts?.speak(_systemFullText ?? state.playingContent ?? ''),
+      final speaking = _flutterTts?.speak(
+        _systemFullText ?? state.playingContent ?? '',
       );
+      if (speaking != null) {
+        unawaited(
+          speaking.then<void>((_) {}).catchError((Object error) {
+            Log.warning('Could not resume system TTS: $error');
+            return _stopPlayback(error: 'System TTS unavailable');
+          }),
+        );
+      }
     } else if (_nextPlaylistIndexToAdd > 0 && !_isStopping) {
       unawaited(_playAudio(_currentSessionId));
     }

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/logger/app_logger.dart';
 import '../core/providers/app_providers.dart';
 import '../features/settings/data/models/app_settings.dart';
 import '../features/on_device/data/models/download_status.dart';
@@ -51,11 +54,24 @@ class _DownloadPolicyHostState extends ConsumerState<DownloadPolicyHost>
     });
   }
 
+  /// Runs a fire-and-forget download policy action, logging any failure so it
+  /// never reaches the zone's uncaught-error handler.
+  void _guard(String label, Future<Object?> Function() action) {
+    unawaited(
+      Future<Object?>.sync(action).catchError((Object e) {
+        Log.warning('Download policy $label failed: $e');
+        return null;
+      }),
+    );
+  }
+
   void _applyWifiPolicy(bool wifiOnly) {
-    // ignore: unawaited_futures
-    FileDownloader().requireWiFi(
-      wifiOnly ? RequireWiFi.forAllTasks : RequireWiFi.forNoTasks,
-      rescheduleRunningTasks: true,
+    _guard(
+      'requireWiFi',
+      () => FileDownloader().requireWiFi(
+        wifiOnly ? RequireWiFi.forAllTasks : RequireWiFi.forNoTasks,
+        rescheduleRunningTasks: true,
+      ),
     );
   }
 
@@ -78,10 +94,12 @@ class _DownloadPolicyHostState extends ConsumerState<DownloadPolicyHost>
     for (final entry in current.entries) {
       final info = entry.value;
       if (info.status == DownloadStatus.running) {
-        // ignore: unawaited_futures
-        notifier.pauseDownload(
-          entry.key,
-          reason: DownloadPauseReason.backgroundPolicy,
+        _guard(
+          'pauseDownload',
+          () => notifier.pauseDownload(
+            entry.key,
+            reason: DownloadPauseReason.backgroundPolicy,
+          ),
         );
       }
     }
@@ -94,8 +112,7 @@ class _DownloadPolicyHostState extends ConsumerState<DownloadPolicyHost>
       final info = entry.value;
       if (info.status != DownloadStatus.paused) continue;
       if (info.pauseReason != DownloadPauseReason.backgroundPolicy) continue;
-      // ignore: unawaited_futures
-      notifier.resumeDownload(entry.key);
+      _guard('resumeDownload', () => notifier.resumeDownload(entry.key));
     }
   }
 

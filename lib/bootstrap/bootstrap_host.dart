@@ -182,10 +182,14 @@ class _BootstrapHostState extends State<BootstrapHost> {
           // Single-flight guard in reconcile prevents duplicate work.
           if (update.status == TaskStatus.complete) {
             unawaited(
-              Future.delayed(const Duration(milliseconds: 500), () {
-                container
-                    .read(importedLitertModelRepositoryProvider)
-                    .reconcileCompletedDownloads();
+              Future.delayed(const Duration(milliseconds: 500), () async {
+                try {
+                  await container
+                      .read(importedLitertModelRepositoryProvider)
+                      .reconcileCompletedDownloads();
+                } catch (e) {
+                  Log.warning('reconcileCompletedDownloads failed: $e');
+                }
               }),
             );
           }
@@ -199,9 +203,13 @@ class _BootstrapHostState extends State<BootstrapHost> {
       // WorkSpec for the same taskId (process-death duplicate bug).
       unawaited(
         Future.delayed(const Duration(seconds: 5), () async {
-          await container
-              .read(importedLitertModelRepositoryProvider)
-              .reconcileCompletedDownloads();
+          try {
+            await container
+                .read(importedLitertModelRepositoryProvider)
+                .reconcileCompletedDownloads();
+          } catch (e) {
+            Log.warning('reconcileCompletedDownloads failed: $e');
+          }
         }),
       );
 
@@ -209,7 +217,11 @@ class _BootstrapHostState extends State<BootstrapHost> {
       unawaited(
         container
             .read(importedLitertModelRepositoryProvider)
-            .reconcileCompletedDownloads(),
+            .reconcileCompletedDownloads()
+            .catchError(
+              (Object e) =>
+                  Log.warning('reconcileCompletedDownloads failed: $e'),
+            ),
       );
 
       // Configure app-owned GGUF downloads (background_downloader).
@@ -235,10 +247,14 @@ class _BootstrapHostState extends State<BootstrapHost> {
         taskStatusCallback: (update) {
           if (update.status == TaskStatus.complete) {
             unawaited(
-              Future.delayed(const Duration(milliseconds: 500), () {
-                container
-                    .read(importedGgufModelRepositoryProvider)
-                    .reconcileCompletedDownloads();
+              Future.delayed(const Duration(milliseconds: 500), () async {
+                try {
+                  await container
+                      .read(importedGgufModelRepositoryProvider)
+                      .reconcileCompletedDownloads();
+                } catch (e) {
+                  Log.warning('reconcileCompletedDownloads failed: $e');
+                }
               }),
             );
           }

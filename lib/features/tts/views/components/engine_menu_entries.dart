@@ -1,6 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/logger/app_logger.dart';
 import '../../../../core/models/engine_display.dart';
 import '../../../../core/models/enums.dart';
 import '../../../../core/providers/app_providers.dart';
@@ -12,6 +13,28 @@ import '../../providers/tts_engine_providers.dart';
 import '../../providers/tts_model_providers.dart';
 import 'delete_engine_dialog.dart';
 import 'engine_overflow_menu.dart';
+
+/// Runs an engine delete without letting a storage failure reach the zone;
+/// the failure is logged and shown as a snackbar.
+Future<void> _guardedDelete(
+  BuildContext context,
+  Future<void> Function() delete,
+) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final l10n = AppLocalizations.of(context);
+  try {
+    await delete();
+  } catch (error, stackTrace) {
+    Log.warning('Could not delete TTS engine: $error\n$stackTrace');
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n?.error_with_message(error.toString()) ?? error.toString(),
+        ),
+      ),
+    );
+  }
+}
 
 String _mb(int bytes) => (bytes / (1024 * 1024)).round().toString();
 
@@ -52,7 +75,10 @@ List<EngineMenuEntry> engineMenuEntries(
               kittenVariant.displayName,
               '${_mb(kittenVariant.totalSizeBytes)} MB',
             ),
-            onConfirm: () => controller.delete(EngineId.kitten),
+            onConfirm: () => _guardedDelete(
+              context,
+              () => controller.delete(EngineId.kitten),
+            ),
           ),
         ),
     ],
@@ -68,7 +94,10 @@ List<EngineMenuEntry> engineMenuEntries(
               KokoroTtsModel.displayName,
               '${_mb(KokoroTtsModel.totalSizeBytes)} MB',
             ),
-            onConfirm: () => controller.delete(EngineId.kokoro),
+            onConfirm: () => _guardedDelete(
+              context,
+              () => controller.delete(EngineId.kokoro),
+            ),
           ),
         ),
     ],
@@ -85,8 +114,10 @@ List<EngineMenuEntry> engineMenuEntries(
                 variant.displayName,
                 '${_mb(variant.totalSizeBytes)} MB',
               ),
-              onConfirm: () =>
-                  controller.delete(EngineId.piper, piperVariant: variant),
+              onConfirm: () => _guardedDelete(
+                context,
+                () => controller.delete(EngineId.piper, piperVariant: variant),
+              ),
             ),
           ),
     ],

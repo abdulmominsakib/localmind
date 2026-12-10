@@ -6,6 +6,7 @@ import '../../features/chat/data/models/mcp_integration.dart';
 import '../../features/chat/utils/image_upload_utils.dart';
 import '../../features/memory/data/models/user_memory.dart';
 import '../../features/settings/data/models/app_settings.dart';
+import '../logger/app_logger.dart';
 import '../models/enums.dart';
 import '../../features/tts/data/kitten_tts_model.dart';
 import 'storage_providers.dart';
@@ -283,7 +284,13 @@ class SettingsNotifier extends Notifier<AppSettings> {
     // write completing can lose the most recent setting change. Settings
     // are flushed on every state change and on app pause via
     // [flushPendingSettings] in the root widget.
-    await prefs.setString('appSettings', updated.toJson());
+    // Since nothing awaits this, a failed write must not escape to the zone
+    // (it would replace the app with the crash screen).
+    try {
+      await prefs.setString('appSettings', updated.toJson());
+    } catch (error) {
+      Log.warning('Could not persist settings: $error');
+    }
   }
 
   Future<void> resetToDefaults() async {

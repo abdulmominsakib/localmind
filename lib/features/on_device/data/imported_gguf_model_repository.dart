@@ -1494,25 +1494,30 @@ class ImportedGgufModelRepository {
 
   Future<bool> pauseDownload(String modelId) async {
     if (_transfer.stop(modelId, TaskStatus.paused)) return true;
-    final tasks = (await _gateway.allTasks(allGroups: true))
-        .where((t) => t.taskId == modelId || t.taskId == '$modelId-update')
-        .toList();
-    if (tasks.isEmpty) {
-      final t = _activeGgufTasks[modelId];
-      if (t != null) tasks.add(t);
-      final ut = await _gateway.taskForId('$modelId-update');
-      if (ut != null) tasks.add(ut);
+    try {
+      final tasks = (await _gateway.allTasks(allGroups: true))
+          .where((t) => t.taskId == modelId || t.taskId == '$modelId-update')
+          .toList();
+      if (tasks.isEmpty) {
+        final t = _activeGgufTasks[modelId];
+        if (t != null) tasks.add(t);
+        final ut = await _gateway.taskForId('$modelId-update');
+        if (ut != null) tasks.add(ut);
+      }
+      if (tasks.isEmpty) return false;
+      bool any = false;
+      for (final t in tasks) {
+        if (t is! DownloadTask) continue;
+        try {
+          final ok = await _gateway.pause(t);
+          if (ok) any = true;
+        } catch (_) {}
+      }
+      return any;
+    } catch (e) {
+      Log.warning('pauseDownload failed for $modelId: $e');
+      return false;
     }
-    if (tasks.isEmpty) return false;
-    bool any = false;
-    for (final t in tasks) {
-      if (t is! DownloadTask) continue;
-      try {
-        final ok = await _gateway.pause(t);
-        if (ok) any = true;
-      } catch (_) {}
-    }
-    return any;
   }
 
   Future<TaskStatus> resumeDownload(

@@ -10,6 +10,7 @@ import 'package:localmind/features/servers/providers/server_providers.dart';
 import 'package:localmind/features/settings/views/components/setting_controls.dart';
 import 'package:localmind/features/settings/views/components/settings_list.dart';
 import 'package:localmind/features/settings/views/components/settings_subpage.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
 /// Settings › Models: what a new chat starts with, and the image model that
@@ -90,15 +91,26 @@ class ModelsSettingsPage extends ConsumerWidget {
             icon: HugeIcons.strokeRoundedRefresh,
             label: l10n.restore_builtin_personas,
             onPressed: () async {
-              await ref
-                  .read(personasNotifierProvider.notifier)
-                  .restoreBuiltInPersonas();
-              if (context.mounted) {
-                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.restore_builtin_personas_success),
-                  ),
-                );
+              try {
+                await ref
+                    .read(personasNotifierProvider.notifier)
+                    .restoreBuiltInPersonas();
+                if (context.mounted) {
+                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.restore_builtin_personas_success),
+                    ),
+                  );
+                }
+              } catch (error) {
+                Log.warning('Failed to restore built-in personas: $error');
+                if (context.mounted) {
+                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.error_with_message(error.toString())),
+                    ),
+                  );
+                }
               }
             },
           ),

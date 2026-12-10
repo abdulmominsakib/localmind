@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
+import '../../../../core/logger/app_logger.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../on_device/providers/on_device_providers.dart';
 
@@ -33,28 +34,45 @@ class _NotificationPermissionBannerState
     final settings = ref.read(settingsProvider);
     if (settings.hasAskedForNotifications) return;
 
-    final service = ref.read(notificationPermissionServiceProvider);
-    final granted = await service.isPermissionGranted();
+    try {
+      final service = ref.read(notificationPermissionServiceProvider);
+      final granted = await service.isPermissionGranted();
 
-    if (!mounted) return;
-
-    if (!granted) {
-      setState(() => _isVisible = true);
-    } else {
-      // Guard every ref access after an await — the State may have been
-      // deactivated while the permission request was in flight.
       if (!mounted) return;
-      await ref
-          .read(settingsProvider.notifier)
-          .updateSettings(settings.copyWith(hasAskedForNotifications: true));
+
+      if (!granted) {
+        setState(() => _isVisible = true);
+      } else {
+        // Guard every ref access after an await — the State may have been
+        // deactivated while the permission request was in flight.
+        if (!mounted) return;
+        await ref
+            .read(settingsProvider.notifier)
+            .updateSettings(settings.copyWith(hasAskedForNotifications: true));
+      }
+    } catch (error) {
+      // Treat a failed check as "nothing to do": the banner stays hidden.
+      Log.warning('Checking notification permission failed: $error');
     }
   }
 
   Future<void> _requestPermission() async {
-    final service = ref.read(notificationPermissionServiceProvider);
-    await service.requestPermission();
-    if (!mounted) return;
-    await _dismiss(true);
+    try {
+      final service = ref.read(notificationPermissionServiceProvider);
+      await service.requestPermission();
+      if (!mounted) return;
+      await _dismiss(true);
+    } catch (error) {
+      // Treat a failed request as "not granted" and dismiss the banner so the
+      // user is not asked again in a loop.
+      Log.warning('Requesting notification permission failed: $error');
+      if (!mounted) return;
+      try {
+        await _dismiss(true);
+      } catch (dismissError) {
+        Log.warning('Dismissing notification banner failed: $dismissError');
+      }
+    }
   }
 
   Future<void> _dismiss(bool asked) async {

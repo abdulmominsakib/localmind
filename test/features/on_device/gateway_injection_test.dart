@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:background_downloader/background_downloader.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/features/on_device/data/download_task_gateway.dart';
 import 'package:localmind/features/on_device/data/imported_gguf_model_repository.dart';
@@ -46,6 +48,21 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
+  test('GGUF pauseDownload returns false when the gateway throws', () async {
+    final tempDir = await Directory.systemTemp.createTemp('gw_pause_test');
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = ImportedGgufModelRepository(
+      prefs,
+      Dio(),
+      modelsDirectoryProvider: () async => tempDir,
+      gateway: _ThrowingGateway(),
+    );
+
+    expect(await repo.pauseDownload('m1'), isFalse);
+    await tempDir.delete(recursive: true);
+  });
+
   test(
     'Gateway facade is injectable and defaults to FileDownloaderGateway',
     () {
@@ -55,4 +72,10 @@ void main() {
       expect(g, isA<DownloadTaskGateway>());
     },
   );
+}
+
+class _ThrowingGateway extends FakeDownloadTaskGateway {
+  @override
+  Future<List<Task>> allTasks({bool allGroups = true}) =>
+      throw PlatformException(code: 'boom');
 }

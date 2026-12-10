@@ -1,6 +1,7 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/features/chat/utils/markdown_latex.dart';
 import 'package:localmind/features/chat/utils/markdown_tables.dart';
 import 'package:localmind/features/chat/views/components/audio_player_widget.dart';
@@ -29,7 +30,11 @@ class ThemedGptMarkdown extends StatelessWidget {
         !const {'http', 'https', 'mailto'}.contains(uri.scheme)) {
       return;
     }
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (error) {
+      Log.warning('Could not open link: $error');
+    }
   }
 
   static bool _isAudioUrl(String url) {

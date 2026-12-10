@@ -1,6 +1,7 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/features/chat/providers/chat_params_providers.dart';
 import 'package:localmind/features/chat/providers/model_loading_providers.dart';
@@ -83,6 +84,24 @@ class _ModelListState extends ConsumerState<ModelList> {
     return sorted;
   }
 
+  /// Runs [action], logging a failure and showing a snackbar instead of
+  /// letting it reach the zone's crash handler.
+  Future<void> _guard(
+    BuildContext context,
+    AppLocalizations l10n,
+    Future<void> Function() action,
+  ) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      await action();
+    } catch (error) {
+      Log.warning('Model action failed: $error');
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.error_with_message(error.toString()))),
+      );
+    }
+  }
+
   Future<void> _showModelOptions(BuildContext context, ModelInfo model) async {
     final l10n = AppLocalizations.of(context)!;
     final metadata = ref.read(modelMetadataProvider)[model.id];
@@ -132,14 +151,16 @@ class _ModelListState extends ConsumerState<ModelList> {
                   ),
                   onTap: () async {
                     final notifier = ref.read(settingsProvider.notifier);
-                    if (isDefaultModel) {
-                      notifier.clearDefaultModel();
-                    } else {
-                      notifier.setDefaultModel(
-                        serverId: widget.serverId,
-                        modelId: model.id,
-                      );
-                    }
+                    await _guard(ctx, l10n, () async {
+                      if (isDefaultModel) {
+                        notifier.clearDefaultModel();
+                      } else {
+                        notifier.setDefaultModel(
+                          serverId: widget.serverId,
+                          modelId: model.id,
+                        );
+                      }
+                    });
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
                 ),
@@ -153,9 +174,11 @@ class _ModelListState extends ConsumerState<ModelList> {
                   ),
                   title: Text(l10n.model_favorite_toggle),
                   onTap: () async {
-                    await ref
-                        .read(modelMetadataProvider.notifier)
-                        .toggleFavorite(model.id);
+                    await _guard(ctx, l10n, () {
+                      return ref
+                          .read(modelMetadataProvider.notifier)
+                          .toggleFavorite(model.id);
+                    });
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
                 ),
@@ -179,9 +202,11 @@ class _ModelListState extends ConsumerState<ModelList> {
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: () async {
-                        await ref
-                            .read(modelMetadataProvider.notifier)
-                            .setNote(model.id, noteController.text);
+                        await _guard(ctx, l10n, () {
+                          return ref
+                              .read(modelMetadataProvider.notifier)
+                              .setNote(model.id, noteController.text);
+                        });
                         if (ctx.mounted) Navigator.pop(ctx);
                       },
                       child: Text(l10n.save),

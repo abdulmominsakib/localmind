@@ -1175,28 +1175,33 @@ class ImportedLitertModelRepository {
 
   Future<bool> pauseDownload(String modelId) async {
     if (_transfer.stop(modelId, TaskStatus.paused)) return true;
-    // Pause every task sharing this id (handles duplicate WorkSpecs after
-    // process death).
-    final tasks = (await _gateway.allTasks(allGroups: true))
-        .where((t) => t.taskId == modelId || t.taskId == '$modelId-update')
-        .toList();
-    if (tasks.isEmpty) {
-      final t =
-          _activeLitertTasks[modelId] ?? await _gateway.taskForId(modelId);
-      if (t != null) tasks.add(t);
-      final ut = await _gateway.taskForId('$modelId-update');
-      if (ut != null) tasks.add(ut);
+    try {
+      // Pause every task sharing this id (handles duplicate WorkSpecs after
+      // process death).
+      final tasks = (await _gateway.allTasks(allGroups: true))
+          .where((t) => t.taskId == modelId || t.taskId == '$modelId-update')
+          .toList();
+      if (tasks.isEmpty) {
+        final t =
+            _activeLitertTasks[modelId] ?? await _gateway.taskForId(modelId);
+        if (t != null) tasks.add(t);
+        final ut = await _gateway.taskForId('$modelId-update');
+        if (ut != null) tasks.add(ut);
+      }
+      if (tasks.isEmpty) return false;
+      bool any = false;
+      for (final t in tasks) {
+        if (t is! DownloadTask) continue;
+        try {
+          final ok = await _gateway.pause(t);
+          if (ok) any = true;
+        } catch (_) {}
+      }
+      return any;
+    } catch (e) {
+      Log.warning('pauseDownload failed for $modelId: $e');
+      return false;
     }
-    if (tasks.isEmpty) return false;
-    bool any = false;
-    for (final t in tasks) {
-      if (t is! DownloadTask) continue;
-      try {
-        final ok = await _gateway.pause(t);
-        if (ok) any = true;
-      } catch (_) {}
-    }
-    return any;
   }
 
   Future<TaskStatus> resumeDownload(

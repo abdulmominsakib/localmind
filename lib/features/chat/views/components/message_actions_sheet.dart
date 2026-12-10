@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:localmind/core/components/action_sheet.dart';
 import 'package:localmind/core/theme/colors.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import '../../../saved_messages/providers/saved_message_providers.dart';
 import '../../../tts/providers/tts_providers.dart' as tts;
@@ -80,14 +81,16 @@ Future<void> toggleMessageSpeech(WidgetRef ref, MessageActions actions) async {
     notifier.togglePauseResume();
     return;
   }
-  if (state.isSpeaking || state.isPaused) await notifier.stop();
   try {
+    if (state.isSpeaking || state.isPaused) await notifier.stop();
     await notifier.speak(
       actions.content,
       messageId: actions.messageId,
       conversationId: actions.conversationId,
     );
-  } catch (_) {}
+  } catch (error) {
+    Log.warning('Reading message aloud failed: $error');
+  }
 }
 
 Future<void> copyMessageText(

@@ -49,7 +49,12 @@ class _OsWidgetInvocationHostState
     final service = ref.read(osWidgetServiceProvider);
     if (!service.isSupportedPlatform) return;
 
-    _subscription = service.invocations.listen(_handleInvocation);
+    _subscription = service.invocations.listen(
+      (invocation) => unawaited(_handleInvocation(invocation)),
+      onError: (Object error, StackTrace stackTrace) {
+        Log.warning('OS Widget invocation stream failed: $error');
+      },
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(service.initialize());
     });
@@ -58,22 +63,34 @@ class _OsWidgetInvocationHostState
   Future<void> _handleInvocation(OsWidgetInvocation invocation) async {
     Log.info('Handling OS Widget invocation: ${invocation.action}');
 
-    switch (invocation.action) {
-      case OsWidgetAction.voice:
-        await _handleVoiceInvocation(prompt: invocation.prompt);
-        break;
-      case OsWidgetAction.newChat:
-        await _handleChatInvocation(
-          prompt: invocation.prompt,
-          startNewChat: true,
+    try {
+      switch (invocation.action) {
+        case OsWidgetAction.voice:
+          await _handleVoiceInvocation(prompt: invocation.prompt);
+          break;
+        case OsWidgetAction.newChat:
+          await _handleChatInvocation(
+            prompt: invocation.prompt,
+            startNewChat: true,
+          );
+          break;
+        case OsWidgetAction.chat:
+          await _handleChatInvocation(
+            prompt: invocation.prompt,
+            startNewChat: false,
+          );
+          break;
+      }
+    } catch (error) {
+      Log.warning('Handling OS Widget invocation failed: $error');
+      if (mounted && !_isDisposed) {
+        ShadToaster.of(context).show(
+          ShadToast.destructive(
+            title: const Text('Quick Widget Failed'),
+            description: Text('$error'),
+          ),
         );
-        break;
-      case OsWidgetAction.chat:
-        await _handleChatInvocation(
-          prompt: invocation.prompt,
-          startNewChat: false,
-        );
-        break;
+      }
     }
   }
 

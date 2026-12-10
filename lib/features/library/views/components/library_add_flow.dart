@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/core/utils/safe_file_picker.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
@@ -27,9 +28,18 @@ Future<void> pickAndAddLibraryDocuments(
   ];
   if (files.isEmpty) return;
 
-  final outcome = await ref
-      .read(libraryDocumentsProvider.notifier)
-      .addFiles(files);
+  final LibraryImportResult outcome;
+  try {
+    outcome = await ref.read(libraryDocumentsProvider.notifier).addFiles(files);
+  } catch (error) {
+    Log.warning('Failed to import library documents: $error');
+    if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(l10n.error_with_message(error.toString()))),
+    );
+    return;
+  }
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context)!;
   final messages = [

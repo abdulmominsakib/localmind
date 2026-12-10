@@ -116,23 +116,35 @@ class LibraryRepository {
         continue;
       }
 
-      final entity = LibraryDocumentEntity(
-        id: id,
-        name: name,
-        extension: ext,
-        storedPath: storedPath,
-        sizeBytes: await File(storedPath).length(),
-        characterCount: text.length,
-        chunkCount: chunks.length,
-        addedAt: DateTime.now(),
-      );
-      db.store.runInTransaction(TxMode.write, () {
-        db.libraryDocumentBox.put(entity);
-        db.libraryChunkBox.putMany([
-          for (var i = 0; i < chunks.length; i++)
-            LibraryChunkEntity(documentId: id, ordinal: i, text: chunks[i]),
-        ]);
-      });
+      final LibraryDocumentEntity entity;
+      try {
+        entity = LibraryDocumentEntity(
+          id: id,
+          name: name,
+          extension: ext,
+          storedPath: storedPath,
+          sizeBytes: await File(storedPath).length(),
+          characterCount: text.length,
+          chunkCount: chunks.length,
+          addedAt: DateTime.now(),
+        );
+        db.store.runInTransaction(TxMode.write, () {
+          db.libraryDocumentBox.put(entity);
+          db.libraryChunkBox.putMany([
+            for (var i = 0; i < chunks.length; i++)
+              LibraryChunkEntity(documentId: id, ordinal: i, text: chunks[i]),
+          ]);
+        });
+      } catch (_) {
+        try {
+          final stored = File(storedPath);
+          if (await stored.exists()) await stored.delete();
+        } catch (_) {
+          // A leftover copy is harmless.
+        }
+        failed[name] = LibraryImportFailure.unreadable;
+        continue;
+      }
       added.add(LibraryDocument.fromEntity(entity));
     }
     return LibraryImportResult(added: added, failed: failed);

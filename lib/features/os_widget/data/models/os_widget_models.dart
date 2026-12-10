@@ -8,10 +8,18 @@ class OsWidgetInvocation {
   const OsWidgetInvocation({required this.action, this.prompt, this.uri});
 
   factory OsWidgetInvocation.fromUri(Uri uri) {
+    // `queryParameters` throws a FormatException on malformed percent
+    // encoding; fall back to no parameters so the widget still opens chat.
+    Map<String, String> query;
+    try {
+      query = uri.queryParameters;
+    } on FormatException {
+      query = const {};
+    }
     final actionParam =
-        uri.queryParameters['action'] ??
+        query['action'] ??
         (uri.host.isNotEmpty && uri.host != 'widget' ? uri.host : null);
-    final prompt = uri.queryParameters['prompt'] ?? uri.queryParameters['text'];
+    final prompt = query['prompt'] ?? query['text'];
 
     final action = switch (actionParam) {
       'new_chat' || 'newChat' => OsWidgetAction.newChat,
