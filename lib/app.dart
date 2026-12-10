@@ -13,6 +13,7 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/locale_utils.dart';
 import 'core/widgets/android_assistant_invocation_host.dart';
 import 'core/widgets/app_update_host.dart';
+import 'core/widgets/non_fatal_error_host.dart';
 import 'features/chat/providers/chat_providers.dart';
 import 'features/conversations/providers/conversation_providers.dart' as conv;
 import 'features/chat/views/chat_screen.dart';
@@ -294,6 +295,7 @@ class App extends ConsumerWidget {
       appBuilder: (context) {
         return MaterialApp.router(
           title: 'LocalMind',
+          scaffoldMessengerKey: rootScaffoldMessengerKey,
           debugShowCheckedModeBanner: false,
           theme: theme,
           darkTheme: darkTheme,
@@ -317,7 +319,7 @@ class App extends ConsumerWidget {
             return const Locale('en');
           },
           builder: (context, child) {
-            return ShadAppBuilder(child: child!);
+            return NonFatalErrorHost(child: ShadAppBuilder(child: child!));
           },
         );
       },

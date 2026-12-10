@@ -205,16 +205,20 @@ class TtsNotifier extends Notifier<TtsState> {
       }
     });
 
-    _playerCompleteSubscription = _player.playerStateStream.listen((
-      playerState,
-    ) {
-      if (playerState.processingState != ProcessingState.completed) return;
-      if (_isStopping || state.isInitializing) return;
-      if (_currentSessionId != _playbackSessionId) return;
-      if (_nextPlaylistIndexToAdd < _chunks.length) return;
-      if (_lastEnqueuedChunk < _chunks.length - 1) return;
-      _onPlaybackFinished();
-    });
+    // just_audio forwards platform playback errors into the derived streams
+    // below. Recovery is owned by the playbackEventStream onError handler, so
+    // these only log (and must not run _onPlaybackFinished a second time).
+    _playerCompleteSubscription = _player.playerStateStream.listen(
+      (playerState) {
+        if (playerState.processingState != ProcessingState.completed) return;
+        if (_isStopping || state.isInitializing) return;
+        if (_currentSessionId != _playbackSessionId) return;
+        if (_nextPlaylistIndexToAdd < _chunks.length) return;
+        if (_lastEnqueuedChunk < _chunks.length - 1) return;
+        _onPlaybackFinished();
+      },
+      onError: (Object error) => Log.warning('TTS player state error: $error'),
+    );
 
     _playerEventSubscription = _player.playbackEventStream.listen(
       (_) {},
@@ -226,25 +230,28 @@ class TtsNotifier extends Notifier<TtsState> {
       },
     );
 
-    _currentIndexSubscription = _player.currentIndexStream.listen((index) {
-      if (!_isActivePlayback(_playbackSessionId)) return;
-      if (index != null && index != _currentChunkIndex) {
-        _currentChunkIndex = index;
-        state = state.copyWith(currentChunkIndex: index);
-        _updateChunkOffset();
-        _onChunkChanged.add(null);
-        _enqueueNextChunks();
-        _updatePlaybackProgress();
-      }
-    });
+    _currentIndexSubscription = _player.currentIndexStream.listen(
+      (index) {
+        if (!_isActivePlayback(_playbackSessionId)) return;
+        if (index != null && index != _currentChunkIndex) {
+          _currentChunkIndex = index;
+          state = state.copyWith(currentChunkIndex: index);
+          _updateChunkOffset();
+          _onChunkChanged.add(null);
+          _enqueueNextChunks();
+          _updatePlaybackProgress();
+        }
+      },
+      onError: (Object error) => Log.warning('TTS current index error: $error'),
+    );
 
     _positionSubscription = _player.positionStream.listen((_) {
       _updatePlaybackProgress();
-    });
+    }, onError: (Object error) => Log.warning('TTS position error: $error'));
 
     _durationSubscription = _player.durationStream.listen((_) {
       _updatePlaybackProgress();
-    });
+    }, onError: (Object error) => Log.warning('TTS duration error: $error'));
 
     _setupWorkerListener();
 

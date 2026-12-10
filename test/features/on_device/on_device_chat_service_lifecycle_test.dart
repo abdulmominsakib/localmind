@@ -690,6 +690,49 @@ void main() {
     );
   });
 
+  test(
+    'a failing retained-session close on TTL expiry does not escape',
+    () async {
+      final uncaught = <Object>[];
+      await runZonedGuarded(() async {
+        final ttlService = OnDeviceChatService(
+          inferenceService,
+          retainedSessionTtl: const Duration(milliseconds: 20),
+        );
+        try {
+          final done = ttlService
+              .sendMessage(
+                server: _server(),
+                modelId: 'qwen3-0.6b',
+                messages: [
+                  _message('hi', id: 'user-1'),
+                  _message('', id: 'assistant-1', role: MessageRole.assistant),
+                ],
+                params: ChatParameters.defaults(),
+              )
+              .listen((_) {})
+              .asFuture<void>();
+          await _waitFor(
+            () =>
+                inferenceService.sessions.length == 1 &&
+                inferenceService.sessions.single.didGenerate,
+          );
+          final session = inferenceService.sessions.single;
+          session.throwOnClose = true;
+          session.responses.add(const gemma.TextResponse('hello'));
+          await session.responses.close();
+          await done;
+          await _waitFor(() => session.closeCount == 1);
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        } finally {
+          ttlService.dispose();
+        }
+      }, (error, stack) => uncaught.add(error));
+
+      expect(uncaught, isEmpty);
+    },
+  );
+
   test('handled inference errors do not activate crash reporting', () async {
     final responses = <ChatResponse>[];
     final done = chatService
@@ -1092,6 +1135,7 @@ class _FakeInferenceSession implements OnDeviceInferenceSession {
   final List<gemma.Message> messages = [];
   int stopCount = 0;
   int closeCount = 0;
+  bool throwOnClose = false;
   bool didGenerate = false;
   int get generationCount => _responseStreams.length;
   StreamController<gemma.ModelResponse> get responses => _responseStreams.last;
@@ -1117,6 +1161,7 @@ class _FakeInferenceSession implements OnDeviceInferenceSession {
   @override
   Future<void> close() async {
     closeCount++;
+    if (throwOnClose) throw StateError('close failed');
   }
 }
 

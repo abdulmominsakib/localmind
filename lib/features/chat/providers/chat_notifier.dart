@@ -1780,13 +1780,20 @@ class ChatNotifier extends Notifier<ChatState> {
                         !voiceActive &&
                         _activeConversationId == finalMessage.conversationId &&
                         finalMessage.content.trim().isNotEmpty) {
-                      ref
-                          .read(ttsProvider.notifier)
-                          .speak(
-                            stripPictureTags(finalMessage.content),
-                            messageId: finalMessage.id,
-                            conversationId: finalMessage.conversationId,
-                          );
+                      // TTS state already carries the error for the UI; never let a failed
+                      // auto-speak escape to the zone and crash the app.
+                      unawaited(
+                        ref
+                            .read(ttsProvider.notifier)
+                            .speak(
+                              stripPictureTags(finalMessage.content),
+                              messageId: finalMessage.id,
+                              conversationId: finalMessage.conversationId,
+                            )
+                            .catchError((Object e, StackTrace st) {
+                              Log.warning('Auto-speak failed: $e');
+                            }),
+                      );
                     }
                   }
                 }
@@ -3276,13 +3283,20 @@ class ChatNotifier extends Notifier<ChatState> {
                     !voiceActive &&
                     _activeConversationId == finalMessage.conversationId &&
                     finalMessage.content.trim().isNotEmpty) {
-                  ref
-                      .read(ttsProvider.notifier)
-                      .speak(
-                        stripPictureTags(finalMessage.content),
-                        messageId: finalMessage.id,
-                        conversationId: finalMessage.conversationId,
-                      );
+                  // TTS state already carries the error for the UI; never let a failed
+                  // auto-speak escape to the zone and crash the app.
+                  unawaited(
+                    ref
+                        .read(ttsProvider.notifier)
+                        .speak(
+                          stripPictureTags(finalMessage.content),
+                          messageId: finalMessage.id,
+                          conversationId: finalMessage.conversationId,
+                        )
+                        .catchError((Object e, StackTrace st) {
+                          Log.warning('Auto-speak failed: $e');
+                        }),
+                  );
                 }
               }
             },

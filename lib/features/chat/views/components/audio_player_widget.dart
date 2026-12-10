@@ -3,7 +3,9 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:localmind/core/logger/app_logger.dart';
 import 'package:localmind/core/theme/colors.dart';
+import 'package:localmind/l10n/app_localizations.dart';
 
 class AudioPlayerWidget extends StatefulWidget {
   final String source;
@@ -32,12 +34,25 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
     super.initState();
     _positionSub = _player.onPositionChanged.listen((p) {
       if (mounted) setState(() => _position = p);
-    });
+    }, onError: _onStreamError);
     _durationSub = _player.onDurationChanged.listen((d) {
       if (mounted) setState(() => _duration = d);
-    });
+    }, onError: _onStreamError);
     _stateSub = _player.onPlayerStateChanged.listen((s) {
       if (mounted) setState(() => _state = s);
+    }, onError: _onStreamError);
+  }
+
+  void _onStreamError(Object error, [StackTrace? stackTrace]) {
+    Log.warning('Audio player stream error: $error');
+    _resetPlayState();
+  }
+
+  void _resetPlayState() {
+    if (!mounted) return;
+    setState(() {
+      _state = PlayerState.stopped;
+      _position = Duration.zero;
     });
   }
 
@@ -51,18 +66,32 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   }
 
   Future<void> _togglePlay() async {
-    if (_state == PlayerState.playing) {
-      await _player.pause();
-    } else {
-      if (_position == _duration || _position == Duration.zero) {
-        if (widget.isUrl) {
-          await _player.play(UrlSource(widget.source));
-        } else {
-          await _player.play(DeviceFileSource(widget.source));
-        }
+    try {
+      if (_state == PlayerState.playing) {
+        await _player.pause();
       } else {
-        await _player.resume();
+        if (_position == _duration || _position == Duration.zero) {
+          if (widget.isUrl) {
+            await _player.play(UrlSource(widget.source));
+          } else {
+            await _player.play(DeviceFileSource(widget.source));
+          }
+        } else {
+          await _player.resume();
+        }
       }
+    } catch (error) {
+      Log.warning('Audio playback failed: $error');
+      if (!mounted) return;
+      _resetPlayState();
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.isUrl ? l10n.connection_error : l10n.something_went_wrong,
+          ),
+        ),
+      );
     }
   }
 

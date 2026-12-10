@@ -513,7 +513,11 @@ class OnDeviceMlxService {
       token.cancel('Service disposed');
     }
     _activeDownloads.clear();
-    unawaited(unloadModel());
+    unawaited(
+      unloadModel().catchError((Object error) {
+        Log.warning('MLX disposal did not complete: $error');
+      }),
+    );
   }
 
   void _ensureNativeInferenceAvailable() {

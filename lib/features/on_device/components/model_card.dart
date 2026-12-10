@@ -705,18 +705,28 @@ class _DownloadedActions extends ConsumerWidget {
 
   Future<void> _deleteFile(BuildContext context, WidgetRef ref) async {
     if (!context.mounted) return;
-    final engineState = ref.read(onDeviceEngineProvider);
-    if (engineState.loadedModelId == model.id) {
-      await ref.read(onDeviceEngineProvider.notifier).unloadModel();
-    }
-    if (!context.mounted) return;
+    try {
+      final engineState = ref.read(onDeviceEngineProvider);
+      if (engineState.loadedModelId == model.id) {
+        await ref.read(onDeviceEngineProvider.notifier).unloadModel();
+      }
+      if (!context.mounted) return;
 
-    if (model.runtime == OnDeviceModelRuntime.llamaCpp) {
-      await ref.read(importedGgufModelsProvider.notifier).deleteFile(model.id);
-    } else {
-      await ref
-          .read(importedLitertModelsProvider.notifier)
-          .deleteFile(model.id);
+      if (model.runtime == OnDeviceModelRuntime.llamaCpp) {
+        await ref
+            .read(importedGgufModelsProvider.notifier)
+            .deleteFile(model.id);
+      } else {
+        await ref
+            .read(importedLitertModelsProvider.notifier)
+            .deleteFile(model.id);
+      }
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(l10n.error_with_message(error.toString()))),
+      );
+      return;
     }
     if (!context.mounted) return;
     ref.invalidate(downloadedModelsProvider);
@@ -1079,14 +1089,22 @@ class _NotDownloadedActions extends ConsumerWidget {
   }
 
   Future<void> _removeFromList(BuildContext context, WidgetRef ref) async {
-    if (model.runtime == OnDeviceModelRuntime.llamaCpp) {
-      await ref
-          .read(importedGgufModelsProvider.notifier)
-          .removeFromList(model.id);
-    } else {
-      await ref
-          .read(importedLitertModelsProvider.notifier)
-          .removeFromList(model.id);
+    try {
+      if (model.runtime == OnDeviceModelRuntime.llamaCpp) {
+        await ref
+            .read(importedGgufModelsProvider.notifier)
+            .removeFromList(model.id);
+      } else {
+        await ref
+            .read(importedLitertModelsProvider.notifier)
+            .removeFromList(model.id);
+      }
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(l10n.error_with_message(error.toString()))),
+      );
+      return;
     }
     if (!context.mounted) return;
     ref.invalidate(downloadedModelsProvider);

@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:characters/characters.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/core/services/crash_report_service.dart';
 
@@ -216,6 +219,70 @@ void main() {
       expect(service.currentCrash.value, isNotNull);
       service.clearCrash();
       expect(service.currentCrash.value, isNull);
+    });
+  });
+
+  group('CrashReportService recoverable I/O errors', () {
+    DioException dioTimeout() => DioException(
+      requestOptions: RequestOptions(path: '/'),
+      type: DioExceptionType.connectionTimeout,
+    );
+
+    test('isRecoverableIoError matches expected I/O failures', () {
+      expect(CrashReportService.isRecoverableIoError(dioTimeout()), isTrue);
+      expect(
+        CrashReportService.isRecoverableIoError(const SocketException('x')),
+        isTrue,
+      );
+      expect(
+        CrashReportService.isRecoverableIoError(TimeoutException('x')),
+        isTrue,
+      );
+      expect(
+        CrashReportService.isRecoverableIoError(const HttpException('x')),
+        isTrue,
+      );
+      expect(
+        CrashReportService.isRecoverableIoError(const HandshakeException('x')),
+        isTrue,
+      );
+      expect(
+        CrashReportService.isRecoverableIoError(PlatformException(code: 'x')),
+        isTrue,
+      );
+      expect(CrashReportService.isRecoverableIoError(StateError('x')), isFalse);
+      expect(CrashReportService.isRecoverableIoError(Exception('x')), isFalse);
+      expect(
+        CrashReportService.isRecoverableIoError(const FormatException('x')),
+        isFalse,
+      );
+    });
+
+    test('capture records but does not show the crash screen', () async {
+      final service = CrashReportService.instance;
+      final emitted = <Object>[];
+      final sub = service.nonFatalErrors.listen(emitted.add);
+
+      final error = dioTimeout();
+      final report = service.capture(error, StackTrace.current);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(report.error, error);
+      expect(service.currentCrash.value, isNull);
+      expect(emitted, [error]);
+
+      // A burst of the same error inside the dedupe window stays silent.
+      service.capture(dioTimeout(), StackTrace.current);
+      await Future<void>.delayed(Duration.zero);
+      expect(emitted, hasLength(1));
+
+      await sub.cancel();
+    });
+
+    test('non-I/O errors still show the crash screen', () {
+      final service = CrashReportService.instance;
+      service.capture(StateError('bug'), StackTrace.current);
+      expect(service.currentCrash.value, isNotNull);
     });
   });
 

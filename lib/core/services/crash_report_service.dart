@@ -1,11 +1,22 @@
 import 'dart:async';
-import 'dart:io' show FileSystemException, Platform;
+import 'dart:io'
+    show
+        FileSystemException,
+        HandshakeException,
+        HttpException,
+        Platform,
+        SocketException,
+        TlsException;
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:dio/dio.dart' show DioException;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../logger/app_logger.dart';
 
 /// Immutable payload describing a captured crash.
 class CrashReport {
@@ -157,6 +168,8 @@ class CrashReportService {
     null,
   );
   final List<CrashReport> _recentCrashes = <CrashReport>[];
+  final StreamController<Object> _nonFatalErrors =
+      StreamController<Object>.broadcast();
 
   PackageInfo? _packageInfo;
   String _appVersion = 'unknown';
@@ -170,6 +183,11 @@ class CrashReportService {
   /// Listenable for the UI. Wrap your root with a `ValueListenableBuilder`
   /// so an async crash can take over the entire app.
   ValueListenable<CrashReport?> get currentCrash => _currentCrash;
+
+  /// Recoverable I/O errors (see [isRecoverableIoError]) that escaped
+  /// uncaught. Emits the error once per dedupe window so the UI can show a
+  /// transient message (e.g. a snackbar) instead of the crash screen.
+  Stream<Object> get nonFatalErrors => _nonFatalErrors.stream;
 
   /// Maximum time window (ms) within which two identical errors collapse
   /// into a single report — `FlutterError.onError` and `ErrorWidget.builder`
@@ -252,10 +270,34 @@ class CrashReportService {
       _recentCrashes.removeAt(0);
     }
 
-    if (showCrashScreen && !isDuplicate && !isOutOfStorageError(error)) {
+    final isRecoverable = isRecoverableIoError(error);
+    if (isRecoverable) {
+      if (!isDuplicate) {
+        Log.warning('Recoverable I/O error escaped uncaught: $error');
+        _nonFatalErrors.add(error);
+      }
+    } else if (showCrashScreen && !isDuplicate && !isOutOfStorageError(error)) {
       _setCurrentCrash(report);
     }
     return report;
+  }
+
+  /// Whether [error] is an expected I/O failure (network, timeout, platform
+  /// channel) rather than a bug.
+  ///
+  /// These are environment conditions — an unreachable server, a dropped
+  /// connection, a denied platform call — so they never take over the app
+  /// with the crash screen; a snackbar is shown instead. They can still escape
+  /// uncaught from unawaited calls (#174, a `DioException` connection
+  /// timeout), and a safety net beats a full-screen crash for the user.
+  static bool isRecoverableIoError(Object error) {
+    return error is DioException ||
+        error is SocketException ||
+        error is HttpException ||
+        error is HandshakeException ||
+        error is TlsException ||
+        error is TimeoutException ||
+        error is PlatformException;
   }
 
   /// Whether [error] means the device ran out of storage (ENOSPC).

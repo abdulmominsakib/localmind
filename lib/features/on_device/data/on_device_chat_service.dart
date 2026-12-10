@@ -396,7 +396,12 @@ class OnDeviceChatService implements ChatService {
       await _cancelGenerationSubscription(subscription);
     }
     await _closeSession(run, stopGeneration: false);
-    await recover?.call();
+    try {
+      await recover?.call();
+    } catch (recoveryError) {
+      // Never let a failed cleanup swallow the original error report.
+      Log.warning('On-device error recovery failed: $recoveryError');
+    }
     if (!run.isCancelled && !run.controller.isClosed) {
       run.controller.add(
         ChatResponse(type: ChatResponseType.error, content: message),
@@ -524,7 +529,11 @@ class OnDeviceChatService implements ChatService {
       if (_isDisposed) return;
       final owner = coordinator;
       if (owner == null) {
-        unawaited(_clearRetainedConversation());
+        unawaited(
+          _clearRetainedConversation().catchError((Object error) {
+            Log.warning('Could not expire retained on-device session: $error');
+          }),
+        );
       } else {
         // Expiration must not close a session while another owner is decoding.
         final lease = owner.tryAcquire();
@@ -532,7 +541,15 @@ class OnDeviceChatService implements ChatService {
           _armRetainedExpiration();
           return;
         }
-        unawaited(_clearRetainedConversation().whenComplete(lease.release));
+        unawaited(
+          _clearRetainedConversation()
+              .catchError((Object error) {
+                Log.warning(
+                  'Could not expire retained on-device session: $error',
+                );
+              })
+              .whenComplete(lease.release),
+        );
       }
     });
   }
