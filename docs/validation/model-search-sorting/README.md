@@ -3,9 +3,13 @@
 Captured on a Redmi Note 8 Pro (1080x2340, 392dp wide) with the Filters panel
 expanded and default filter state.
 
-| Before | After |
-|---|---|
-| ![Before](filter-bar-before.png) | ![After](filter-bar-after.png) |
+![Before: one cramped row](filter-bar-before.png)
+
+![After: one control per row](filter-bar-after.png)
+
+Side by side:
+
+![Filter bar comparison](filter-bar-compare.png)
 
 **Before:** "Include unknown sizes" and "Split models" shared one `Wrap` row.
 On this width the two controls are pressed together, the switch sits flush
