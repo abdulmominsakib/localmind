@@ -195,6 +195,23 @@ In **MCP Tools**, enable MCP and choose **Import JSON** under **Active Integrati
 }
 ```
 
+For example, to give your model [Floo](https://getfloo.com) tools for building and running production web apps (hosting, Postgres, auth, scheduled jobs, and storage), import Floo's remote MCP server with your Floo API key (`FLOO_KEY`):
+
+```json
+{
+  "mcpServers": {
+    "floo": {
+      "url": "https://api.getfloo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_FLOO_KEY"
+      }
+    }
+  }
+}
+```
+
+See the [Floo MCP docs](https://getfloo.com/docs/guides/mcp) for how to get a key.
+
 Use a model that supports tool calls and enable MCP in the chat. LocalMind sends the tool arguments supplied by your model to the MCP server.
 
 ## Contributing
