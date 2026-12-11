@@ -183,6 +183,102 @@ void main() {
       expect(repository.load().map((model) => model.id), ['gguf-kept']);
     });
 
+    group('container path repair and orphan recovery', () {
+      const ggufBytes = [0x47, 0x47, 0x55, 0x46, 0x00, 0x00];
+      const oldDir =
+          '/old-container/Library/Application Support/imported_gguf_models';
+
+      test('rebases paths from an old container and persists them', () async {
+        final models = Directory('${tempDir.path}/imported_gguf_models');
+        await models.create(recursive: true);
+        await File('${models.path}/x.gguf').writeAsBytes(ggufBytes);
+        await File('${models.path}/mmproj-x.gguf').writeAsBytes(ggufBytes);
+        final repository = await createRepository(modelsDirectory: models);
+        await repository.saveAll([
+          _metadata(
+            id: 'gguf-moved',
+            filePath: '$oldDir/x.gguf',
+            projectorPath: '$oldDir/mmproj-x.gguf',
+          ),
+        ]);
+
+        final existing = await repository.loadExisting();
+
+        expect(existing, hasLength(1));
+        expect(existing.single.id, 'gguf-moved');
+        expect(existing.single.filePath, '${models.path}/x.gguf');
+        expect(existing.single.projectorPath, '${models.path}/mmproj-x.gguf');
+        final persisted = repository.load();
+        expect(persisted.single.filePath, '${models.path}/x.gguf');
+        expect(persisted.single.projectorPath, '${models.path}/mmproj-x.gguf');
+        expect(await File('${models.path}/mmproj-x.gguf').exists(), isTrue);
+      });
+
+      test('still prunes entries whose file is genuinely missing', () async {
+        final models = Directory('${tempDir.path}/imported_gguf_models');
+        await models.create(recursive: true);
+        final repository = await createRepository(modelsDirectory: models);
+        await repository.saveAll([
+          _metadata(id: 'gguf-gone', filePath: '$oldDir/gone.gguf'),
+        ]);
+
+        expect(await repository.loadExisting(), isEmpty);
+        expect(repository.load(), isEmpty);
+      });
+
+      test('recovers orphaned model files once and skips temp files', () async {
+        final models = Directory('${tempDir.path}/imported_gguf_models');
+        await models.create(recursive: true);
+        await File(
+          '${models.path}/gguf-1-abcdef-Tiny_Model.gguf',
+        ).writeAsBytes(ggufBytes);
+        await File(
+          '${models.path}/gguf-1-abcdef-mmproj-Tiny_Model.gguf',
+        ).writeAsBytes(ggufBytes);
+        await File('${models.path}/mmproj-lone.gguf').writeAsBytes(ggufBytes);
+        await File('${models.path}/partial.gguf.part').writeAsBytes(ggufBytes);
+        await File('${models.path}/empty.gguf').writeAsBytes([]);
+        final repository = await createRepository(modelsDirectory: models);
+
+        final first = await repository.loadExisting();
+        final second = await repository.loadExisting();
+
+        expect(first, hasLength(1));
+        expect(first.single.name, 'Tiny Model');
+        expect(first.single.source, OnDeviceImportedSource.localFile);
+        expect(first.single.fileSizeBytes, ggufBytes.length);
+        expect(
+          first.single.projectorPath,
+          '${models.path}/gguf-1-abcdef-mmproj-Tiny_Model.gguf',
+        );
+        expect(second.map((m) => m.id), first.map((m) => m.id));
+        expect(repository.load(), hasLength(1));
+        expect(await File('${models.path}/mmproj-lone.gguf').exists(), isTrue);
+      });
+
+      test('does not recover files belonging to a known entry', () async {
+        final models = Directory('${tempDir.path}/imported_gguf_models');
+        await models.create(recursive: true);
+        await File(
+          '${models.path}/gguf-pending-Pending.gguf',
+        ).writeAsBytes(ggufBytes);
+        final repository = await createRepository(modelsDirectory: models);
+        await repository.saveAll([
+          ImportedGgufModelMetadata(
+            id: 'gguf-pending',
+            name: 'Pending',
+            fileSizeBytes: 0,
+            importedAt: DateTime.utc(2026),
+            source: OnDeviceImportedSource.huggingFace,
+          ),
+        ]);
+
+        final existing = await repository.loadExisting();
+
+        expect(existing.map((m) => m.id), ['gguf-pending']);
+      });
+    });
+
     test('rejects non-Hugging Face GGUF URLs before downloading', () async {
       final repository = await createRepository();
 

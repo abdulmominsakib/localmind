@@ -12,6 +12,7 @@ import '../../../core/utils/async_mutex.dart';
 import 'download_operation_store.dart';
 import 'download_task_gateway.dart';
 import 'imported_model_artifact.dart';
+import 'imported_model_path_repair.dart';
 import 'imported_model_transfer.dart';
 import 'models/download_operation.dart';
 import '../../../core/logger/app_logger.dart';
@@ -441,15 +442,37 @@ class ImportedLitertModelRepository {
     return dir;
   }
 
+  Future<String?> _currentModelsDirPath() async {
+    try {
+      return (await _modelsDirectory()).path;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<List<ImportedLitertModelMetadata>> loadExisting() async {
     // Read the current metadata under the lock first (avoid stale snapshot),
     // then perform file I/O outside the lock.
     final firstModels = await _mutex.run(() async => load());
-    final fileExists = <String, bool>{};
+    final dirPath = await _currentModelsDirPath();
+    // Resolved (existing) location per `id|storedPath`; null when missing.
+    final resolved = <String, String?>{};
+    Future<String?> resolve(String id, String? stored) async {
+      if (stored == null || stored.isEmpty) return null;
+      final key = '$id|$stored';
+      if (resolved.containsKey(key)) return resolved[key];
+      final result = dirPath == null
+          ? ((await File(stored).exists()) ? stored : null)
+          : await resolveStoredModelPath(
+              stored,
+              modelsDirPath: dirPath,
+              storageDirName: _storageDirName,
+            );
+      return resolved[key] = result;
+    }
+
     for (final model in firstModels) {
-      if (model.filePath != null && model.filePath!.isNotEmpty) {
-        fileExists[model.id] = await File(model.filePath!).exists();
-      }
+      await resolve(model.id, model.filePath);
     }
 
     return _mutex.run(() async {
@@ -488,12 +511,22 @@ class ImportedLitertModelRepository {
           existing.add(working);
           continue;
         }
-        final exists = fileExists.containsKey(working.id)
-            ? fileExists[working.id]!
-            : await File(working.filePath!).exists();
-        if (exists) {
-          existing.add(working);
-        } else {
+        final filePath = await resolve(working.id, working.filePath);
+        if (filePath == null) {
+          hasChanges = true;
+          continue;
+        }
+        if (filePath != working.filePath) {
+          working = working.copyWith(filePath: filePath);
+          hasChanges = true;
+        }
+        existing.add(working);
+      }
+
+      if (dirPath != null) {
+        final recovered = await _recoverOrphans(dirPath, existing);
+        if (recovered.isNotEmpty) {
+          existing.addAll(recovered);
           hasChanges = true;
         }
       }
@@ -504,6 +537,51 @@ class ImportedLitertModelRepository {
 
       return existing;
     });
+  }
+
+  /// Rebuilds metadata for `.litertlm` files that sit in the models directory
+  /// but are not referenced by any entry (e.g. metadata dropped by an earlier
+  /// version after an iOS container change). Never moves or deletes files.
+  Future<List<ImportedLitertModelMetadata>> _recoverOrphans(
+    String dirPath,
+    List<ImportedLitertModelMetadata> known,
+  ) async {
+    final referenced = <String>{
+      for (final model in known)
+        if (model.filePath != null && model.filePath!.isNotEmpty)
+          p.normalize(model.filePath!),
+    };
+    final knownIds = known.map((model) => model.id).toList(growable: false);
+    final recovered = <ImportedLitertModelMetadata>[];
+    for (final file in await listModelFiles(Directory(dirPath))) {
+      final name = p.basename(file.path);
+      if (!name.toLowerCase().endsWith('.litertlm') ||
+          isTransientModelFileName(name, knownIds) ||
+          referenced.contains(p.normalize(file.path))) {
+        continue;
+      }
+      try {
+        final stat = await file.stat();
+        if (stat.size <= 0) continue;
+        recovered.add(
+          ImportedLitertModelMetadata(
+            id: _createId(name),
+            name: _displayNameFromFileName(
+              name.replaceFirst(RegExp(r'^litert-\d+-[0-9a-f]{6}-'), ''),
+            ),
+            filePath: file.path,
+            installFileName: name,
+            sourceUrl: null,
+            fileSizeBytes: stat.size,
+            importedAt: stat.modified,
+            source: OnDeviceImportedSource.localFile,
+          ),
+        );
+      } catch (_) {
+        // Unreadable file; leave it untouched.
+      }
+    }
+    return recovered;
   }
 
   Future<void> registerLocalModels() async {

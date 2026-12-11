@@ -13,6 +13,7 @@ import 'download_operation_store.dart';
 import 'download_task_gateway.dart';
 import 'gguf_header_inspector.dart';
 import 'imported_model_artifact.dart';
+import 'imported_model_path_repair.dart';
 import 'imported_model_transfer.dart';
 import 'models/download_operation.dart';
 import '../../../core/logger/app_logger.dart';
@@ -416,29 +417,50 @@ class ImportedGgufModelRepository {
     return lower.contains('mmproj') || lower.contains('projector');
   }
 
+  Future<String?> _currentModelsDirPath() async {
+    try {
+      return (await _modelsDirectory()).path;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<List<ImportedGgufModelMetadata>> loadExisting() async {
     // Snapshot paths under the lock, then do file I/O outside the lock.
     final firstModels = await _mutex.run(() async => load());
-    final fileExists = <String, bool>{};
-    final projectorExists = <String, bool>{};
-    for (final model in firstModels) {
-      if (model.filePath != null && model.filePath!.isNotEmpty) {
-        fileExists[model.id] = await File(model.filePath!).exists();
-      }
-      if (model.projectorPath != null && model.projectorPath!.isNotEmpty) {
-        projectorExists[model.id] = await File(model.projectorPath!).exists();
-      }
+    final dirPath = await _currentModelsDirPath();
+    // Resolved (existing) location per `id|storedPath`; null when missing.
+    final resolved = <String, String?>{};
+    Future<String?> resolve(String id, String? stored) async {
+      if (stored == null || stored.isEmpty) return null;
+      final key = '$id|$stored';
+      if (resolved.containsKey(key)) return resolved[key];
+      final result = dirPath == null
+          ? ((await File(stored).exists()) ? stored : null)
+          : await resolveStoredModelPath(
+              stored,
+              modelsDirPath: dirPath,
+              storageDirName: _storageDirName,
+            );
+      return resolved[key] = result;
     }
-    // Delete projectors when the model file is missing and projector exists.
+
+    for (final model in firstModels) {
+      await resolve(model.id, model.filePath);
+      await resolve(model.id, model.projectorPath);
+    }
+    // Delete projectors when the model file is genuinely missing (even after
+    // path repair) and the projector exists.
     for (final model in firstModels) {
       if (model.filePath != null &&
           model.filePath!.isNotEmpty &&
-          fileExists[model.id] != true &&
-          model.projectorPath != null &&
-          projectorExists[model.id] == true) {
-        try {
-          await File(model.projectorPath!).delete();
-        } catch (_) {}
+          resolved['${model.id}|${model.filePath}'] == null) {
+        final projector = resolved['${model.id}|${model.projectorPath}'];
+        if (projector != null) {
+          try {
+            await File(projector).delete();
+          } catch (_) {}
+        }
       }
     }
 
@@ -478,25 +500,33 @@ class ImportedGgufModelRepository {
           existing.add(working);
           continue;
         }
-        final exists = fileExists.containsKey(working.id)
-            ? fileExists[working.id]!
-            : await File(working.filePath!).exists();
-        if (exists) {
-          final projExists = projectorExists.containsKey(working.id)
-              ? projectorExists[working.id]!
-              : (working.projectorPath != null &&
-                        working.projectorPath!.isNotEmpty
-                    ? await File(working.projectorPath!).exists()
-                    : false);
-          if (working.projectorPath != null &&
-              working.projectorPath!.isNotEmpty &&
-              !projExists) {
-            existing.add(working.copyWith(projectorPath: null));
+        final filePath = await resolve(working.id, working.filePath);
+        if (filePath == null) {
+          hasChanges = true;
+          continue;
+        }
+        if (filePath != working.filePath) {
+          working = working.copyWith(filePath: filePath);
+          hasChanges = true;
+        }
+        final storedProjector = working.projectorPath;
+        if (storedProjector != null && storedProjector.isNotEmpty) {
+          final projector = await resolve(working.id, storedProjector);
+          if (projector == null) {
+            working = working.copyWith(projectorPath: null);
             hasChanges = true;
-          } else {
-            existing.add(working);
+          } else if (projector != storedProjector) {
+            working = working.copyWith(projectorPath: projector);
+            hasChanges = true;
           }
-        } else {
+        }
+        existing.add(working);
+      }
+
+      if (dirPath != null) {
+        final recovered = await _recoverOrphans(dirPath, existing);
+        if (recovered.isNotEmpty) {
+          existing.addAll(recovered);
           hasChanges = true;
         }
       }
@@ -507,6 +537,115 @@ class ImportedGgufModelRepository {
 
       return existing;
     });
+  }
+
+  /// Rebuilds metadata for model files that sit in the models directory but
+  /// are not referenced by any entry (e.g. metadata dropped by an earlier
+  /// version after an iOS container change). Never moves or deletes files.
+  Future<List<ImportedGgufModelMetadata>> _recoverOrphans(
+    String dirPath,
+    List<ImportedGgufModelMetadata> known,
+  ) async {
+    final referenced = <String>{
+      for (final model in known) ...[
+        if (model.filePath != null && model.filePath!.isNotEmpty)
+          p.normalize(model.filePath!),
+        if (model.projectorPath != null && model.projectorPath!.isNotEmpty)
+          p.normalize(model.projectorPath!),
+      ],
+    };
+    final knownIds = known.map((model) => model.id).toList(growable: false);
+    final orphanModels = <File>[];
+    final orphanProjectors = <File>[];
+    for (final file in await listModelFiles(Directory(dirPath))) {
+      final name = p.basename(file.path);
+      if (!name.toLowerCase().endsWith('.gguf') ||
+          isTransientModelFileName(name, knownIds) ||
+          referenced.contains(p.normalize(file.path))) {
+        continue;
+      }
+      if (isProjectorFileName(name)) {
+        orphanProjectors.add(file);
+      } else {
+        orphanModels.add(file);
+      }
+    }
+
+    final recovered = <ImportedGgufModelMetadata>[];
+    final claimedProjectors = <String>{};
+    for (final file in orphanModels) {
+      try {
+        final stat = await file.stat();
+        if (stat.size <= 0) continue;
+        await _validateGgufFile(file);
+
+        final name = p.basename(file.path);
+        final prefix = _generatedIdPrefix.firstMatch(name)?.group(1);
+        final available = orphanProjectors
+            .map((projector) => projector.path)
+            .where((path) => !claimedProjectors.contains(path))
+            .toList();
+        String? projectorPath;
+        if (prefix != null) {
+          projectorPath = available
+              .where((path) => p.basename(path).startsWith('$prefix-mmproj-'))
+              .firstOrNull;
+        }
+        projectorPath ??= _uniqueProjectorForModel(
+          file.path,
+          available,
+          allowSingleFallback: false,
+        );
+        if (projectorPath != null) {
+          final projector = File(projectorPath);
+          if (await projector.length() <= 0) {
+            projectorPath = null;
+          } else {
+            try {
+              await _validateGgufFile(projector);
+              claimedProjectors.add(projectorPath);
+            } catch (_) {
+              projectorPath = null;
+            }
+          }
+        }
+
+        recovered.add(
+          _localMetadata(
+            id: _createId(name),
+            originalName: name.replaceFirst(_generatedIdPrefix, ''),
+            filePath: file.path,
+            projectorPath: projectorPath,
+            fileSizeBytes: stat.size,
+            importedAt: stat.modified,
+          ),
+        );
+      } catch (_) {
+        // Not a runnable GGUF; leave the file untouched.
+      }
+    }
+    return recovered;
+  }
+
+  static final _generatedIdPrefix = RegExp(r'^(gguf-\d+-[0-9a-f]{6})-');
+
+  ImportedGgufModelMetadata _localMetadata({
+    required String id,
+    required String originalName,
+    required String filePath,
+    required String? projectorPath,
+    required int fileSizeBytes,
+    required DateTime importedAt,
+  }) {
+    return ImportedGgufModelMetadata(
+      id: id,
+      name: _displayNameFromFileName(originalName),
+      filePath: filePath,
+      projectorPath: projectorPath,
+      fileSizeBytes: fileSizeBytes,
+      importedAt: importedAt,
+      source: OnDeviceImportedSource.localFile,
+    );
   }
 
   Future<ImportedGgufModelMetadata> importFromPath(
@@ -589,14 +728,13 @@ class ImportedGgufModelRepository {
           }
         }
 
-        final metadata = ImportedGgufModelMetadata(
+        final metadata = _localMetadata(
           id: id,
-          name: _displayNameFromFileName(originalName),
+          originalName: originalName,
           filePath: target.path,
           projectorPath: targetProjector?.path,
           fileSizeBytes: await target.length(),
           importedAt: DateTime.now(),
-          source: OnDeviceImportedSource.localFile,
         );
 
         final current = load();

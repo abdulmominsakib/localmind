@@ -157,4 +157,64 @@ void main() {
     expect(restored.sourceUrl, m2.sourceUrl);
     expect(restored.fileName, 'uuid.litertlm');
   });
+
+  group('container path repair and orphan recovery', () {
+    const oldDir =
+        '/old-container/Library/Application Support/imported_litert_models';
+    late Directory tempDir;
+    late Directory models;
+
+    setUp(() async {
+      tempDir = await Directory.systemTemp.createTemp('localmind_litert_');
+      models = Directory('${tempDir.path}/imported_litert_models');
+      await models.create(recursive: true);
+    });
+
+    tearDown(() async {
+      if (await tempDir.exists()) await tempDir.delete(recursive: true);
+    });
+
+    test('rebases paths from an old container and persists them', () async {
+      await File('${models.path}/x.litertlm').writeAsBytes([1, 2, 3]);
+      final repo = await createRepository(modelsDirectory: models);
+      await repo.saveAll([meta('moved', filePath: '$oldDir/x.litertlm')]);
+
+      final existing = await repo.loadExisting();
+
+      expect(existing.single.id, 'moved');
+      expect(existing.single.filePath, '${models.path}/x.litertlm');
+      expect(repo.load().single.filePath, '${models.path}/x.litertlm');
+    });
+
+    test('still prunes entries whose file is genuinely missing', () async {
+      final repo = await createRepository(modelsDirectory: models);
+      await repo.saveAll([meta('gone', filePath: '$oldDir/gone.litertlm')]);
+
+      expect(await repo.loadExisting(), isEmpty);
+      expect(repo.load(), isEmpty);
+    });
+
+    test('recovers orphaned model files once and skips temp files', () async {
+      await File(
+        '${models.path}/litert-1-abcdef-Tiny_Model.litertlm',
+      ).writeAsBytes([1, 2, 3]);
+      await File('${models.path}/partial.litertlm.part').writeAsBytes([1]);
+      await File('${models.path}/empty.litertlm').writeAsBytes([]);
+      await File('${models.path}/notes.txt').writeAsBytes([1]);
+      final repo = await createRepository(modelsDirectory: models);
+
+      final first = await repo.loadExisting();
+      final second = await repo.loadExisting();
+
+      expect(first, hasLength(1));
+      expect(first.single.name, 'Tiny Model');
+      expect(
+        first.single.installFileName,
+        'litert-1-abcdef-Tiny_Model.litertlm',
+      );
+      expect(first.single.fileSizeBytes, 3);
+      expect(second.map((m) => m.id), first.map((m) => m.id));
+      expect(repo.load(), hasLength(1));
+    });
+  });
 }
