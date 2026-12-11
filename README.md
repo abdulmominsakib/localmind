@@ -125,6 +125,15 @@ We are incredibly grateful to the developers who have helped build LocalMind:
   <a href="https://github.com/maur1ce12">
     <img src="https://github.com/maur1ce12.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="maur1ce12" alt="maur1ce12"/>
   </a>
+  <a href="https://github.com/milkboyinchina">
+    <img src="https://github.com/milkboyinchina.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="Milkboy (milkboyinchina)" alt="Milkboy"/>
+  </a>
+  <a href="https://github.com/henrikdukefoss">
+    <img src="https://github.com/henrikdukefoss.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="henrikdukefoss" alt="henrikdukefoss"/>
+  </a>
+  <a href="https://github.com/kisloff">
+    <img src="https://github.com/kisloff.png?size=100" width="50" height="50" style="border-radius: 50%; margin-right: 4px;" title="Kirill Kiselev (kisloff)" alt="Kirill Kiselev"/>
+  </a>
 </p>
 
 ## Recently Shipped
