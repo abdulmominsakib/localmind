@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:localmind/l10n/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../../chat/data/mcp_server_manager.dart';
 import '../../chat/data/tools/tool_definition.dart';
 import '../../chat/providers/chat_mcp_providers.dart';
 import '../../chat/providers/tooling_providers.dart';
+import '../../chat/views/components/auto_approved_tools_list.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/system_insets.dart';
@@ -104,6 +106,17 @@ class McpToolsScreen extends ConsumerWidget {
                           .read(settingsProvider.notifier)
                           .setNewChatMcpEnabled(value),
                     ),
+                    const _ToolRoundLimitSetting(),
+                    if (settings.autoApprovedTools.isNotEmpty)
+                      _McpPanel(
+                        child: AutoApprovedToolsList(
+                          title: l10n.auto_approved_tools_all_chats,
+                          tools: settings.autoApprovedTools,
+                          onRemove: (tool) => ref
+                              .read(settingsProvider.notifier)
+                              .setToolAutoApproved(tool, false),
+                        ),
+                      ),
                     _McpToggleSetting(
                       label: l10n.calendar_access,
                       description: l10n.calendar_access_desc,
@@ -414,6 +427,106 @@ class _McpToggleSetting extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Switch.adaptive(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+/// How many rounds of tool calls one reply may run, as a number the user
+/// types. Saved when the field is submitted or loses focus.
+class _ToolRoundLimitSetting extends ConsumerStatefulWidget {
+  const _ToolRoundLimitSetting();
+
+  @override
+  ConsumerState<_ToolRoundLimitSetting> createState() =>
+      _ToolRoundLimitSettingState();
+}
+
+class _ToolRoundLimitSettingState
+    extends ConsumerState<_ToolRoundLimitSetting> {
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: '${ref.read(settingsProvider).maxToolRounds}',
+    );
+    _focusNode = FocusNode()..addListener(_onFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    // Most people leave the field by tapping elsewhere, which does not
+    // submit it.
+    if (!_focusNode.hasFocus) _save();
+  }
+
+  void _save() {
+    final current = ref.read(settingsProvider).maxToolRounds;
+    final rounds = int.tryParse(_controller.text.trim());
+    if (rounds == null || rounds < 1) {
+      _controller.text = '$current';
+    } else if (rounds != current) {
+      ref.read(settingsProvider.notifier).setMaxToolRounds(rounds);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    ref.listen(settingsProvider.select((s) => s.maxToolRounds), (_, rounds) {
+      if (!_focusNode.hasFocus) _controller.text = '$rounds';
+    });
+
+    return _McpPanel(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.mcp_tool_round_limit,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.mcp_tool_round_limit_desc,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 88,
+            child: ShadInput(
+              key: const ValueKey('mcp_tool_round_limit'),
+              controller: _controller,
+              focusNode: _focusNode,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onSubmitted: (_) => _save(),
+            ),
+          ),
         ],
       ),
     );

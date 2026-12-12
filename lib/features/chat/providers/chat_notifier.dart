@@ -67,7 +67,19 @@ class PendingToolApproval {
   final ParsedToolCall toolCall;
   final Completer<bool> completer;
 
-  PendingToolApproval({required this.toolCall, required this.completer});
+  /// The conversation whose reply asked for the tool.
+  final String conversationId;
+
+  /// False for a temporary chat, where an "always accept" choice for the
+  /// conversation must not be written to disk.
+  final bool persisted;
+
+  PendingToolApproval({
+    required this.toolCall,
+    required this.completer,
+    required this.conversationId,
+    this.persisted = true,
+  });
 }
 
 bool shouldIncludeMessageInChatContext(Message message) {
@@ -146,6 +158,10 @@ final chatProvider = NotifierProvider<ChatNotifier, ChatState>(() {
 class ChatNotifier extends Notifier<ChatState> {
   MessageSaveService? _saveService;
   PendingToolApproval? _pendingToolApproval;
+
+  /// "Always accept" choices made for one temporary chat. They live only in
+  /// memory, like the chat.
+  final _temporaryChatAutoApprovedTools = <String, Set<String>>{};
   final Set<String> _titleGenerationsInFlight = <String>{};
   final Map<String, Future<void>> _titleGenerationFutures =
       <String, Future<void>>{};
@@ -507,6 +523,43 @@ class ChatNotifier extends Notifier<ChatState> {
     if (pending != null && !pending.completer.isCompleted) {
       pending.completer.complete(approved);
     }
+  }
+
+  /// Approves the pending tool call and stops asking for that tool: in every
+  /// conversation when [everywhere] is true, otherwise in the conversation
+  /// that asked.
+  void approveToolAlways({required bool everywhere}) {
+    final pending = _pendingToolApproval;
+    if (pending == null || pending.completer.isCompleted) return;
+    final tool = pending.toolCall.name;
+    final settings = ref.read(settingsProvider.notifier);
+    if (everywhere) {
+      settings.setToolAutoApproved(tool, true);
+    } else if (pending.persisted) {
+      settings.setToolAutoApprovedInConversation(
+        pending.conversationId,
+        tool,
+        true,
+      );
+    } else {
+      _temporaryChatAutoApprovedTools
+          .putIfAbsent(pending.conversationId, () => {})
+          .add(tool);
+    }
+    pending.completer.complete(true);
+  }
+
+  /// Whether the user chose "Always accept" for [tool], for every
+  /// conversation or for [conversationId].
+  bool _isToolAutoApproved(String conversationId, String tool) {
+    final settings = ref.read(settingsProvider);
+    return settings.autoApprovedTools.contains(tool) ||
+        (settings.conversationAutoApprovedTools[conversationId]?.contains(
+              tool,
+            ) ??
+            false) ||
+        (_temporaryChatAutoApprovedTools[conversationId]?.contains(tool) ??
+            false);
   }
 
   void _clearPendingApproval() {
@@ -2783,11 +2836,28 @@ class ChatNotifier extends Notifier<ChatState> {
         final loop = ToolExecutionLoop(
           adapter: createAdapterForServerType(session.server.type),
           registry: ref.read(toolRegistryProvider),
+          // Puts each call on the reply as it waits, runs and finishes, so
+          // the chat shows the step before its result is back.
+          onEvents: (running) {
+            if (!ref.mounted || session.cancelled) return;
+            final live = assistant.copyWith(
+              toolEvents: [...events, ...running],
+            );
+            session.latestMessage = live;
+            if (_activeConversationId == session.conversationId) {
+              state = state.copyWith(streamingMessage: live);
+            }
+          },
           onRequestApproval: (call) async {
             if (!ref.mounted || session.cancelled) return false;
+            if (_isToolAutoApproved(session.conversationId, call.name)) {
+              return true;
+            }
             final approval = PendingToolApproval(
               toolCall: call,
               completer: Completer<bool>(),
+              conversationId: session.conversationId,
+              persisted: session.persisted,
             );
             _pendingToolApproval = approval;
             state = state.copyWith(pendingToolApproval: approval);
@@ -2842,9 +2912,10 @@ class ChatNotifier extends Notifier<ChatState> {
 
   /// After successful tool execution (issue #77), build `tool` role messages
   /// for each completed tool event, persist them, and re-issue the chat
-  /// completion so the model can produce the final answer.
+  /// completion so the model can answer or, while the reply has rounds left
+  /// ([AppSettings.maxToolRounds]), call another tool (#177).
   ///
-  /// The assistant message emitted in the first turn has its `toolCalls`
+  /// The assistant message that made the calls has its `toolCalls`
   /// field populated with the executed results, plus matching `MessageRole.tool`
   /// messages are appended right after it so the OpenAI-compatible protocol
   /// gets the `tool_call_id` ↔ `tool_calls[].id` pairing the model needs to
@@ -2966,6 +3037,7 @@ class ChatNotifier extends Notifier<ChatState> {
       countsAsPrompt: origin.countsAsPrompt && !origin.promptCounted,
     );
     session.libraryContext = origin.libraryContext;
+    session.toolRounds = origin.toolRounds + 1;
     await _runAssistantStream(
       session,
       continuationMessage,
@@ -3025,8 +3097,16 @@ class ChatNotifier extends Notifier<ChatState> {
       final activeIntegrations = mcpConfig.integrations
           .where((i) => i.enabled)
           .toList();
-      final toolsEnabled = mcpConfig.enabled && !isToolFollowup;
-      final integrations = toolsEnabled && activeIntegrations.isNotEmpty
+      // A follow-up offers the tools again so the model can make another
+      // call after reading a result (#177). Once the reply has used its
+      // rounds, the request offers none and the model has to answer.
+      final toolsEnabled =
+          mcpConfig.enabled &&
+          session.toolRounds < ref.read(settingsProvider).maxToolRounds;
+      // A server that runs the integrations itself chains its calls inside
+      // one request, so a follow-up never sends them again.
+      final integrations =
+          toolsEnabled && !isToolFollowup && activeIntegrations.isNotEmpty
           ? activeIntegrations
           : null;
 

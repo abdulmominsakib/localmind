@@ -88,14 +88,15 @@ void main() {
     );
 
     testWidgets(
-      'default settings keep the bubble expanded after generation (issue #28)',
+      'settings saved before the toggle existed keep the bubble expanded after generation (issue #28)',
       (tester) async {
-        // No settings override: relies on the default value of autoCollapseThinking.
+        // An existing install: the saved settings have no autoCollapseThinking.
         await tester.pumpWidget(
           _buildTestWidget(
             reasoningContent: 'The answer lived inside the thinking block',
             isStreaming: false,
             hasMainContent: true,
+            settings: AppSettings.fromMap(const <String, dynamic>{}),
           ),
         );
         await tester.pumpAndSettle();
@@ -111,22 +112,51 @@ void main() {
       },
     );
 
-    testWidgets('is expanded while isStreaming is true', (tester) async {
-      await tester.pumpWidget(
-        _buildTestWidget(
-          reasoningContent: 'Currently thinking live...',
-          isStreaming: true,
-          hasMainContent: true,
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
+    testWidgets(
+      'is expanded while isStreaming is true if autoCollapseThinking is false',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildTestWidget(
+            reasoningContent: 'Currently thinking live...',
+            isStreaming: true,
+            hasMainContent: true,
+            settings: AppSettings(autoCollapseThinking: false),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
 
-      final sizeTransition = tester.widget<SizeTransition>(
-        find.byType(SizeTransition),
-      );
-      expect(sizeTransition.sizeFactor.value, 1.0);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
+        final sizeTransition = tester.widget<SizeTransition>(
+          find.byType(SizeTransition),
+        );
+        expect(sizeTransition.sizeFactor.value, 1.0);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'stays collapsed while isStreaming is true if autoCollapseThinking is true',
+      (tester) async {
+        for (final hasMainContent in [false, true]) {
+          await tester.pumpWidget(
+            _buildTestWidget(
+              reasoningContent: 'Currently thinking live...',
+              isStreaming: true,
+              hasMainContent: hasMainContent,
+              settings: AppSettings(autoCollapseThinking: true),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 300));
+
+          final sizeTransition = tester.widget<SizeTransition>(
+            find.byType(SizeTransition),
+          );
+          expect(sizeTransition.sizeFactor.value, 0.0);
+          // The header still shows that the model is thinking.
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      },
+    );
 
     testWidgets(
       'collapses when streaming ends if hasMainContent is true and autoCollapseThinking is true',
@@ -231,7 +261,7 @@ void main() {
         var sizeTransition = tester.widget<SizeTransition>(
           find.byType(SizeTransition),
         );
-        expect(sizeTransition.sizeFactor.value, 1.0);
+        expect(sizeTransition.sizeFactor.value, 0.0);
 
         // Stream ends, rebuild with isStreaming: false and hasMainContent: true
         await tester.pumpWidget(
@@ -264,7 +294,7 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 300));
 
-        // User manually collapses while streaming
+        // User manually expands while streaming
         await tester.tap(find.byType(InkWell));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
@@ -272,9 +302,9 @@ void main() {
         var sizeTransition = tester.widget<SizeTransition>(
           find.byType(SizeTransition),
         );
-        expect(sizeTransition.sizeFactor.value, 0.0);
+        expect(sizeTransition.sizeFactor.value, 1.0);
 
-        // Stream finishes: since user manually collapsed, it stays collapsed
+        // Stream finishes: since user manually expanded, it stays expanded
         await tester.pumpWidget(
           _buildTestWidget(
             reasoningContent: 'Streaming reasoning...',
@@ -288,7 +318,7 @@ void main() {
         sizeTransition = tester.widget<SizeTransition>(
           find.byType(SizeTransition),
         );
-        expect(sizeTransition.sizeFactor.value, 0.0);
+        expect(sizeTransition.sizeFactor.value, 1.0);
       },
     );
   });

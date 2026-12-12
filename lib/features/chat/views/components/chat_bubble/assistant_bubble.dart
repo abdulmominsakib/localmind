@@ -37,6 +37,7 @@ class AssistantBubble extends StatelessWidget {
     this.onShare,
     this.allMessages = const [],
     this.isStreaming = false,
+    this.showReasoning = true,
   });
 
   final Message message;
@@ -53,6 +54,10 @@ class AssistantBubble extends StatelessWidget {
   final VoidCallback? onModelLongPress;
   final void Function(int direction)? onCycleVariant;
   final bool isStreaming;
+
+  /// False when a list of steps above this bubble already shows the
+  /// thinking.
+  final bool showReasoning;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +84,8 @@ class AssistantBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (message.reasoningContent != null &&
+          if (showReasoning &&
+              message.reasoningContent != null &&
               message.reasoningContent!.isNotEmpty)
             ReasoningWidget(
               reasoningContent: message.reasoningContent,

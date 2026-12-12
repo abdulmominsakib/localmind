@@ -778,6 +778,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'মূল উত্তর উপস্থিত থাকলে প্রতিক্রিয়া তৈরি সম্পূর্ণ হওয়ার পরে যুক্তির প্রক্রিয়া স্বয়ংক্রিয়ভাবে সংকুচিত করুন';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show the tool calls of a reply as a short list of steps. Tap a step to see its details.';
+
+  @override
   String get haptic_feedback => 'হ্যাপটিক ফিডব্যাক';
 
   @override
@@ -785,6 +792,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get new_chat_mcp_default => 'নতুন চ্যাটে ডিফল্ট MCP';
+
+  @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
 
   @override
   String get show_data_indicator => 'ডেটা নির্দেশক দেখান';
@@ -2390,6 +2404,39 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get approve => 'Approve';
+
+  @override
+  String get tool_always_accept => 'Always accept';
+
+  @override
+  String tool_always_accept_title(String tool) {
+    return 'Always accept $tool?';
+  }
+
+  @override
+  String get tool_always_accept_desc =>
+      'The tool will run without asking, in this conversation or in all of them. You can undo this in the MCP settings.';
+
+  @override
+  String get tool_always_accept_this_chat => 'This conversation';
+
+  @override
+  String get tool_always_accept_all_chats => 'All conversations';
+
+  @override
+  String get tool_always_accept_back => 'Back';
+
+  @override
+  String get auto_approved_tools_all_chats => 'Tools that run without asking';
+
+  @override
+  String get auto_approved_tools_this_chat =>
+      'Tools that run without asking in this conversation';
+
+  @override
+  String auto_approved_tool_remove(String tool) {
+    return 'Ask again before running $tool';
+  }
 
   @override
   String get server_type_help =>

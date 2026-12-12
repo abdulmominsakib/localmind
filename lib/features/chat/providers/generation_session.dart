@@ -67,6 +67,12 @@ class GenerationSession {
   /// Kept for tool follow-ups like [webContext].
   String? libraryContext;
 
+  /// Rounds of tool calls already run for this reply. Each tool follow-up
+  /// starts a new session with one more than the session it follows. A
+  /// request offers tools only while this is under
+  /// `AppSettings.maxToolRounds`.
+  int toolRounds = 0;
+
   bool get isOnDevice => server.isOnDevice;
 
   StreamSubscription<ChatResponse>? subscription;

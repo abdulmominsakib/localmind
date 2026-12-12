@@ -35,7 +35,11 @@ class _ReasoningWidgetState extends ConsumerState<ReasoningWidget>
     final autoCollapse = ref.read(
       settingsProvider.select((s) => s.autoCollapseThinking),
     );
-    _isExpanded = widget.isStreaming || !widget.hasMainContent || !autoCollapse;
+    // With auto-collapse on, thinking stays closed while it streams and the
+    // header shows that it is running. It opens by itself only for a
+    // finished reply that has nothing else to show (#28).
+    _isExpanded =
+        !autoCollapse || (!widget.isStreaming && !widget.hasMainContent);
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 250),
@@ -58,8 +62,11 @@ class _ReasoningWidgetState extends ConsumerState<ReasoningWidget>
   @override
   void didUpdateWidget(ReasoningWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final autoCollapse = ref.read(
+      settingsProvider.select((s) => s.autoCollapseThinking),
+    );
     if (widget.isStreaming && !oldWidget.isStreaming) {
-      if (!_isExpanded) {
+      if (!_isExpanded && !autoCollapse) {
         setState(() {
           _isExpanded = true;
           _animationController.forward();
@@ -67,14 +74,15 @@ class _ReasoningWidgetState extends ConsumerState<ReasoningWidget>
       }
     } else if (!widget.isStreaming && oldWidget.isStreaming) {
       if (!_hasUserManuallyToggled) {
-        final autoCollapse = ref.read(
-          settingsProvider.select((s) => s.autoCollapseThinking),
-        );
-        final shouldStayExpanded = !widget.hasMainContent || !autoCollapse;
-        if (!shouldStayExpanded && _isExpanded) {
+        final shouldBeExpanded = !widget.hasMainContent || !autoCollapse;
+        if (shouldBeExpanded != _isExpanded) {
           setState(() {
-            _isExpanded = false;
-            _animationController.reverse();
+            _isExpanded = shouldBeExpanded;
+            if (shouldBeExpanded) {
+              _animationController.forward();
+            } else {
+              _animationController.reverse();
+            }
           });
         }
       }

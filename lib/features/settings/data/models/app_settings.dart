@@ -91,6 +91,17 @@ class AppSettings {
   final bool locationToolsEnabled;
   final bool autoCollapseThinking;
 
+  /// Whether tool calls and their results start collapsed in a chat.
+  final bool autoCollapseToolCalls;
+
+  /// Rounds of tool calls one reply may run, unless the user sets another
+  /// number.
+  static const defaultMaxToolRounds = 6;
+
+  /// Rounds of tool calls one reply may run. The request that follows the
+  /// last round offers no tools, so the model has to answer in text.
+  final int maxToolRounds;
+
   /// Whether the composer shows the live "processing prompt / generating"
   /// indicator and the per-chat prompts-processed chip.
   final bool showPromptProcessingIndicator;
@@ -117,6 +128,14 @@ class AppSettings {
   final String memoryProfile;
   final List<UserMemory> memories;
   final List<McpIntegration> savedMcpIntegrations;
+
+  /// Names of the tools that run without asking in every conversation,
+  /// because the user chose "Always accept" for them.
+  final List<String> autoApprovedTools;
+
+  /// Names of the tools that run without asking in one conversation, by
+  /// conversation id.
+  final Map<String, List<String>> conversationAutoApprovedTools;
 
   AppSettings({
     this.temperature = 0.7,
@@ -174,7 +193,11 @@ class AppSettings {
     this.showSystemMessagesInChat = true,
     this.calendarToolsEnabled = false,
     this.locationToolsEnabled = false,
-    this.autoCollapseThinking = false,
+    // New installs start with thinking and tool calls collapsed. Settings
+    // saved before that keep them open: see [AppSettings.fromMap].
+    this.autoCollapseThinking = true,
+    this.autoCollapseToolCalls = true,
+    this.maxToolRounds = defaultMaxToolRounds,
     this.showPromptProcessingIndicator = true,
     this.sendTemperature = true,
     this.sendTopP = true,
@@ -185,6 +208,8 @@ class AppSettings {
     this.memoryProfile = '',
     this.memories = const [],
     this.savedMcpIntegrations = const [],
+    this.autoApprovedTools = const [],
+    this.conversationAutoApprovedTools = const {},
   });
 
   AppSettings copyWith({
@@ -244,6 +269,8 @@ class AppSettings {
     bool? calendarToolsEnabled,
     bool? locationToolsEnabled,
     bool? autoCollapseThinking,
+    bool? autoCollapseToolCalls,
+    int? maxToolRounds,
     bool? showPromptProcessingIndicator,
     bool? sendTemperature,
     bool? sendTopP,
@@ -254,6 +281,8 @@ class AppSettings {
     String? memoryProfile,
     List<UserMemory>? memories,
     List<McpIntegration>? savedMcpIntegrations,
+    List<String>? autoApprovedTools,
+    Map<String, List<String>>? conversationAutoApprovedTools,
   }) {
     return AppSettings(
       temperature: temperature ?? this.temperature,
@@ -342,6 +371,9 @@ class AppSettings {
       calendarToolsEnabled: calendarToolsEnabled ?? this.calendarToolsEnabled,
       locationToolsEnabled: locationToolsEnabled ?? this.locationToolsEnabled,
       autoCollapseThinking: autoCollapseThinking ?? this.autoCollapseThinking,
+      autoCollapseToolCalls:
+          autoCollapseToolCalls ?? this.autoCollapseToolCalls,
+      maxToolRounds: maxToolRounds ?? this.maxToolRounds,
       showPromptProcessingIndicator:
           showPromptProcessingIndicator ?? this.showPromptProcessingIndicator,
       sendTemperature: sendTemperature ?? this.sendTemperature,
@@ -354,6 +386,9 @@ class AppSettings {
       memoryProfile: memoryProfile ?? this.memoryProfile,
       memories: memories ?? this.memories,
       savedMcpIntegrations: savedMcpIntegrations ?? this.savedMcpIntegrations,
+      autoApprovedTools: autoApprovedTools ?? this.autoApprovedTools,
+      conversationAutoApprovedTools:
+          conversationAutoApprovedTools ?? this.conversationAutoApprovedTools,
     );
   }
 
@@ -415,6 +450,8 @@ class AppSettings {
       'calendarToolsEnabled': calendarToolsEnabled,
       'locationToolsEnabled': locationToolsEnabled,
       'autoCollapseThinking': autoCollapseThinking,
+      'autoCollapseToolCalls': autoCollapseToolCalls,
+      'maxToolRounds': maxToolRounds,
       'showPromptProcessingIndicator': showPromptProcessingIndicator,
       'sendTemperature': sendTemperature,
       'sendTopP': sendTopP,
@@ -427,6 +464,8 @@ class AppSettings {
       'savedMcpIntegrations': savedMcpIntegrations
           .map((i) => i.toJson())
           .toList(),
+      'autoApprovedTools': autoApprovedTools,
+      'conversationAutoApprovedTools': conversationAutoApprovedTools,
     };
   }
 
@@ -496,6 +535,11 @@ class AppSettings {
       calendarToolsEnabled: map['calendarToolsEnabled'] ?? false,
       locationToolsEnabled: map['locationToolsEnabled'] ?? false,
       autoCollapseThinking: map['autoCollapseThinking'] ?? false,
+      autoCollapseToolCalls: map['autoCollapseToolCalls'] ?? false,
+      maxToolRounds: switch (map['maxToolRounds']) {
+        final num rounds when rounds >= 1 => rounds.toInt(),
+        _ => defaultMaxToolRounds,
+      },
       showPromptProcessingIndicator:
           map['showPromptProcessingIndicator'] ?? true,
       sendTemperature: map['sendTemperature'] ?? true,
@@ -509,8 +553,22 @@ class AppSettings {
       savedMcpIntegrations: _parseSavedMcpIntegrations(
         map['savedMcpIntegrations'],
       ),
+      autoApprovedTools: _parseToolNames(map['autoApprovedTools']),
+      conversationAutoApprovedTools:
+          switch (map['conversationAutoApprovedTools']) {
+            final Map byConversation => {
+              for (final entry in byConversation.entries)
+                if (_parseToolNames(entry.value) case final tools
+                    when tools.isNotEmpty)
+                  entry.key.toString(): tools,
+            },
+            _ => const {},
+          },
     );
   }
+
+  static List<String> _parseToolNames(dynamic value) =>
+      value is List ? value.whereType<String>().toList() : const [];
 
   static List<McpIntegration> _parseSavedMcpIntegrations(dynamic value) {
     if (value is List) {

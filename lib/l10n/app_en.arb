@@ -1038,9 +1038,17 @@
   "@auto_collapse_thinking": {
     "description": "Toggle for automatically collapsing reasoning bubbles after generation completes"
   },
-  "auto_collapse_thinking_desc": "Automatically collapse reasoning process after response generation completes when a main answer is present",
+  "auto_collapse_thinking_desc": "Keep the reasoning process collapsed while a reply is written and after it. Tap it to read it. It opens by itself only when a reply has no other answer.",
   "@auto_collapse_thinking_desc": {
     "description": "Description for the auto-collapse thinking toggle"
+  },
+  "auto_collapse_tool_calls": "Collapse Tool Calls",
+  "@auto_collapse_tool_calls": {
+    "description": "Toggle for showing tool calls and their results collapsed in chats"
+  },
+  "auto_collapse_tool_calls_desc": "Show the tool calls of a reply as a short list of steps. Tap a step to see its details.",
+  "@auto_collapse_tool_calls_desc": {
+    "description": "Description for the collapse tool calls toggle"
   },
   "haptic_feedback": "Haptic Feedback",
   "@haptic_feedback": {
@@ -1053,6 +1061,14 @@
   "new_chat_mcp_default": "New Chat MCP Default",
   "@new_chat_mcp_default": {
     "description": "Toggle for MCP default in new chats"
+  },
+  "mcp_tool_round_limit": "Tool call limit per reply",
+  "@mcp_tool_round_limit": {
+    "description": "Label of the number field that sets how many rounds of tool calls one reply may run"
+  },
+  "mcp_tool_round_limit_desc": "How many rounds of tool calls a model can make in one reply. After the last round it has to answer.",
+  "@mcp_tool_round_limit_desc": {
+    "description": "Description of the tool call limit number field"
   },
   "show_data_indicator": "Show Data Indicator",
   "@show_data_indicator": {
@@ -3051,6 +3067,54 @@
   "execute_tool_request_desc": "The model is requesting to execute the following tool:",
   "reject": "Reject",
   "approve": "Approve",
+  "tool_always_accept": "Always accept",
+  "@tool_always_accept": {
+    "description": "Button in the tool approval dialog that stops the app asking before this tool runs"
+  },
+  "tool_always_accept_title": "Always accept {tool}?",
+  "@tool_always_accept_title": {
+    "description": "Title of the step that asks where an always-accept choice applies",
+    "placeholders": {
+      "tool": {
+        "type": "String",
+        "example": "web.search"
+      }
+    }
+  },
+  "tool_always_accept_desc": "The tool will run without asking, in this conversation or in all of them. You can undo this in the MCP settings.",
+  "@tool_always_accept_desc": {
+    "description": "Explains what always accepting a tool does"
+  },
+  "tool_always_accept_this_chat": "This conversation",
+  "@tool_always_accept_this_chat": {
+    "description": "Always accept the tool in the current conversation only"
+  },
+  "tool_always_accept_all_chats": "All conversations",
+  "@tool_always_accept_all_chats": {
+    "description": "Always accept the tool in every conversation"
+  },
+  "tool_always_accept_back": "Back",
+  "@tool_always_accept_back": {
+    "description": "Returns from the always-accept step to the tool approval dialog"
+  },
+  "auto_approved_tools_all_chats": "Tools that run without asking",
+  "@auto_approved_tools_all_chats": {
+    "description": "Heading of the list of tools always accepted in every conversation"
+  },
+  "auto_approved_tools_this_chat": "Tools that run without asking in this conversation",
+  "@auto_approved_tools_this_chat": {
+    "description": "Heading of the list of tools always accepted in the current conversation"
+  },
+  "auto_approved_tool_remove": "Ask again before running {tool}",
+  "@auto_approved_tool_remove": {
+    "description": "Tooltip of the button that removes a tool from an always-accepted list",
+    "placeholders": {
+      "tool": {
+        "type": "String",
+        "example": "web.search"
+      }
+    }
+  },
   "server_type_help": "Pick the provider before filling connection details.",
   "server_identity_title": "Identity",
   "server_identity_desc": "Name this server and choose how it appears in the list.",

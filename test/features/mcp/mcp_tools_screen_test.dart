@@ -172,6 +172,135 @@ void main() {
     await expectLater(notifier.updateSettings(AppSettings()), completes);
   });
 
+  group('McpToolsScreen tool call limit', () {
+    Future<ProviderContainer> pumpScreen(WidgetTester tester) async {
+      final prefs = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          availableToolsProvider.overrideWith(
+            (ref) => Future.value(const <ToolDefinition>[]),
+          ),
+          settingsProvider.overrideWith(
+            () => _TestSettingsNotifier(AppSettings(mcpEnabled: true)),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _wrapWithApp(child: const McpToolsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    final field = find.byKey(const ValueKey('mcp_tool_round_limit'));
+    String shown(WidgetTester tester) =>
+        tester.widget<ShadInput>(field).controller!.text;
+
+    testWidgets('shows the limit and saves the number typed', (tester) async {
+      final container = await pumpScreen(tester);
+      expect(shown(tester), '${AppSettings.defaultMaxToolRounds}');
+
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '25');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+
+      expect(container.read(settingsProvider).maxToolRounds, 25);
+    });
+
+    testWidgets('saves when the field loses focus', (tester) async {
+      final container = await pumpScreen(tester);
+
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '12');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      expect(container.read(settingsProvider).maxToolRounds, 12);
+    });
+
+    testWidgets('keeps the old limit when the entry is not a round count', (
+      tester,
+    ) async {
+      final container = await pumpScreen(tester);
+
+      for (final entry in ['0', '', 'abc']) {
+        await tester.ensureVisible(field);
+        await tester.enterText(field, entry);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+
+        expect(
+          container.read(settingsProvider).maxToolRounds,
+          AppSettings.defaultMaxToolRounds,
+        );
+        expect(shown(tester), '${AppSettings.defaultMaxToolRounds}');
+      }
+    });
+  });
+
+  group('McpToolsScreen always-accepted tools', () {
+    Future<ProviderContainer> pumpScreen(
+      WidgetTester tester,
+      AppSettings settings,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          availableToolsProvider.overrideWith(
+            (ref) => Future.value(const <ToolDefinition>[]),
+          ),
+          settingsProvider.overrideWith(() => _TestSettingsNotifier(settings)),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _wrapWithApp(child: const McpToolsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    testWidgets('are listed and can be made to ask again', (tester) async {
+      final container = await pumpScreen(
+        tester,
+        AppSettings(
+          mcpEnabled: true,
+          autoApprovedTools: const ['web.search', 'web.fetch'],
+        ),
+      );
+      expect(find.text(l10n.auto_approved_tools_all_chats), findsOneWidget);
+      expect(find.text('web.search'), findsOneWidget);
+
+      final remove = find.byKey(
+        const ValueKey('auto_approved_tool_remove_web.search'),
+      );
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+
+      expect(container.read(settingsProvider).autoApprovedTools, ['web.fetch']);
+      expect(find.text('web.search'), findsNothing);
+    });
+
+    testWidgets('the list is hidden when there are none', (tester) async {
+      await pumpScreen(tester, AppSettings(mcpEnabled: true));
+
+      expect(find.text(l10n.auto_approved_tools_all_chats), findsNothing);
+    });
+  });
+
   group('McpToolsScreen permission toggles', () {
     Future<ProviderContainer> pumpUnmountableScreen(
       WidgetTester tester, {
