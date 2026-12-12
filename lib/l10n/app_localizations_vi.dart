@@ -772,6 +772,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tự động thu gọn quá trình suy luận sau khi tạo xong phản hồi nếu đã có câu trả lời chính';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => 'Phản hồi rung';
 
   @override

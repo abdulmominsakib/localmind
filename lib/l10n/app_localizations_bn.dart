@@ -778,6 +778,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'মূল উত্তর উপস্থিত থাকলে প্রতিক্রিয়া তৈরি সম্পূর্ণ হওয়ার পরে যুক্তির প্রক্রিয়া স্বয়ংক্রিয়ভাবে সংকুচিত করুন';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => 'হ্যাপটিক ফিডব্যাক';
 
   @override

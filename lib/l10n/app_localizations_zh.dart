@@ -747,6 +747,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auto_collapse_thinking_desc => '存在主要回复时，在生成完成后自动折叠推理过程';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => '触觉反馈';
 
   @override

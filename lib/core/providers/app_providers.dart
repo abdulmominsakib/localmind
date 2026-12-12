@@ -194,6 +194,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(locationToolsEnabled: value));
   void setAutoCollapseThinking(bool value) =>
       _update(state.copyWith(autoCollapseThinking: value));
+  void setAutoCollapseToolCalls(bool value) =>
+      _update(state.copyWith(autoCollapseToolCalls: value));
 
   /// A reply needs at least one round, so smaller numbers are ignored.
   void setMaxToolRounds(int value) {

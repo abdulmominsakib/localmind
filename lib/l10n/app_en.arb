@@ -1042,6 +1042,14 @@
   "@auto_collapse_thinking_desc": {
     "description": "Description for the auto-collapse thinking toggle"
   },
+  "auto_collapse_tool_calls": "Collapse Tool Calls",
+  "@auto_collapse_tool_calls": {
+    "description": "Toggle for showing tool calls and their results collapsed in chats"
+  },
+  "auto_collapse_tool_calls_desc": "Show tool calls and their results collapsed in chats. Tap one to open it.",
+  "@auto_collapse_tool_calls_desc": {
+    "description": "Description for the collapse tool calls toggle"
+  },
   "haptic_feedback": "Haptic Feedback",
   "@haptic_feedback": {
     "description": "Toggle for haptic feedback"

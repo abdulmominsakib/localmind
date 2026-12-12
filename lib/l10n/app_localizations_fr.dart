@@ -772,6 +772,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réduit automatiquement le raisonnement à la fin de la génération lorsqu\'une réponse principale est présente';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => 'Haptic Feedback';
 
   @override

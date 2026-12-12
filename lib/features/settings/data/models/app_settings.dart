@@ -91,6 +91,9 @@ class AppSettings {
   final bool locationToolsEnabled;
   final bool autoCollapseThinking;
 
+  /// Whether tool calls and their results start collapsed in a chat.
+  final bool autoCollapseToolCalls;
+
   /// Rounds of tool calls one reply may run, unless the user sets another
   /// number.
   static const defaultMaxToolRounds = 6;
@@ -183,6 +186,7 @@ class AppSettings {
     this.calendarToolsEnabled = false,
     this.locationToolsEnabled = false,
     this.autoCollapseThinking = false,
+    this.autoCollapseToolCalls = false,
     this.maxToolRounds = defaultMaxToolRounds,
     this.showPromptProcessingIndicator = true,
     this.sendTemperature = true,
@@ -253,6 +257,7 @@ class AppSettings {
     bool? calendarToolsEnabled,
     bool? locationToolsEnabled,
     bool? autoCollapseThinking,
+    bool? autoCollapseToolCalls,
     int? maxToolRounds,
     bool? showPromptProcessingIndicator,
     bool? sendTemperature,
@@ -352,6 +357,8 @@ class AppSettings {
       calendarToolsEnabled: calendarToolsEnabled ?? this.calendarToolsEnabled,
       locationToolsEnabled: locationToolsEnabled ?? this.locationToolsEnabled,
       autoCollapseThinking: autoCollapseThinking ?? this.autoCollapseThinking,
+      autoCollapseToolCalls:
+          autoCollapseToolCalls ?? this.autoCollapseToolCalls,
       maxToolRounds: maxToolRounds ?? this.maxToolRounds,
       showPromptProcessingIndicator:
           showPromptProcessingIndicator ?? this.showPromptProcessingIndicator,
@@ -426,6 +433,7 @@ class AppSettings {
       'calendarToolsEnabled': calendarToolsEnabled,
       'locationToolsEnabled': locationToolsEnabled,
       'autoCollapseThinking': autoCollapseThinking,
+      'autoCollapseToolCalls': autoCollapseToolCalls,
       'maxToolRounds': maxToolRounds,
       'showPromptProcessingIndicator': showPromptProcessingIndicator,
       'sendTemperature': sendTemperature,
@@ -508,6 +516,7 @@ class AppSettings {
       calendarToolsEnabled: map['calendarToolsEnabled'] ?? false,
       locationToolsEnabled: map['locationToolsEnabled'] ?? false,
       autoCollapseThinking: map['autoCollapseThinking'] ?? false,
+      autoCollapseToolCalls: map['autoCollapseToolCalls'] ?? false,
       maxToolRounds: switch (map['maxToolRounds']) {
         final num rounds when rounds >= 1 => rounds.toInt(),
         _ => defaultMaxToolRounds,

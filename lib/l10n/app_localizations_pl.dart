@@ -771,6 +771,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Po zakończeniu generowania automatycznie zwiń proces rozumowania, jeśli model podał główną odpowiedź';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => 'Wibracje przy dotyku';
 
   @override

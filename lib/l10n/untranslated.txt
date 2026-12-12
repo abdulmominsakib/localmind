@@ -1,5 +1,7 @@
 {
   "ar": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -12,6 +14,8 @@
   ],
 
   "bn": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -24,6 +28,8 @@
   ],
 
   "de": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -36,6 +42,8 @@
   ],
 
   "es": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -48,6 +56,8 @@
   ],
 
   "fr": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -60,6 +70,8 @@
   ],
 
   "hi": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -72,6 +84,8 @@
   ],
 
   "it": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -84,6 +98,8 @@
   ],
 
   "ja": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -96,6 +112,8 @@
   ],
 
   "ko": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -108,6 +126,8 @@
   ],
 
   "pl": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -120,6 +140,8 @@
   ],
 
   "pt": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -132,6 +154,8 @@
   ],
 
   "ro": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -144,6 +168,8 @@
   ],
 
   "ru": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -156,6 +182,8 @@
   ],
 
   "tr": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -168,6 +196,8 @@
   ],
 
   "vi": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -180,6 +210,8 @@
   ],
 
   "zh": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",
@@ -192,6 +224,8 @@
   ],
 
   "zh_TW": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
     "mcp_tool_round_limit",
     "mcp_tool_round_limit_desc",
     "stream_cost",

@@ -70,6 +70,12 @@ class ChatSettingsPage extends ConsumerWidget {
             onChanged: notifier.setAutoCollapseThinking,
           ),
           ToggleSetting(
+            label: l10n.auto_collapse_tool_calls,
+            description: l10n.auto_collapse_tool_calls_desc,
+            value: settings.autoCollapseToolCalls,
+            onChanged: notifier.setAutoCollapseToolCalls,
+          ),
+          ToggleSetting(
             label: l10n.show_system_messages_in_chat,
             description: l10n.show_system_messages_in_chat_desc,
             value: settings.showSystemMessagesInChat,
