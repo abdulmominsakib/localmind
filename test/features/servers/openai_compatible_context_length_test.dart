@@ -167,6 +167,34 @@ void main() {
         16384,
       );
     });
+
+    test('prefers the loaded context to a listed maximum', () async {
+      for (final maximum in [
+        'max_context_length',
+        'max_model_len',
+        'context_length',
+        'context_window',
+      ]) {
+        expect(
+          await listedContextLength({
+            maximum: 131072,
+            'meta': {'n_ctx': 16384},
+          }),
+          16384,
+          reason: maximum,
+        );
+      }
+    });
+
+    test('skips a loaded context of zero', () async {
+      expect(
+        await listedContextLength({
+          'max_context_length': 131072,
+          'meta': {'n_ctx': 0},
+        }),
+        131072,
+      );
+    });
   });
 
   group('chatParamsProvider', () {
