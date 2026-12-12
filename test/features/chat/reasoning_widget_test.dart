@@ -88,14 +88,15 @@ void main() {
     );
 
     testWidgets(
-      'default settings keep the bubble expanded after generation (issue #28)',
+      'settings saved before the toggle existed keep the bubble expanded after generation (issue #28)',
       (tester) async {
-        // No settings override: relies on the default value of autoCollapseThinking.
+        // An existing install: the saved settings have no autoCollapseThinking.
         await tester.pumpWidget(
           _buildTestWidget(
             reasoningContent: 'The answer lived inside the thinking block',
             isStreaming: false,
             hasMainContent: true,
+            settings: AppSettings.fromMap(const <String, dynamic>{}),
           ),
         );
         await tester.pumpAndSettle();

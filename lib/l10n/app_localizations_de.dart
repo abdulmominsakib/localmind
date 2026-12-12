@@ -770,6 +770,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Denkprozess nach Abschluss der Antwort automatisch einklappen, wenn eine Hauptantwort vorhanden ist';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => 'Haptic Feedback';
 
   @override
@@ -777,6 +784,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get new_chat_mcp_default => 'New Chat MCP Default';
+
+  @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
 
   @override
   String get show_data_indicator => 'Show Data Indicator';

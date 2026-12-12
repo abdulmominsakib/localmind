@@ -86,6 +86,19 @@ void main() {
     await _pump();
   }
 
+  /// Ends the current reply with a call to [tool] and approves it.
+  Future<void> callAndApprove(String tool) async {
+    chatService.emitToolResult(tool, null);
+    await chatService.finish();
+    await _pump();
+    expect(
+      container.read(chatProvider).pendingToolApproval?.toolCall.name,
+      tool,
+    );
+    notifier.approveTool(true);
+    await _pump();
+  }
+
   test('a one-reply instruction reaches only the next request', () async {
     String systemOf(List<Message> request) => request
         .where((m) => m.role == MessageRole.system)
@@ -205,7 +218,7 @@ void main() {
   );
 
   test(
-    'retry executes an approved MCP tool and requests a text reply',
+    'retry executes an approved MCP tool and offers the tools again',
     () async {
       mcpTools.enabled = true;
       await notifier.loadConversation(_conversationA);
@@ -221,7 +234,7 @@ void main() {
       await _pump();
 
       expect(mcpTools.executed, ['lookup']);
-      expect(chatService.offeredTools.last, isEmpty);
+      expect(chatService.offeredTools.last?.single.name, 'lookup');
       expect(
         chatService.requests.last
             .singleWhere((message) => message.role == MessageRole.tool)
@@ -237,6 +250,93 @@ void main() {
       );
     },
   );
+
+  test('a tool follow-up can call another tool (#177)', () async {
+    mcpTools
+      ..enabled = true
+      ..toolNames = ['lookup', 'fetch'];
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up, then fetch it.');
+
+    await callAndApprove('lookup');
+    expect(chatService.requests, hasLength(2));
+    await callAndApprove('fetch');
+
+    expect(mcpTools.executed, ['lookup', 'fetch']);
+    expect(chatService.requests, hasLength(3));
+    final request = chatService.requests.last;
+    final callTurns = request
+        .where((message) => message.toolCalls != null)
+        .toList();
+    final results = request
+        .where((message) => message.role == MessageRole.tool)
+        .toList();
+    expect(callTurns.map((message) => message.toolCalls!.single.toolName), [
+      'lookup',
+      'fetch',
+    ]);
+    expect(results.map((message) => message.content), [
+      'Lookup result',
+      'Fetch result',
+    ]);
+    expect(
+      results.map((message) => message.toolCallId),
+      callTurns.map((message) => message.toolCalls!.single.id),
+    );
+    // Each result follows the turn that asked for it.
+    expect(
+      results.map(request.indexOf),
+      callTurns.map((message) => request.indexOf(message) + 1),
+    );
+
+    chatService.emit('Answer from the fetched page.');
+    await chatService.finish();
+    await _pump();
+
+    final state = container.read(chatProvider);
+    expect(state.isStreaming, isFalse);
+    expect(state.messages.last.content, 'Answer from the fetched page.');
+    final conversations =
+        container.read(conv.conversationsProvider.notifier)
+            as _FakeConversationsNotifier;
+    expect(conversations.countedPrompts, [_conversationA.id]);
+  });
+
+  // The default limit, then limits the user set on the MCP page.
+  for (final limit in [null, 2, 9]) {
+    final rounds = limit ?? AppSettings.defaultMaxToolRounds;
+    test('the request after tool round $rounds offers no tools', () async {
+      if (limit != null) {
+        container.read(settingsProvider.notifier).setMaxToolRounds(limit);
+      }
+      mcpTools.enabled = true;
+      await notifier.loadConversation(_conversationA);
+      container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+      await notifier.sendMessage('Keep looking.');
+
+      for (var round = 0; round < rounds; round++) {
+        expect(chatService.offeredTools.last?.single.name, 'lookup');
+        await callAndApprove('lookup');
+      }
+      expect(mcpTools.executed, hasLength(rounds));
+      expect(chatService.requests, hasLength(rounds + 1));
+      expect(chatService.offeredTools.last, isEmpty);
+
+      // A call the model still makes is not run; its text ends the reply.
+      chatService.emit('Final answer.');
+      chatService.emitToolResult('lookup', null);
+      await chatService.finish();
+      await _pump();
+
+      final state = container.read(chatProvider);
+      expect(state.pendingToolApproval, isNull);
+      expect(state.isStreaming, isFalse);
+      expect(state.messages.last.content, 'Final answer.');
+      expect(mcpTools.executed, hasLength(rounds));
+      expect(chatService.requests, hasLength(rounds + 1));
+    });
+  }
 
   test('switching chats keeps the reply generating (#94)', () async {
     await startReplyInA();
@@ -705,17 +805,19 @@ class _ControllableChatService implements ChatService {
 
 class _TestMcpToolProvider implements ToolProvider {
   bool enabled = false;
+  List<String> toolNames = ['lookup'];
   final executed = <String>[];
 
   @override
   Future<List<ToolDefinition>> listTools() async => [
     if (enabled)
-      const ToolDefinition(
-        name: 'lookup',
-        description: 'Look up a value.',
-        inputSchema: {'type': 'object'},
-        providerType: ToolProviderType.mcp,
-      ),
+      for (final name in toolNames)
+        ToolDefinition(
+          name: name,
+          description: 'Look up a value.',
+          inputSchema: const {'type': 'object'},
+          providerType: ToolProviderType.mcp,
+        ),
   ];
 
   @override
@@ -724,7 +826,9 @@ class _TestMcpToolProvider implements ToolProvider {
     Map<String, dynamic> args,
   ) async {
     executed.add(name);
-    return const ToolExecutionResult.success('Lookup result');
+    return ToolExecutionResult.success(
+      name == 'fetch' ? 'Fetch result' : 'Lookup result',
+    );
   }
 }
 

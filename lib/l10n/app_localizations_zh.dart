@@ -747,6 +747,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auto_collapse_thinking_desc => '存在主要回复时，在生成完成后自动折叠推理过程';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => '触觉反馈';
 
   @override
@@ -754,6 +761,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get new_chat_mcp_default => '新聊天默认启用 MCP';
+
+  @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
 
   @override
   String get show_data_indicator => '显示数据指示器';

@@ -1509,6 +1509,18 @@ abstract class AppLocalizations {
   /// **'Automatically collapse reasoning process after response generation completes when a main answer is present'**
   String get auto_collapse_thinking_desc;
 
+  /// Toggle for showing tool calls and their results collapsed in chats
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse Tool Calls'**
+  String get auto_collapse_tool_calls;
+
+  /// Description for the collapse tool calls toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Show tool calls and their results collapsed in chats. Tap one to open it.'**
+  String get auto_collapse_tool_calls_desc;
+
   /// Toggle for haptic feedback
   ///
   /// In en, this message translates to:
@@ -1526,6 +1538,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Chat MCP Default'**
   String get new_chat_mcp_default;
+
+  /// Label of the number field that sets how many rounds of tool calls one reply may run
+  ///
+  /// In en, this message translates to:
+  /// **'Tool call limit per reply'**
+  String get mcp_tool_round_limit;
+
+  /// Description of the tool call limit number field
+  ///
+  /// In en, this message translates to:
+  /// **'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.'**
+  String get mcp_tool_round_limit_desc;
 
   /// Toggle for data indicator visibility
   ///

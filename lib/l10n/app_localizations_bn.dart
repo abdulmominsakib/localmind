@@ -778,6 +778,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'মূল উত্তর উপস্থিত থাকলে প্রতিক্রিয়া তৈরি সম্পূর্ণ হওয়ার পরে যুক্তির প্রক্রিয়া স্বয়ংক্রিয়ভাবে সংকুচিত করুন';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => 'হ্যাপটিক ফিডব্যাক';
 
   @override
@@ -785,6 +792,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get new_chat_mcp_default => 'নতুন চ্যাটে ডিফল্ট MCP';
+
+  @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
 
   @override
   String get show_data_indicator => 'ডেটা নির্দেশক দেখান';

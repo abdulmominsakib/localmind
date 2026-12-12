@@ -91,6 +91,17 @@ class AppSettings {
   final bool locationToolsEnabled;
   final bool autoCollapseThinking;
 
+  /// Whether tool calls and their results start collapsed in a chat.
+  final bool autoCollapseToolCalls;
+
+  /// Rounds of tool calls one reply may run, unless the user sets another
+  /// number.
+  static const defaultMaxToolRounds = 6;
+
+  /// Rounds of tool calls one reply may run. The request that follows the
+  /// last round offers no tools, so the model has to answer in text.
+  final int maxToolRounds;
+
   /// Whether the composer shows the live "processing prompt / generating"
   /// indicator and the per-chat prompts-processed chip.
   final bool showPromptProcessingIndicator;
@@ -174,7 +185,11 @@ class AppSettings {
     this.showSystemMessagesInChat = true,
     this.calendarToolsEnabled = false,
     this.locationToolsEnabled = false,
-    this.autoCollapseThinking = false,
+    // New installs start with thinking and tool calls collapsed. Settings
+    // saved before that keep them open: see [AppSettings.fromMap].
+    this.autoCollapseThinking = true,
+    this.autoCollapseToolCalls = true,
+    this.maxToolRounds = defaultMaxToolRounds,
     this.showPromptProcessingIndicator = true,
     this.sendTemperature = true,
     this.sendTopP = true,
@@ -244,6 +259,8 @@ class AppSettings {
     bool? calendarToolsEnabled,
     bool? locationToolsEnabled,
     bool? autoCollapseThinking,
+    bool? autoCollapseToolCalls,
+    int? maxToolRounds,
     bool? showPromptProcessingIndicator,
     bool? sendTemperature,
     bool? sendTopP,
@@ -342,6 +359,9 @@ class AppSettings {
       calendarToolsEnabled: calendarToolsEnabled ?? this.calendarToolsEnabled,
       locationToolsEnabled: locationToolsEnabled ?? this.locationToolsEnabled,
       autoCollapseThinking: autoCollapseThinking ?? this.autoCollapseThinking,
+      autoCollapseToolCalls:
+          autoCollapseToolCalls ?? this.autoCollapseToolCalls,
+      maxToolRounds: maxToolRounds ?? this.maxToolRounds,
       showPromptProcessingIndicator:
           showPromptProcessingIndicator ?? this.showPromptProcessingIndicator,
       sendTemperature: sendTemperature ?? this.sendTemperature,
@@ -415,6 +435,8 @@ class AppSettings {
       'calendarToolsEnabled': calendarToolsEnabled,
       'locationToolsEnabled': locationToolsEnabled,
       'autoCollapseThinking': autoCollapseThinking,
+      'autoCollapseToolCalls': autoCollapseToolCalls,
+      'maxToolRounds': maxToolRounds,
       'showPromptProcessingIndicator': showPromptProcessingIndicator,
       'sendTemperature': sendTemperature,
       'sendTopP': sendTopP,
@@ -496,6 +518,11 @@ class AppSettings {
       calendarToolsEnabled: map['calendarToolsEnabled'] ?? false,
       locationToolsEnabled: map['locationToolsEnabled'] ?? false,
       autoCollapseThinking: map['autoCollapseThinking'] ?? false,
+      autoCollapseToolCalls: map['autoCollapseToolCalls'] ?? false,
+      maxToolRounds: switch (map['maxToolRounds']) {
+        final num rounds when rounds >= 1 => rounds.toInt(),
+        _ => defaultMaxToolRounds,
+      },
       showPromptProcessingIndicator:
           map['showPromptProcessingIndicator'] ?? true,
       sendTemperature: map['sendTemperature'] ?? true,

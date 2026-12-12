@@ -1,5 +1,9 @@
 {
   "ar": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -10,6 +14,10 @@
   ],
 
   "bn": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -20,6 +28,10 @@
   ],
 
   "de": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -30,6 +42,10 @@
   ],
 
   "es": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -40,6 +56,10 @@
   ],
 
   "fr": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -50,6 +70,10 @@
   ],
 
   "hi": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -60,6 +84,10 @@
   ],
 
   "it": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -70,6 +98,10 @@
   ],
 
   "ja": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -80,6 +112,10 @@
   ],
 
   "ko": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -90,6 +126,10 @@
   ],
 
   "pl": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -100,6 +140,10 @@
   ],
 
   "pt": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -110,6 +154,10 @@
   ],
 
   "ro": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -120,6 +168,10 @@
   ],
 
   "ru": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -130,6 +182,10 @@
   ],
 
   "tr": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -140,6 +196,10 @@
   ],
 
   "vi": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -150,6 +210,10 @@
   ],
 
   "zh": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -160,6 +224,10 @@
   ],
 
   "zh_TW": [
+    "auto_collapse_tool_calls",
+    "auto_collapse_tool_calls_desc",
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",

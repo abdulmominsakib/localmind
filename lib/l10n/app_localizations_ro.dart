@@ -777,6 +777,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Restrânge automat procesul de raționare după generarea răspunsului, dacă este prezent un răspuns principal';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => 'Feedback haptic';
 
   @override
@@ -784,6 +791,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get new_chat_mcp_default => 'MCP activ implicit în chat-urile noi';
+
+  @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
 
   @override
   String get show_data_indicator => 'Afișează indicatorul de date';

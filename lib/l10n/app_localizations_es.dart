@@ -778,6 +778,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Plegar automáticamente el proceso de razonamiento tras completar la respuesta cuando hay una respuesta principal';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => 'Comentarios hápticos';
 
   @override
@@ -785,6 +792,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get new_chat_mcp_default => 'Nuevo chat MCP predeterminado';
+
+  @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
 
   @override
   String get show_data_indicator => 'Mostrar indicador de datos';

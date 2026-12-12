@@ -1042,6 +1042,14 @@
   "@auto_collapse_thinking_desc": {
     "description": "Description for the auto-collapse thinking toggle"
   },
+  "auto_collapse_tool_calls": "Collapse Tool Calls",
+  "@auto_collapse_tool_calls": {
+    "description": "Toggle for showing tool calls and their results collapsed in chats"
+  },
+  "auto_collapse_tool_calls_desc": "Show tool calls and their results collapsed in chats. Tap one to open it.",
+  "@auto_collapse_tool_calls_desc": {
+    "description": "Description for the collapse tool calls toggle"
+  },
   "haptic_feedback": "Haptic Feedback",
   "@haptic_feedback": {
     "description": "Toggle for haptic feedback"
@@ -1053,6 +1061,14 @@
   "new_chat_mcp_default": "New Chat MCP Default",
   "@new_chat_mcp_default": {
     "description": "Toggle for MCP default in new chats"
+  },
+  "mcp_tool_round_limit": "Tool call limit per reply",
+  "@mcp_tool_round_limit": {
+    "description": "Label of the number field that sets how many rounds of tool calls one reply may run"
+  },
+  "mcp_tool_round_limit_desc": "How many rounds of tool calls a model can make in one reply. After the last round it has to answer.",
+  "@mcp_tool_round_limit_desc": {
+    "description": "Description of the tool call limit number field"
   },
   "show_data_indicator": "Show Data Indicator",
   "@show_data_indicator": {

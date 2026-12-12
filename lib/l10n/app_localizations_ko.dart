@@ -757,6 +757,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '주요 답변이 있는 경우 응답 생성이 완료된 후 추론 프로세스를 자동으로 축소합니다.';
 
   @override
+  String get auto_collapse_tool_calls => 'Collapse Tool Calls';
+
+  @override
+  String get auto_collapse_tool_calls_desc =>
+      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+
+  @override
   String get haptic_feedback => '햅틱 피드백';
 
   @override
@@ -764,6 +771,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get new_chat_mcp_default => '새 채팅 MCP 기본값';
+
+  @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
 
   @override
   String get show_data_indicator => '데이터 표시기 표시';
