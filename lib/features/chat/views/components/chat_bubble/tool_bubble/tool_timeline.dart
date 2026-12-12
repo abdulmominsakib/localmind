@@ -25,60 +25,13 @@ class _ToolTimelineState extends ConsumerState<ToolTimeline> {
   @override
   void initState() {
     super.initState();
-    final needsAttention = _groupEvents(widget.events).any(
+    final needsAttention = GroupedToolCall.fromEvents(widget.events).any(
       (call) =>
           call.status != ToolEventStatus.completed &&
           call.status != ToolEventStatus.rejected,
     );
     _isExpanded =
         needsAttention || !ref.read(settingsProvider).autoCollapseToolCalls;
-  }
-
-  List<GroupedToolCall> _groupEvents(List<ToolEvent> events) {
-    final Map<String, GroupedToolCall> groups = {};
-    final List<String> orderedBaseIds = [];
-
-    for (final event in events) {
-      final dotIndex = event.eventId.lastIndexOf('.');
-      final baseId = dotIndex != -1
-          ? event.eventId.substring(0, dotIndex)
-          : event.eventId;
-
-      if (!orderedBaseIds.contains(baseId)) {
-        orderedBaseIds.add(baseId);
-      }
-
-      final existing = groups[baseId];
-      if (existing == null) {
-        groups[baseId] = GroupedToolCall(
-          baseId: baseId,
-          toolName: event.toolName,
-          providerType: event.providerType,
-          providerRef: event.providerRef,
-          arguments: event.arguments,
-          status: event.status,
-          result: event.result,
-          error: event.error,
-          durationMs: event.durationMs,
-          timestamp: event.timestamp,
-        );
-      } else {
-        groups[baseId] = GroupedToolCall(
-          baseId: baseId,
-          toolName: event.toolName,
-          providerType: event.providerType,
-          providerRef: event.providerRef,
-          arguments: event.arguments ?? existing.arguments,
-          status: event.status,
-          result: event.result ?? existing.result,
-          error: event.error ?? existing.error,
-          durationMs: event.durationMs ?? existing.durationMs,
-          timestamp: event.timestamp,
-        );
-      }
-    }
-
-    return orderedBaseIds.map((id) => groups[id]!).toList();
   }
 
   String _formatArgs(Map<String, dynamic> args) {
@@ -95,7 +48,7 @@ class _ToolTimelineState extends ConsumerState<ToolTimeline> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final groupedCalls = _groupEvents(widget.events);
+    final groupedCalls = GroupedToolCall.fromEvents(widget.events);
     final muted = isDark ? AppColors.darkMutedText : AppColors.lightMutedText;
 
     if (groupedCalls.isEmpty) {

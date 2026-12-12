@@ -28,8 +28,17 @@ class ToolExecutionLoop {
   final Duration approvalTimeout;
   final ToolApprovalCallback? onRequestApproval;
 
+  /// Called with every event so far each time one is added, so the UI can
+  /// show a call that is waiting or running before the loop returns.
+  final void Function(List<ToolEvent> events)? onEvents;
+
   String _sessionId = '';
   final List<ToolEvent> _events = [];
+
+  void _record(ToolEvent event) {
+    _events.add(event);
+    onEvents?.call(List<ToolEvent>.unmodifiable(_events));
+  }
 
   ToolExecutionLoop({
     required this.adapter,
@@ -38,6 +47,7 @@ class ToolExecutionLoop {
     this.toolTimeout = const Duration(seconds: 30),
     this.approvalTimeout = const Duration(seconds: 60),
     this.onRequestApproval,
+    this.onEvents,
   });
 
   String get sessionId => _sessionId;
@@ -78,7 +88,7 @@ class ToolExecutionLoop {
       final providerRef = toolDefinition?.providerRef;
 
       if (onRequestApproval != null) {
-        _events.add(
+        _record(
           ToolEvent(
             eventId: '$baseId.requested',
             timestamp: DateTime.now(),
@@ -95,7 +105,7 @@ class ToolExecutionLoop {
             call,
           ).timeout(approvalTimeout);
           if (!approved) {
-            _events.add(
+            _record(
               ToolEvent(
                 eventId: '$baseId.rejected',
                 timestamp: DateTime.now(),
@@ -110,7 +120,7 @@ class ToolExecutionLoop {
             continue;
           }
         } on TimeoutException {
-          _events.add(
+          _record(
             ToolEvent(
               eventId: '$baseId.rejected',
               timestamp: DateTime.now(),
@@ -124,7 +134,7 @@ class ToolExecutionLoop {
           );
           continue;
         } catch (_) {
-          _events.add(
+          _record(
             ToolEvent(
               eventId: '$baseId.failed',
               timestamp: DateTime.now(),
@@ -139,7 +149,7 @@ class ToolExecutionLoop {
           continue;
         }
 
-        _events.add(
+        _record(
           ToolEvent(
             eventId: '$baseId.approved',
             timestamp: DateTime.now(),
@@ -152,7 +162,7 @@ class ToolExecutionLoop {
         );
       }
 
-      _events.add(
+      _record(
         ToolEvent(
           eventId: '$baseId.running',
           timestamp: DateTime.now(),
@@ -172,7 +182,7 @@ class ToolExecutionLoop {
 
         stopwatch.stop();
 
-        _events.add(
+        _record(
           ToolEvent(
             eventId: '$baseId.${result.success ? "completed" : "failed"}',
             timestamp: DateTime.now(),
@@ -191,7 +201,7 @@ class ToolExecutionLoop {
       } catch (e) {
         stopwatch.stop();
 
-        _events.add(
+        _record(
           ToolEvent(
             eventId: '$baseId.failed',
             timestamp: DateTime.now(),

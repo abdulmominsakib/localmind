@@ -2836,6 +2836,18 @@ class ChatNotifier extends Notifier<ChatState> {
         final loop = ToolExecutionLoop(
           adapter: createAdapterForServerType(session.server.type),
           registry: ref.read(toolRegistryProvider),
+          // Puts each call on the reply as it waits, runs and finishes, so
+          // the chat shows the step before its result is back.
+          onEvents: (running) {
+            if (!ref.mounted || session.cancelled) return;
+            final live = assistant.copyWith(
+              toolEvents: [...events, ...running],
+            );
+            session.latestMessage = live;
+            if (_activeConversationId == session.conversationId) {
+              state = state.copyWith(streamingMessage: live);
+            }
+          },
           onRequestApproval: (call) async {
             if (!ref.mounted || session.cancelled) return false;
             if (_isToolAutoApproved(session.conversationId, call.name)) {

@@ -11,6 +11,7 @@ import 'package:localmind/features/chat/data/chat_service.dart';
 import 'package:localmind/features/chat/data/models/chat_parameters.dart';
 import 'package:localmind/features/chat/data/models/message.dart' show Message;
 import 'package:localmind/features/chat/data/tools/tool_definition.dart';
+import 'package:localmind/features/chat/data/tools/tool_event.dart';
 import 'package:localmind/features/chat/data/tools/tool_registry.dart';
 import 'package:localmind/features/chat/providers/chat_mcp_providers.dart';
 import 'package:localmind/features/chat/providers/chat_notifier.dart';
@@ -320,6 +321,33 @@ void main() {
     await chatService.finish();
     await _pump();
   }
+
+  test('a tool call shows on the reply while it waits and runs', () async {
+    mcpTools.enabled = true;
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+
+    chatService.emit('Let me look.');
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+
+    // Waiting for approval: the reply already carries the call.
+    final waiting = container.read(chatProvider).streamingMessage!;
+    expect(waiting.content, 'Let me look.');
+    expect(waiting.toolEvents!.map((e) => e.toolName).toSet(), {'lookup'});
+    expect(waiting.toolEvents!.last.status, ToolEventStatus.requested);
+
+    notifier.approveTool(true);
+    await _pump();
+    await answerAndFinish();
+
+    final turns = container.read(chatProvider).messages;
+    final callTurn = turns.firstWhere((m) => m.toolCalls != null);
+    expect(callTurn.toolEvents!.last.status, ToolEventStatus.completed);
+    expect(turns.last.content, 'Done.');
+  });
 
   test('always accept in one conversation stops asking there only', () async {
     mcpTools

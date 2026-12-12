@@ -60,6 +60,24 @@ void main() {
       expect(result.finalAssistantContent, 'The result is 3');
     });
 
+    test('reports each event as it happens', () async {
+      final reported = <List<ToolEventStatus>>[];
+      final loop = ToolExecutionLoop(
+        adapter: FakeToolAdapter.singleToolCall('calc.add', {'a': 1, 'b': 2}),
+        registry: ToolRegistry(providers: [BuiltInToolProvider()]),
+        onEvents: (events) =>
+            reported.add([for (final event in events) event.status]),
+      );
+
+      final result = await loop.run(initialUserMessage: 'add 1 and 2');
+
+      expect(reported, [
+        [ToolEventStatus.running],
+        [ToolEventStatus.running, ToolEventStatus.completed],
+      ]);
+      expect(result.events.map((e) => e.status), reported.last);
+    });
+
     test('handles tool that returns error', () async {
       final loop = ToolExecutionLoop(
         adapter: FakeToolAdapter.singleToolCall('unknown.tool', {}),

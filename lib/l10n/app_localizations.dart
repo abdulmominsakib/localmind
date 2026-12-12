@@ -1506,7 +1506,7 @@ abstract class AppLocalizations {
   /// Description for the auto-collapse thinking toggle
   ///
   /// In en, this message translates to:
-  /// **'Automatically collapse reasoning process after response generation completes when a main answer is present'**
+  /// **'Keep the reasoning process collapsed while a reply is written and after it. Tap it to read it. It opens by itself only when a reply has no other answer.'**
   String get auto_collapse_thinking_desc;
 
   /// Toggle for showing tool calls and their results collapsed in chats
@@ -1518,7 +1518,7 @@ abstract class AppLocalizations {
   /// Description for the collapse tool calls toggle
   ///
   /// In en, this message translates to:
-  /// **'Show tool calls and their results collapsed in chats. Tap one to open it.'**
+  /// **'Show the tool calls of a reply as a short list of steps. Tap a step to see its details.'**
   String get auto_collapse_tool_calls_desc;
 
   /// Toggle for haptic feedback

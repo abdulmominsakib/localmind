@@ -782,7 +782,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get auto_collapse_tool_calls_desc =>
-      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+      'Show the tool calls of a reply as a short list of steps. Tap a step to see its details.';
 
   @override
   String get haptic_feedback => 'Comentarios hápticos';

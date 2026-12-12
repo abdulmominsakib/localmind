@@ -1038,7 +1038,7 @@
   "@auto_collapse_thinking": {
     "description": "Toggle for automatically collapsing reasoning bubbles after generation completes"
   },
-  "auto_collapse_thinking_desc": "Automatically collapse reasoning process after response generation completes when a main answer is present",
+  "auto_collapse_thinking_desc": "Keep the reasoning process collapsed while a reply is written and after it. Tap it to read it. It opens by itself only when a reply has no other answer.",
   "@auto_collapse_thinking_desc": {
     "description": "Description for the auto-collapse thinking toggle"
   },
@@ -1046,7 +1046,7 @@
   "@auto_collapse_tool_calls": {
     "description": "Toggle for showing tool calls and their results collapsed in chats"
   },
-  "auto_collapse_tool_calls_desc": "Show tool calls and their results collapsed in chats. Tap one to open it.",
+  "auto_collapse_tool_calls_desc": "Show the tool calls of a reply as a short list of steps. Tap a step to see its details.",
   "@auto_collapse_tool_calls_desc": {
     "description": "Description for the collapse tool calls toggle"
   },
