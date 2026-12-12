@@ -2977,6 +2977,32 @@ class ChatNotifier extends Notifier<ChatState> {
     );
   }
 
+  /// Told to the model, in the request only, with the last tool result of a
+  /// reply that has used its tool rounds.
+  static const toolLimitNote =
+      '[The tool call limit for this reply has been reached, so no more tools '
+      'can be called. Answer now with the results so far, and say what is '
+      'left undone.]';
+
+  /// [messages] with [toolLimitNote] added to the last tool result. A tool
+  /// result is the one place every chat template accepts it: some reject a
+  /// system message after the first, and a user message would read as the
+  /// user speaking.
+  List<Message> _withToolLimitNote(List<Message> messages) {
+    final index = messages.lastIndexWhere((m) => m.role == MessageRole.tool);
+    if (index < 0) return messages;
+    final result = messages[index];
+    return [
+      ...messages.take(index),
+      result.copyWith(
+        content: result.content.isEmpty
+            ? toolLimitNote
+            : '${result.content}\n\n$toolLimitNote',
+      ),
+      ...messages.skip(index + 1),
+    ];
+  }
+
   Future<void> _runAssistantStream(
     GenerationSession session,
     Message assistantMessage,
@@ -3042,6 +3068,10 @@ class ChatNotifier extends Notifier<ChatState> {
 
       final tools = await _toolsForTurn(toolsEnabled);
       final collectedToolCalls = <ToolCallData>[];
+      // Without a word about why the tools are gone, a model that still
+      // wants one writes the call out as text.
+      final toolLimitReached =
+          isToolFollowup && mcpConfig.enabled && !toolsEnabled;
 
       bool stateNeedsUpdate = false;
       bool streamHadError = false;
@@ -3054,7 +3084,10 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
-      final requestMessages = await _readImagesIfNeeded(server, messagesForApi);
+      final requestMessages = await _readImagesIfNeeded(
+        server,
+        toolLimitReached ? _withToolLimitNote(messagesForApi) : messagesForApi,
+      );
       if (!ref.mounted || session.cancelled) return;
 
       session.uiUpdateTimer = Timer.periodic(const Duration(milliseconds: 80), (

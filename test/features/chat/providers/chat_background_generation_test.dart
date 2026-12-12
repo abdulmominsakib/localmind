@@ -315,13 +315,35 @@ void main() {
       container.read(chatMcpConfigProvider.notifier).setEnabled(true);
       await notifier.sendMessage('Keep looking.');
 
+      bool toldOfLimit(List<Message> request) => request.any(
+        (message) => message.content.contains(ChatNotifier.toolLimitNote),
+      );
+
       for (var round = 0; round < rounds; round++) {
         expect(chatService.offeredTools.last?.single.name, 'lookup');
+        expect(toldOfLimit(chatService.requests.last), isFalse);
         await callAndApprove('lookup');
       }
       expect(mcpTools.executed, hasLength(rounds));
       expect(chatService.requests, hasLength(rounds + 1));
       expect(chatService.offeredTools.last, isEmpty);
+      // The model is told why, with the last result, in the request only.
+      final lastResult = chatService.requests.last.lastWhere(
+        (message) => message.role == MessageRole.tool,
+      );
+      expect(lastResult.content, endsWith(ChatNotifier.toolLimitNote));
+      expect(
+        chatService.requests.last.where(
+          (message) => message.content.contains(ChatNotifier.toolLimitNote),
+        ),
+        hasLength(1),
+      );
+      expect(
+        notifier.saved.any(
+          (message) => message.content.contains(ChatNotifier.toolLimitNote),
+        ),
+        isFalse,
+      );
 
       // A call the model still makes is not run; its text ends the reply.
       chatService.emit('Final answer.');
