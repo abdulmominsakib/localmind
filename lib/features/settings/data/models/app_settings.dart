@@ -98,6 +98,18 @@ class AppSettings {
   /// number.
   static const defaultMaxToolRounds = 6;
 
+  /// The most rounds the user can allow. Every round is another request to
+  /// the model, so a mistyped number must not start thousands of them.
+  static const maxToolRoundsLimit = 100;
+
+  /// [value] as a round count the app accepts: at most
+  /// [maxToolRoundsLimit], or null when it is not a round count at all.
+  static int? toolRoundsFrom(Object? value) => switch (value) {
+    final num rounds when rounds >= 1 =>
+      rounds > maxToolRoundsLimit ? maxToolRoundsLimit : rounds.toInt(),
+    _ => null,
+  };
+
   /// Rounds of tool calls one reply may run. The request that follows the
   /// last round offers no tools, so the model has to answer in text.
   final int maxToolRounds;
@@ -536,10 +548,8 @@ class AppSettings {
       locationToolsEnabled: map['locationToolsEnabled'] ?? false,
       autoCollapseThinking: map['autoCollapseThinking'] ?? false,
       autoCollapseToolCalls: map['autoCollapseToolCalls'] ?? false,
-      maxToolRounds: switch (map['maxToolRounds']) {
-        final num rounds when rounds >= 1 => rounds.toInt(),
-        _ => defaultMaxToolRounds,
-      },
+      maxToolRounds:
+          toolRoundsFrom(map['maxToolRounds']) ?? defaultMaxToolRounds,
       showPromptProcessingIndicator:
           map['showPromptProcessingIndicator'] ?? true,
       sendTemperature: map['sendTemperature'] ?? true,

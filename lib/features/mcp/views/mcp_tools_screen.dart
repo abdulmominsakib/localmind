@@ -13,6 +13,7 @@ import '../../chat/views/components/auto_approved_tools_list.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/system_insets.dart';
+import '../../settings/data/models/app_settings.dart';
 import 'components/web_search_settings_card.dart';
 
 class McpToolsScreen extends ConsumerWidget {
@@ -474,12 +475,15 @@ class _ToolRoundLimitSettingState
 
   void _save() {
     final current = ref.read(settingsProvider).maxToolRounds;
-    final rounds = int.tryParse(_controller.text.trim());
-    if (rounds == null || rounds < 1) {
-      _controller.text = '$current';
-    } else if (rounds != current) {
+    final text = _controller.text.trim();
+    // A number too long for an int is still a number above the limit.
+    final typed = int.tryParse(text) ?? (text.isEmpty ? null : double.infinity);
+    final rounds = AppSettings.toolRoundsFrom(typed) ?? current;
+    if (rounds != current) {
       ref.read(settingsProvider.notifier).setMaxToolRounds(rounds);
     }
+    // Show what was saved: the field may hold more than the limit allows.
+    if (_controller.text != '$rounds') _controller.text = '$rounds';
   }
 
   @override
@@ -506,7 +510,9 @@ class _ToolRoundLimitSettingState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  l10n.mcp_tool_round_limit_desc,
+                  l10n.mcp_tool_round_limit_desc(
+                    AppSettings.maxToolRoundsLimit,
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

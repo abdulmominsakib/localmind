@@ -224,6 +224,29 @@ void main() {
       expect(container.read(settingsProvider).maxToolRounds, 12);
     });
 
+    testWidgets('brings a number above the most allowed down to it', (
+      tester,
+    ) async {
+      final container = await pumpScreen(tester);
+
+      for (final entry in ['101', '6000', '99999999999999999999999']) {
+        await tester.ensureVisible(field);
+        await tester.enterText(field, entry);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+
+        expect(
+          container.read(settingsProvider).maxToolRounds,
+          AppSettings.maxToolRoundsLimit,
+        );
+        expect(shown(tester), '${AppSettings.maxToolRoundsLimit}');
+      }
+      expect(
+        find.textContaining('up to ${AppSettings.maxToolRoundsLimit}'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('keeps the old limit when the entry is not a round count', (
       tester,
     ) async {

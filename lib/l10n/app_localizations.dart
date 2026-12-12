@@ -1548,8 +1548,8 @@ abstract class AppLocalizations {
   /// Description of the tool call limit number field
   ///
   /// In en, this message translates to:
-  /// **'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.'**
-  String get mcp_tool_round_limit_desc;
+  /// **'How many rounds of tool calls a model can make in one reply, up to {max}. After the last round it has to answer.'**
+  String mcp_tool_round_limit_desc(int max);
 
   /// Toggle for data indicator visibility
   ///
