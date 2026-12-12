@@ -840,7 +840,7 @@ class ChatNotifier extends Notifier<ChatState> {
       if (!session.persisted || session.isImageGeneration || latest == null) {
         continue;
       }
-      _saveService?.enqueue(latest);
+      enqueueCheckpoint(latest);
       session.updateSavedMetrics(latest);
       session.resetCheckpointMetrics();
     }
@@ -1563,7 +1563,7 @@ class ChatNotifier extends Notifier<ChatState> {
                         session.shouldCheckpointSave(
                           streamingAssistantMessage,
                         )) {
-                      _saveService?.enqueue(streamingAssistantMessage);
+                      enqueueCheckpoint(streamingAssistantMessage);
                       session.updateSavedMetrics(streamingAssistantMessage);
                       session.resetCheckpointMetrics();
                     }
@@ -1588,7 +1588,7 @@ class ChatNotifier extends Notifier<ChatState> {
                         session.shouldCheckpointSave(
                           streamingAssistantMessage,
                         )) {
-                      _saveService?.enqueue(streamingAssistantMessage);
+                      enqueueCheckpoint(streamingAssistantMessage);
                       session.updateSavedMetrics(streamingAssistantMessage);
                       session.resetCheckpointMetrics();
                     }
@@ -3096,7 +3096,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   session.chunkCount++;
                   if (session.persisted &&
                       session.shouldCheckpointSave(streamingAssistantMessage)) {
-                    _saveService?.enqueue(streamingAssistantMessage);
+                    enqueueCheckpoint(streamingAssistantMessage);
                     session.updateSavedMetrics(streamingAssistantMessage);
                     session.resetCheckpointMetrics();
                   }
@@ -3116,7 +3116,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   session.chunkCount++;
                   if (session.persisted &&
                       session.shouldCheckpointSave(streamingAssistantMessage)) {
-                    _saveService?.enqueue(streamingAssistantMessage);
+                    enqueueCheckpoint(streamingAssistantMessage);
                     session.updateSavedMetrics(streamingAssistantMessage);
                     session.resetCheckpointMetrics();
                   }
@@ -3650,8 +3650,25 @@ class ChatNotifier extends Notifier<ChatState> {
     if (!ref.mounted) return;
     if (persist == false) return;
     if (persist == null && _isInMemoryChat) return;
+    // A checkpoint of this message may still be waiting in the queue. If it
+    // were written after this save, the older copy would replace the newer
+    // one, and a finished reply would lose its end.
+    await flushCheckpoints();
+    if (!ref.mounted) return;
     await persistMessage(message);
   }
+
+  /// Queues a copy of a reply that is still being written, to be saved in
+  /// the background. Overridden in tests.
+  @protected
+  @visibleForTesting
+  void enqueueCheckpoint(Message message) => _saveService?.enqueue(message);
+
+  /// Writes the queued checkpoints now and waits for them. Overridden in
+  /// tests.
+  @protected
+  @visibleForTesting
+  Future<void> flushCheckpoints() async => _saveService?.flush();
 
   /// Reads a conversation's messages from ObjectBox. Overridden in tests.
   @protected
