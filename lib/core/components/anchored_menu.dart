@@ -48,16 +48,23 @@ const _menuWidth = 248.0;
 /// Opens a menu anchored under the widget at [context] and returns the
 /// chosen entry's value. It's a route, so Back closes it like any other
 /// popup; it grows out of the anchor's top-right corner.
+///
+/// With an entry chosen, the future completes once the menu has finished
+/// closing. The menu is a route of the root navigator, and what an entry
+/// opens is often a sheet on the shell's nested navigator. Each navigator
+/// tells the platform whether the app can handle Back, and the last report
+/// stands. If the sheet opened while the menu was still closing, the root
+/// navigator's "no", sent when the menu was gone, came after the sheet's
+/// "yes", and Back left the app with the sheet open.
 Future<String?> showAnchoredMenu(
   BuildContext context,
   List<AnchoredMenuEntry> entries,
-) {
+) async {
   final box = context.findRenderObject()! as RenderBox;
   final anchor = box.localToGlobal(Offset.zero) & box.size;
   HapticFeedback.selectionClick();
 
-  return showGeneralDialog<String>(
-    context: context,
+  final route = RawDialogRoute<String>(
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.black.withValues(alpha: 0.04),
@@ -93,6 +100,11 @@ Future<String?> showAnchoredMenu(
       );
     },
   );
+  final choice = await Navigator.of(context, rootNavigator: true).push(route);
+  // Nothing follows a dismissed menu, so only a choice waits for the route
+  // to be gone.
+  if (choice != null) await route.completed;
+  return choice;
 }
 
 class AnchoredMenu extends StatelessWidget {
