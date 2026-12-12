@@ -185,8 +185,10 @@ class AppSettings {
     this.showSystemMessagesInChat = true,
     this.calendarToolsEnabled = false,
     this.locationToolsEnabled = false,
-    this.autoCollapseThinking = false,
-    this.autoCollapseToolCalls = false,
+    // New installs start with thinking and tool calls collapsed. Settings
+    // saved before that keep them open: see [AppSettings.fromMap].
+    this.autoCollapseThinking = true,
+    this.autoCollapseToolCalls = true,
     this.maxToolRounds = defaultMaxToolRounds,
     this.showPromptProcessingIndicator = true,
     this.sendTemperature = true,
