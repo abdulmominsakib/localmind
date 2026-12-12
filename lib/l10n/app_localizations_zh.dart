@@ -756,6 +756,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get new_chat_mcp_default => '新聊天默认启用 MCP';
 
   @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
+
+  @override
   String get show_data_indicator => '显示数据指示器';
 
   @override

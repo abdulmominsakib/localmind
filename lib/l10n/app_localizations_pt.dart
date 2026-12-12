@@ -780,6 +780,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get new_chat_mcp_default => 'Novo padrão MCP de bate-papo';
 
   @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
+
+  @override
   String get show_data_indicator => 'Mostrar indicador de dados';
 
   @override

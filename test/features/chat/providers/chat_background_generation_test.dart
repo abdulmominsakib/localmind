@@ -16,7 +16,6 @@ import 'package:localmind/features/chat/providers/chat_mcp_providers.dart';
 import 'package:localmind/features/chat/providers/chat_notifier.dart';
 import 'package:localmind/features/chat/providers/chat_params_providers.dart';
 import 'package:localmind/features/chat/providers/chat_service_providers.dart';
-import 'package:localmind/features/chat/providers/generation_session.dart';
 import 'package:localmind/features/chat/providers/model_selection_providers.dart';
 
 import 'package:localmind/features/chat/providers/tooling_providers.dart';
@@ -304,39 +303,40 @@ void main() {
     expect(conversations.countedPrompts, [_conversationA.id]);
   });
 
-  test('the request after the last tool round offers no tools', () async {
-    mcpTools.enabled = true;
-    await notifier.loadConversation(_conversationA);
-    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
-    await notifier.sendMessage('Keep looking.');
+  // The default limit, then limits the user set on the MCP page.
+  for (final limit in [null, 2, 9]) {
+    final rounds = limit ?? AppSettings.defaultMaxToolRounds;
+    test('the request after tool round $rounds offers no tools', () async {
+      if (limit != null) {
+        container.read(settingsProvider.notifier).setMaxToolRounds(limit);
+      }
+      mcpTools.enabled = true;
+      await notifier.loadConversation(_conversationA);
+      container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+      await notifier.sendMessage('Keep looking.');
 
-    for (var round = 0; round < GenerationSession.maxToolRounds; round++) {
-      expect(chatService.offeredTools.last?.single.name, 'lookup');
-      await callAndApprove('lookup');
-    }
-    expect(mcpTools.executed, hasLength(GenerationSession.maxToolRounds));
-    expect(
-      chatService.requests,
-      hasLength(GenerationSession.maxToolRounds + 1),
-    );
-    expect(chatService.offeredTools.last, isEmpty);
+      for (var round = 0; round < rounds; round++) {
+        expect(chatService.offeredTools.last?.single.name, 'lookup');
+        await callAndApprove('lookup');
+      }
+      expect(mcpTools.executed, hasLength(rounds));
+      expect(chatService.requests, hasLength(rounds + 1));
+      expect(chatService.offeredTools.last, isEmpty);
 
-    // A call the model still makes is not run; its text ends the reply.
-    chatService.emit('Final answer.');
-    chatService.emitToolResult('lookup', null);
-    await chatService.finish();
-    await _pump();
+      // A call the model still makes is not run; its text ends the reply.
+      chatService.emit('Final answer.');
+      chatService.emitToolResult('lookup', null);
+      await chatService.finish();
+      await _pump();
 
-    final state = container.read(chatProvider);
-    expect(state.pendingToolApproval, isNull);
-    expect(state.isStreaming, isFalse);
-    expect(state.messages.last.content, 'Final answer.');
-    expect(mcpTools.executed, hasLength(GenerationSession.maxToolRounds));
-    expect(
-      chatService.requests,
-      hasLength(GenerationSession.maxToolRounds + 1),
-    );
-  });
+      final state = container.read(chatProvider);
+      expect(state.pendingToolApproval, isNull);
+      expect(state.isStreaming, isFalse);
+      expect(state.messages.last.content, 'Final answer.');
+      expect(mcpTools.executed, hasLength(rounds));
+      expect(chatService.requests, hasLength(rounds + 1));
+    });
+  }
 
   test('switching chats keeps the reply generating (#94)', () async {
     await startReplyInA();

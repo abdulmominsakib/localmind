@@ -766,6 +766,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get new_chat_mcp_default => '새 채팅 MCP 기본값';
 
   @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
+
+  @override
   String get show_data_indicator => '데이터 표시기 표시';
 
   @override

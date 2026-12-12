@@ -1,5 +1,7 @@
 {
   "ar": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -10,6 +12,8 @@
   ],
 
   "bn": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -20,6 +24,8 @@
   ],
 
   "de": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -30,6 +36,8 @@
   ],
 
   "es": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -40,6 +48,8 @@
   ],
 
   "fr": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -50,6 +60,8 @@
   ],
 
   "hi": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -60,6 +72,8 @@
   ],
 
   "it": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -70,6 +84,8 @@
   ],
 
   "ja": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -80,6 +96,8 @@
   ],
 
   "ko": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -90,6 +108,8 @@
   ],
 
   "pl": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -100,6 +120,8 @@
   ],
 
   "pt": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -110,6 +132,8 @@
   ],
 
   "ro": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -120,6 +144,8 @@
   ],
 
   "ru": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -130,6 +156,8 @@
   ],
 
   "tr": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -140,6 +168,8 @@
   ],
 
   "vi": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -150,6 +180,8 @@
   ],
 
   "zh": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",
@@ -160,6 +192,8 @@
   ],
 
   "zh_TW": [
+    "mcp_tool_round_limit",
+    "mcp_tool_round_limit_desc",
     "stream_cost",
     "reply_cost_tooltip",
     "gguf_diagnostics_copy",

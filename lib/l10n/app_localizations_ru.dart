@@ -786,6 +786,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get new_chat_mcp_default => 'Новый чат MCP по умолчанию';
 
   @override
+  String get mcp_tool_round_limit => 'Tool call limit per reply';
+
+  @override
+  String get mcp_tool_round_limit_desc =>
+      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
+
+  @override
   String get show_data_indicator => 'Показать индикатор данных';
 
   @override

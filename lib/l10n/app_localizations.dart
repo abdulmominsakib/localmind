@@ -1527,6 +1527,18 @@ abstract class AppLocalizations {
   /// **'New Chat MCP Default'**
   String get new_chat_mcp_default;
 
+  /// Label of the number field that sets how many rounds of tool calls one reply may run
+  ///
+  /// In en, this message translates to:
+  /// **'Tool call limit per reply'**
+  String get mcp_tool_round_limit;
+
+  /// Description of the tool call limit number field
+  ///
+  /// In en, this message translates to:
+  /// **'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.'**
+  String get mcp_tool_round_limit_desc;
+
   /// Toggle for data indicator visibility
   ///
   /// In en, this message translates to:

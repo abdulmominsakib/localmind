@@ -1054,6 +1054,14 @@
   "@new_chat_mcp_default": {
     "description": "Toggle for MCP default in new chats"
   },
+  "mcp_tool_round_limit": "Tool call limit per reply",
+  "@mcp_tool_round_limit": {
+    "description": "Label of the number field that sets how many rounds of tool calls one reply may run"
+  },
+  "mcp_tool_round_limit_desc": "How many rounds of tool calls a model can make in one reply. After the last round it has to answer.",
+  "@mcp_tool_round_limit_desc": {
+    "description": "Description of the tool call limit number field"
+  },
   "show_data_indicator": "Show Data Indicator",
   "@show_data_indicator": {
     "description": "Toggle for data indicator visibility"
