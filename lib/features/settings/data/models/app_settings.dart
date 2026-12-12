@@ -129,6 +129,14 @@ class AppSettings {
   final List<UserMemory> memories;
   final List<McpIntegration> savedMcpIntegrations;
 
+  /// Names of the tools that run without asking in every conversation,
+  /// because the user chose "Always accept" for them.
+  final List<String> autoApprovedTools;
+
+  /// Names of the tools that run without asking in one conversation, by
+  /// conversation id.
+  final Map<String, List<String>> conversationAutoApprovedTools;
+
   AppSettings({
     this.temperature = 0.7,
     this.topP = 0.9,
@@ -200,6 +208,8 @@ class AppSettings {
     this.memoryProfile = '',
     this.memories = const [],
     this.savedMcpIntegrations = const [],
+    this.autoApprovedTools = const [],
+    this.conversationAutoApprovedTools = const {},
   });
 
   AppSettings copyWith({
@@ -271,6 +281,8 @@ class AppSettings {
     String? memoryProfile,
     List<UserMemory>? memories,
     List<McpIntegration>? savedMcpIntegrations,
+    List<String>? autoApprovedTools,
+    Map<String, List<String>>? conversationAutoApprovedTools,
   }) {
     return AppSettings(
       temperature: temperature ?? this.temperature,
@@ -374,6 +386,9 @@ class AppSettings {
       memoryProfile: memoryProfile ?? this.memoryProfile,
       memories: memories ?? this.memories,
       savedMcpIntegrations: savedMcpIntegrations ?? this.savedMcpIntegrations,
+      autoApprovedTools: autoApprovedTools ?? this.autoApprovedTools,
+      conversationAutoApprovedTools:
+          conversationAutoApprovedTools ?? this.conversationAutoApprovedTools,
     );
   }
 
@@ -449,6 +464,8 @@ class AppSettings {
       'savedMcpIntegrations': savedMcpIntegrations
           .map((i) => i.toJson())
           .toList(),
+      'autoApprovedTools': autoApprovedTools,
+      'conversationAutoApprovedTools': conversationAutoApprovedTools,
     };
   }
 
@@ -536,8 +553,22 @@ class AppSettings {
       savedMcpIntegrations: _parseSavedMcpIntegrations(
         map['savedMcpIntegrations'],
       ),
+      autoApprovedTools: _parseToolNames(map['autoApprovedTools']),
+      conversationAutoApprovedTools:
+          switch (map['conversationAutoApprovedTools']) {
+            final Map byConversation => {
+              for (final entry in byConversation.entries)
+                if (_parseToolNames(entry.value) case final tools
+                    when tools.isNotEmpty)
+                  entry.key.toString(): tools,
+            },
+            _ => const {},
+          },
     );
   }
+
+  static List<String> _parseToolNames(dynamic value) =>
+      value is List ? value.whereType<String>().toList() : const [];
 
   static List<McpIntegration> _parseSavedMcpIntegrations(dynamic value) {
     if (value is List) {

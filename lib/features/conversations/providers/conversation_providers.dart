@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/providers/app_providers.dart';
 import '../../../core/providers/storage_providers.dart';
 import '../../../core/storage/entities.dart';
 import '../../../core/services/generated_image_files.dart';
@@ -244,6 +245,7 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
         .build();
     db.conversationBox.removeMany(convQuery.findIds());
     convQuery.close();
+    ref.read(settingsProvider.notifier).forgetConversationToolApprovals(id);
 
     await _updateState();
   }
@@ -541,6 +543,7 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
     attachmentQuery.close();
     db.messageBox.removeAll();
     db.conversationBox.removeAll();
+    ref.read(settingsProvider.notifier).forgetConversationToolApprovals();
     unawaited(GeneratedImageFiles.prune(db.messageBox, paths));
     await _updateState();
   }

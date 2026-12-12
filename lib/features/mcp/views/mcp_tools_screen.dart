@@ -9,6 +9,7 @@ import '../../chat/data/mcp_server_manager.dart';
 import '../../chat/data/tools/tool_definition.dart';
 import '../../chat/providers/chat_mcp_providers.dart';
 import '../../chat/providers/tooling_providers.dart';
+import '../../chat/views/components/auto_approved_tools_list.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/system_insets.dart';
@@ -106,6 +107,16 @@ class McpToolsScreen extends ConsumerWidget {
                           .setNewChatMcpEnabled(value),
                     ),
                     const _ToolRoundLimitSetting(),
+                    if (settings.autoApprovedTools.isNotEmpty)
+                      _McpPanel(
+                        child: AutoApprovedToolsList(
+                          title: l10n.auto_approved_tools_all_chats,
+                          tools: settings.autoApprovedTools,
+                          onRemove: (tool) => ref
+                              .read(settingsProvider.notifier)
+                              .setToolAutoApproved(tool, false),
+                        ),
+                      ),
                     _McpToggleSetting(
                       label: l10n.calendar_access,
                       description: l10n.calendar_access_desc,

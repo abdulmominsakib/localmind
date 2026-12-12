@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -27,6 +25,7 @@ import 'components/top_bar/persona_indicator.dart';
 import 'components/top_bar/screen_app_bar.dart';
 import 'components/message_list/message_area.dart';
 import 'components/chat_bottom_bar.dart';
+import 'components/tool_approval_dialog.dart';
 import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/features/conversations/views/components/conversation_list.dart';
 import 'package:localmind/features/personas/views/components/persona_picker_sheet.dart';
@@ -235,56 +234,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     PendingToolApproval approval,
   ) {
     setState(() => _isApprovalDialogOpen = true);
-    final l10n = AppLocalizations.of(context)!;
 
-    showShadDialog<bool>(
+    showShadDialog<ToolApprovalChoice>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => ShadDialog.alert(
-        title: Text('${l10n.execute_tool_title}: ${approval.toolCall.name}?'),
-        description: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.execute_tool_request_desc),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Text(
-                  const JsonEncoder.withIndent(
-                    '  ',
-                  ).convert(approval.toolCall.arguments),
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          ShadButton.outline(
-            child: Text(l10n.reject),
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          ShadButton(
-            child: Text(l10n.approve),
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
-    ).then((value) {
+      builder: (context) => ToolApprovalDialog(toolCall: approval.toolCall),
+    ).then((choice) {
       // `mounted` must guard every ref-touching branch here, not just the
       // setState — calling `ref.read` on a deactivated State throws
       // "Using 'ref' when a widget is about to or has been unmounted is unsafe".
       if (!mounted) return;
       setState(() => _isApprovalDialogOpen = false);
-      ref.read(chatProvider.notifier).approveTool(value ?? false);
+      final notifier = ref.read(chatProvider.notifier);
+      switch (choice ?? ToolApprovalChoice.reject) {
+        case ToolApprovalChoice.reject:
+          notifier.approveTool(false);
+        case ToolApprovalChoice.once:
+          notifier.approveTool(true);
+        case ToolApprovalChoice.alwaysInConversation:
+          notifier.approveToolAlways(everywhere: false);
+        case ToolApprovalChoice.alwaysEverywhere:
+          notifier.approveToolAlways(everywhere: true);
+      }
     });
   }
 }

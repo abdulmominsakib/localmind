@@ -67,7 +67,19 @@ class PendingToolApproval {
   final ParsedToolCall toolCall;
   final Completer<bool> completer;
 
-  PendingToolApproval({required this.toolCall, required this.completer});
+  /// The conversation whose reply asked for the tool.
+  final String conversationId;
+
+  /// False for a temporary chat, where an "always accept" choice for the
+  /// conversation must not be written to disk.
+  final bool persisted;
+
+  PendingToolApproval({
+    required this.toolCall,
+    required this.completer,
+    required this.conversationId,
+    this.persisted = true,
+  });
 }
 
 bool shouldIncludeMessageInChatContext(Message message) {
@@ -146,6 +158,10 @@ final chatProvider = NotifierProvider<ChatNotifier, ChatState>(() {
 class ChatNotifier extends Notifier<ChatState> {
   MessageSaveService? _saveService;
   PendingToolApproval? _pendingToolApproval;
+
+  /// "Always accept" choices made for one temporary chat. They live only in
+  /// memory, like the chat.
+  final _temporaryChatAutoApprovedTools = <String, Set<String>>{};
   final Set<String> _titleGenerationsInFlight = <String>{};
   final Map<String, Future<void>> _titleGenerationFutures =
       <String, Future<void>>{};
@@ -507,6 +523,43 @@ class ChatNotifier extends Notifier<ChatState> {
     if (pending != null && !pending.completer.isCompleted) {
       pending.completer.complete(approved);
     }
+  }
+
+  /// Approves the pending tool call and stops asking for that tool: in every
+  /// conversation when [everywhere] is true, otherwise in the conversation
+  /// that asked.
+  void approveToolAlways({required bool everywhere}) {
+    final pending = _pendingToolApproval;
+    if (pending == null || pending.completer.isCompleted) return;
+    final tool = pending.toolCall.name;
+    final settings = ref.read(settingsProvider.notifier);
+    if (everywhere) {
+      settings.setToolAutoApproved(tool, true);
+    } else if (pending.persisted) {
+      settings.setToolAutoApprovedInConversation(
+        pending.conversationId,
+        tool,
+        true,
+      );
+    } else {
+      _temporaryChatAutoApprovedTools
+          .putIfAbsent(pending.conversationId, () => {})
+          .add(tool);
+    }
+    pending.completer.complete(true);
+  }
+
+  /// Whether the user chose "Always accept" for [tool], for every
+  /// conversation or for [conversationId].
+  bool _isToolAutoApproved(String conversationId, String tool) {
+    final settings = ref.read(settingsProvider);
+    return settings.autoApprovedTools.contains(tool) ||
+        (settings.conversationAutoApprovedTools[conversationId]?.contains(
+              tool,
+            ) ??
+            false) ||
+        (_temporaryChatAutoApprovedTools[conversationId]?.contains(tool) ??
+            false);
   }
 
   void _clearPendingApproval() {
@@ -2785,9 +2838,14 @@ class ChatNotifier extends Notifier<ChatState> {
           registry: ref.read(toolRegistryProvider),
           onRequestApproval: (call) async {
             if (!ref.mounted || session.cancelled) return false;
+            if (_isToolAutoApproved(session.conversationId, call.name)) {
+              return true;
+            }
             final approval = PendingToolApproval(
               toolCall: call,
               completer: Completer<bool>(),
+              conversationId: session.conversationId,
+              persisted: session.persisted,
             );
             _pendingToolApproval = approval;
             state = state.copyWith(pendingToolApproval: approval);

@@ -244,6 +244,63 @@ void main() {
     });
   });
 
+  group('McpToolsScreen always-accepted tools', () {
+    Future<ProviderContainer> pumpScreen(
+      WidgetTester tester,
+      AppSettings settings,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          availableToolsProvider.overrideWith(
+            (ref) => Future.value(const <ToolDefinition>[]),
+          ),
+          settingsProvider.overrideWith(() => _TestSettingsNotifier(settings)),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _wrapWithApp(child: const McpToolsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    testWidgets('are listed and can be made to ask again', (tester) async {
+      final container = await pumpScreen(
+        tester,
+        AppSettings(
+          mcpEnabled: true,
+          autoApprovedTools: const ['web.search', 'web.fetch'],
+        ),
+      );
+      expect(find.text(l10n.auto_approved_tools_all_chats), findsOneWidget);
+      expect(find.text('web.search'), findsOneWidget);
+
+      final remove = find.byKey(
+        const ValueKey('auto_approved_tool_remove_web.search'),
+      );
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+
+      expect(container.read(settingsProvider).autoApprovedTools, ['web.fetch']);
+      expect(find.text('web.search'), findsNothing);
+    });
+
+    testWidgets('the list is hidden when there are none', (tester) async {
+      await pumpScreen(tester, AppSettings(mcpEnabled: true));
+
+      expect(find.text(l10n.auto_approved_tools_all_chats), findsNothing);
+    });
+  });
+
   group('McpToolsScreen permission toggles', () {
     Future<ProviderContainer> pumpUnmountableScreen(
       WidgetTester tester, {

@@ -197,6 +197,49 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setAutoCollapseToolCalls(bool value) =>
       _update(state.copyWith(autoCollapseToolCalls: value));
 
+  /// Whether [tool] runs without asking in every conversation.
+  void setToolAutoApproved(String tool, bool approved) {
+    final tools = {...state.autoApprovedTools};
+    if (approved ? !tools.add(tool) : !tools.remove(tool)) return;
+    _update(state.copyWith(autoApprovedTools: tools.toList()));
+  }
+
+  /// Whether [tool] runs without asking in the conversation
+  /// [conversationId].
+  void setToolAutoApprovedInConversation(
+    String conversationId,
+    String tool,
+    bool approved,
+  ) {
+    final byConversation = {...state.conversationAutoApprovedTools};
+    final tools = {...?byConversation[conversationId]};
+    if (approved ? !tools.add(tool) : !tools.remove(tool)) return;
+    if (tools.isEmpty) {
+      byConversation.remove(conversationId);
+    } else {
+      byConversation[conversationId] = tools.toList();
+    }
+    _update(state.copyWith(conversationAutoApprovedTools: byConversation));
+  }
+
+  /// Drops the tools that ran without asking in conversations that no
+  /// longer exist: [conversationId], or every conversation when it is null.
+  void forgetConversationToolApprovals([String? conversationId]) {
+    final byConversation = state.conversationAutoApprovedTools;
+    if (conversationId == null
+        ? byConversation.isEmpty
+        : !byConversation.containsKey(conversationId)) {
+      return;
+    }
+    _update(
+      state.copyWith(
+        conversationAutoApprovedTools: conversationId == null
+            ? const {}
+            : ({...byConversation}..remove(conversationId)),
+      ),
+    );
+  }
+
   /// A reply needs at least one round, so smaller numbers are ignored.
   void setMaxToolRounds(int value) {
     if (value < 1) return;

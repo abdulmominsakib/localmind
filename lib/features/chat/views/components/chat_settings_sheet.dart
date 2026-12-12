@@ -8,6 +8,7 @@ import '../../../../core/providers/app_providers.dart';
 import '../../../conversations/providers/conversation_providers.dart' as conv;
 import '../../providers/chat_mcp_providers.dart';
 import '../../providers/chat_service_providers.dart';
+import 'auto_approved_tools_list.dart';
 import 'mcp_warning_notice.dart';
 
 class ChatSettingsSheet extends ConsumerStatefulWidget {
@@ -231,6 +232,14 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
     bool isDark,
   ) {
     final theme = ShadTheme.of(context);
+    final activeConversationId = ref.watch(conv.activeConversationProvider)?.id;
+    final conversationAutoApprovedTools =
+        ref.watch(
+          settingsProvider.select(
+            (s) => s.conversationAutoApprovedTools[activeConversationId],
+          ),
+        ) ??
+        const <String>[];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
@@ -269,6 +278,20 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
             ),
           ),
           const SizedBox(height: 16),
+          if (conversationAutoApprovedTools.isNotEmpty) ...[
+            AutoApprovedToolsList(
+              title: l10n.auto_approved_tools_this_chat,
+              tools: conversationAutoApprovedTools,
+              onRemove: (tool) => ref
+                  .read(settingsProvider.notifier)
+                  .setToolAutoApprovedInConversation(
+                    activeConversationId!,
+                    tool,
+                    false,
+                  ),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (mcpConfig.enabled && isGloballyEnabled) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

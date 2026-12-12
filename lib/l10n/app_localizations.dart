@@ -4455,6 +4455,60 @@ abstract class AppLocalizations {
   /// **'Approve'**
   String get approve;
 
+  /// Button in the tool approval dialog that stops the app asking before this tool runs
+  ///
+  /// In en, this message translates to:
+  /// **'Always accept'**
+  String get tool_always_accept;
+
+  /// Title of the step that asks where an always-accept choice applies
+  ///
+  /// In en, this message translates to:
+  /// **'Always accept {tool}?'**
+  String tool_always_accept_title(String tool);
+
+  /// Explains what always accepting a tool does
+  ///
+  /// In en, this message translates to:
+  /// **'The tool will run without asking, in this conversation or in all of them. You can undo this in the MCP settings.'**
+  String get tool_always_accept_desc;
+
+  /// Always accept the tool in the current conversation only
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation'**
+  String get tool_always_accept_this_chat;
+
+  /// Always accept the tool in every conversation
+  ///
+  /// In en, this message translates to:
+  /// **'All conversations'**
+  String get tool_always_accept_all_chats;
+
+  /// Returns from the always-accept step to the tool approval dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tool_always_accept_back;
+
+  /// Heading of the list of tools always accepted in every conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Tools that run without asking'**
+  String get auto_approved_tools_all_chats;
+
+  /// Heading of the list of tools always accepted in the current conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Tools that run without asking in this conversation'**
+  String get auto_approved_tools_this_chat;
+
+  /// Tooltip of the button that removes a tool from an always-accepted list
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again before running {tool}'**
+  String auto_approved_tool_remove(String tool);
+
   /// No description provided for @server_type_help.
   ///
   /// In en, this message translates to:

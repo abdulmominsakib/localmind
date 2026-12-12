@@ -303,6 +303,88 @@ void main() {
     expect(conversations.countedPrompts, [_conversationA.id]);
   });
 
+  /// Ends the current reply with a call to [tool], which must run without
+  /// an approval prompt.
+  Future<void> callWithoutPrompt(String tool) async {
+    final ranBefore = mcpTools.executed.length;
+    chatService.emitToolResult(tool, null);
+    await chatService.finish();
+    await _pump();
+    expect(container.read(chatProvider).pendingToolApproval, isNull);
+    expect(mcpTools.executed, hasLength(ranBefore + 1));
+    expect(mcpTools.executed.last, tool);
+  }
+
+  Future<void> answerAndFinish() async {
+    chatService.emit('Done.');
+    await chatService.finish();
+    await _pump();
+  }
+
+  test('always accept in one conversation stops asking there only', () async {
+    mcpTools
+      ..enabled = true
+      ..toolNames = ['lookup', 'fetch'];
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up twice, then fetch.');
+
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+    expect(container.read(chatProvider).pendingToolApproval, isNotNull);
+    notifier.approveToolAlways(everywhere: false);
+    await _pump();
+    expect(mcpTools.executed, ['lookup']);
+    expect(container.read(settingsProvider).conversationAutoApprovedTools, {
+      _conversationA.id: ['lookup'],
+    });
+    expect(container.read(settingsProvider).autoApprovedTools, isEmpty);
+
+    // The same tool runs without a prompt; another tool still asks.
+    await callWithoutPrompt('lookup');
+    await callAndApprove('fetch');
+    await answerAndFinish();
+
+    // Another conversation still asks for it.
+    await notifier.loadConversation(_conversationB);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+    await callAndApprove('lookup');
+    await answerAndFinish();
+  });
+
+  test('always accept everywhere stops asking in every conversation', () async {
+    mcpTools.enabled = true;
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+    notifier.approveToolAlways(everywhere: true);
+    await _pump();
+    expect(mcpTools.executed, ['lookup']);
+    expect(container.read(settingsProvider).autoApprovedTools, ['lookup']);
+    await callWithoutPrompt('lookup');
+    await answerAndFinish();
+
+    await notifier.loadConversation(_conversationB);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+    await callWithoutPrompt('lookup');
+    await answerAndFinish();
+
+    // Asking again is one setting away.
+    container
+        .read(settingsProvider.notifier)
+        .setToolAutoApproved('lookup', false);
+    await notifier.sendMessage('Once more.');
+    await callAndApprove('lookup');
+    await answerAndFinish();
+  });
+
   // The default limit, then limits the user set on the MCP page.
   for (final limit in [null, 2, 9]) {
     final rounds = limit ?? AppSettings.defaultMaxToolRounds;
