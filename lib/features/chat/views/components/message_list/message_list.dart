@@ -10,6 +10,7 @@ import 'package:localmind/features/conversations/providers/conversation_provider
 import 'package:localmind/l10n/app_localizations.dart';
 import '../chat_bubble.dart';
 import '../chat_bubble/tool_bubble/tool_activity_list.dart';
+import '../message_actions_sheet.dart';
 
 class MessageList extends StatelessWidget {
   const MessageList({
@@ -313,6 +314,36 @@ class _MessageList extends ConsumerWidget {
             liveMessageId: showTrailingStreamingBubble
                 ? streamingMessage!.id
                 : null,
+            allMessages: allMessages,
+            onCycleVariant: onCycleVariant,
+            // These turns have no bubble, so a long press on one of their
+            // steps opens what the bubble's "more" button would.
+            onTurnActions: (turn) {
+              final isAssistant = turn.role == MessageRole.assistant;
+              showMessageActionsSheet(
+                context,
+                MessageActions(
+                  content: turn.content,
+                  messageId: turn.id,
+                  conversationId: turn.conversationId,
+                  modelId: turn.modelId,
+                  createdAt: turn.createdAt,
+                  tokenCount: turn.tokenCount,
+                  inputTokenCount: turn.inputTokenCount,
+                  generationTimeMs: turn.generationTimeMs,
+                  ttftMs: turn.ttftMs,
+                  tokensPerSecond: turn.tokensPerSecond,
+                  stopReason: turn.stopReason,
+                  costUsd: turn.costUsd,
+                  onRetry: isAssistant ? () => onRetry(turn.id) : null,
+                  onDelete: () => onDelete(turn.id),
+                  onEdit: isAssistant
+                      ? () => onEditAssistant(turn.id, turn.content)
+                      : null,
+                  onBranch: () => onBranch(turn.id),
+                ),
+              );
+            },
           );
         }
 

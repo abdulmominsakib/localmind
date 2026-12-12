@@ -35,9 +35,10 @@ class ChatListItem {
 /// A working turn is an assistant message that called tools, or a tool
 /// result. The message that is still generating ([liveMessageId]) counts
 /// once it has tool events, so a call shows as a step while it runs. A run
-/// of working turns becomes one item only when the reply goes on after it
-/// (or is still generating); a reply that ended on a tool call keeps its
-/// normal bubble, with its error and actions.
+/// of working turns becomes one item only when the reply goes on after it:
+/// the model's next turn follows it, or the reply is still generating. A
+/// reply that ended on a tool call keeps its normal bubble, with its error
+/// and actions, also once the user has written something after it.
 ///
 /// The thinking of the turn that follows the steps joins them as a last
 /// step, once that turn has an answer or while it is being written. A
@@ -68,7 +69,9 @@ List<ChatListItem> groupToolActivity(
     while (end < messages.length && isWorkingTurn(messages[end])) {
       end++;
     }
-    final goesOn = end < messages.length || liveMessageId != null;
+    final goesOn = end < messages.length
+        ? messages[end].role == MessageRole.assistant
+        : liveMessageId != null;
     if (end > index && goesOn) {
       final next = end < messages.length ? messages[end] : null;
       final continuation = next != null && thinkingJoinsSteps(next)
@@ -98,15 +101,19 @@ List<ChatListItem> groupToolActivity(
 
 /// A step of a reply's working turns.
 sealed class ToolActivityStep {
-  const ToolActivityStep(this.id);
+  const ToolActivityStep(this.id, this.turn);
 
   /// Stable across rebuilds, so an opened step stays open.
   final String id;
+
+  /// The message the step is part of. Its actions (copy, regenerate,
+  /// delete and the rest) are the step's actions.
+  final Message turn;
 }
 
 /// The model's reasoning before it wrote or called anything.
 class ThinkingStep extends ToolActivityStep {
-  const ThinkingStep(super.id, this.text, {this.isActive = false});
+  const ThinkingStep(super.id, super.turn, this.text, {this.isActive = false});
 
   final String text;
 
@@ -116,14 +123,14 @@ class ThinkingStep extends ToolActivityStep {
 
 /// Text the model wrote between its tool calls.
 class TextStep extends ToolActivityStep {
-  const TextStep(super.id, this.text);
+  const TextStep(super.id, super.turn, this.text);
 
   final String text;
 }
 
 /// One tool call, with its result once it has one.
 class ToolCallStep extends ToolActivityStep {
-  const ToolCallStep(super.id, this.call);
+  const ToolCallStep(super.id, super.turn, this.call);
 
   final GroupedToolCall call;
 }
@@ -144,17 +151,17 @@ List<ToolActivityStep> toolActivitySteps(
 
     final reasoning = turn.reasoningContent?.trim() ?? '';
     if (reasoning.isNotEmpty) {
-      steps.add(ThinkingStep('${turn.id}:thinking', reasoning));
+      steps.add(ThinkingStep('${turn.id}:thinking', turn, reasoning));
     }
     final text = turn.content.trim();
-    if (text.isNotEmpty) steps.add(TextStep('${turn.id}:text', text));
+    if (text.isNotEmpty) steps.add(TextStep('${turn.id}:text', turn, text));
 
     final toolCalls = turn.toolCalls ?? const <ToolCallData>[];
     shownResults.addAll(toolCalls.map((call) => call.id));
     final events = turn.toolEvents ?? const <ToolEvent>[];
     if (events.isNotEmpty) {
       for (final call in GroupedToolCall.fromEvents(events)) {
-        steps.add(ToolCallStep('${turn.id}:${call.baseId}', call));
+        steps.add(ToolCallStep('${turn.id}:${call.baseId}', turn, call));
       }
     } else {
       // A reply saved without its events still has the finished calls.
@@ -162,6 +169,7 @@ List<ToolActivityStep> toolActivitySteps(
         steps.add(
           ToolCallStep(
             '${turn.id}:${call.id}',
+            turn,
             GroupedToolCall(
               baseId: call.id,
               toolName: call.toolName,
@@ -186,6 +194,7 @@ List<ToolActivityStep> toolActivitySteps(
     steps.add(
       ToolCallStep(
         turn.id,
+        turn,
         GroupedToolCall(
           baseId: turn.id,
           toolName: turn.toolCallId ?? '',
@@ -203,6 +212,7 @@ List<ToolActivityStep> toolActivitySteps(
     steps.add(
       ThinkingStep(
         '${continuation.id}:thinking',
+        continuation,
         lastThinking,
         isActive:
             continuation.id == liveMessageId &&

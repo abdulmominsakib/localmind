@@ -18,6 +18,9 @@ Message _message(
   List<ToolCallData>? toolCalls,
   List<ToolEvent>? toolEvents,
   String? toolCallId,
+  String? variantGroupId,
+  int variantIndex = 0,
+  bool isActiveVariant = true,
 }) => Message(
   id: id,
   conversationId: 'chat',
@@ -28,6 +31,9 @@ Message _message(
   toolCalls: toolCalls,
   toolEvents: toolEvents,
   toolCallId: toolCallId,
+  variantGroupId: variantGroupId,
+  variantIndex: variantIndex,
+  isActiveVariant: isActiveVariant,
 );
 
 ToolEvent _event(String call, ToolEventStatus status, {String? result}) =>
@@ -106,6 +112,20 @@ void main() {
       ]);
 
       expect(shape(items), ['u1', 'a1', 't1']);
+    });
+
+    test('and keeps them once the user has written after it', () {
+      final items = groupToolActivity([
+        user,
+        _searchTurn('a1'),
+        _result('t1', 'call_a1'),
+        _message('u2', MessageRole.user, 'And tomorrow?'),
+        _searchTurn('a2'),
+        _result('t2', 'call_a2'),
+        answer,
+      ]);
+
+      expect(shape(items), ['u1', 'a1', 't1', 'u2', 'steps(a2,t2)', 'a3']);
     });
 
     test('a call that is running is a step already', () {
@@ -247,13 +267,28 @@ void main() {
   });
 
   group('ToolActivityList', () {
-    Future<void> pump(WidgetTester tester, List<Message> turns) {
+    Future<void> pump(
+      WidgetTester tester,
+      List<Message> turns, {
+      Message? continuation,
+      List<Message> allMessages = const [],
+      void Function(String messageId, int direction)? onCycleVariant,
+      void Function(Message turn)? onTurnActions,
+    }) {
       return tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: SingleChildScrollView(child: ToolActivityList(turns: turns)),
+            body: SingleChildScrollView(
+              child: ToolActivityList(
+                turns: turns,
+                continuation: continuation,
+                allMessages: allMessages,
+                onCycleVariant: onCycleVariant,
+                onTurnActions: onTurnActions,
+              ),
+            ),
           ),
         ),
       );
@@ -313,6 +348,94 @@ void main() {
 
       expect(find.textContaining(l10n.tool_status_running), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('a long press on a step opens the actions of its turn', (
+      tester,
+    ) async {
+      final opened = <String>[];
+      final first = _searchTurn(
+        'a1',
+        text: 'Let me look.',
+        reasoning: 'I should search.',
+      );
+      final second = _searchTurn('a2');
+      final last = _message(
+        'a3',
+        MessageRole.assistant,
+        'It is sunny.',
+        reasoning: 'Now I know.',
+      );
+      await pump(
+        tester,
+        [first, _result('t1', 'call_a1'), second, _result('t2', 'call_a2')],
+        continuation: last,
+        onTurnActions: (turn) => opened.add(turn.id),
+      );
+
+      for (final step in [
+        'a1:thinking',
+        'a1:text',
+        'a1:s_1_web.search',
+        'a2:s_1_web.search',
+        // The turn after the steps has its own bubble and actions.
+        'a3:thinking',
+      ]) {
+        await tester.longPress(
+          find.byKey(ValueKey('tool_activity_step_$step')),
+        );
+        await tester.pump();
+      }
+
+      expect(opened, ['a1', 'a1', 'a1', 'a2']);
+    });
+
+    testWidgets('a turn with other versions gets the version switcher', (
+      tester,
+    ) async {
+      final cycled = <(String, int)>[];
+      final older = _message(
+        'a0',
+        MessageRole.assistant,
+        'It is cloudy.',
+        variantGroupId: 'reply',
+        isActiveVariant: false,
+      );
+      final current = _searchTurn('a1').copyWith(
+        variantGroupId: 'reply',
+        variantIndex: 1,
+        isActiveVariant: true,
+      );
+      await pump(
+        tester,
+        [current, _result('t1', 'call_a1')],
+        allMessages: [user, older, current, _result('t1', 'call_a1'), answer],
+        onCycleVariant: (id, direction) => cycled.add((id, direction)),
+      );
+
+      expect(find.text('2 / 2'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('tool_activity_versions')),
+          matching: find.byType(IconButton).first,
+        ),
+      );
+      expect(cycled, [('a1', -1)]);
+    });
+
+    testWidgets('no switcher for a turn with one version', (tester) async {
+      final turn = _searchTurn('a1');
+      await pump(
+        tester,
+        [turn, _result('t1', 'call_a1')],
+        allMessages: [user, turn, _result('t1', 'call_a1'), answer],
+        onCycleVariant: (_, _) {},
+      );
+
+      expect(
+        find.byKey(const ValueKey('tool_activity_versions')),
+        findsNothing,
+      );
     });
   });
 }

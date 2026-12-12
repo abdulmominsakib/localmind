@@ -6,20 +6,29 @@ import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/features/chat/data/models/grouped_tool_call.dart';
 import 'package:localmind/features/chat/data/models/message.dart';
 import 'package:localmind/features/chat/data/tools/tool_event.dart';
+import 'package:localmind/features/chat/utils/message_variants.dart';
 import 'package:localmind/features/chat/utils/tool_activity.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
+import '../../message_variant_navigator.dart';
 import '../markdown/themed_gpt_markdown.dart';
 
 /// The working turns of a reply as a list of steps: thinking, the text the
 /// model wrote between calls, and each tool call. A step shows one line;
 /// tapping a thinking step or a tool call opens its details.
+///
+/// The turns have no bubble of their own here, so the list carries what a
+/// bubble would: a long press on a step opens the actions of its turn, and
+/// a turn with other versions gets the version switcher under the steps.
 class ToolActivityList extends StatefulWidget {
   const ToolActivityList({
     super.key,
     required this.turns,
     this.continuation,
     this.liveMessageId,
+    this.allMessages = const [],
+    this.onCycleVariant,
+    this.onTurnActions,
   });
 
   /// The assistant turns that called tools, and the tool results, in order.
@@ -30,6 +39,15 @@ class ToolActivityList extends StatefulWidget {
 
   /// The turn that is being written, if any.
   final String? liveMessageId;
+
+  /// Every message of the chat, including the versions not on screen.
+  final List<Message> allMessages;
+
+  /// Switches the turn [messageId] to its next or previous version.
+  final void Function(String messageId, int direction)? onCycleVariant;
+
+  /// Opens the actions of [turn], one of [turns].
+  final void Function(Message turn)? onTurnActions;
 
   @override
   State<ToolActivityList> createState() => _ToolActivityListState();
@@ -54,6 +72,33 @@ class _ToolActivityListState extends State<ToolActivityList> {
     );
     if (steps.isEmpty) return const SizedBox.shrink();
 
+    // The turn after the steps has its own bubble, with its own actions.
+    VoidCallback? actionsFor(ToolActivityStep step) {
+      final onTurnActions = widget.onTurnActions;
+      if (onTurnActions == null ||
+          identical(step.turn, widget.continuation) ||
+          step.turn.id == widget.liveMessageId) {
+        return null;
+      }
+      return () => onTurnActions(step.turn);
+    }
+
+    // Regenerating a reply makes a new version of its first turn, and that
+    // turn is one of these.
+    final onCycleVariant = widget.onCycleVariant;
+    final versioned = onCycleVariant == null || widget.liveMessageId != null
+        ? null
+        : widget.turns
+              .where(
+                (turn) =>
+                    MessageVariants.variantsForMessage(
+                      widget.allMessages,
+                      turn,
+                    ).length >
+                    1,
+              )
+              .firstOrNull;
+
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(18, 4, 16, 4),
       child: Container(
@@ -76,15 +121,32 @@ class _ToolActivityListState extends State<ToolActivityList> {
                   isDark: isDark,
                   isOpen: _openSteps.contains(step.id),
                   onTap: () => _toggle(step.id),
+                  onLongPress: actionsFor(step),
                 ),
-                TextStep() => _TextStepRow(step: step, isDark: isDark),
+                TextStep() => _TextStepRow(
+                  step: step,
+                  isDark: isDark,
+                  onLongPress: actionsFor(step),
+                ),
                 ToolCallStep() => _ToolCallStepRow(
                   step: step,
                   isDark: isDark,
                   isOpen: _openSteps.contains(step.id),
                   onTap: () => _toggle(step.id),
+                  onLongPress: actionsFor(step),
                 ),
               },
+            if (versioned != null)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: MessageVariantNavigator(
+                  key: const ValueKey('tool_activity_versions'),
+                  message: versioned,
+                  allMessages: widget.allMessages,
+                  onCycle: (direction) =>
+                      onCycleVariant!(versioned.id, direction),
+                ),
+              ),
           ],
         ),
       ),
@@ -105,6 +167,7 @@ class _StepHeader extends StatelessWidget {
     required this.isDark,
     required this.isOpen,
     required this.onTap,
+    this.onLongPress,
   });
 
   final Widget icon;
@@ -112,11 +175,13 @@ class _StepHeader extends StatelessWidget {
   final bool isDark;
   final bool isOpen;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
@@ -146,12 +211,14 @@ class _ThinkingStepRow extends StatelessWidget {
     required this.isDark,
     required this.isOpen,
     required this.onTap,
+    this.onLongPress,
   });
 
   final ThinkingStep step;
   final bool isDark;
   final bool isOpen;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -190,6 +257,7 @@ class _ThinkingStepRow extends StatelessWidget {
           isDark: isDark,
           isOpen: isOpen,
           onTap: onTap,
+          onLongPress: onLongPress,
         ),
         if (isOpen)
           Padding(
@@ -206,24 +274,34 @@ class _ThinkingStepRow extends StatelessWidget {
 }
 
 class _TextStepRow extends StatelessWidget {
-  const _TextStepRow({required this.step, required this.isDark});
+  const _TextStepRow({
+    required this.step,
+    required this.isDark,
+    this.onLongPress,
+  });
 
   final TextStep step;
   final bool isDark;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-      child: ThemedGptMarkdown(
-        content: step.text,
-        isDark: isDark,
-        style: TextStyle(
-          fontSize: 14,
-          height: 1.45,
-          color: isDark
-              ? AppColors.darkPrimaryText
-              : AppColors.lightPrimaryText,
+    return GestureDetector(
+      key: ValueKey('tool_activity_step_${step.id}'),
+      behavior: HitTestBehavior.opaque,
+      onLongPress: onLongPress,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        child: ThemedGptMarkdown(
+          content: step.text,
+          isDark: isDark,
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: isDark
+                ? AppColors.darkPrimaryText
+                : AppColors.lightPrimaryText,
+          ),
         ),
       ),
     );
@@ -236,12 +314,14 @@ class _ToolCallStepRow extends StatelessWidget {
     required this.isDark,
     required this.isOpen,
     required this.onTap,
+    this.onLongPress,
   });
 
   final ToolCallStep step;
   final bool isDark;
   final bool isOpen;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   static const _done = Color(0xFF22C55E);
   static const _failed = Color(0xFFEF4444);
@@ -326,6 +406,7 @@ class _ToolCallStepRow extends StatelessWidget {
           isDark: isDark,
           isOpen: isOpen,
           onTap: onTap,
+          onLongPress: onLongPress,
         ),
         if (isOpen) _ToolCallDetails(call: call, isDark: isDark),
       ],
