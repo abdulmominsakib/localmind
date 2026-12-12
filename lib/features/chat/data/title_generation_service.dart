@@ -17,11 +17,20 @@ class TitleGenerationService {
     required List<Message> messages,
     required ChatParameters params,
   }) async {
-    if (messages.isEmpty) return null;
+    // A title needs what was asked and answered. Tool calls and their
+    // results are left out: they are long, and a request that carries them
+    // without offering the tools can make a model answer with another call.
+    final conversation = [
+      for (final message in messages)
+        if (message.role != MessageRole.tool &&
+            (message.toolCalls?.isEmpty ?? true))
+          message,
+    ];
+    if (conversation.isEmpty) return null;
 
     final promptMessage = Message(
       id: 'title-generation-prompt',
-      conversationId: messages.first.conversationId,
+      conversationId: conversation.first.conversationId,
       role: MessageRole.user,
       content:
           'Based on the conversation above, generate a short, descriptive title for this chat. '
@@ -44,7 +53,7 @@ class TitleGenerationService {
       final stream = chatService.sendMessage(
         server: server,
         modelId: modelId,
-        messages: [...messages, promptMessage],
+        messages: [...conversation, promptMessage],
         params: titleParams,
       );
 
