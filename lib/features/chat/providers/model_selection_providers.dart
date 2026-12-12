@@ -360,16 +360,23 @@ Future<void> _loadDefaultModel(
 }
 
 /// The actual context length the active model was loaded with, fetched
-/// live from the server (currently only LM Studio reports this — see
-/// [ServerApiService.fetchLoadedContextLength]). Re-fetches whenever the
-/// active server or selected model changes.
+/// live from the server (LM Studio and OpenAI-compatible servers report
+/// this — see [ServerApiService.fetchLoadedContextLength]). Re-fetches
+/// whenever the active server or selected model changes.
 final activeModelContextLengthProvider = FutureProvider<int?>((ref) async {
   final server = ref.watch(activeServerProvider);
   final model = ref.watch(selectedModelProvider);
   if (server == null || model == null) return null;
 
   final apiService = ref.read(serverApiServiceProvider);
-  return apiService.fetchLoadedContextLength(server, model.id);
+  final loaded = await apiService.fetchLoadedContextLength(server, model.id);
+  if (loaded != null) return loaded;
+  // An OpenAI-compatible server that does not report the loaded context may
+  // still list the model's context length (#179).
+  return server.type == ServerType.openAICompatible &&
+          model.serverId == server.id
+      ? model.contextLength
+      : null;
 });
 
 final isStreamingProvider = NotifierProvider<IsStreamingNotifier, bool>(() {

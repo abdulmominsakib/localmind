@@ -444,19 +444,31 @@ class ServerApiService {
     }
   }
 
-  /// Returns the context length the currently loaded model was actually
-  /// loaded with — verified live against LM Studio's `/api/v0/models/{id}`,
-  /// which reports `loaded_context_length` (e.g. 15000) separately from
+  /// Returns the context length the model is loaded with, or null when the
+  /// server does not report one, so callers can fall back to their own
+  /// configured context length. This is what "percent of context used" and
+  /// history truncation should be measured against.
+  ///
+  /// LM Studio and OpenAI-compatible servers are supported; other server
+  /// types return null.
+  Future<int?> fetchLoadedContextLength(Server server, String modelId) {
+    return switch (server.type) {
+      ServerType.lmStudio => _fetchLmStudioLoadedContextLength(server, modelId),
+      ServerType.openAICompatible => _fetchPropsContextLength(server, modelId),
+      _ => Future.value(),
+    };
+  }
+
+  /// Verified live against LM Studio's `/api/v0/models/{id}`, which reports
+  /// `loaded_context_length` (e.g. 15000) separately from
   /// `max_context_length` (the model's architectural maximum, e.g. 131072).
   /// The loaded value can be much smaller than the max if the user picked a
-  /// smaller context window at load time, so it's what "percent of context
-  /// used" should be measured against. Falls back to `max_context_length`
-  /// if the model isn't reported as loaded. Only supported for LM Studio;
-  /// other server types return null so callers can fall back to their own
-  /// configured context length.
-  Future<int?> fetchLoadedContextLength(Server server, String modelId) async {
-    if (server.type != ServerType.lmStudio) return null;
-
+  /// smaller context window at load time. Falls back to `max_context_length`
+  /// if the model isn't reported as loaded.
+  Future<int?> _fetchLmStudioLoadedContextLength(
+    Server server,
+    String modelId,
+  ) async {
     try {
       final response = await _dio.get(
         '${server.baseUrl}${server.apiPathPrefix}/api/v0/models/'
@@ -472,6 +484,41 @@ class ServerApiService {
           _toInt(data['max_context_length']);
     } catch (e) {
       Log.warning('Failed to fetch loaded context length: $e');
+      return null;
+    }
+  }
+
+  /// llama.cpp's `llama-server`, and servers that follow its API, report the
+  /// context a model is loaded with as `default_generation_settings.n_ctx`
+  /// at `GET /props`, next to the OpenAI-style `/v1` routes. The model list
+  /// only has the model's training maximum (`meta.n_ctx_train`).
+  ///
+  /// `model` selects the model when the server routes several, and
+  /// `autoload=false` keeps the request from loading one that is not in
+  /// memory. A server with a single model ignores both. Servers without
+  /// `/props` (hosted OpenAI-style APIs) answer 404, which gives null.
+  Future<int?> _fetchPropsContextLength(Server server, String modelId) async {
+    var prefix = server.apiPathPrefix;
+    if (prefix.endsWith('/v1')) {
+      prefix = prefix.substring(0, prefix.length - '/v1'.length);
+    }
+    try {
+      final response = await _dio.get(
+        '${server.baseUrl}$prefix/props',
+        queryParameters: {'model': modelId, 'autoload': 'false'},
+        options: Options(
+          headers: buildServerAuthHeaders(server),
+          validateStatus: (status) => status != null && status < 500,
+        ),
+      );
+      final data = response.data;
+      if (data is! Map) return null;
+      final settings = data['default_generation_settings'];
+      if (settings is! Map) return null;
+      final contextLength = _toInt(settings['n_ctx']);
+      return contextLength != null && contextLength > 0 ? contextLength : null;
+    } catch (e) {
+      Log.warning('Failed to fetch context length from /props: $e');
       return null;
     }
   }
@@ -635,9 +682,7 @@ class ServerApiService {
             parameterCount:
                 _parseParameterString(paramsString) ??
                 _paramCountFromMeta(finalMeta['n_params']),
-            contextLength:
-                _toInt(item['max_context_length']) ??
-                _toInt(finalMeta['n_ctx_train']),
+            contextLength: _openAICompatibleContextLength(item, finalMeta),
             fileSize: _toInt(item['size_bytes']) ?? _toInt(finalMeta['size']),
             quantization: quantName,
             architecture: archName,
@@ -654,6 +699,27 @@ class ServerApiService {
       }
     }
     return models;
+  }
+
+  /// The context length an OpenAI-compatible model list entry reports.
+  /// Servers name it differently: `max_context_length` (LM Studio),
+  /// `meta.n_ctx` (the loaded context, where a llama.cpp-style server lists
+  /// it), `max_model_len` (vLLM), `context_length` or `context_window`
+  /// (hosted APIs), and `meta.n_ctx_train` (llama.cpp, the model's training
+  /// maximum).
+  int? _openAICompatibleContextLength(Map item, Map meta) {
+    for (final value in [
+      item['max_context_length'],
+      meta['n_ctx'],
+      item['max_model_len'],
+      item['context_length'],
+      item['context_window'],
+      meta['n_ctx_train'],
+    ]) {
+      final contextLength = _toInt(value);
+      if (contextLength != null && contextLength > 0) return contextLength;
+    }
+    return null;
   }
 
   int? _toInt(dynamic value) {
