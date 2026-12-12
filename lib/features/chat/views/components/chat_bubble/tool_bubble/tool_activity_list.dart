@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/features/chat/data/models/grouped_tool_call.dart';
 import 'package:localmind/features/chat/data/models/message.dart';
@@ -84,18 +85,21 @@ class _ToolActivityListState extends State<ToolActivityList> {
     }
 
     // Regenerating a reply makes a new version of its first turn, and that
-    // turn is one of these.
+    // turn is one of these. Only the model's turns have versions: the
+    // results of two calls made in one turn share a parent and would look
+    // like two versions of one message.
     final onCycleVariant = widget.onCycleVariant;
     final versioned = onCycleVariant == null || widget.liveMessageId != null
         ? null
         : widget.turns
               .where(
                 (turn) =>
+                    turn.role == MessageRole.assistant &&
                     MessageVariants.variantsForMessage(
-                      widget.allMessages,
-                      turn,
-                    ).length >
-                    1,
+                          widget.allMessages,
+                          turn,
+                        ).length >
+                        1,
               )
               .firstOrNull;
 

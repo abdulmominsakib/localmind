@@ -437,5 +437,28 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets('two results of one turn are not two versions', (tester) async {
+      final turn = _searchTurn('a1');
+      // Saved the way the app saves them: same group, same parent.
+      final results = [
+        for (final id in ['t1', 't2'])
+          _result(
+            id,
+            'call_a1',
+          ).copyWith(variantGroupId: 'reply', parentMessageId: 'a1'),
+      ];
+      await pump(
+        tester,
+        [turn, ...results],
+        allMessages: [user, turn, ...results, answer],
+        onCycleVariant: (_, _) {},
+      );
+
+      expect(
+        find.byKey(const ValueKey('tool_activity_versions')),
+        findsNothing,
+      );
+    });
   });
 }
