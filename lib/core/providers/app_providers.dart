@@ -198,9 +198,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(autoCollapseToolCalls: value));
 
   /// A reply needs at least one round, so smaller numbers are ignored.
+  /// Larger numbers than [AppSettings.maxToolRoundsLimit] save as that limit.
   void setMaxToolRounds(int value) {
-    if (value < 1) return;
-    _update(state.copyWith(maxToolRounds: value));
+    final rounds = AppSettings.toolRoundsFrom(value);
+    if (rounds == null) return;
+    _update(state.copyWith(maxToolRounds: rounds));
   }
 
   void setSendTemperature(bool value) =>

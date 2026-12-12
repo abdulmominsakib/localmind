@@ -789,8 +789,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mcp_tool_round_limit => 'Tool call limit per reply';
 
   @override
-  String get mcp_tool_round_limit_desc =>
-      'How many rounds of tool calls a model can make in one reply. After the last round it has to answer.';
+  String mcp_tool_round_limit_desc(int max) {
+    return 'How many rounds of tool calls a model can make in one reply, up to $max. After the last round it has to answer.';
+  }
 
   @override
   String get show_data_indicator => 'إظهار مؤشر البيانات';
