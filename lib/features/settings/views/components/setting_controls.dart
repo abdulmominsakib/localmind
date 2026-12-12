@@ -755,6 +755,105 @@ class HuggingFaceTokenSetting extends StatelessWidget {
   }
 }
 
+/// The reply limit chats use unless a chat or a model has its own. Shows
+/// the number, with a button that opens a dialog to change it.
+class DefaultMaxTokensSetting extends StatelessWidget
+    implements SettingsSearchable {
+  const DefaultMaxTokensSetting({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  List<String> searchTerms(AppLocalizations l10n) => [
+    l10n.default_max_tokens,
+    l10n.default_max_tokens_desc,
+    l10n.max_tokens,
+  ];
+
+  Future<void> _edit(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    // The dialog keeps the text itself: a controller would have to outlive
+    // the dialog's closing animation.
+    var entry = '$value';
+    final result = await showDialog<String?>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text(l10n.default_max_tokens),
+          content: TextFormField(
+            key: const ValueKey('default_max_tokens_field'),
+            initialValue: entry,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(AppSettings.maxTokensDigits),
+            ],
+            decoration: const InputDecoration(border: OutlineInputBorder()),
+            onChanged: (text) => entry = text,
+            onFieldSubmitted: (text) => Navigator.of(ctx).pop(text),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(entry),
+              child: Text(l10n.save),
+            ),
+          ],
+        );
+      },
+    );
+
+    // An entry that is not a limit (empty, zero) leaves the value alone.
+    final maxTokens = AppSettings.maxTokensFrom(
+      int.tryParse(result?.trim() ?? ''),
+    );
+    if (maxTokens == null || maxTokens == value) return;
+    onChanged(maxTokens);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
+    return SettingPanel(
+      child: Row(
+        children: [
+          Expanded(
+            child: SettingRowLabel(
+              label: l10n.default_max_tokens,
+              description: l10n.default_max_tokens_desc,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            '$value',
+            key: const ValueKey('default_max_tokens_value'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: settingsMutedColor(context),
+            ),
+          ),
+          const SizedBox(width: 10),
+          ShadButton.outline(
+            key: const ValueKey('default_max_tokens_edit'),
+            onPressed: () => _edit(context),
+            child: Text(l10n.edit),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class DefaultSystemPromptSetting extends StatelessWidget {
   const DefaultSystemPromptSetting({
     super.key,
