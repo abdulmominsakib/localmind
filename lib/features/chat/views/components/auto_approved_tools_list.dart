@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
+import '../../data/tools/tool_grant.dart';
+
 /// The tools the user chose "Always accept" for, each with a button that
 /// makes the app ask again before it runs.
 class AutoApprovedToolsList extends StatelessWidget {
@@ -13,8 +15,8 @@ class AutoApprovedToolsList extends StatelessWidget {
   });
 
   final String title;
-  final List<String> tools;
-  final ValueChanged<String> onRemove;
+  final List<ToolGrant> tools;
+  final ValueChanged<ToolGrant> onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -35,17 +37,36 @@ class AutoApprovedToolsList extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  tool,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tool.toolName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 13,
+                      ),
+                    ),
+                    // Two servers can have a tool of the same name, so the
+                    // row says whose tool this is.
+                    if (tool.serverLabel case final server?)
+                      Text(
+                        l10n.tool_approval_server(server),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               IconButton(
-                key: ValueKey('auto_approved_tool_remove_$tool'),
+                key: ValueKey('auto_approved_tool_remove_${tool.id}'),
                 visualDensity: VisualDensity.compact,
-                tooltip: l10n.auto_approved_tool_remove(tool),
+                tooltip: l10n.auto_approved_tool_remove(tool.toolName),
                 icon: HugeIcon(
                   icon: HugeIcons.strokeRoundedCancel01,
                   size: 18,

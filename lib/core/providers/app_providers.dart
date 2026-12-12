@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../features/chat/data/models/mcp_integration.dart';
+import '../../features/chat/data/tools/tool_grant.dart';
 import '../../features/chat/utils/image_upload_utils.dart';
 import '../../features/memory/data/models/user_memory.dart';
 import '../../features/settings/data/models/app_settings.dart';
@@ -197,18 +198,19 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setAutoCollapseToolCalls(bool value) =>
       _update(state.copyWith(autoCollapseToolCalls: value));
 
-  /// Whether [tool] runs without asking in every conversation.
-  void setToolAutoApproved(String tool, bool approved) {
+  /// Whether the tool [tool] names runs without asking in every
+  /// conversation.
+  void setToolAutoApproved(ToolGrant tool, bool approved) {
     final tools = {...state.autoApprovedTools};
     if (approved ? !tools.add(tool) : !tools.remove(tool)) return;
     _update(state.copyWith(autoApprovedTools: tools.toList()));
   }
 
-  /// Whether [tool] runs without asking in the conversation
+  /// Whether the tool [tool] names runs without asking in the conversation
   /// [conversationId].
   void setToolAutoApprovedInConversation(
     String conversationId,
-    String tool,
+    ToolGrant tool,
     bool approved,
   ) {
     final byConversation = {...state.conversationAutoApprovedTools};

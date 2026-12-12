@@ -3091,6 +3091,26 @@
   "@tool_always_accept_desc": {
     "description": "Explains what always accepting a tool does"
   },
+  "tool_approval_server": "From the MCP server {server}",
+  "@tool_approval_server": {
+    "description": "Names the MCP server a tool comes from, in the tool approval dialog and in the lists of always-accepted tools",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "Home tools"
+      }
+    }
+  },
+  "tool_always_accept_server_only": "It covers this tool from {server} only.",
+  "@tool_always_accept_server_only": {
+    "description": "Added to the always-accept explanation for a tool that comes from an MCP server",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "Home tools"
+      }
+    }
+  },
   "tool_always_accept_this_chat": "This conversation",
   "@tool_always_accept_this_chat": {
     "description": "Always accept the tool in the current conversation only"

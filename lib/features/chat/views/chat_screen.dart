@@ -87,8 +87,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       (previous, next) {
         if (next != null && !_isApprovalDialogOpen) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || _isApprovalDialogOpen) return;
-            _showToolApprovalDialog(context, next);
+            if (!mounted || _isApprovalDialogOpen || !next.isOpen) return;
+            _showToolApprovalDialog(this.context, next);
           });
         }
       },
@@ -238,23 +238,36 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     showShadDialog<ToolApprovalChoice>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => ToolApprovalDialog(toolCall: approval.toolCall),
+      builder: (context) => ToolApprovalDialog(
+        toolCall: approval.toolCall,
+        serverLabel: approval.grant?.serverLabel,
+        canAlwaysAccept: approval.grant != null,
+        requestClosed: approval.closed,
+      ),
     ).then((choice) {
       // `mounted` must guard every ref-touching branch here, not just the
       // setState — calling `ref.read` on a deactivated State throws
       // "Using 'ref' when a widget is about to or has been unmounted is unsafe".
       if (!mounted) return;
       setState(() => _isApprovalDialogOpen = false);
+      // Every answer goes to the request this dialog opened for. If that
+      // request has timed out, the answer is dropped and nothing is granted.
       final notifier = ref.read(chatProvider.notifier);
       switch (choice ?? ToolApprovalChoice.reject) {
         case ToolApprovalChoice.reject:
-          notifier.approveTool(false);
+          notifier.approveTool(approval, false);
         case ToolApprovalChoice.once:
-          notifier.approveTool(true);
+          notifier.approveTool(approval, true);
         case ToolApprovalChoice.alwaysInConversation:
-          notifier.approveToolAlways(everywhere: false);
+          notifier.approveToolAlways(approval, everywhere: false);
         case ToolApprovalChoice.alwaysEverywhere:
-          notifier.approveToolAlways(everywhere: true);
+          notifier.approveToolAlways(approval, everywhere: true);
+      }
+      // A request that arrived while this dialog was still closing was not
+      // shown, because a dialog was open. Ask about it now.
+      final next = ref.read(chatProvider).pendingToolApproval;
+      if (next != null && !identical(next, approval) && next.isOpen) {
+        _showToolApprovalDialog(this.context, next);
       }
     });
   }

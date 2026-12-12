@@ -21,6 +21,7 @@ class McpToolProvider implements ToolProvider {
             inputSchema: tool.inputSchema,
             providerType: ToolProviderType.mcp,
             providerRef: label,
+            providerUrl: serverManager.getServerUrl(label),
           ),
         );
       }

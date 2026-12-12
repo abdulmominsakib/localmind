@@ -6,7 +6,10 @@ import 'package:localmind/l10n/app_localizations.dart';
 import 'package:localmind/core/theme/colors.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../conversations/providers/conversation_providers.dart' as conv;
+import '../../data/tools/tool_grant.dart';
 import '../../providers/chat_mcp_providers.dart';
+import '../../providers/chat_notifier.dart';
+import '../../providers/tool_grant_providers.dart';
 import '../../providers/chat_service_providers.dart';
 import 'auto_approved_tools_list.dart';
 import 'mcp_warning_notice.dart';
@@ -233,13 +236,20 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
   ) {
     final theme = ShadTheme.of(context);
     final activeConversationId = ref.watch(conv.activeConversationProvider)?.id;
-    final conversationAutoApprovedTools =
-        ref.watch(
-          settingsProvider.select(
-            (s) => s.conversationAutoApprovedTools[activeConversationId],
-          ),
-        ) ??
-        const <String>[];
+    // A temporary chat has no saved conversation: its choices are held in
+    // memory under the id the chat is running with.
+    final temporaryToolGrants = ref.watch(temporaryChatToolGrantsProvider);
+    final openConversationId =
+        activeConversationId ??
+        ref.read(chatProvider.notifier).openConversationId;
+    final conversationAutoApprovedTools = <ToolGrant>[
+      ...?ref.watch(
+        settingsProvider.select(
+          (s) => s.conversationAutoApprovedTools[openConversationId],
+        ),
+      ),
+      ...?temporaryToolGrants[openConversationId],
+    ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
@@ -282,13 +292,18 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
             AutoApprovedToolsList(
               title: l10n.auto_approved_tools_this_chat,
               tools: conversationAutoApprovedTools,
-              onRemove: (tool) => ref
-                  .read(settingsProvider.notifier)
-                  .setToolAutoApprovedInConversation(
-                    activeConversationId!,
-                    tool,
-                    false,
-                  ),
+              onRemove: (tool) {
+                ref
+                    .read(settingsProvider.notifier)
+                    .setToolAutoApprovedInConversation(
+                      openConversationId!,
+                      tool,
+                      false,
+                    );
+                ref
+                    .read(temporaryChatToolGrantsProvider.notifier)
+                    .setGranted(openConversationId, tool, false);
+              },
             ),
             const SizedBox(height: 16),
           ],

@@ -5,7 +5,13 @@ class ToolDefinition {
   final String description;
   final Map<String, dynamic> inputSchema;
   final ToolProviderType providerType;
+
+  /// The label of the MCP server the tool comes from.
   final String? providerRef;
+
+  /// The URL of that server. With [providerRef] it tells one server's tool
+  /// from a tool of the same name on another.
+  final String? providerUrl;
 
   const ToolDefinition({
     required this.name,
@@ -13,6 +19,7 @@ class ToolDefinition {
     required this.inputSchema,
     required this.providerType,
     this.providerRef,
+    this.providerUrl,
   });
 }
 

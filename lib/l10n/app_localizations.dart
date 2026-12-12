@@ -4473,6 +4473,18 @@ abstract class AppLocalizations {
   /// **'The tool will run without asking, in this conversation or in all of them. You can undo this in the MCP settings.'**
   String get tool_always_accept_desc;
 
+  /// Names the MCP server a tool comes from, in the tool approval dialog and in the lists of always-accepted tools
+  ///
+  /// In en, this message translates to:
+  /// **'From the MCP server {server}'**
+  String tool_approval_server(String server);
+
+  /// Added to the always-accept explanation for a tool that comes from an MCP server
+  ///
+  /// In en, this message translates to:
+  /// **'It covers this tool from {server} only.'**
+  String tool_always_accept_server_only(String server);
+
   /// Always accept the tool in the current conversation only
   ///
   /// In en, this message translates to:

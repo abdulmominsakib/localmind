@@ -18,7 +18,10 @@ class ToolLoopResult {
   });
 }
 
-typedef ToolApprovalCallback = Future<bool> Function(ParsedToolCall call);
+/// Asks whether [call] may run. [tool] is the tool the call will reach, or
+/// null when no provider has a tool of that name.
+typedef ToolApprovalCallback =
+    Future<bool> Function(ParsedToolCall call, ToolDefinition? tool);
 
 class ToolExecutionLoop {
   final ToolTransportAdapter adapter;
@@ -63,9 +66,12 @@ class ToolExecutionLoop {
 
     int iteration = 0;
     int toolCallCount = 0;
-    final toolDefinitions = {
-      for (final tool in await registry.listTools()) tool.name: tool,
-    };
+    // The first tool of a name is the one [ToolRegistry.execute] runs, so
+    // it is the one to ask about and to record.
+    final toolDefinitions = <String, ToolDefinition>{};
+    for (final tool in await registry.listTools()) {
+      toolDefinitions.putIfAbsent(tool.name, () => tool);
+    }
 
     final callsToProcess = preParsedCalls ?? adapter.takeCompletedCalls();
 
@@ -103,6 +109,7 @@ class ToolExecutionLoop {
         try {
           final approved = await onRequestApproval!(
             call,
+            toolDefinition,
           ).timeout(approvalTimeout);
           if (!approved) {
             _record(

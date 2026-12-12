@@ -41,6 +41,7 @@ import '../data/title_generation_service.dart';
 import '../data/tools/tool_definition.dart';
 import '../data/tools/tool_event.dart';
 import '../data/tools/tool_execution_loop.dart';
+import '../data/tools/tool_grant.dart';
 import '../data/tools/adapters/tool_transport_adapter.dart' show ParsedToolCall;
 import '../utils/attachment_helpers.dart';
 import '../utils/image_readout_messages.dart';
@@ -54,6 +55,7 @@ import 'picture_tag_providers.dart';
 import 'image_reading_providers.dart';
 import 'message_selection_provider.dart';
 import 'model_selection_providers.dart';
+import 'tool_grant_providers.dart';
 import 'tooling_providers.dart';
 import 'library_in_chat_provider.dart';
 import 'turn_instruction_provider.dart';
@@ -63,6 +65,9 @@ import '../../tts/providers/tts_providers.dart';
 import '../../stt/providers/stt_providers.dart' as stt;
 import '../../voice_mode/providers/voice_mode_provider.dart';
 
+/// One request to run a tool, waiting for the user's answer. The dialog that
+/// asks holds on to the request it opened for and answers that one, so an
+/// answer can never land on a later request.
 class PendingToolApproval {
   final ParsedToolCall toolCall;
   final Completer<bool> completer;
@@ -74,12 +79,25 @@ class PendingToolApproval {
   /// conversation must not be written to disk.
   final bool persisted;
 
+  /// What "Always accept" would grant: this tool from this provider and
+  /// server. Null when no provider has the tool, so there is nothing to
+  /// grant.
+  final ToolGrant? grant;
+
   PendingToolApproval({
     required this.toolCall,
     required this.completer,
     required this.conversationId,
     this.persisted = true,
+    this.grant,
   });
+
+  /// Whether the request is still waiting. It stops waiting when it is
+  /// answered, times out, or its reply is stopped.
+  bool get isOpen => !completer.isCompleted;
+
+  /// Completes when the request stops waiting.
+  Future<void> get closed => completer.future;
 }
 
 bool shouldIncludeMessageInChatContext(Message message) {
@@ -159,9 +177,11 @@ class ChatNotifier extends Notifier<ChatState> {
   MessageSaveService? _saveService;
   PendingToolApproval? _pendingToolApproval;
 
-  /// "Always accept" choices made for one temporary chat. They live only in
-  /// memory, like the chat.
-  final _temporaryChatAutoApprovedTools = <String, Set<String>>{};
+  /// How long a tool call waits for the user's answer before it is
+  /// rejected.
+  @visibleForTesting
+  Duration toolApprovalTimeout = const Duration(seconds: 60);
+
   final Set<String> _titleGenerationsInFlight = <String>{};
   final Map<String, Future<void>> _titleGenerationFutures =
       <String, Future<void>>{};
@@ -518,47 +538,68 @@ class ChatNotifier extends Notifier<ChatState> {
     }
   }
 
-  void approveTool(bool approved) {
-    final pending = _pendingToolApproval;
-    if (pending != null && !pending.completer.isCompleted) {
-      pending.completer.complete(approved);
+  /// Answers [request]. Does nothing when it is no longer waiting, for
+  /// example because it timed out while its dialog was still on screen.
+  void approveTool(PendingToolApproval request, bool approved) {
+    if (request.isOpen) request.completer.complete(approved);
+  }
+
+  /// Approves [request] and stops asking for its tool: in every conversation
+  /// when [everywhere] is true, otherwise in the conversation that asked.
+  ///
+  /// Nothing is granted when the request is no longer waiting, or when no
+  /// provider has the tool.
+  void approveToolAlways(
+    PendingToolApproval request, {
+    required bool everywhere,
+  }) {
+    final grant = request.grant;
+    if (!request.isOpen) return;
+    if (grant != null) {
+      final settings = ref.read(settingsProvider.notifier);
+      if (everywhere) {
+        settings.setToolAutoApproved(grant, true);
+      } else if (request.persisted) {
+        settings.setToolAutoApprovedInConversation(
+          request.conversationId,
+          grant,
+          true,
+        );
+      } else {
+        ref
+            .read(temporaryChatToolGrantsProvider.notifier)
+            .setGranted(request.conversationId, grant, true);
+      }
+    }
+    request.completer.complete(true);
+  }
+
+  /// Ends the temporary chat, if there is one, along with the "Always
+  /// accept" choices made in it.
+  void _forgetTemporaryChat() {
+    final ended = _ephemeralConversationId;
+    _ephemeralConversationId = null;
+    if (ended != null) {
+      ref.read(temporaryChatToolGrantsProvider.notifier).forget(ended);
     }
   }
 
-  /// Approves the pending tool call and stops asking for that tool: in every
-  /// conversation when [everywhere] is true, otherwise in the conversation
-  /// that asked.
-  void approveToolAlways({required bool everywhere}) {
-    final pending = _pendingToolApproval;
-    if (pending == null || pending.completer.isCompleted) return;
-    final tool = pending.toolCall.name;
-    final settings = ref.read(settingsProvider.notifier);
-    if (everywhere) {
-      settings.setToolAutoApproved(tool, true);
-    } else if (pending.persisted) {
-      settings.setToolAutoApprovedInConversation(
-        pending.conversationId,
-        tool,
-        true,
-      );
-    } else {
-      _temporaryChatAutoApprovedTools
-          .putIfAbsent(pending.conversationId, () => {})
-          .add(tool);
-    }
-    pending.completer.complete(true);
-  }
+  /// The id of the chat on screen, also when it is a temporary chat that is
+  /// never saved.
+  String? get openConversationId => _activeConversationId;
 
-  /// Whether the user chose "Always accept" for [tool], for every
-  /// conversation or for [conversationId].
-  bool _isToolAutoApproved(String conversationId, String tool) {
+  /// Whether the user chose "Always accept" for the tool [grant] names, for
+  /// every conversation or for [conversationId].
+  bool _isToolAutoApproved(String conversationId, ToolGrant grant) {
     final settings = ref.read(settingsProvider);
-    return settings.autoApprovedTools.contains(tool) ||
+    return settings.autoApprovedTools.contains(grant) ||
         (settings.conversationAutoApprovedTools[conversationId]?.contains(
-              tool,
+              grant,
             ) ??
             false) ||
-        (_temporaryChatAutoApprovedTools[conversationId]?.contains(tool) ??
+        (ref
+                .read(temporaryChatToolGrantsProvider)[conversationId]
+                ?.contains(grant) ??
             false);
   }
 
@@ -779,7 +820,7 @@ class ChatNotifier extends Notifier<ChatState> {
     if (!ref.mounted) return;
 
     _currentConversationId = null;
-    _ephemeralConversationId = null;
+    _forgetTemporaryChat();
     _pendingTemporaryChat = false;
     ref.read(smartReplyServiceProvider).reset();
     state = const ChatState();
@@ -2848,9 +2889,11 @@ class ChatNotifier extends Notifier<ChatState> {
               state = state.copyWith(streamingMessage: live);
             }
           },
-          onRequestApproval: (call) async {
+          onRequestApproval: (call, tool) async {
             if (!ref.mounted || session.cancelled) return false;
-            if (_isToolAutoApproved(session.conversationId, call.name)) {
+            final grant = tool == null ? null : ToolGrant.forTool(tool);
+            if (grant != null &&
+                _isToolAutoApproved(session.conversationId, grant)) {
               return true;
             }
             final approval = PendingToolApproval(
@@ -2858,12 +2901,13 @@ class ChatNotifier extends Notifier<ChatState> {
               completer: Completer<bool>(),
               conversationId: session.conversationId,
               persisted: session.persisted,
+              grant: grant,
             );
             _pendingToolApproval = approval;
             state = state.copyWith(pendingToolApproval: approval);
             try {
               return await approval.completer.future.timeout(
-                const Duration(seconds: 60),
+                toolApprovalTimeout,
                 onTimeout: () => false,
               );
             } finally {
@@ -3687,7 +3731,7 @@ class ChatNotifier extends Notifier<ChatState> {
         );
 
     _currentConversationId = conversation.id;
-    _ephemeralConversationId = null;
+    _forgetTemporaryChat();
     state = state.copyWith(isTemporary: false);
     ref
         .read(conv.activeConversationIdProvider.notifier)
@@ -3870,7 +3914,7 @@ class ChatNotifier extends Notifier<ChatState> {
       unawaited(GeneratedImageFiles.prune(db.messageBox, paths));
     }
     _currentConversationId = null;
-    _ephemeralConversationId = null;
+    _forgetTemporaryChat();
     _pendingTemporaryChat = false;
     state = const ChatState();
     ref

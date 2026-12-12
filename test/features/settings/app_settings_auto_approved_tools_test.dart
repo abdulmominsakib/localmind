@@ -2,23 +2,93 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/core/providers/storage_providers.dart';
+import 'package:localmind/features/chat/data/tools/tool_definition.dart';
+import 'package:localmind/features/chat/data/tools/tool_grant.dart';
 import 'package:localmind/features/settings/data/models/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const _webSearch = ToolGrant(
+  providerType: ToolProviderType.builtIn,
+  toolName: 'web.search',
+);
+const _webFetch = ToolGrant(
+  providerType: ToolProviderType.builtIn,
+  toolName: 'web.fetch',
+);
+const _homeSearch = ToolGrant(
+  providerType: ToolProviderType.mcp,
+  toolName: 'search',
+  serverLabel: 'Home',
+  serverUrl: 'http://home.test/mcp',
+);
+
 void main() {
+  group('ToolGrant', () {
+    ToolDefinition tool({
+      String name = 'search',
+      ToolProviderType type = ToolProviderType.mcp,
+      String? server = 'Home',
+      String? url = 'http://home.test/mcp',
+    }) => ToolDefinition(
+      name: name,
+      description: '',
+      inputSchema: const {},
+      providerType: type,
+      providerRef: server,
+      providerUrl: url,
+    );
+
+    test('covers one tool of one server of one provider', () {
+      expect(ToolGrant.forTool(tool()), _homeSearch);
+      for (final other in [
+        tool(name: 'fetch'),
+        tool(server: 'Work'),
+        tool(url: 'http://work.test/mcp'),
+        tool(type: ToolProviderType.lmStudioServer),
+        tool(type: ToolProviderType.builtIn, server: null, url: null),
+      ]) {
+        expect(ToolGrant.forTool(other), isNot(_homeSearch));
+      }
+    });
+
+    test('round-trips through JSON', () {
+      for (final grant in [_webSearch, _homeSearch]) {
+        expect(ToolGrant.fromJson(grant.toJson()), grant);
+      }
+      expect(_webSearch.toJson(), {
+        'provider': 'builtIn',
+        'tool': 'web.search',
+      });
+    });
+
+    test('reads nothing from a bare name or from junk', () {
+      for (final saved in <Object?>[
+        'web.search',
+        null,
+        3,
+        const {'tool': 'web.search'},
+        const {'provider': 'cloud', 'tool': 'web.search'},
+        const {'provider': 'mcp', 'tool': ''},
+        const {'provider': 'mcp'},
+      ]) {
+        expect(ToolGrant.fromJson(saved), isNull, reason: '$saved');
+      }
+    });
+  });
+
   test('always-accepted tools round-trip', () {
     final restored = AppSettings.fromJson(
       AppSettings(
-        autoApprovedTools: const ['web.search'],
+        autoApprovedTools: const [_webSearch, _homeSearch],
         conversationAutoApprovedTools: const {
-          'chat-1': ['web.fetch', 'calc.add'],
+          'chat-1': [_webFetch, _homeSearch],
         },
       ).toJson(),
     );
 
-    expect(restored.autoApprovedTools, ['web.search']);
+    expect(restored.autoApprovedTools, [_webSearch, _homeSearch]);
     expect(restored.conversationAutoApprovedTools, {
-      'chat-1': ['web.fetch', 'calc.add'],
+      'chat-1': [_webFetch, _homeSearch],
     });
   });
 
@@ -29,6 +99,13 @@ void main() {
       const {
         'autoApprovedTools': [1, null],
         'conversationAutoApprovedTools': {'chat-1': 'web.fetch', 'chat-2': []},
+      },
+      // Bare names do not say whose tool was meant, so they grant nothing.
+      const {
+        'autoApprovedTools': ['web.search'],
+        'conversationAutoApprovedTools': {
+          'chat-1': ['web.fetch'],
+        },
       },
     ]) {
       final restored = AppSettings.fromMap(saved);
@@ -55,41 +132,41 @@ void main() {
     AppSettings settings() => container.read(settingsProvider);
 
     test('accepts and stops accepting a tool everywhere', () {
-      notifier.setToolAutoApproved('web.search', true);
-      notifier.setToolAutoApproved('web.search', true);
-      notifier.setToolAutoApproved('web.fetch', true);
-      expect(settings().autoApprovedTools, ['web.search', 'web.fetch']);
+      notifier.setToolAutoApproved(_webSearch, true);
+      notifier.setToolAutoApproved(_webSearch, true);
+      notifier.setToolAutoApproved(_homeSearch, true);
+      expect(settings().autoApprovedTools, [_webSearch, _homeSearch]);
 
-      notifier.setToolAutoApproved('web.search', false);
-      expect(settings().autoApprovedTools, ['web.fetch']);
+      notifier.setToolAutoApproved(_webSearch, false);
+      expect(settings().autoApprovedTools, [_homeSearch]);
     });
 
     test('accepts and stops accepting a tool in one conversation', () {
-      notifier.setToolAutoApprovedInConversation('chat-1', 'web.fetch', true);
-      notifier.setToolAutoApprovedInConversation('chat-2', 'calc.add', true);
+      notifier.setToolAutoApprovedInConversation('chat-1', _webFetch, true);
+      notifier.setToolAutoApprovedInConversation('chat-2', _homeSearch, true);
       expect(settings().conversationAutoApprovedTools, {
-        'chat-1': ['web.fetch'],
-        'chat-2': ['calc.add'],
+        'chat-1': [_webFetch],
+        'chat-2': [_homeSearch],
       });
       expect(settings().autoApprovedTools, isEmpty);
 
-      notifier.setToolAutoApprovedInConversation('chat-1', 'web.fetch', false);
+      notifier.setToolAutoApprovedInConversation('chat-1', _webFetch, false);
       expect(settings().conversationAutoApprovedTools, {
-        'chat-2': ['calc.add'],
+        'chat-2': [_homeSearch],
       });
     });
 
     test('forgets the choices of deleted conversations', () {
-      notifier.setToolAutoApproved('web.search', true);
-      notifier.setToolAutoApprovedInConversation('chat-1', 'web.fetch', true);
-      notifier.setToolAutoApprovedInConversation('chat-2', 'calc.add', true);
+      notifier.setToolAutoApproved(_webSearch, true);
+      notifier.setToolAutoApprovedInConversation('chat-1', _webFetch, true);
+      notifier.setToolAutoApprovedInConversation('chat-2', _homeSearch, true);
 
       notifier.forgetConversationToolApprovals('chat-1');
       expect(settings().conversationAutoApprovedTools.keys, ['chat-2']);
 
       notifier.forgetConversationToolApprovals();
       expect(settings().conversationAutoApprovedTools, isEmpty);
-      expect(settings().autoApprovedTools, ['web.search']);
+      expect(settings().autoApprovedTools, [_webSearch]);
     });
   });
 }

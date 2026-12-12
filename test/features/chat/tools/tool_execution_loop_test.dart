@@ -124,7 +124,7 @@ void main() {
       final loop = ToolExecutionLoop(
         adapter: FakeToolAdapter.singleToolCall('calc.add', {'a': 1, 'b': 2}),
         registry: ToolRegistry(providers: [BuiltInToolProvider()]),
-        onRequestApproval: (call) async => true,
+        onRequestApproval: (call, tool) async => true,
       );
 
       final result = await loop.run(initialUserMessage: 'add');
@@ -138,11 +138,48 @@ void main() {
       );
     });
 
+    test('asks about the tool that will run when two share a name', () async {
+      final first = _NamedToolProvider('search', server: 'First');
+      final second = _NamedToolProvider('search', server: 'Second');
+      final asked = <ToolDefinition?>[];
+      final loop = ToolExecutionLoop(
+        adapter: FakeToolAdapter.singleToolCall('search', {'q': 'x'}),
+        registry: ToolRegistry(providers: [first, second]),
+        onRequestApproval: (call, tool) async {
+          asked.add(tool);
+          return true;
+        },
+      );
+
+      final result = await loop.run(initialUserMessage: 'search');
+
+      expect(asked.single?.providerRef, 'First');
+      expect(first.calls, 1);
+      expect(second.calls, 0);
+      expect(result.events.map((e) => e.providerRef).toSet(), {'First'});
+    });
+
+    test('asks without a tool when no provider has it', () async {
+      final asked = <ToolDefinition?>[];
+      final loop = ToolExecutionLoop(
+        adapter: FakeToolAdapter.singleToolCall('missing', {}),
+        registry: ToolRegistry(providers: [BuiltInToolProvider()]),
+        onRequestApproval: (call, tool) async {
+          asked.add(tool);
+          return false;
+        },
+      );
+
+      await loop.run(initialUserMessage: 'go');
+
+      expect(asked, [null]);
+    });
+
     test('rejects tool when approval callback returns false', () async {
       final loop = ToolExecutionLoop(
         adapter: FakeToolAdapter.singleToolCall('calc.add', {'a': 1, 'b': 2}),
         registry: ToolRegistry(providers: [BuiltInToolProvider()]),
-        onRequestApproval: (call) async => false,
+        onRequestApproval: (call, tool) async => false,
       );
 
       final result = await loop.run(initialUserMessage: 'add');
@@ -220,4 +257,32 @@ void main() {
       expect(result.toolCallCount, 0);
     });
   });
+}
+
+class _NamedToolProvider implements ToolProvider {
+  _NamedToolProvider(this.name, {required this.server});
+
+  final String name;
+  final String server;
+  int calls = 0;
+
+  @override
+  Future<List<ToolDefinition>> listTools() async => [
+    ToolDefinition(
+      name: name,
+      description: '',
+      inputSchema: const {'type': 'object'},
+      providerType: ToolProviderType.mcp,
+      providerRef: server,
+    ),
+  ];
+
+  @override
+  Future<ToolExecutionResult> execute(
+    String name,
+    Map<String, dynamic> args,
+  ) async {
+    calls++;
+    return ToolExecutionResult.success(server);
+  }
 }

@@ -2345,6 +2345,16 @@ class AppLocalizationsZh extends AppLocalizations {
       'The tool will run without asking, in this conversation or in all of them. You can undo this in the MCP settings.';
 
   @override
+  String tool_approval_server(String server) {
+    return 'From the MCP server $server';
+  }
+
+  @override
+  String tool_always_accept_server_only(String server) {
+    return 'It covers this tool from $server only.';
+  }
+
+  @override
   String get tool_always_accept_this_chat => 'This conversation';
 
   @override
