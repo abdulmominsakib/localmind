@@ -231,17 +231,47 @@ void main() {
       expect(replies, isNotEmpty);
     },
   );
+
+  test(
+    'smartRepliesProvider asks with the chat as a chat turn sends it, system prompt first',
+    () async {
+      List<Message>? sent;
+      final container = _smartReplyContainer(
+        smartReplyEnabled: true,
+        systemPrompt: 'You are Mech, a robot butler.',
+        chatService: _SequentialTrackingChatService(
+          onSend: (_) {},
+          onRequest: (messages) => sent = messages,
+        ),
+      );
+      addTearDown(container.dispose);
+
+      final replies = await container.read(smartRepliesProvider.future);
+
+      expect(replies, ['Tell me more', 'How do they form?']);
+      // A request that starts like the chat's own lets the server reuse the
+      // prompt it has already processed. One that starts with anything else
+      // (or leaves the system prompt out) makes it read the chat again.
+      expect(sent!.first.role, MessageRole.system);
+      expect(sent!.first.content, contains('You are Mech, a robot butler.'));
+      expect(sent![1].id, 'assistant-1');
+      expect(sent!.last.id, 'smart-reply-prompt');
+      expect(sent, hasLength(3));
+    },
+  );
 }
 
 ProviderContainer _smartReplyContainer({
   required bool smartReplyEnabled,
   required ChatService chatService,
   List<String>? cachedReplies,
+  String? systemPrompt,
 }) {
   final conversation = Conversation(
     id: 'conv-1',
     title: 'Stars',
     serverId: 'server-1',
+    systemPrompt: systemPrompt,
     createdAt: DateTime.utc(2026, 8, 15),
     updatedAt: DateTime.utc(2026, 8, 15),
     smartReplies: cachedReplies,
@@ -308,10 +338,12 @@ class _MockChatNotifier extends ChatNotifier {
 class _SequentialTrackingChatService implements ChatService {
   _SequentialTrackingChatService({
     required this.onSend,
+    this.onRequest,
     this.response = '["Tell me more", "How do they form?"]',
   });
 
   final void Function(String prompt) onSend;
+  final void Function(List<Message> messages)? onRequest;
   final String response;
 
   @override
@@ -325,6 +357,7 @@ class _SequentialTrackingChatService implements ChatService {
     bool continueGeneration = false,
   }) async* {
     onSend(messages.last.content);
+    onRequest?.call(messages);
     yield ChatResponse(type: ChatResponseType.message, content: response);
     yield const ChatResponse(type: ChatResponseType.done);
   }

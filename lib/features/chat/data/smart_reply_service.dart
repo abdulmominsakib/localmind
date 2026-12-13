@@ -1,14 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../core/logger/app_logger.dart';
 import '../../../core/models/enums.dart';
 import '../../servers/data/models/server.dart';
 import 'chat_service.dart';
 import 'models/chat_parameters.dart';
 import 'models/message.dart';
+import 'tools/tool_definition.dart';
 
 class SmartReplyService {
+  /// Room for the model to think briefly and still finish three short
+  /// replies. Models that can't switch thinking off spent the old limit of
+  /// 128 tokens before writing anything.
+  static const int _maxTokens = 512;
+
   static final RegExp _greetingPattern = RegExp(
     r'\b(?:hello|hi|hey|greetings|good morning|good afternoon|good evening|welcome)\b',
     caseSensitive: false,
@@ -16,13 +24,28 @@ class SmartReplyService {
 
   final Map<String, Future<List<String>>> _inFlightSuggestions = {};
 
+  /// Asks the model for replies the user might send next.
+  ///
+  /// [messages], [tools] and [params] are what the next chat message would
+  /// be sent with (see `ChatNotifier.nextTurnPrefix`). The request is that
+  /// chat with one instruction added at the end, so a server that has
+  /// already processed the chat only reads the instruction. Changing
+  /// anything earlier in the request (the system prompt, the history, the
+  /// tool list) makes the server read the whole chat again.
+  ///
+  /// [matchPersonaTone] lets the replies follow the tone of the chat's
+  /// persona; otherwise they are asked for in a plain voice.
+  /// [reasoningMandatory] is true for a model that can't answer without
+  /// thinking.
   Future<List<String>> suggestRepliesWithLLM({
     required ChatService chatService,
     required Server server,
     required String modelId,
     required List<Message> messages,
     required ChatParameters params,
-    String? personaSystemPrompt,
+    List<ToolDefinition>? tools,
+    bool matchPersonaTone = false,
+    bool reasoningMandatory = false,
   }) async {
     if (messages.isEmpty) return [];
 
@@ -38,7 +61,9 @@ class SmartReplyService {
       modelId: modelId,
       messages: messages,
       params: params,
-      personaSystemPrompt: personaSystemPrompt,
+      tools: tools,
+      matchPersonaTone: matchPersonaTone,
+      reasoningMandatory: reasoningMandatory,
     );
     _inFlightSuggestions[requestKey] = request;
     try {
@@ -50,46 +75,79 @@ class SmartReplyService {
     }
   }
 
+  /// The instruction added after the chat. It has to carry the whole task:
+  /// the system prompt in front of it is the chat's own.
+  @visibleForTesting
+  static String instructionFor({
+    required bool matchPersonaTone,
+    required bool hasTools,
+  }) {
+    final tone = matchPersonaTone
+        ? 'Match the tone of this conversation. '
+        : 'Write them in a plain, neutral voice, whatever persona the assistant has. ';
+    final noTools = hasTools ? 'Do not call any tools. ' : '';
+    return 'Do not answer or continue the conversation above. Instead, suggest 3 short, natural, context-appropriate reply options that the user (human) might want to send next. '
+        '$tone$noTools'
+        'Return them strictly as a JSON array of strings, for example: ["Reply 1", "Reply 2", "Reply 3"]. '
+        'Each reply should be brief (under 8 words). Return ONLY the raw JSON array, with no markdown code block formatting (do not wrap in ```json), explanations, or extra text.';
+  }
+
+  /// [params] for a suggestion request: the chat's own settings with a low
+  /// temperature, a small output limit that is always sent, and thinking
+  /// off where the model allows it.
+  ///
+  /// Thinking is left as the chat has it when the model can't run without
+  /// it, or doesn't offer "off". Sending a different effort there would
+  /// fail on some servers and change the start of the prompt on others.
+  @visibleForTesting
+  static ChatParameters suggestionParams(
+    ChatParameters params, {
+    bool reasoningMandatory = false,
+  }) {
+    final adjusted = params.copyWith(
+      temperature: 0.2,
+      maxTokens: _maxTokens,
+      sendMaxTokens: true,
+    );
+    if (params.reasoningEnabled != true || reasoningMandatory) return adjusted;
+    final allowed = params.reasoningAllowedOptions
+        ?.map((option) => option.trim().toLowerCase())
+        .where((option) => option.isNotEmpty)
+        .toSet();
+    final offAllowed =
+        allowed == null || allowed.isEmpty || allowed.contains('off');
+    return offAllowed ? adjusted.copyWith(reasoningEnabled: false) : adjusted;
+  }
+
   Future<List<String>> _suggestRepliesWithLLM({
     required ChatService chatService,
     required Server server,
     required String modelId,
     required List<Message> messages,
     required ChatParameters params,
-    String? personaSystemPrompt,
+    List<ToolDefinition>? tools,
+    bool matchPersonaTone = false,
+    bool reasoningMandatory = false,
   }) async {
     if (messages.isEmpty) return [];
 
     final lastMessage = messages.last;
+    final offeredTools = (tools == null || tools.isEmpty) ? null : tools;
 
-    // Construct the prompt message for generating suggestions
     final promptMessage = Message(
       id: 'smart-reply-prompt',
       conversationId: lastMessage.conversationId,
       role: MessageRole.user,
-      content:
-          'Based on the conversation history above, suggest 3 short, natural, context-appropriate reply options that the user (human) might want to send next. '
-          'Return them strictly as a JSON array of strings, for example: ["Reply 1", "Reply 2", "Reply 3"]. '
-          'Each reply should be brief (under 8 words). Return ONLY the raw JSON array, with no markdown code block formatting (do not wrap in ```json), explanations, or extra text.',
+      content: instructionFor(
+        matchPersonaTone: matchPersonaTone,
+        hasTools: offeredTools != null,
+      ),
       createdAt: DateTime.now(),
     );
 
+    // The chat exactly as sent, then the instruction. Nothing is put in
+    // front of the chat, so the server can reuse what it has processed.
     final apiMessages = [...messages, promptMessage];
-
-    const baseInstruction =
-        'You are a smart reply assistant. Your job is to output exactly a JSON array containing 3 suggested short replies for the user. Do not output anything other than the JSON array.';
-
-    // Use low temperature and small tokens for fast, cheap, and deterministic suggestions
-    final suggestionParams = params.copyWith(
-      temperature: 0.2,
-      maxTokens: 128,
-      sendMaxTokens: true,
-      reasoningEnabled: params.reasoningEnabled == null ? null : false,
-      systemPrompt:
-          personaSystemPrompt != null && personaSystemPrompt.trim().isNotEmpty
-          ? '$personaSystemPrompt\n\n$baseInstruction'
-          : baseInstruction,
-    );
 
     try {
       final completer = Completer<String>();
@@ -99,7 +157,13 @@ class SmartReplyService {
         server: server,
         modelId: modelId,
         messages: apiMessages,
-        params: suggestionParams,
+        params: suggestionParams(
+          params,
+          reasoningMandatory: reasoningMandatory,
+        ),
+        // Offered only so the request starts like the chat's. A tool the
+        // model calls anyway is never run; the request just yields nothing.
+        tools: offeredTools,
       );
 
       StreamSubscription? subscription;
