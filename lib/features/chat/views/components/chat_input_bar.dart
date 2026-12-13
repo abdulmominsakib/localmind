@@ -440,9 +440,9 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
           ),
 
           child: Container(
-            width: 40,
+            width: _buttonSize,
 
-            height: 40,
+            height: _buttonSize,
 
             decoration: BoxDecoration(
               color: isListening
@@ -481,8 +481,8 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
-      width: 36,
-      height: 36,
+      width: _buttonSize,
+      height: _buttonSize,
       decoration: BoxDecoration(
         color: isDark
             ? const Color(0xFF6366F1).withValues(alpha: 0.15)
@@ -526,8 +526,8 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
     final l10n = AppLocalizations.of(context)!;
     final isDark = theme.brightness == Brightness.dark;
     final button = Container(
-      width: 36,
-      height: 36,
+      width: _buttonSize,
+      height: _buttonSize,
       decoration: BoxDecoration(
         color: isDark
             ? Colors.white.withValues(alpha: 0.06)
@@ -699,6 +699,14 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
   /// indicator. Sized to comfortably fit a 6-digit token count.
   static const double _tokenUsageReservedWidth = 70;
 
+  /// The buttons in the composer row. They share one size so that, pinned
+  /// to the bottom of the row, they line up with each other and sit centred
+  /// in a one-line composer.
+  static const double _buttonSize = 36;
+
+  /// The space between the buttons on the right of the composer row.
+  static const double _buttonGap = 6;
+
   /// 16pt text at this height plus 8pt above and below makes one line of
   /// the field exactly as tall as the 36pt buttons beside it, so they sit
   /// centred on a single line and pinned to the bottom as it grows.
@@ -810,8 +818,8 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOut,
-                width: 40,
-                height: 40,
+                width: _buttonSize,
+                height: _buttonSize,
                 decoration: BoxDecoration(
                   color: backgroundColor.withValues(
                     alpha: (canSend || widget.isStreaming) ? 1.0 : 0.2,
@@ -1281,7 +1289,10 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                       ),
                       if (!isImageGeneration && composerEmpty)
                         Positioned(
-                          right: 4,
+                          // Puts the ring as far from the microphone as
+                          // the microphone is from the button after it,
+                          // centre to centre.
+                          right: _buttonGap,
                           top: 0,
                           bottom: 0,
                           child: Center(
@@ -1294,7 +1305,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                   ),
                 ),
                 if (!isImageGeneration) _buildMicButton(isListening, theme),
-                const SizedBox(width: 6),
+                const SizedBox(width: _buttonGap),
                 // An empty composer offers voice mode where send would be,
                 // unless holding send is set to draft the user's reply with
                 // AI — that gesture needs the send button.
@@ -1302,8 +1313,8 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                   _buildVoiceModeButton(theme)
                 else
                   SizedBox(
-                    width: 40,
-                    height: 40,
+                    width: _buttonSize,
+                    height: _buttonSize,
                     child: OverflowBox(
                       maxWidth: 44,
                       maxHeight: 44,
