@@ -132,7 +132,9 @@ class OnDevicePickerSection extends ConsumerWidget {
 
         Widget buildTile(OnDeviceModel model) {
           final isDownloaded = downloadedIds.contains(model.id);
-          final isLoaded = engineState.loadedModelId == model.id;
+          final isLoaded =
+              engineState.status == OnDeviceEngineStatus.loaded &&
+              engineState.loadedModelId == model.id;
           final isCurrentlyLoading =
               engineState.status == OnDeviceEngineStatus.loading &&
               engineState.loadedModelId == model.id;
@@ -150,9 +152,15 @@ class OnDevicePickerSection extends ConsumerWidget {
           );
         }
 
+        final engineError = engineState.status == OnDeviceEngineStatus.error
+            ? engineState.error
+            : null;
+
         return ListView(
           controller: scrollController,
           children: [
+            if (engineError != null && engineError.isNotEmpty)
+              _EngineErrorBanner(message: engineError),
             if (importedModels.isNotEmpty) ...[
               const SizedBox(height: 4),
               _PickerSectionLabel(
@@ -715,7 +723,8 @@ class _OnDeviceModelTile extends ConsumerWidget {
     if (!context.mounted) return;
 
     final engineState = ref.read(onDeviceEngineProvider);
-    if (engineState.loadedModelId == model.id) {
+    if (engineState.status == OnDeviceEngineStatus.loaded &&
+        engineState.loadedModelId == model.id) {
       ref.read(selectedModelProvider.notifier).setModel(modelInfo);
       if (closeOnSelect) Navigator.pop(context);
     }
@@ -892,6 +901,41 @@ class _InstallErrorLine extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Text(message, style: TextStyle(fontSize: 11, color: color)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EngineErrorBanner extends StatelessWidget {
+  const _EngineErrorBanner({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Colors.red[400]!;
+    return Container(
+      key: const ValueKey('on_device_picker_engine_error'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HugeIcon(
+            icon: HugeIcons.strokeRoundedAlertCircle,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(message, style: TextStyle(fontSize: 12, color: color)),
           ),
         ],
       ),

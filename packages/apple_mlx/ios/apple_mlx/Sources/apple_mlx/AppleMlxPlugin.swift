@@ -49,8 +49,9 @@ public final class AppleMlxPlugin: NSObject, FlutterPlugin, FlutterStreamHandler
             }
             load(path: path, result: result)
         case "unload":
-            unload()
-            result(nil)
+            unload {
+                result(nil)
+            }
         case "isLoaded":
             lock.lock()
             let loaded = container != nil
@@ -62,12 +63,16 @@ public final class AppleMlxPlugin: NSObject, FlutterPlugin, FlutterStreamHandler
     }
 
     private func load(path: String, result: @escaping FlutterResult) {
-        unload()
+        let (pendingLoad, pendingGeneration) = detachCurrentTasksAndContainer()
         applyCacheLimitOnce()
         let url = URL(fileURLWithPath: path, isDirectory: true)
         // Runs off the main thread; the Task is not main-actor isolated.
         let task = Task.detached { () throws -> ModelContainer in
-            try await loadModelContainer(
+            _ = try? await pendingLoad?.value
+            await pendingGeneration?.value
+            Memory.clearCache()
+            try Task.checkCancellation()
+            return try await loadModelContainer(
                 from: url, using: TransformersTokenizerLoader())
         }
         lock.lock()
@@ -84,6 +89,9 @@ public final class AppleMlxPlugin: NSObject, FlutterPlugin, FlutterStreamHandler
                     self.loadTask = nil
                 }
                 self.lock.unlock()
+                if !stillCurrent {
+                    Memory.clearCache()
+                }
                 DispatchQueue.main.async {
                     if stillCurrent {
                         result(nil)
@@ -103,15 +111,38 @@ public final class AppleMlxPlugin: NSObject, FlutterPlugin, FlutterStreamHandler
         }
     }
 
-    private func unload() {
+    /// Cancels any active load/generation, drops the container reference, and
+    /// returns the cancelled tasks so callers can wait for them to release
+    /// their strong references to the previous model before clearing MLX's
+    /// Metal buffer cache.
+    private func detachCurrentTasksAndContainer() -> (
+        Task<ModelContainer, Error>?, Task<Void, Never>?
+    ) {
         lock.lock()
-        loadTask?.cancel()
+        let pendingLoad = loadTask
         loadTask = nil
         generationToken += 1
-        generationTask?.cancel()
+        let pendingGeneration = generationTask
         generationTask = nil
         container = nil
         lock.unlock()
+        pendingLoad?.cancel()
+        pendingGeneration?.cancel()
+        return (pendingLoad, pendingGeneration)
+    }
+
+    private func unload(completion: (() -> Void)? = nil) {
+        let (pendingLoad, pendingGeneration) = detachCurrentTasksAndContainer()
+        Task.detached {
+            _ = try? await pendingLoad?.value
+            await pendingGeneration?.value
+            Memory.clearCache()
+            if let completion {
+                DispatchQueue.main.async {
+                    completion()
+                }
+            }
+        }
     }
 
     /// Keep the GPU buffer cache small; phones have little memory to spare.

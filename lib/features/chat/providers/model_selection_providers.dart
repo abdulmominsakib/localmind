@@ -228,7 +228,9 @@ final autoSelectFirstLoadedModelProvider = FutureProvider<void>((ref) async {
     final Set<String> loadedModels;
     if (activeServer.isOnDevice) {
       final engine = ref.watch(onDeviceEngineProvider);
-      loadedModels = engine.loadedModelId != null
+      loadedModels =
+          engine.status == OnDeviceEngineStatus.loaded &&
+              engine.loadedModelId != null
           ? {engine.loadedModelId!}
           : {};
     } else {

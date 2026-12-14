@@ -555,7 +555,9 @@ class _DownloadedActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isLoaded = engineState.loadedModelId == model.id;
+    final isLoaded =
+        engineState.status == OnDeviceEngineStatus.loaded &&
+        engineState.loadedModelId == model.id;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

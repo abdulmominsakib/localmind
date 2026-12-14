@@ -717,17 +717,35 @@ class OnDeviceGemmaService implements OnDeviceInferenceService {
   Future<void> unloadModel() => _lifecycle.run(_unloadModel);
 
   Future<void> _unloadModel() async {
-    if (_model != null) {
-      await _drainGenerations();
-      for (final session in _sessions.toList()) {
-        await session.close();
-      }
+    final model = _model;
+    if (model == null) {
+      _currentModelId = null;
+      _currentBackend = null;
+      return;
+    }
+
+    await _drainGenerations();
+    for (final session in _sessions.toList()) {
       try {
-        await _model!.close();
+        await session.close();
+      } on NativeGenerationDrainTimeout {
+        rethrow;
       } catch (e) {
+        Log.warning('Error closing on-device session during unload: $e');
+        _sessions.remove(session);
+      }
+    }
+
+    try {
+      await model.close();
+    } catch (e) {
+      if (_isClosedClientError(e)) {
+        Log.warning('On-device model was already closed during unload: $e');
+      } else {
         Log.error('Error closing model: $e');
         rethrow;
       }
+    } finally {
       _model = null;
       _currentModelId = null;
       _currentBackend = null;

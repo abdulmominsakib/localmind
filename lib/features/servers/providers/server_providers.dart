@@ -121,7 +121,8 @@ final loadedModelsProvider = FutureProvider.family<Set<String>, Server>((
 
   if (server.type == ServerType.onDevice || server.id == 'on-device') {
     final engineState = ref.watch(onDeviceEngineProvider);
-    return engineState.loadedModelId != null
+    return engineState.status == OnDeviceEngineStatus.loaded &&
+            engineState.loadedModelId != null
         ? {engineState.loadedModelId!}
         : {};
   }
