@@ -65,4 +65,57 @@ void main() {
     expect(results, [null]);
     expect(find.byType(AnchoredMenu), findsNothing);
   });
+
+  // The app's pages live in a navigator nested in the root one, and the menu
+  // opens on the root. Flutter tells Android whether it will handle Back
+  // from the last navigator that reported: if that is the root saying "no"
+  // after a page's sheet said "yes", Back leaves the app with the sheet
+  // still open.
+  testWidgets('a sheet opened from an entry leaves Back to the app', (
+    tester,
+  ) async {
+    final canHandleBack = <bool>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) =>
+            NotificationListener<NavigationNotification>(
+              onNotification: (notification) {
+                canHandleBack.add(notification.canHandlePop);
+                return false;
+              },
+              child: child!,
+            ),
+        home: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: Align(
+                alignment: Alignment.topRight,
+                child: Builder(
+                  builder: (context) => IconButton(
+                    key: const ValueKey('open'),
+                    icon: const SizedBox.shrink(),
+                    onPressed: () async {
+                      final action = await showAnchoredMenu(context, entries);
+                      if (action == null || !context.mounted) return;
+                      showModalBottomSheet<void>(
+                        context: context,
+                        builder: (_) => const Text('sheet'),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('open')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rename'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('sheet'), findsOneWidget);
+    expect(canHandleBack.last, isTrue, reason: '$canHandleBack');
+  });
 }
