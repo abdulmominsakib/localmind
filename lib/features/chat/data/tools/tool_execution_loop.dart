@@ -28,7 +28,7 @@ class ToolExecutionLoop {
   final ToolRegistry registry;
   final int maxIterations;
   final Duration toolTimeout;
-  final Duration approvalTimeout;
+  final Duration? approvalTimeout;
   final ToolApprovalCallback? onRequestApproval;
 
   /// Called with every event so far each time one is added, so the UI can
@@ -107,10 +107,10 @@ class ToolExecutionLoop {
         );
 
         try {
-          final approved = await onRequestApproval!(
-            call,
-            toolDefinition,
-          ).timeout(approvalTimeout);
+          final approvalFuture = onRequestApproval!(call, toolDefinition);
+          final approved = approvalTimeout == null
+              ? await approvalFuture
+              : await approvalFuture.timeout(approvalTimeout!);
           if (!approved) {
             _record(
               ToolEvent(
@@ -183,9 +183,13 @@ class ToolExecutionLoop {
 
       final stopwatch = Stopwatch()..start();
       try {
-        final result = await registry
-            .execute(call.name, call.arguments)
-            .timeout(toolTimeout);
+        // Re-resolve against the approved definition so a server reconnect or
+        // reorder during approval cannot route to another tool or server.
+        final result = toolDefinition == null
+            ? const ToolExecutionResult.failure('Tool not found')
+            : await registry
+                  .executeTool(toolDefinition, call.arguments)
+                  .timeout(toolTimeout);
 
         stopwatch.stop();
 

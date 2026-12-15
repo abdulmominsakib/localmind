@@ -107,16 +107,18 @@ class ChatMcpConfigNotifier extends Notifier<ChatMcpConfig> {
     ref.read(settingsProvider.notifier).addSavedMcpIntegration(integration);
   }
 
+  static bool _isRemoteMcpUrl(String url) {
+    final uri = Uri.tryParse(url);
+    return uri != null &&
+        uri.hasAuthority &&
+        (uri.scheme == 'http' || uri.scheme == 'https');
+  }
+
   bool addIntegrationFromInput({required String label, required String url}) {
     final trimmedLabel = label.trim();
     final trimmedUrl = url.trim();
-    final uri = Uri.tryParse(trimmedUrl);
-    final isRemoteMcpUrl =
-        uri != null &&
-        uri.hasAuthority &&
-        (uri.scheme == 'http' || uri.scheme == 'https');
 
-    if (isRemoteMcpUrl) {
+    if (_isRemoteMcpUrl(trimmedUrl)) {
       if (trimmedLabel.isEmpty) return false;
       addIntegration(
         McpIntegration(
@@ -215,38 +217,90 @@ class ChatMcpConfigNotifier extends Notifier<ChatMcpConfig> {
 
     void processMcpServers(Map<String, dynamic> servers) {
       servers.forEach((key, value) {
-        if (value is Map) {
-          final url = value['url'] as String? ?? value['server_url'] as String?;
-          if (url != null && url.isNotEmpty) {
-            final headers = value['headers'];
-            newIntegrations.add(
-              McpIntegration(
-                type: McpIntegrationType.ephemeralMcp,
-                serverLabel: key,
-                serverUrl: url,
-                headers: headers is Map<String, dynamic>
-                    ? {
-                        for (final entry in headers.entries)
-                          if (entry.value is String)
-                            entry.key: entry.value as String,
-                      }
-                    : null,
-                enabled: true,
-              ),
-            );
-          } else {
-            final pluginId = normalizePluginId(key);
+        if (value is! Map) return;
+        final label = key.trim();
+        if (label.isEmpty) return;
+
+        final hasUrlField =
+            value.containsKey('url') || value.containsKey('server_url');
+        final rawUrl = value['url'] ?? value['server_url'];
+        if (hasUrlField) {
+          if (rawUrl is! String) return;
+          final url = rawUrl.trim();
+          if (url.isEmpty || !_isRemoteMcpUrl(url)) return;
+          final headers = value['headers'];
+          newIntegrations.add(
+            McpIntegration(
+              type: McpIntegrationType.ephemeralMcp,
+              serverLabel: label,
+              serverUrl: url,
+              headers: headers is Map<String, dynamic>
+                  ? {
+                      for (final entry in headers.entries)
+                        if (entry.value is String)
+                          entry.key: entry.value as String,
+                    }
+                  : null,
+              enabled: true,
+            ),
+          );
+        } else {
+          final pluginId = normalizePluginId(label);
+          newIntegrations.add(
+            McpIntegration(
+              type: McpIntegrationType.plugin,
+              pluginId: pluginId,
+              serverLabel: label,
+              enabled: true,
+            ),
+          );
+        }
+      });
+    }
+
+    void parseIntegrationList(List<dynamic> list) {
+      for (final item in list) {
+        if (item is String) {
+          final trimmed = item.trim();
+          if (trimmed.isEmpty) continue;
+          newIntegrations.add(
+            McpIntegration(
+              type: McpIntegrationType.plugin,
+              pluginId: normalizePluginId(trimmed),
+              enabled: true,
+            ),
+          );
+        } else if (item is Map<String, dynamic> && item['type'] is String) {
+          final parsed = McpIntegration.fromJson(item);
+          if (parsed.type == McpIntegrationType.plugin) {
+            final pluginId = parsed.pluginId?.trim();
+            if (pluginId == null || pluginId.isEmpty) continue;
+            final label = parsed.serverLabel?.trim();
             newIntegrations.add(
               McpIntegration(
                 type: McpIntegrationType.plugin,
                 pluginId: pluginId,
-                serverLabel: key,
-                enabled: true,
+                serverLabel: label != null && label.isNotEmpty ? label : null,
+                allowedTools: parsed.allowedTools,
+                headers: parsed.headers,
+                enabled: parsed.enabled,
               ),
+            );
+          } else {
+            final label = parsed.serverLabel?.trim();
+            final url = parsed.serverUrl?.trim();
+            if (label == null ||
+                label.isEmpty ||
+                url == null ||
+                !_isRemoteMcpUrl(url)) {
+              continue;
+            }
+            newIntegrations.add(
+              parsed.copyWith(serverLabel: label, serverUrl: url),
             );
           }
         }
-      });
+      }
     }
 
     if (decoded is Map<String, dynamic>) {
@@ -254,39 +308,12 @@ class ChatMcpConfigNotifier extends Notifier<ChatMcpConfig> {
         processMcpServers(decoded['mcpServers'] as Map<String, dynamic>);
       } else if (decoded.containsKey('integrations') &&
           decoded['integrations'] is List) {
-        final list = decoded['integrations'] as List;
-        for (final item in list) {
-          if (item is String) {
-            final pluginId = normalizePluginId(item);
-            newIntegrations.add(
-              McpIntegration(
-                type: McpIntegrationType.plugin,
-                pluginId: pluginId,
-                enabled: true,
-              ),
-            );
-          } else if (item is Map<String, dynamic>) {
-            newIntegrations.add(McpIntegration.fromJson(item));
-          }
-        }
+        parseIntegrationList(decoded['integrations'] as List);
       } else {
         processMcpServers(decoded);
       }
     } else if (decoded is List) {
-      for (final item in decoded) {
-        if (item is String) {
-          final pluginId = normalizePluginId(item);
-          newIntegrations.add(
-            McpIntegration(
-              type: McpIntegrationType.plugin,
-              pluginId: pluginId,
-              enabled: true,
-            ),
-          );
-        } else if (item is Map<String, dynamic>) {
-          newIntegrations.add(McpIntegration.fromJson(item));
-        }
-      }
+      parseIntegrationList(decoded);
     }
 
     if (newIntegrations.isEmpty) return 0;

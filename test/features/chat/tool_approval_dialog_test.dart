@@ -14,6 +14,7 @@ void main() {
   /// Opens the dialog and returns a reader for the choice it closed with.
   Future<ToolApprovalChoice? Function()> openDialog(
     WidgetTester tester, {
+    Map<String, dynamic> arguments = const {'query': 'weather'},
     String? serverLabel,
     bool canAlwaysAccept = true,
     Future<void>? requestClosed,
@@ -32,10 +33,10 @@ void main() {
                 choice = await showShadDialog<ToolApprovalChoice>(
                   context: context,
                   builder: (_) => ToolApprovalDialog(
-                    toolCall: const ParsedToolCall(
+                    toolCall: ParsedToolCall(
                       id: 'call-1',
                       name: 'web.search',
-                      arguments: {'query': 'weather'},
+                      arguments: arguments,
                     ),
                     serverLabel: serverLabel,
                     canAlwaysAccept: canAlwaysAccept,
@@ -208,5 +209,66 @@ void main() {
     expect(find.byKey(const ValueKey('tool_approval_always')), findsNothing);
     await tap(tester, 'tool_approval_approve');
     expect(choice(), ToolApprovalChoice.once);
+  });
+
+  testWidgets('removes the dialog when another route is above it on close', (
+    tester,
+  ) async {
+    final request = Completer<void>();
+    var closed = false;
+    final choice = await openDialog(
+      tester,
+      requestClosed: request.future,
+      onClosed: () => closed = true,
+    );
+
+    final dialogContext = tester.element(find.byType(ToolApprovalDialog));
+    Navigator.of(dialogContext).push(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('top route'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('top route'), findsOneWidget);
+
+    request.complete();
+    await tester.pumpAndSettle();
+
+    expect(closed, isTrue);
+    expect(choice(), isNull);
+    expect(find.byType(ToolApprovalDialog), findsNothing);
+    expect(find.text('top route'), findsOneWidget);
+
+    await tester.tap(find.text('top route'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('huge arguments scroll vertically inside a bounded box', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final bigArgs = {
+      for (var i = 0; i < 60; i++) 'key_$i': 'value_${i}_${'x' * 40}',
+    };
+    await openDialog(tester, arguments: bigArgs);
+
+    expect(tester.takeException(), isNull);
+    final argsText = find.textContaining('key_0');
+    final box = tester.getSize(
+      find.ancestor(of: argsText, matching: find.byType(Container)).first,
+    );
+    expect(box.height, lessThanOrEqualTo(240));
+
+    final choiceButton = find.byKey(const ValueKey('tool_approval_approve'));
+    expect(choiceButton, findsOneWidget);
   });
 }

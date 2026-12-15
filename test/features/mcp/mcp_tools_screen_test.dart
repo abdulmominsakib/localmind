@@ -265,6 +265,84 @@ void main() {
         );
         expect(shown(tester), '${AppSettings.defaultMaxToolRounds}');
       }
+
+      // Even if non-numeric text bypasses the input formatter, it must keep
+      // the current limit rather than clamping to 100.
+      for (final entry in ['abc', '12a']) {
+        await tester.ensureVisible(field);
+        await tester.pump();
+        await tester.showKeyboard(field);
+        tester.widget<ShadInput>(field).controller!.text = entry;
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+
+        expect(
+          container.read(settingsProvider).maxToolRounds,
+          AppSettings.defaultMaxToolRounds,
+        );
+        expect(shown(tester), '${AppSettings.defaultMaxToolRounds}');
+      }
+    });
+
+    testWidgets('saves a pending edit when disposed while focused', (
+      tester,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          availableToolsProvider.overrideWith(
+            (ref) => Future.value(const <ToolDefinition>[]),
+          ),
+          settingsProvider.overrideWith(
+            () => _TestSettingsNotifier(AppSettings(mcpEnabled: true)),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final showScreen = ValueNotifier(true);
+      addTearDown(showScreen.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _wrapWithApp(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: showScreen,
+              builder: (_, show, _) =>
+                  show ? const McpToolsScreen() : const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '25');
+      await tester.pump();
+
+      // Leave the screen while focus is still in the field.
+      showScreen.value = false;
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(container.read(settingsProvider).maxToolRounds, 25);
+    });
+
+    testWidgets('saves a pending edit when MCP is toggled off while focused', (
+      tester,
+    ) async {
+      final container = await pumpScreen(tester);
+
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '18');
+      await tester.pump();
+
+      container.read(settingsProvider.notifier).setMcpEnabled(false);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(container.read(settingsProvider).maxToolRounds, 18);
     });
   });
 
@@ -326,9 +404,7 @@ void main() {
       expect(find.text(l10n.tool_approval_server('Home')), findsOneWidget);
       expect(find.text(l10n.tool_approval_server('Work')), findsOneWidget);
 
-      final remove = find.byKey(
-        ValueKey('auto_approved_tool_remove_${homeSearch.id}'),
-      );
+      final remove = find.byKey(ValueKey(homeSearch));
       await tester.ensureVisible(remove);
       await tester.tap(remove);
       await tester.pumpAndSettle();
@@ -345,6 +421,30 @@ void main() {
       await pumpScreen(tester, AppSettings(mcpEnabled: true));
 
       expect(find.text(l10n.auto_approved_tools_all_chats), findsNothing);
+    });
+
+    testWidgets('are still shown and revocable when mcpEnabled is false', (
+      tester,
+    ) async {
+      final container = await pumpScreen(
+        tester,
+        AppSettings(
+          mcpEnabled: false,
+          autoApprovedTools: const [homeSearch, webFetch],
+        ),
+      );
+
+      expect(find.text(l10n.auto_approved_tools_all_chats), findsOneWidget);
+      expect(find.text('search'), findsOneWidget);
+      expect(find.text('web.fetch'), findsOneWidget);
+
+      final remove = find.byKey(ValueKey(homeSearch));
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+
+      expect(container.read(settingsProvider).autoApprovedTools, [webFetch]);
+      expect(find.text('search'), findsNothing);
     });
   });
 

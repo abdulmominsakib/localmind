@@ -387,6 +387,9 @@ class ChatNotifier extends Notifier<ChatState> {
   /// Cancels the reply generating for [conversationId], if any. Used before
   /// deleting a conversation that may be streaming in the background.
   Future<void> cancelGenerationFor(String conversationId) async {
+    if (_pendingToolApproval?.conversationId == conversationId) {
+      _clearPendingApproval();
+    }
     final session = _sessions[conversationId];
     if (session == null) return;
     await session.detach();
@@ -405,6 +408,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
   /// Cancels every running reply (for example before wiping all chats).
   Future<void> cancelAllGenerations() async {
+    _clearPendingApproval();
     for (final id in _sessions.keys.toList()) {
       await cancelGenerationFor(id);
     }
@@ -696,6 +700,8 @@ class ChatNotifier extends Notifier<ChatState> {
     }
     if (!ref.mounted) return;
     _currentConversationId = conversation.id;
+    _forgetTemporaryChat();
+    _pendingTemporaryChat = false;
     ref.read(smartReplyServiceProvider).reset();
     state = state.copyWith(
       isLoading: true,
@@ -2922,6 +2928,9 @@ class ChatNotifier extends Notifier<ChatState> {
         final loop = ToolExecutionLoop(
           adapter: createAdapterForServerType(session.server.type),
           registry: ref.read(toolRegistryProvider),
+          // ChatNotifier owns the approval timeout so the dialog's completer is
+          // closed at the same instant the loop times out.
+          approvalTimeout: null,
           // Puts each call on the reply as it waits, runs and finishes, so
           // the chat shows the step before its result is back.
           onEvents: (running) {
@@ -2941,6 +2950,10 @@ class ChatNotifier extends Notifier<ChatState> {
                 _isToolAutoApproved(session.conversationId, grant)) {
               return true;
             }
+            // Background replies must not pop a dialog over another chat.
+            if (_activeConversationId != session.conversationId) {
+              return false;
+            }
             final approval = PendingToolApproval(
               toolCall: call,
               completer: Completer<bool>(),
@@ -2953,11 +2966,12 @@ class ChatNotifier extends Notifier<ChatState> {
             try {
               return await approval.completer.future.timeout(
                 toolApprovalTimeout,
-                onTimeout: () => false,
               );
             } finally {
               if (identical(_pendingToolApproval, approval)) {
                 _clearPendingApproval();
+              } else if (!approval.completer.isCompleted) {
+                approval.completer.complete(false);
               }
             }
           },
@@ -3215,9 +3229,13 @@ class ChatNotifier extends Notifier<ChatState> {
       // A follow-up offers the tools again so the model can make another
       // call after reading a result (#177). Once the reply has used its
       // rounds, the request offers none and the model has to answer.
+      final maxToolRounds =
+          AppSettings.toolRoundsFrom(
+            ref.read(settingsProvider).maxToolRounds,
+          ) ??
+          AppSettings.defaultMaxToolRounds;
       final toolsEnabled =
-          mcpConfig.enabled &&
-          session.toolRounds < ref.read(settingsProvider).maxToolRounds;
+          mcpConfig.enabled && session.toolRounds < maxToolRounds;
       // A server that runs the integrations itself chains its calls inside
       // one request, so a follow-up never sends them again.
       final integrations =
@@ -3954,14 +3972,15 @@ class ChatNotifier extends Notifier<ChatState> {
   }
 
   Future<void> clearConversation() async {
+    _clearPendingApproval();
     if (_activeSession?.isImageGeneration == true) {
       await cancelStream();
       if (!ref.mounted) return;
     }
     await _saveService?.flush();
     if (!ref.mounted) return;
-    final db = ref.read(databaseProvider);
     if (_currentConversationId != null && !_isInMemoryChat) {
+      final db = ref.read(databaseProvider);
       final query = db.messageBox
           .query(MessageEntity_.conversationUid.equals(_currentConversationId!))
           .build();

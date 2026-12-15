@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/models/server.dart';
 import '../data/models/stable_diffusion_options.dart';
 import '../../../core/models/enums.dart';
+import '../../../core/providers/app_providers.dart';
 import '../../../core/providers/storage_providers.dart';
 import '../../../core/providers/service_providers.dart';
 import '../../../core/storage/entities.dart';
@@ -455,6 +456,7 @@ class ServersNotifier extends AsyncNotifier<List<Server>> {
     final sdKey = _stableDiffusionOptionsKey(serverId);
     if (prefs.containsKey(sdKey)) await prefs.remove(sdKey);
     if (!ref.mounted) return;
+    ref.read(settingsProvider.notifier).forgetServerModelMaxTokens(serverId);
     ref.invalidate(manualImageModelIdsProvider(serverId));
     ref.invalidate(stableDiffusionOptionsProvider(serverId));
     final data = await _loadAll();

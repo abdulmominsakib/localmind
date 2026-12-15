@@ -15,6 +15,8 @@ import '../../providers/chat_service_providers.dart';
 import 'auto_approved_tools_list.dart';
 import '../../providers/chat_params_providers.dart';
 import '../../providers/model_selection_providers.dart';
+import '../../../models/data/models/model_info.dart';
+import '../../../servers/providers/server_providers.dart';
 import '../../../settings/data/models/app_settings.dart';
 import 'mcp_warning_notice.dart';
 
@@ -65,112 +67,138 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
         activeConv?.maxTokens != null;
 
     final isGloballyEnabled = settings.mcpEnabled;
+    final mediaQuery = MediaQuery.of(context);
+    final maxSheetHeight =
+        (mediaQuery.size.height - mediaQuery.viewInsets.bottom) * 0.9;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkBackground : AppColors.lightSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 32,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceCard
-                      : AppColors.lightBorder,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Text(
-                  l10n.chat_settings_title,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                ),
-                const Spacer(),
-                if (hasOverrides)
-                  ShadButton.ghost(
-                    onPressed: () => _resetToDefaults(ref, activeConv?.id),
-                    leading: const HugeIcon(
-                      icon: HugeIcons.strokeRoundedRefresh,
-                      size: 16,
-                    ),
-                    child: Text(l10n.reset_defaults),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            ShadTabs<String>(
-              value: _currentTab,
-              onChanged: (v) => setState(() => _currentTab = v),
-              tabs: [
-                ShadTab(
-                  value: 'parameters',
-                  content: _buildParametersTab(
-                    context,
-                    l10n,
-                    temperature,
-                    topP,
-                    maxTokens,
-                    activeConv?.id,
-                    isDark,
-                    sendTemperature: settings.sendTemperature,
-                    sendTopP: settings.sendTopP,
-                  ),
-                  child: Row(
-                    children: [
-                      const HugeIcon(
-                        icon: HugeIcons.strokeRoundedSlidersHorizontal,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(l10n.parameters_tab),
-                    ],
-                  ),
-                ),
-                ShadTab(
-                  value: 'mcp',
-                  content: _buildMcpTab(
-                    context,
-                    l10n,
-                    mcpConfig,
-                    isGloballyEnabled,
-                    isDark,
-                  ),
-                  child: Row(
-                    children: [
-                      const HugeIcon(
-                        icon: HugeIcons.strokeRoundedPuzzle,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(l10n.mcp_tab),
-                    ],
-                  ),
-                ),
-              ],
+    return Padding(
+      padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: maxSheetHeight > 120 ? maxSheetHeight : 120,
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkBackground : AppColors.lightSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.2),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
             ),
           ],
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 32,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkSurfaceCard
+                        : AppColors.lightBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.chat_settings_title,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : Colors.black,
+                      ),
+                    ),
+                  ),
+                  if (hasOverrides)
+                    ShadButton.ghost(
+                      onPressed: () => _resetToDefaults(ref, activeConv?.id),
+                      leading: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedRefresh,
+                        size: 16,
+                      ),
+                      child: Text(l10n.reset_defaults),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: ShadTabs<String>(
+                    value: _currentTab,
+                    onChanged: (v) => setState(() => _currentTab = v),
+                    tabs: [
+                      ShadTab(
+                        value: 'parameters',
+                        content: _buildParametersTab(
+                          context,
+                          l10n,
+                          temperature,
+                          topP,
+                          maxTokens,
+                          activeConv?.id,
+                          isDark,
+                          sendTemperature: settings.sendTemperature,
+                          sendTopP: settings.sendTopP,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const HugeIcon(
+                              icon: HugeIcons.strokeRoundedSlidersHorizontal,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                l10n.parameters_tab,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ShadTab(
+                        value: 'mcp',
+                        content: _buildMcpTab(
+                          context,
+                          l10n,
+                          mcpConfig,
+                          isGloballyEnabled,
+                          isDark,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const HugeIcon(
+                              icon: HugeIcons.strokeRoundedPuzzle,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                l10n.mcp_tab,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -571,8 +599,19 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
     FocusScope.of(context).unfocus();
   }
 
+  ModelInfo? _activeSelectedModel({required bool watch}) {
+    final model = watch
+        ? ref.watch(selectedModelProvider)
+        : ref.read(selectedModelProvider);
+    final activeServer = watch
+        ? ref.watch(activeServerProvider)
+        : ref.read(activeServerProvider);
+    if (model == null || model.serverId != activeServer?.id) return null;
+    return model;
+  }
+
   bool _selectedModelHasMaxTokens() {
-    final model = ref.watch(selectedModelProvider);
+    final model = _activeSelectedModel(watch: true);
     if (model == null) return false;
     return ref.watch(
       settingsProvider.select(
@@ -596,7 +635,7 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
       if (maxTokens != null) {
         // Before a chat exists the field shows the limit a new chat would
         // get, so that is the limit it changes.
-        final model = ref.read(selectedModelProvider);
+        final model = _activeSelectedModel(watch: false);
         notifier.setMaxTokensInEffect(
           maxTokens,
           serverId: model?.serverId,
@@ -620,6 +659,7 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
 
   void _resetToDefaults(WidgetRef ref, String? conversationId) {
     if (conversationId == null) return;
+    FocusScope.of(context).unfocus();
     ref
         .read(conv.conversationsProvider.notifier)
         .updateChatParams(
@@ -744,7 +784,7 @@ class _ParamSlider extends StatelessWidget {
   }
 }
 
-class _ParamInput extends StatelessWidget {
+class _ParamInput extends StatefulWidget {
   const _ParamInput({
     required this.label,
     required this.value,
@@ -760,34 +800,106 @@ class _ParamInput extends StatelessWidget {
   final bool isDark;
 
   @override
+  State<_ParamInput> createState() => _ParamInputState();
+}
+
+class _ParamInputState extends State<_ParamInput> {
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+  final List<int> _pendingEmittedValues = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.value.toString());
+    _focusNode = FocusNode()..addListener(_handleFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (!_focusNode.hasFocus) {
+      _pendingEmittedValues.clear();
+      _syncText(widget.value.toString());
+    }
+  }
+
+  void _syncText(String text) {
+    if (_controller.text == text) return;
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _ParamInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value == oldWidget.value) return;
+
+    final matchIndex = _pendingEmittedValues.lastIndexOf(widget.value);
+    if (matchIndex != -1) {
+      _pendingEmittedValues.removeRange(0, matchIndex + 1);
+    }
+
+    final parsed = int.tryParse(_controller.text);
+    if (parsed == widget.value) return;
+
+    // Sync when unfocused or when the change came from outside (not an echo
+    // of the user's in-flight typing).
+    if (!_focusNode.hasFocus ||
+        (matchIndex == -1 && _pendingEmittedValues.isEmpty)) {
+      _syncText(widget.value.toString());
+    }
+  }
+
+  void _handleChanged(String raw) {
+    final parsed = int.tryParse(raw);
+    final normalized = AppSettings.maxTokensFrom(parsed);
+    if (normalized == null || normalized == widget.value) return;
+    _pendingEmittedValues.add(normalized);
+    widget.onChanged(normalized);
+  }
+
+  void _handleSubmitted(String _) {
+    _pendingEmittedValues.clear();
+    _syncText(widget.value.toString());
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          widget.label,
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         const SizedBox(height: 8),
         ShadInput(
           key: const ValueKey('chat_max_tokens'),
-          initialValue: value.toString(),
+          controller: _controller,
+          focusNode: _focusNode,
           keyboardType: TextInputType.number,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(AppSettings.maxTokensDigits),
           ],
-          onChanged: (v) {
-            final val = int.tryParse(v);
-            if (val != null) onChanged(val);
-          },
+          onChanged: _handleChanged,
+          onSubmitted: _handleSubmitted,
         ),
         const SizedBox(height: 4),
         Text(
-          description,
+          widget.description,
           style: TextStyle(
             fontSize: 11,
-            color: isDark ? Colors.white54 : Colors.black54,
+            color: widget.isDark ? Colors.white54 : Colors.black54,
           ),
         ),
       ],

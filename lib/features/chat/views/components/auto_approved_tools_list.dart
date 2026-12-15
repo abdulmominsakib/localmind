@@ -64,7 +64,7 @@ class AutoApprovedToolsList extends StatelessWidget {
                 ),
               ),
               IconButton(
-                key: ValueKey('auto_approved_tool_remove_${tool.id}'),
+                key: ValueKey(tool),
                 visualDensity: VisualDensity.compact,
                 tooltip: l10n.auto_approved_tool_remove(tool.toolName),
                 icon: HugeIcon(

@@ -317,9 +317,16 @@ class _MessageList extends ConsumerWidget {
             allMessages: allMessages,
             onCycleVariant: onCycleVariant,
             // These turns have no bubble, so a long press on one of their
-            // steps opens what the bubble's "more" button would.
+            // steps opens what the bubble's "more" button would. Deleting or
+            // branching a single intermediate working turn would orphan
+            // descendants or split a tool call from its result, so omit those.
             onTurnActions: (turn) {
               final isAssistant = turn.role == MessageRole.assistant;
+              final isIntermediateWorkingTurn =
+                  turn.role == MessageRole.tool ||
+                  (isAssistant &&
+                      ((turn.toolCalls?.isNotEmpty ?? false) ||
+                          (turn.toolEvents?.isNotEmpty ?? false)));
               showMessageActionsSheet(
                 context,
                 MessageActions(
@@ -336,11 +343,15 @@ class _MessageList extends ConsumerWidget {
                   stopReason: turn.stopReason,
                   costUsd: turn.costUsd,
                   onRetry: isAssistant ? () => onRetry(turn.id) : null,
-                  onDelete: () => onDelete(turn.id),
+                  onDelete: isIntermediateWorkingTurn
+                      ? null
+                      : () => onDelete(turn.id),
                   onEdit: isAssistant
                       ? () => onEditAssistant(turn.id, turn.content)
                       : null,
-                  onBranch: () => onBranch(turn.id),
+                  onBranch: isIntermediateWorkingTurn
+                      ? null
+                      : () => onBranch(turn.id),
                 ),
               );
             },

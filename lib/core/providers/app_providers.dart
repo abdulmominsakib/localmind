@@ -106,6 +106,22 @@ class SettingsNotifier extends Notifier<AppSettings> {
     _update(state.copyWith(modelMaxTokens: byModel));
   }
 
+  /// Removes all per-model reply limits for [serverId] (e.g. when the server
+  /// is deleted).
+  void forgetServerModelMaxTokens(String serverId) {
+    final prefix = AppSettings.modelKey(serverId, '');
+    final byModel = state.modelMaxTokens;
+    if (!byModel.keys.any((key) => key.startsWith(prefix))) return;
+    _update(
+      state.copyWith(
+        modelMaxTokens: {
+          for (final entry in byModel.entries)
+            if (!entry.key.startsWith(prefix)) entry.key: entry.value,
+        },
+      ),
+    );
+  }
+
   /// Sets the reply limit a chat without one of its own gets with this
   /// model: the model's limit when the model has one, otherwise the default.
   ///

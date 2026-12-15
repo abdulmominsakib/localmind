@@ -236,17 +236,17 @@ class _ModelListState extends ConsumerState<ModelList> {
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: () async {
-                        // An empty field returns the model to the app
-                        // default.
-                        ref
-                            .read(settingsProvider.notifier)
-                            .setModelMaxTokens(
-                              widget.serverId,
-                              model.id,
-                              int.tryParse(maxTokensEntry.trim()),
-                            );
-                        await _guard(ctx, l10n, () {
-                          return ref
+                        await _guard(ctx, l10n, () async {
+                          // An empty field returns the model to the app
+                          // default.
+                          ref
+                              .read(settingsProvider.notifier)
+                              .setModelMaxTokens(
+                                widget.serverId,
+                                model.id,
+                                int.tryParse(maxTokensEntry.trim()),
+                              );
+                          await ref
                               .read(modelMetadataProvider.notifier)
                               .setNote(model.id, noteController.text);
                         });

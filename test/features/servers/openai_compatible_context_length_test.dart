@@ -80,6 +80,35 @@ void main() {
       }
     });
 
+    test('requires HTTP 200 and decodes JSON string /props bodies', () async {
+      // Non-200 status with valid payload is rejected.
+      final non200 = _FakeHttp({
+        '/props': (
+          401,
+          {
+            'default_generation_settings': {'n_ctx': 32768},
+          },
+        ),
+      });
+      expect(
+        await ServerApiService(
+          non200.dio,
+        ).fetchLoadedContextLength(_server(), 'model'),
+        isNull,
+      );
+
+      // 200 with JSON-encoded string body is decoded.
+      final jsonStringHttp = _FakeHttp({
+        '/props': (200, '{"default_generation_settings":{"n_ctx":16384}}'),
+      });
+      expect(
+        await ServerApiService(
+          jsonStringHttp.dio,
+        ).fetchLoadedContextLength(_server(), 'model'),
+        16384,
+      );
+    });
+
     test('is null when the request fails', () async {
       final service = ServerApiService(_FakeHttp(const {}).dio);
 
@@ -195,6 +224,57 @@ void main() {
         131072,
       );
     });
+
+    test('handles decimal strings and non-finite numbers safely', () async {
+      expect(await listedContextLength({'context_length': '16384.0'}), 16384);
+      expect(
+        await listedContextLength({
+          'context_length': double.nan,
+          'max_model_len': double.infinity,
+          'context_window': 'NaN',
+          'max_context_length': 'Infinity',
+        }),
+        isNull,
+      );
+    });
+
+    test(
+      'handles non-typed meta maps and does not let empty data.meta hide models.meta',
+      () async {
+        final http = _FakeHttp({
+          '/v1/models': (
+            200,
+            {
+              'data': [
+                {'id': 'a', 'meta': <dynamic, dynamic>{}},
+                {'id': 'b', 'meta': 'not-a-map'},
+                {
+                  'id': 'c',
+                  'meta': <dynamic, dynamic>{'n_ctx': 32768},
+                },
+              ],
+              'models': [
+                {
+                  'id': 'a',
+                  'meta': <dynamic, dynamic>{'n_ctx': 8192},
+                },
+                {
+                  'id': 'b',
+                  'meta': <dynamic, dynamic>{'n_ctx': 16384},
+                },
+                {'id': 'c'},
+              ],
+            },
+          ),
+        });
+        final models = await ServerApiService(http.dio).fetchModels(_server());
+        expect(models.map((m) => (m.id, m.contextLength)).toList(), [
+          ('a', 8192),
+          ('b', 16384),
+          ('c', 32768),
+        ]);
+      },
+    );
   });
 
   group('chatParamsProvider', () {

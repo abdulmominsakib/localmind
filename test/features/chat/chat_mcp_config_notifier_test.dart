@@ -305,5 +305,40 @@ void main() {
       expect(container.read(chatMcpConfigProvider).integrations, isEmpty);
       expect(mcpServerManager.addedServers, isEmpty);
     });
+
+    test(
+      'importIntegrationsFromJson trims labels/URLs and skips empty or invalid entries',
+      () {
+        const jsonStr = '''
+{
+  "mcpServers": {
+    "   ": {
+      "url": "https://example.com/ignored"
+    },
+    "blank_url": {
+      "url": "   "
+    },
+    "invalid_url": {
+      "url": "ftp://example.com/mcp"
+    },
+    "  Trimmed Server  ": {
+      "url": "  https://example.com/mcp  "
+    }
+  }
+}
+''';
+
+        final notifier = container.read(chatMcpConfigProvider.notifier);
+        final count = notifier.importIntegrationsFromJson(jsonStr);
+
+        expect(count, 1);
+        final integration = container
+            .read(chatMcpConfigProvider)
+            .integrations
+            .single;
+        expect(integration.serverLabel, 'Trimmed Server');
+        expect(integration.serverUrl, 'https://example.com/mcp');
+      },
+    );
   });
 }

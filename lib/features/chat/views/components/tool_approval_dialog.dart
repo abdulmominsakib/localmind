@@ -68,9 +68,15 @@ class _ToolApprovalDialogState extends State<ToolApprovalDialog> {
 
   void _closeUnanswered() {
     if (!mounted || _closing) return;
-    _closing = true;
     final route = ModalRoute.of(context);
-    if (route != null && route.isCurrent) Navigator.of(context).pop();
+    if (route == null || !route.isActive) return;
+    final navigator = route.navigator ?? Navigator.of(context);
+    _closing = true;
+    if (route.isCurrent) {
+      navigator.pop();
+    } else {
+      navigator.removeRoute(route);
+    }
   }
 
   @override
@@ -86,16 +92,45 @@ class _ToolApprovalDialogState extends State<ToolApprovalDialog> {
           setState(() => _choosingScope = false);
         }
       },
-      child: _buildDialog(context),
+      child: _ToolApprovalDialogBody(
+        toolCall: widget.toolCall,
+        serverLabel: widget.serverLabel,
+        canAlwaysAccept: widget.canAlwaysAccept,
+        choosingScope: _choosingScope,
+        onChooseScope: () => setState(() => _choosingScope = true),
+        onBack: () => setState(() => _choosingScope = false),
+        onAnswer: _answer,
+      ),
     );
   }
+}
 
-  Widget _buildDialog(BuildContext context) {
+class _ToolApprovalDialogBody extends StatelessWidget {
+  const _ToolApprovalDialogBody({
+    required this.toolCall,
+    required this.serverLabel,
+    required this.canAlwaysAccept,
+    required this.choosingScope,
+    required this.onChooseScope,
+    required this.onBack,
+    required this.onAnswer,
+  });
+
+  final ParsedToolCall toolCall;
+  final String? serverLabel;
+  final bool canAlwaysAccept;
+  final bool choosingScope;
+  final VoidCallback onChooseScope;
+  final VoidCallback onBack;
+  final ValueChanged<ToolApprovalChoice> onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tool = widget.toolCall.name;
-    final server = widget.serverLabel;
+    final tool = toolCall.name;
+    final server = serverLabel;
 
-    if (_choosingScope) {
+    if (choosingScope) {
       return ShadDialog.alert(
         title: Text(l10n.tool_always_accept_title(tool)),
         description: Text(
@@ -109,18 +144,18 @@ class _ToolApprovalDialogState extends State<ToolApprovalDialog> {
         actions: [
           ShadButton.ghost(
             key: const ValueKey('tool_approval_back'),
+            onPressed: onBack,
             child: Text(l10n.tool_always_accept_back),
-            onPressed: () => setState(() => _choosingScope = false),
           ),
           ShadButton.outline(
             key: const ValueKey('tool_approval_always_everywhere'),
+            onPressed: () => onAnswer(ToolApprovalChoice.alwaysEverywhere),
             child: Text(l10n.tool_always_accept_all_chats),
-            onPressed: () => _answer(ToolApprovalChoice.alwaysEverywhere),
           ),
           ShadButton(
             key: const ValueKey('tool_approval_always_conversation'),
+            onPressed: () => onAnswer(ToolApprovalChoice.alwaysInConversation),
             child: Text(l10n.tool_always_accept_this_chat),
-            onPressed: () => _answer(ToolApprovalChoice.alwaysInConversation),
           ),
         ],
       );
@@ -143,18 +178,21 @@ class _ToolApprovalDialogState extends State<ToolApprovalDialog> {
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
+            constraints: const BoxConstraints(maxHeight: 240),
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainer,
               borderRadius: BorderRadius.circular(8),
             ),
             child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Text(
-                const JsonEncoder.withIndent(
-                  '  ',
-                ).convert(widget.toolCall.arguments),
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Text(
+                  const JsonEncoder.withIndent(
+                    '  ',
+                  ).convert(toolCall.arguments),
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                ),
               ),
             ),
           ),
@@ -167,19 +205,19 @@ class _ToolApprovalDialogState extends State<ToolApprovalDialog> {
       actions: [
         ShadButton.outline(
           key: const ValueKey('tool_approval_reject'),
+          onPressed: () => onAnswer(ToolApprovalChoice.reject),
           child: Text(l10n.reject),
-          onPressed: () => _answer(ToolApprovalChoice.reject),
         ),
-        if (widget.canAlwaysAccept)
+        if (canAlwaysAccept)
           ShadButton.outline(
             key: const ValueKey('tool_approval_always'),
+            onPressed: onChooseScope,
             child: Text(l10n.tool_always_accept),
-            onPressed: () => setState(() => _choosingScope = true),
           ),
         ShadButton(
           key: const ValueKey('tool_approval_approve'),
+          onPressed: () => onAnswer(ToolApprovalChoice.once),
           child: Text(l10n.approve),
-          onPressed: () => _answer(ToolApprovalChoice.once),
         ),
       ],
     );

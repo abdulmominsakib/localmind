@@ -5,6 +5,15 @@ abstract class ToolProvider {
   Future<ToolExecutionResult> execute(String name, Map<String, dynamic> args);
 }
 
+/// Optional capability for providers that can execute a specific
+/// [ToolDefinition] directly instead of routing by bare tool name.
+abstract interface class TargetedToolProvider implements ToolProvider {
+  Future<ToolExecutionResult> executeDefinition(
+    ToolDefinition tool,
+    Map<String, dynamic> args,
+  );
+}
+
 class ToolRegistry {
   final List<ToolProvider> providers;
 
@@ -30,5 +39,32 @@ class ToolRegistry {
       }
     }
     return const ToolExecutionResult.failure('Tool not found');
+  }
+
+  /// Executes [expected] only if a provider still exposes a matching
+  /// definition, failing closed otherwise so reconnects or reorders cannot
+  /// route an approved call to a different tool or server.
+  Future<ToolExecutionResult> executeTool(
+    ToolDefinition expected,
+    Map<String, dynamic> args,
+  ) async {
+    for (final provider in providers) {
+      final tools = await provider.listTools();
+      final matches = tools.any(
+        (t) =>
+            t.name == expected.name &&
+            t.providerType == expected.providerType &&
+            t.providerRef == expected.providerRef &&
+            t.providerUrl == expected.providerUrl,
+      );
+      if (!matches) continue;
+      if (provider is TargetedToolProvider) {
+        return provider.executeDefinition(expected, args);
+      }
+      return provider.execute(expected.name, args);
+    }
+    return const ToolExecutionResult.failure(
+      'Approved tool is no longer available',
+    );
   }
 }

@@ -87,9 +87,15 @@ class _ToolActivityListState extends State<ToolActivityList> {
     // Regenerating a reply makes a new version of its first turn, and that
     // turn is one of these. Only the model's turns have versions: the
     // results of two calls made in one turn share a parent and would look
-    // like two versions of one message.
+    // like two versions of one message. Hide the switcher only when this
+    // list itself contains the currently streaming turn.
     final onCycleVariant = widget.onCycleVariant;
-    final versioned = onCycleVariant == null || widget.liveMessageId != null
+    final liveId = widget.liveMessageId;
+    final containsLive =
+        liveId != null &&
+        (widget.continuation?.id == liveId ||
+            widget.turns.any((turn) => turn.id == liveId));
+    final versioned = onCycleVariant == null || containsLive
         ? null
         : widget.turns
               .where(
@@ -178,7 +184,7 @@ class _StepHeader extends StatelessWidget {
   final Widget label;
   final bool isDark;
   final bool isOpen;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
   @override
@@ -194,14 +200,16 @@ class _StepHeader extends StatelessWidget {
             SizedBox(width: 16, height: 16, child: Center(child: icon)),
             const SizedBox(width: 8),
             Expanded(child: label),
-            const SizedBox(width: 6),
-            HugeIcon(
-              icon: isOpen
-                  ? HugeIcons.strokeRoundedArrowUp01
-                  : HugeIcons.strokeRoundedArrowDown01,
-              size: 14,
-              color: _muted(isDark),
-            ),
+            if (onTap != null) ...[
+              const SizedBox(width: 6),
+              HugeIcon(
+                icon: isOpen
+                    ? HugeIcons.strokeRoundedArrowUp01
+                    : HugeIcons.strokeRoundedArrowDown01,
+                size: 14,
+                color: _muted(isDark),
+              ),
+            ],
           ],
         ),
       ),
@@ -337,6 +345,10 @@ class _ToolCallStepRow extends StatelessWidget {
     final call = step.call;
     final muted = _muted(isDark);
     final preview = toolArgumentsPreview(call.arguments);
+    final hasDetails =
+        (call.arguments?.isNotEmpty ?? false) ||
+        (call.result?.isNotEmpty ?? false) ||
+        (call.error?.isNotEmpty ?? false);
 
     final icon = switch (call.status) {
       ToolEventStatus.running => SizedBox(
@@ -409,10 +421,10 @@ class _ToolCallStepRow extends StatelessWidget {
           ),
           isDark: isDark,
           isOpen: isOpen,
-          onTap: onTap,
+          onTap: hasDetails ? onTap : null,
           onLongPress: onLongPress,
         ),
-        if (isOpen) _ToolCallDetails(call: call, isDark: isDark),
+        if (hasDetails && isOpen) _ToolCallDetails(call: call, isDark: isDark),
       ],
     );
   }

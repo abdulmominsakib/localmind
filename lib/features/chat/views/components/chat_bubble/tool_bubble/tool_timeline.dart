@@ -22,16 +22,39 @@ class ToolTimeline extends ConsumerStatefulWidget {
 class _ToolTimelineState extends ConsumerState<ToolTimeline> {
   late bool _isExpanded;
 
+  static Set<String> _attentionCallIds(List<ToolEvent> events) => {
+    for (final call in GroupedToolCall.fromEvents(events))
+      if (call.status != ToolEventStatus.completed &&
+          call.status != ToolEventStatus.rejected)
+        call.baseId,
+  };
+
+  static Set<String> _failedCallIds(List<ToolEvent> events) => {
+    for (final call in GroupedToolCall.fromEvents(events))
+      if (call.status == ToolEventStatus.failed) call.baseId,
+  };
+
   @override
   void initState() {
     super.initState();
-    final needsAttention = GroupedToolCall.fromEvents(widget.events).any(
-      (call) =>
-          call.status != ToolEventStatus.completed &&
-          call.status != ToolEventStatus.rejected,
-    );
     _isExpanded =
-        needsAttention || !ref.read(settingsProvider).autoCollapseToolCalls;
+        _attentionCallIds(widget.events).isNotEmpty ||
+        !ref.read(settingsProvider).autoCollapseToolCalls;
+  }
+
+  @override
+  void didUpdateWidget(covariant ToolTimeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_isExpanded) return;
+    final hasNewAttention = _attentionCallIds(
+      widget.events,
+    ).difference(_attentionCallIds(oldWidget.events)).isNotEmpty;
+    final hasNewFailure = _failedCallIds(
+      widget.events,
+    ).difference(_failedCallIds(oldWidget.events)).isNotEmpty;
+    if (hasNewAttention || hasNewFailure) {
+      _isExpanded = true;
+    }
   }
 
   String _formatArgs(Map<String, dynamic> args) {

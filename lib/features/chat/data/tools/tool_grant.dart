@@ -66,8 +66,10 @@ class ToolGrant {
       ? {for (final entry in value) ?fromJson(entry)}.toList()
       : const [];
 
-  static String? _nonEmpty(String? value) =>
-      value == null || value.isEmpty ? null : value;
+  static String? _nonEmpty(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
 
   @override
   bool operator ==(Object other) =>

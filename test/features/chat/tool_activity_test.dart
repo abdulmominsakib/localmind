@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:localmind/core/models/enums.dart';
+import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/features/chat/data/models/message.dart';
 import 'package:localmind/features/chat/data/tools/tool_definition.dart';
 import 'package:localmind/features/chat/data/tools/tool_event.dart';
+import 'package:localmind/features/chat/providers/chat_notifier.dart';
 import 'package:localmind/features/chat/utils/tool_activity.dart';
 import 'package:localmind/features/chat/views/components/chat_bubble/tool_bubble/tool_activity_list.dart';
+import 'package:localmind/features/chat/views/components/message_actions_sheet.dart';
+import 'package:localmind/features/chat/views/components/message_list/message_list.dart';
+import 'package:localmind/features/saved_messages/providers/saved_message_providers.dart';
+import 'package:localmind/features/settings/data/models/app_settings.dart';
+import 'package:localmind/features/tts/providers/tts_providers.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
 // A reply's working turns shown as one list of steps.
@@ -271,6 +280,7 @@ void main() {
       WidgetTester tester,
       List<Message> turns, {
       Message? continuation,
+      String? liveMessageId,
       List<Message> allMessages = const [],
       void Function(String messageId, int direction)? onCycleVariant,
       void Function(Message turn)? onTurnActions,
@@ -284,6 +294,7 @@ void main() {
               child: ToolActivityList(
                 turns: turns,
                 continuation: continuation,
+                liveMessageId: liveMessageId,
                 allMessages: allMessages,
                 onCycleVariant: onCycleVariant,
                 onTurnActions: onTurnActions,
@@ -460,5 +471,194 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets(
+      'keeps the version switcher on earlier replies while another streams',
+      (tester) async {
+        final older = _message(
+          'a0',
+          MessageRole.assistant,
+          'It is cloudy.',
+          variantGroupId: 'reply',
+          isActiveVariant: false,
+        );
+        final current = _searchTurn('a1').copyWith(
+          variantGroupId: 'reply',
+          variantIndex: 1,
+          isActiveVariant: true,
+        );
+        final continuation = _message('a3', MessageRole.assistant, 'Sunny.');
+        final all = [
+          user,
+          older,
+          current,
+          _result('t1', 'call_a1'),
+          continuation,
+        ];
+
+        await pump(
+          tester,
+          [current, _result('t1', 'call_a1')],
+          continuation: continuation,
+          liveMessageId: 'later_streaming_msg',
+          allMessages: all,
+          onCycleVariant: (_, _) {},
+        );
+        expect(
+          find.byKey(const ValueKey('tool_activity_versions')),
+          findsOneWidget,
+        );
+
+        await pump(
+          tester,
+          [current, _result('t1', 'call_a1')],
+          continuation: continuation,
+          liveMessageId: 'a3',
+          allMessages: all,
+          onCycleVariant: (_, _) {},
+        );
+        expect(
+          find.byKey(const ValueKey('tool_activity_versions')),
+          findsNothing,
+        );
+
+        await pump(
+          tester,
+          [current, _result('t1', 'call_a1')],
+          continuation: continuation,
+          liveMessageId: 'a1',
+          allMessages: all,
+          onCycleVariant: (_, _) {},
+        );
+        expect(
+          find.byKey(const ValueKey('tool_activity_versions')),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'hides expand chevron and skips empty box when call has no details',
+      (tester) async {
+        final emptyCallTurn = _message(
+          'a1',
+          MessageRole.assistant,
+          '',
+          toolCalls: [
+            ToolCallData(
+              id: 'call_empty',
+              toolName: 'ping',
+              arguments: const {},
+            ),
+          ],
+          toolEvents: [
+            ToolEvent(
+              eventId: 's_1_ping.completed',
+              timestamp: DateTime.utc(2026, 12, 11),
+              status: ToolEventStatus.completed,
+              toolName: 'ping',
+              providerType: ToolProviderType.builtIn,
+            ),
+          ],
+        );
+
+        await pump(tester, [emptyCallTurn]);
+
+        final step = find.byKey(
+          const ValueKey('tool_activity_step_a1:s_1_ping'),
+        );
+        expect(step, findsOneWidget);
+        expect(
+          find.descendant(
+            of: step,
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is HugeIcon &&
+                  (widget.icon == HugeIcons.strokeRoundedArrowDown01 ||
+                      widget.icon == HugeIcons.strokeRoundedArrowUp01),
+            ),
+          ),
+          findsNothing,
+        );
+
+        await tester.tap(step);
+        await tester.pump();
+
+        expect(find.byType(SelectableText), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'long-pressing an intermediate step in MessageList omits delete and branch',
+      (tester) async {
+        final intermediate = _searchTurn('a1', text: 'Checking weather...');
+        final toolResult = _result('t1', 'call_a1');
+        final messages = [user, intermediate, toolResult, answer];
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              chatProvider.overrideWith(_StubChatNotifier.new),
+              settingsProvider.overrideWith(
+                () => _StubSettingsNotifier(
+                  AppSettings(autoCollapseToolCalls: true),
+                ),
+              ),
+              ttsProvider.overrideWith(_StubTtsNotifier.new),
+              isMessageSavedProvider.overrideWith((ref, id) => false),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: MessageList(
+                  scrollController: ScrollController(),
+                  messages: messages,
+                  allMessages: messages,
+                  isStreaming: false,
+                  onRetry: (_) {},
+                  onDelete: (_) {},
+                  onEdit: (_, _) {},
+                  onEditAssistant: (_, _) {},
+                  onBranch: (_) {},
+                  onContinue: (_) {},
+                  onCycleVariant: (_, _) {},
+                  onModelPicker: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.longPress(
+          find.byKey(const ValueKey('tool_activity_step_a1:text')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(MessageActionsSheet), findsOneWidget);
+        expect(find.text(l10n.copy), findsOneWidget);
+        expect(find.text(l10n.delete), findsNothing);
+        expect(find.text(l10n.branch_chat), findsNothing);
+      },
+    );
   });
+}
+
+class _StubChatNotifier extends ChatNotifier {
+  @override
+  ChatState build() => const ChatState();
+}
+
+class _StubSettingsNotifier extends SettingsNotifier {
+  _StubSettingsNotifier(this._initial);
+  final AppSettings _initial;
+
+  @override
+  AppSettings build() => _initial;
+}
+
+class _StubTtsNotifier extends TtsNotifier {
+  @override
+  TtsState build() => const TtsState();
 }

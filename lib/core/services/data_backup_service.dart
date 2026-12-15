@@ -13,6 +13,7 @@ import '../../features/chat/data/tools/tool_event.dart';
 import '../../features/conversations/data/models/conversation.dart';
 import '../../features/personas/data/models/persona.dart';
 import '../../features/servers/data/models/server.dart';
+import '../../features/settings/data/models/app_settings.dart';
 import '../../objectbox.g.dart';
 
 class DataBackupService {
@@ -743,7 +744,7 @@ class DataBackupService {
             systemPrompt: item['systemPrompt'] as String?,
             temperature: (item['temperature'] as num?)?.toDouble(),
             topP: (item['topP'] as num?)?.toDouble(),
-            maxTokens: item['maxTokens'] as int?,
+            maxTokens: AppSettings.maxTokensFrom(item['maxTokens']),
             contextLength: item['contextLength'] as int?,
             mcpEnabled: item['mcpEnabled'] as bool?,
             smartReplies: item['smartReplies'] is List

@@ -74,6 +74,35 @@ void main() {
         expect(ToolGrant.fromJson(saved), isNull, reason: '$saved');
       }
     });
+
+    test('trims server label and URL and drops whitespace-only values', () {
+      final fromTool = ToolGrant.forTool(
+        tool(server: '  Home  ', url: '  http://home.test/mcp  '),
+      );
+      expect(fromTool, _homeSearch);
+
+      final blankFromTool = ToolGrant.forTool(
+        tool(type: ToolProviderType.builtIn, server: '   ', url: '  '),
+      );
+      expect(blankFromTool.serverLabel, isNull);
+      expect(blankFromTool.serverUrl, isNull);
+
+      final fromJson = ToolGrant.fromJson({
+        'provider': 'mcp',
+        'tool': 'search',
+        'server': '  Home ',
+        'url': ' http://home.test/mcp ',
+      });
+      expect(fromJson, _homeSearch);
+
+      final blankFromJson = ToolGrant.fromJson({
+        'provider': 'builtIn',
+        'tool': 'web.search',
+        'server': ' ',
+        'url': '\t',
+      });
+      expect(blankFromJson, _webSearch);
+    });
   });
 
   test('always-accepted tools round-trip', () {

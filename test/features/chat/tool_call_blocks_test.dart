@@ -149,6 +149,58 @@ void main() {
 
       expect(find.text('web.fetch'), findsOneWidget);
     });
+
+    testWidgets(
+      'expands when updated with a newly failed event and stays open when user expanded',
+      (tester) async {
+        final completed = _event(ToolEventStatus.completed);
+        await tester.pumpWidget(
+          _wrap(ToolTimeline(events: [completed]), settings: _collapsed),
+        );
+        expect(find.text('web.fetch'), findsNothing);
+
+        final failed = ToolEvent(
+          eventId: 'session_2_web.search.failed',
+          timestamp: DateTime.utc(2026, 12, 11),
+          status: ToolEventStatus.failed,
+          toolName: 'web.search',
+          providerType: ToolProviderType.builtIn,
+          error: 'Network error',
+        );
+        await tester.pumpWidget(
+          _wrap(
+            ToolTimeline(events: [completed, failed]),
+            settings: _collapsed,
+          ),
+        );
+        expect(find.text('web.search'), findsOneWidget);
+
+        // User-expanded timeline stays open across updates.
+        await tester.pumpWidget(
+          _wrap(
+            ToolTimeline(
+              key: const ValueKey('user_expanded_timeline'),
+              events: [completed],
+            ),
+            settings: _collapsed,
+          ),
+        );
+        await tester.tap(timelineHeader);
+        await tester.pump();
+        expect(find.text('web.fetch'), findsOneWidget);
+
+        await tester.pumpWidget(
+          _wrap(
+            ToolTimeline(
+              key: const ValueKey('user_expanded_timeline'),
+              events: [completed, completed],
+            ),
+            settings: _collapsed,
+          ),
+        );
+        expect(find.text('web.fetch'), findsOneWidget);
+      },
+    );
   });
 
   test('the setting round-trips and is off for older saved settings', () {

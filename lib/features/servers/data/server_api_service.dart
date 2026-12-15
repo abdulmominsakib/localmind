@@ -478,10 +478,11 @@ class ServerApiService {
           validateStatus: (status) => status != null && status < 500,
         ),
       );
+      if (response.statusCode != 200) return null;
       final data = response.data;
       if (data is! Map) return null;
-      return _toInt(data['loaded_context_length']) ??
-          _toInt(data['max_context_length']);
+      return _toPositiveInt(data['loaded_context_length']) ??
+          _toPositiveInt(data['max_context_length']);
     } catch (e) {
       Log.warning('Failed to fetch loaded context length: $e');
       return null;
@@ -511,12 +512,19 @@ class ServerApiService {
           validateStatus: (status) => status != null && status < 500,
         ),
       );
-      final data = response.data;
+      if (response.statusCode != 200) return null;
+      dynamic data = response.data;
+      if (data is String) {
+        try {
+          data = jsonDecode(data);
+        } catch (_) {
+          return null;
+        }
+      }
       if (data is! Map) return null;
       final settings = data['default_generation_settings'];
       if (settings is! Map) return null;
-      final contextLength = _toInt(settings['n_ctx']);
-      return contextLength != null && contextLength > 0 ? contextLength : null;
+      return _toPositiveInt(settings['n_ctx']);
     } catch (e) {
       Log.warning('Failed to fetch context length from /props: $e');
       return null;
@@ -579,7 +587,7 @@ class ServerApiService {
 
   List<ModelInfo> _parseOpenAICompatibleModels(dynamic data, Server server) {
     final List<ModelInfo> models = [];
-    if (data == null) return models;
+    if (data is! Map) return models;
 
     // Build a lookup from the OpenAI-style 'data' array for metadata
     // that may be missing from the 'models' array (e.g. llama.cpp)
@@ -588,8 +596,9 @@ class ServerApiService {
       for (final item in data['data']) {
         if (item is Map) {
           final id = item['id']?.toString() ?? '';
-          if (id.isNotEmpty) {
-            metaById[id] = (item['meta'] as Map<String, dynamic>?) ?? {};
+          final rawMeta = item['meta'];
+          if (id.isNotEmpty && rawMeta is Map && rawMeta.isNotEmpty) {
+            metaById[id] = Map<String, dynamic>.from(rawMeta);
           }
         }
       }
@@ -638,11 +647,21 @@ class ServerApiService {
         final quantization = item['quantization'];
         final paramsString = item['params_string']?.toString();
 
-        final meta = metaById[id] ?? (item['meta'] as Map<String, dynamic>?);
+        final rawItemMeta = item['meta'];
+        final itemMeta = rawItemMeta is Map && rawItemMeta.isNotEmpty
+            ? Map<String, dynamic>.from(rawItemMeta)
+            : null;
+        final joinedMeta = metaById[id];
+        final Map<String, dynamic>? meta = switch ((joinedMeta, itemMeta)) {
+          (final j?, final i?) => {...j, ...i},
+          (final j?, null) => j,
+          (null, final i?) => i,
+          (null, null) => null,
+        };
         if (meta == null && metaById.isNotEmpty && data['models'] != null) {
           Log.warning('Metadata join failed for model: $id');
         }
-        final finalMeta = meta ?? {};
+        final finalMeta = meta ?? const <String, dynamic>{};
 
         String? quantName;
         if (quantization is Map) {
@@ -717,17 +736,25 @@ class ServerApiService {
       item['context_window'],
       meta['n_ctx_train'],
     ]) {
-      final contextLength = _toInt(value);
-      if (contextLength != null && contextLength > 0) return contextLength;
+      final contextLength = _toPositiveInt(value);
+      if (contextLength != null) return contextLength;
     }
     return null;
   }
 
+  int? _toPositiveInt(dynamic value) {
+    final parsed = _toInt(value);
+    return parsed != null && parsed > 0 ? parsed : null;
+  }
+
   int? _toInt(dynamic value) {
-    if (value == null) return null;
     if (value is int) return value;
-    if (value is double) return value.toInt();
-    if (value is String) return int.tryParse(value);
+    if (value is double) return value.isFinite ? value.toInt() : null;
+    if (value is String) {
+      final parsed = num.tryParse(value.trim());
+      if (parsed == null) return null;
+      return parsed.isFinite ? parsed.toInt() : null;
+    }
     return null;
   }
 
@@ -1136,7 +1163,7 @@ class ServerApiService {
           id: id,
           name: item['name']?.toString() ?? id,
           description: item['description'] as String?,
-          contextLength: _toInt(item['context_window']),
+          contextLength: _toPositiveInt(item['context_window']),
           serverType: server.type,
           serverId: server.id,
           supportsVision: item['supports_vision'] == true,
@@ -1209,7 +1236,7 @@ class ServerApiService {
       final model = ModelInfo(
         id: id,
         name: item['display_name']?.toString() ?? id,
-        contextLength: _toInt(item['context_length']),
+        contextLength: _toPositiveInt(item['context_length']),
         serverType: server.type,
         serverId: server.id,
         // The router accepts images even though its catalog entry omits

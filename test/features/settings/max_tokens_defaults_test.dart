@@ -10,6 +10,10 @@ import 'package:localmind/features/chat/providers/model_selection_providers.dart
 import 'package:localmind/features/conversations/data/models/conversation.dart';
 import 'package:localmind/features/conversations/providers/conversation_providers.dart';
 import 'package:localmind/features/models/data/models/model_info.dart';
+import 'package:localmind/features/personas/data/models/persona.dart';
+import 'package:localmind/features/personas/providers/personas_providers.dart';
+import 'package:localmind/features/servers/data/models/server.dart';
+import 'package:localmind/features/servers/providers/server_providers.dart';
 import 'package:localmind/features/settings/data/models/app_settings.dart';
 import 'package:localmind/features/settings/views/components/setting_controls.dart';
 import 'package:localmind/l10n/app_localizations.dart';
@@ -97,6 +101,17 @@ void main() {
 
       expect(container.read(settingsProvider).maxTokens, 4096);
     });
+    test('forgetServerModelMaxTokens removes only that server entries', () {
+      final notifier = container.read(settingsProvider.notifier);
+      notifier.setModelMaxTokens('server-a', 'qwen', 8192);
+      notifier.setModelMaxTokens('server-a', 'llama', 4096);
+      notifier.setModelMaxTokens('server-b', 'qwen', 16384);
+
+      notifier.forgetServerModelMaxTokens('server-a');
+
+      final modelLimits = container.read(settingsProvider).modelMaxTokens;
+      expect(modelLimits, {AppSettings.modelKey('server-b', 'qwen'): 16384});
+    });
   });
 
   group('SettingsNotifier.setMaxTokensInEffect', () {
@@ -182,31 +197,60 @@ void main() {
   });
 
   group('chatParamsProvider reply limit', () {
-    int maxTokens({
+    Server testServer(String id) => Server(
+      id: id,
+      name: id,
+      type: ServerType.openAICompatible,
+      host: 'localhost',
+      port: 8080,
+      createdAt: DateTime.utc(2026, 12, 12),
+      lastConnectedAt: DateTime.utc(2026, 12, 12),
+    );
+
+    Future<int> maxTokens({
       required AppSettings settings,
       Conversation? conversation,
       String modelId = 'qwen',
-    }) {
+      String modelServerId = 'server',
+      String? activeServerId = 'server',
+      int? modelContextLength,
+      int? loadedContextLength,
+      List<Persona> personas = const [],
+    }) async {
       final container = ProviderContainer(
         overrides: [
           settingsProvider.overrideWith(() => _SettingsNotifier(settings)),
+          activeServerProvider.overrideWith(
+            () => _ActiveServerNotifier(
+              activeServerId == null ? null : testServer(activeServerId),
+            ),
+          ),
           selectedModelProvider.overrideWith(
             () => _SelectedModelNotifier(
               ModelInfo(
                 id: modelId,
                 name: modelId,
+                contextLength: modelContextLength,
                 serverType: ServerType.openAICompatible,
-                serverId: 'server',
+                serverId: modelServerId,
               ),
             ),
           ),
           activeConversationProvider.overrideWith(
             () => _ActiveConversationNotifier(conversation),
           ),
-          activeModelContextLengthProvider.overrideWith((ref) => null),
+          activeModelContextLengthProvider.overrideWith(
+            (ref) => loadedContextLength,
+          ),
+          personasNotifierProvider.overrideWith(
+            () => _PersonasNotifier(personas),
+          ),
         ],
       );
       addTearDown(container.dispose);
+      if (personas.isNotEmpty) {
+        await container.read(personasNotifierProvider.future);
+      }
       return container.read(chatParamsProvider).maxTokens;
     }
 
@@ -214,29 +258,151 @@ void main() {
       maxTokens: 4096,
       modelMaxTokens: {AppSettings.modelKey('server', 'qwen'): 16384},
     );
-    Conversation chat({int? maxTokens}) => Conversation(
+    Conversation chat({
+      int? maxTokens,
+      String? personaId,
+      int? contextLength,
+    }) => Conversation(
       id: 'chat',
       title: 'Chat',
       createdAt: DateTime.utc(2026, 12, 12),
       updatedAt: DateTime.utc(2026, 12, 12),
       maxTokens: maxTokens,
+      personaId: personaId,
+      contextLength: contextLength,
     );
 
-    test('is the app default when nothing else is set', () {
-      expect(maxTokens(settings: AppSettings(maxTokens: 4096)), 4096);
-      expect(maxTokens(settings: withModelLimit, modelId: 'other'), 4096);
+    test('is the app default when nothing else is set', () async {
+      expect(await maxTokens(settings: AppSettings(maxTokens: 4096)), 4096);
+      expect(await maxTokens(settings: withModelLimit, modelId: 'other'), 4096);
     });
 
-    test("is the model's limit when the model has one", () {
-      expect(maxTokens(settings: withModelLimit), 16384);
-      expect(maxTokens(settings: withModelLimit, conversation: chat()), 16384);
-    });
-
-    test("is the chat's limit when the chat has one", () {
+    test("is the model's limit when the model has one", () async {
+      expect(await maxTokens(settings: withModelLimit), 16384);
       expect(
-        maxTokens(settings: withModelLimit, conversation: chat(maxTokens: 512)),
+        await maxTokens(settings: withModelLimit, conversation: chat()),
+        16384,
+      );
+    });
+
+    test("is the chat's limit when the chat has one", () async {
+      expect(
+        await maxTokens(
+          settings: withModelLimit,
+          conversation: chat(maxTokens: 512),
+        ),
         512,
       );
+    });
+
+    test(
+      'ignores stale selectedModel limit when activeServer differs',
+      () async {
+        expect(
+          await maxTokens(
+            settings: withModelLimit,
+            modelServerId: 'server',
+            activeServerId: 'other-server',
+          ),
+          4096,
+        );
+        expect(
+          await maxTokens(
+            settings: withModelLimit,
+            modelServerId: 'server',
+            activeServerId: null,
+          ),
+          4096,
+        );
+      },
+    );
+
+    test(
+      'precedence is per-chat > persona > per-model > global default and validates persona maxTokens',
+      () async {
+        Persona personaWith(Object? maxTokensValue) => Persona(
+          id: 'p1',
+          name: 'Concise',
+          emoji: '✂️',
+          systemPrompt: 'Be concise.',
+          createdAt: DateTime.utc(2026, 12, 12),
+          updatedAt: DateTime.utc(2026, 12, 12),
+          preferredParams: {'maxTokens': maxTokensValue},
+        );
+
+        // Persona overrides per-model and global default.
+        expect(
+          await maxTokens(
+            settings: withModelLimit,
+            conversation: chat(personaId: 'p1'),
+            personas: [personaWith(1024)],
+          ),
+          1024,
+        );
+
+        // Explicit per-chat value wins over persona.
+        expect(
+          await maxTokens(
+            settings: withModelLimit,
+            conversation: chat(personaId: 'p1', maxTokens: 512),
+            personas: [personaWith(1024)],
+          ),
+          512,
+        );
+
+        // Invalid persona values fall back to per-model / global default.
+        for (final invalid in <Object?>[0, -10, 'many', null]) {
+          expect(
+            await maxTokens(
+              settings: withModelLimit,
+              conversation: chat(personaId: 'p1'),
+              personas: [personaWith(invalid)],
+            ),
+            16384,
+            reason: 'invalid persona maxTokens=$invalid',
+          );
+        }
+
+        // Oversized persona value is capped via AppSettings.maxTokensFrom.
+        expect(
+          await maxTokens(
+            settings: withModelLimit,
+            conversation: chat(personaId: 'p1'),
+            personas: [personaWith(999999999)],
+          ),
+          AppSettings.maxTokensLimit,
+        );
+      },
+    );
+
+    test('clamps maxTokens to known active model context length', () async {
+      // Loaded context reported from server clamps maxTokens.
+      expect(
+        await maxTokens(
+          settings: withModelLimit,
+          loadedContextLength: 8192,
+          modelContextLength: 32768,
+        ),
+        8192,
+      );
+
+      // Model-listed context length clamps when loaded context is null.
+      expect(
+        await maxTokens(settings: withModelLimit, modelContextLength: 4096),
+        4096,
+      );
+
+      // Explicit chat context length clamps even without model context.
+      expect(
+        await maxTokens(
+          settings: withModelLimit,
+          conversation: chat(contextLength: 2048),
+        ),
+        2048,
+      );
+
+      // Unknown context length (default 4096, not overridden) does not clamp.
+      expect(await maxTokens(settings: withModelLimit), 16384);
     });
   });
 
@@ -346,4 +512,22 @@ class _ActiveConversationNotifier extends ActiveConversationNotifier {
 
   @override
   Conversation? build() => _initial;
+}
+
+class _ActiveServerNotifier extends ActiveServerNotifier {
+  _ActiveServerNotifier(this._initial);
+
+  final Server? _initial;
+
+  @override
+  Server? build() => _initial;
+}
+
+class _PersonasNotifier extends PersonasNotifier {
+  _PersonasNotifier(this._personas);
+
+  final List<Persona> _personas;
+
+  @override
+  Future<List<Persona>> build() async => _personas;
 }
