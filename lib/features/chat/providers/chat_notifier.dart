@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -2846,6 +2847,25 @@ class ChatNotifier extends Notifier<ChatState> {
     );
   }
 
+  /// [value] as JSON with the keys of every object in order, so two maps
+  /// with the same entries give the same text.
+  static String _canonicalJson(Object? value) {
+    Object? ordered(Object? node) => switch (node) {
+      final Map map => {
+        for (final key
+            in map.keys.map((key) => key.toString()).toList()..sort())
+          key: ordered(map[key]),
+      },
+      final List list => [for (final item in list) ordered(item)],
+      _ => node,
+    };
+    try {
+      return jsonEncode(ordered(value));
+    } catch (_) {
+      return value.toString();
+    }
+  }
+
   Future<Message?> _finishToolTurn(
     GenerationSession session,
     Message assistant,
@@ -2856,15 +2876,29 @@ class ChatNotifier extends Notifier<ChatState> {
   ) async {
     try {
       // LM Studio can report the same call more than once, including a
-      // completed event with the output already attached.
-      final callsByName = {for (final call in calls) call.tool: call};
+      // completed event with the output already attached. Those reports
+      // name the same tool with the same arguments, and the last one
+      // stands. Calls to one tool with different arguments are separate
+      // calls, and each of them runs.
+      final distinctCalls = <String, ToolCallData>{};
+      for (final call in calls) {
+        distinctCalls['${call.tool}\n${_canonicalJson(call.arguments)}'] = call;
+      }
       final events = <ToolEvent>[];
       final clientCalls = <ParsedToolCall>[];
-      for (final call in callsByName.values) {
+      final callsPerTool = <String, int>{};
+      for (final call in distinctCalls.values) {
         if (call.output == null) {
+          // The id tells the calls of one turn apart in their events and
+          // in the results sent back to the model.
+          final nth = callsPerTool.update(
+            call.tool,
+            (count) => count + 1,
+            ifAbsent: () => 1,
+          );
           clientCalls.add(
             ParsedToolCall(
-              id: call.tool,
+              id: nth == 1 ? call.tool : '${call.tool}_$nth',
               name: call.tool,
               arguments: call.arguments,
             ),

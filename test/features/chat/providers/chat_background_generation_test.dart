@@ -646,6 +646,75 @@ void main() {
     expect(lastWrite.content, endsWith('the end.'));
   });
 
+  test('two calls to one tool in a turn both run', () async {
+    mcpTools.enabled = true;
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.retryMessage('a-assistant');
+
+    chatService.emitToolResult('lookup', null, arguments: {'key': 'a'});
+    chatService.emitToolResult('lookup', null, arguments: {'key': 'b'});
+    await chatService.finish();
+    await _pump();
+    for (final key in ['a', 'b']) {
+      final pending = container.read(chatProvider).pendingToolApproval;
+      expect(pending?.toolCall.arguments, {'key': key});
+      notifier.approveTool(pendingApproval(), true);
+      await _pump();
+    }
+
+    expect(mcpTools.executedArguments, [
+      {'key': 'a'},
+      {'key': 'b'},
+    ]);
+    // Each result goes back to the model under its own call id.
+    final followUp = chatService.requests.last;
+    final results = followUp
+        .where((message) => message.role == MessageRole.tool)
+        .toList();
+    expect(results.map((message) => message.content), [
+      'Lookup result for a',
+      'Lookup result for b',
+    ]);
+    expect(results.map((message) => message.toolCallId).toSet(), hasLength(2));
+    final calls = followUp
+        .lastWhere((message) => message.toolCalls?.isNotEmpty ?? false)
+        .toolCalls!;
+    expect(calls.map((call) => call.id), [
+      for (final result in results) result.toolCallId,
+    ]);
+    expect(calls.map((call) => call.arguments), [
+      {'key': 'a'},
+      {'key': 'b'},
+    ]);
+  });
+
+  test('a call reported twice still runs once', () async {
+    mcpTools.enabled = true;
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.retryMessage('a-assistant');
+
+    // The same call again, with its arguments in another order.
+    chatService.emitToolResult(
+      'lookup',
+      null,
+      arguments: {'key': 'a', 'limit': 5},
+    );
+    chatService.emitToolResult(
+      'lookup',
+      null,
+      arguments: {'limit': 5, 'key': 'a'},
+    );
+    await chatService.finish();
+    await _pump();
+    notifier.approveTool(pendingApproval(), true);
+    await _pump();
+
+    expect(container.read(chatProvider).pendingToolApproval, isNull);
+    expect(mcpTools.executed, ['lookup']);
+  });
+
   test('switching chats keeps the reply generating (#94)', () async {
     await startReplyInA();
 
@@ -1095,11 +1164,19 @@ class _ControllableChatService implements ChatService {
     );
   }
 
-  void emitToolResult(String name, String? output) {
+  void emitToolResult(
+    String name,
+    String? output, {
+    Map<String, dynamic> arguments = const {},
+  }) {
     controllers.last.add(
       ChatResponse(
         type: ChatResponseType.toolCall,
-        toolCall: ToolCallData(tool: name, arguments: const {}, output: output),
+        toolCall: ToolCallData(
+          tool: name,
+          arguments: arguments,
+          output: output,
+        ),
       ),
     );
   }
@@ -1139,6 +1216,7 @@ class _TestMcpToolProvider implements ToolProvider {
   String serverLabel = 'Test server';
   String serverUrl = 'http://tools.test/mcp';
   final executed = <String>[];
+  final executedArguments = <Map<String, dynamic>>[];
 
   /// What "Always accept" grants for [tool] as the provider is set up now.
   ToolGrant grantFor(String tool) => ToolGrant(
@@ -1168,8 +1246,14 @@ class _TestMcpToolProvider implements ToolProvider {
     Map<String, dynamic> args,
   ) async {
     executed.add(name);
+    executedArguments.add(args);
+    final key = args['key'];
     return ToolExecutionResult.success(
-      name == 'fetch' ? 'Fetch result' : 'Lookup result',
+      name == 'fetch'
+          ? 'Fetch result'
+          : key == null
+          ? 'Lookup result'
+          : 'Lookup result for $key',
     );
   }
 }
