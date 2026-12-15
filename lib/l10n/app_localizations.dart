@@ -6321,6 +6321,42 @@ abstract class AppLocalizations {
   /// **'You are a helpful assistant…'**
   String get default_system_prompt_hint;
 
+  /// Shown under Max Tokens in the chat parameters of a chat that does not exist yet, when the selected model has its own reply limit
+  ///
+  /// In en, this message translates to:
+  /// **'Response limit. This model has its own, and changing it here changes it for the model.'**
+  String get max_tokens_model_desc;
+
+  /// Label of the number field for the default reply limit in tokens
+  ///
+  /// In en, this message translates to:
+  /// **'Default Max Tokens'**
+  String get default_max_tokens;
+
+  /// Description of the default max tokens field
+  ///
+  /// In en, this message translates to:
+  /// **'The longest reply a model may write, thinking included. A chat or a model can have its own limit.'**
+  String get default_max_tokens_desc;
+
+  /// Label of the reply limit field in a model's options
+  ///
+  /// In en, this message translates to:
+  /// **'Max tokens for this model'**
+  String get model_max_tokens_label;
+
+  /// Hint in the per-model max tokens field, showing the app default that applies when it is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Default ({count})'**
+  String model_max_tokens_hint(int count);
+
+  /// Help text under the per-model max tokens field
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the default. A chat\'s own limit still wins.'**
+  String get model_max_tokens_help;
+
   /// Notice above the input while another chat's reply generates in the background
   ///
   /// In en, this message translates to:

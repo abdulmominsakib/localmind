@@ -149,6 +149,10 @@ class ChatSettingsPage extends ConsumerWidget {
             currentPrompt: settings.defaultSystemPrompt,
             onSave: notifier.setDefaultSystemPrompt,
           ),
+          DefaultMaxTokensSetting(
+            value: settings.maxTokens,
+            onChanged: notifier.setMaxTokens,
+          ),
           ToggleSetting(
             label: l10n.send_temperature_to_api,
             value: settings.sendTemperature,

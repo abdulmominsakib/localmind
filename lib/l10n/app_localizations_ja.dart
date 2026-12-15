@@ -3368,6 +3368,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get default_system_prompt_hint => 'あなたは親切なアシスタントです…';
 
   @override
+  String get max_tokens_model_desc =>
+      'Response limit. This model has its own, and changing it here changes it for the model.';
+
+  @override
+  String get default_max_tokens => 'Default Max Tokens';
+
+  @override
+  String get default_max_tokens_desc =>
+      'The longest reply a model may write, thinking included. A chat or a model can have its own limit.';
+
+  @override
+  String get model_max_tokens_label => 'Max tokens for this model';
+
+  @override
+  String model_max_tokens_hint(int count) {
+    return 'Default ($count)';
+  }
+
+  @override
+  String get model_max_tokens_help =>
+      'Leave empty to use the default. A chat\'s own limit still wins.';
+
+  @override
   String background_generation_notice(String title) {
     return '「$title」でまだ返信を生成中です。完了するとここで送信できます。タップして開く。';
   }

@@ -82,7 +82,50 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setTemperature(double value) =>
       _update(state.copyWith(temperature: value));
   void setTopP(double value) => _update(state.copyWith(topP: value));
-  void setMaxTokens(int value) => _update(state.copyWith(maxTokens: value));
+
+  /// Sets the default reply limit. A number that is not a limit is ignored,
+  /// and one above [AppSettings.maxTokensLimit] saves as that limit.
+  void setMaxTokens(int value) {
+    final maxTokens = AppSettings.maxTokensFrom(value);
+    if (maxTokens == null || maxTokens == state.maxTokens) return;
+    _update(state.copyWith(maxTokens: maxTokens));
+  }
+
+  /// Sets the reply limit of one model, or removes it when [maxTokens] is
+  /// null so the model uses the default again.
+  void setModelMaxTokens(String serverId, String modelId, int? maxTokens) {
+    final key = AppSettings.modelKey(serverId, modelId);
+    final byModel = {...state.modelMaxTokens};
+    final limit = AppSettings.maxTokensFrom(maxTokens);
+    if (limit == null) {
+      if (byModel.remove(key) == null) return;
+    } else {
+      if (byModel[key] == limit) return;
+      byModel[key] = limit;
+    }
+    _update(state.copyWith(modelMaxTokens: byModel));
+  }
+
+  /// Sets the reply limit a chat without one of its own gets with this
+  /// model: the model's limit when the model has one, otherwise the default.
+  ///
+  /// A chat that does not exist yet shows that limit as its own. Changing
+  /// the default there would do nothing for a model with a limit, because
+  /// the model's limit comes first.
+  void setMaxTokensInEffect(int value, {String? serverId, String? modelId}) {
+    final maxTokens = AppSettings.maxTokensFrom(value);
+    // Not a limit: leave things alone. Passed on, it would take the
+    // model's limit away.
+    if (maxTokens == null) return;
+    if (serverId != null &&
+        modelId != null &&
+        state.maxTokensForModel(serverId, modelId) != null) {
+      setModelMaxTokens(serverId, modelId, maxTokens);
+    } else {
+      setMaxTokens(maxTokens);
+    }
+  }
+
   void setContextLength(int value) => _update(
     state.copyWith(contextLength: value, contextLengthOverridden: true),
   );

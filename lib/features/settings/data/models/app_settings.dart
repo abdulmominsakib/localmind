@@ -150,6 +150,33 @@ class AppSettings {
   /// id.
   final Map<String, List<ToolGrant>> conversationAutoApprovedTools;
 
+  /// The reply limit, in tokens, the user set for single models, by
+  /// [modelKey]. A model without an entry uses [maxTokens].
+  final Map<String, int> modelMaxTokens;
+
+  /// The key of a model on a server in [modelMaxTokens].
+  static String modelKey(String serverId, String modelId) =>
+      '$serverId::$modelId';
+
+  /// The reply limit set for this model, or null when it uses the default.
+  int? maxTokensForModel(String serverId, String modelId) =>
+      modelMaxTokens[modelKey(serverId, modelId)];
+
+  /// The largest reply limit the app accepts. No model writes this much in
+  /// one reply; it keeps a mistyped number from reaching the server.
+  static const maxTokensLimit = 1000000;
+
+  /// The digits a reply limit can have, for the fields that take one.
+  static const maxTokensDigits = 7;
+
+  /// [value] as a reply limit the app accepts: at most [maxTokensLimit], or
+  /// null when it is not a limit at all.
+  static int? maxTokensFrom(Object? value) => switch (value) {
+    final num limit when limit >= 1 =>
+      limit > maxTokensLimit ? maxTokensLimit : limit.toInt(),
+    _ => null,
+  };
+
   AppSettings({
     this.temperature = 0.7,
     this.topP = 0.9,
@@ -223,6 +250,7 @@ class AppSettings {
     this.savedMcpIntegrations = const [],
     this.autoApprovedTools = const [],
     this.conversationAutoApprovedTools = const {},
+    this.modelMaxTokens = const {},
   });
 
   AppSettings copyWith({
@@ -296,6 +324,7 @@ class AppSettings {
     List<McpIntegration>? savedMcpIntegrations,
     List<ToolGrant>? autoApprovedTools,
     Map<String, List<ToolGrant>>? conversationAutoApprovedTools,
+    Map<String, int>? modelMaxTokens,
   }) {
     return AppSettings(
       temperature: temperature ?? this.temperature,
@@ -402,6 +431,7 @@ class AppSettings {
       autoApprovedTools: autoApprovedTools ?? this.autoApprovedTools,
       conversationAutoApprovedTools:
           conversationAutoApprovedTools ?? this.conversationAutoApprovedTools,
+      modelMaxTokens: modelMaxTokens ?? this.modelMaxTokens,
     );
   }
 
@@ -484,6 +514,7 @@ class AppSettings {
         for (final entry in conversationAutoApprovedTools.entries)
           entry.key: [for (final grant in entry.value) grant.toJson()],
       },
+      'modelMaxTokens': modelMaxTokens,
     };
   }
 
@@ -491,7 +522,7 @@ class AppSettings {
     return AppSettings(
       temperature: map['temperature']?.toDouble() ?? 0.7,
       topP: map['topP']?.toDouble() ?? 0.9,
-      maxTokens: map['maxTokens']?.toInt() ?? 2048,
+      maxTokens: maxTokensFrom(map['maxTokens']) ?? 2048,
       contextLength: map['contextLength']?.toInt() ?? 4096,
       // Settings saved before this flag existed: only a non-default value
       // can be a deliberate choice, so 4096 migrates to server-default mode.
@@ -580,6 +611,13 @@ class AppSettings {
             },
             _ => const {},
           },
+      modelMaxTokens: switch (map['modelMaxTokens']) {
+        final Map byModel => {
+          for (final entry in byModel.entries)
+            entry.key.toString(): ?maxTokensFrom(entry.value),
+        },
+        _ => const {},
+      },
     );
   }
 

@@ -3802,6 +3802,36 @@
   "default_system_prompt": "Default system prompt",
   "default_system_prompt_desc": "Used for chats that have no persona and no chat-specific system prompt.",
   "default_system_prompt_hint": "You are a helpful assistant…",
+  "max_tokens_model_desc": "Response limit. This model has its own, and changing it here changes it for the model.",
+  "@max_tokens_model_desc": {
+    "description": "Shown under Max Tokens in the chat parameters of a chat that does not exist yet, when the selected model has its own reply limit"
+  },
+  "default_max_tokens": "Default Max Tokens",
+  "@default_max_tokens": {
+    "description": "Label of the number field for the default reply limit in tokens"
+  },
+  "default_max_tokens_desc": "The longest reply a model may write, thinking included. A chat or a model can have its own limit.",
+  "@default_max_tokens_desc": {
+    "description": "Description of the default max tokens field"
+  },
+  "model_max_tokens_label": "Max tokens for this model",
+  "@model_max_tokens_label": {
+    "description": "Label of the reply limit field in a model's options"
+  },
+  "model_max_tokens_hint": "Default ({count})",
+  "@model_max_tokens_hint": {
+    "description": "Hint in the per-model max tokens field, showing the app default that applies when it is empty",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2048"
+      }
+    }
+  },
+  "model_max_tokens_help": "Leave empty to use the default. A chat's own limit still wins.",
+  "@model_max_tokens_help": {
+    "description": "Help text under the per-model max tokens field"
+  },
   "background_generation_notice": "Still replying in \"{title}\". You can send here once it finishes. Tap to open.",
   "@background_generation_notice": {
     "description": "Notice above the input while another chat's reply generates in the background",

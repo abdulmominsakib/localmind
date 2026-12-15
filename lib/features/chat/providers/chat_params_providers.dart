@@ -33,6 +33,12 @@ final chatParamsProvider = Provider<ChatParameters>((ref) {
   if (activeConv?.topP != null) {
     topP = activeConv!.topP!;
   }
+  // The reply limit comes from the chat, else from the model, else from the
+  // app default.
+  final modelMaxTokens = selectedModel == null
+      ? null
+      : settings.maxTokensForModel(selectedModel.serverId, selectedModel.id);
+  if (modelMaxTokens != null) maxTokens = modelMaxTokens;
   if (activeConv?.maxTokens != null) {
     maxTokens = activeConv!.maxTokens!;
   }
