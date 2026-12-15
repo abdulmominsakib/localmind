@@ -19,6 +19,7 @@ import 'package:localmind/l10n/app_localizations.dart';
 import '../components/model_list.dart';
 import '../components/model_search_field.dart';
 import '../components/model_sort_control.dart';
+import '../components/model_tile.dart';
 import '../components/no_server_state.dart';
 import '../components/thinking_indicator.dart';
 import '../providers/model_picker_providers.dart';
@@ -350,7 +351,10 @@ class _ModelPickerHeader extends ConsumerWidget {
               ModelPickerPill(
                 key: const ValueKey('model_picker_context'),
                 icon: HugeIcons.strokeRoundedLayers01,
-                label: '$contextLength ctx',
+                // The exact number, until it is too long to read at a glance.
+                label: contextLength >= 1000000
+                    ? '${ModelTile.compactContext(contextLength)} ctx'
+                    : '$contextLength ctx',
                 tooltip: l10n.context_length,
                 isDark: isDark,
                 onTap: () => _showContextLengthDialog(

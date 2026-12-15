@@ -42,7 +42,7 @@ final chatParamsProvider = Provider<ChatParameters>((ref) {
   }
   if (!contextLengthExplicit) {
     // Server-default mode: size history truncation to the context the model
-    // is actually loaded with (LM Studio reports it) rather than 4096.
+    // is actually loaded with (when the server reports it) rather than 4096.
     final loadedContext = ref.watch(activeModelContextLengthProvider).value;
     if (loadedContext != null && loadedContext > 0) {
       contextLength = loadedContext;

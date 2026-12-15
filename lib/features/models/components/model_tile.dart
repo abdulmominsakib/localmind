@@ -35,10 +35,19 @@ class ModelTile extends StatelessWidget {
   final String? note;
   final bool isLoading;
 
-  /// Compact context size: 128000 → "128K", 131072 → "128K".
+  /// Compact context size: 128000 → "128K", 131072 → "128K". From a million
+  /// tokens up it is in millions with at most one decimal: 1048576 → "1M",
+  /// 1800000 → "1.8M".
   static String compactContext(int tokens) {
+    // A size that is a multiple of 1024 but not of 1000 counts in binary
+    // units, like 131072 → "128K".
+    final binary = tokens % 1000 != 0 && tokens % 1024 == 0;
+    if (tokens >= 1000000) {
+      final tenths = (tokens * 10 / (binary ? 1024 * 1024 : 1000000)).round();
+      return tenths % 10 == 0 ? '${tenths ~/ 10}M' : '${tenths / 10}M';
+    }
     if (tokens >= 1000 && tokens % 1000 == 0) return '${tokens ~/ 1000}K';
-    if (tokens >= 1024 && tokens % 1024 == 0) return '${tokens ~/ 1024}K';
+    if (binary) return '${tokens ~/ 1024}K';
     return '$tokens';
   }
 
