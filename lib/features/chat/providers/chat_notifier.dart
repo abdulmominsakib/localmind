@@ -2315,14 +2315,25 @@ class ChatNotifier extends Notifier<ChatState> {
       return null;
     }
 
-    final messages = timeline ?? state.messages;
-    final assistantCount = messages
-        .where((m) => m.role == MessageRole.assistant)
-        .length;
-    if (assistantCount != 1) return null;
+    if (!hasOneAnswer(timeline ?? state.messages)) return null;
 
     return _generateAndApplyTitle(convId);
   }
+
+  /// Whether [messages] hold exactly one answer from the model, which is
+  /// when a chat gets its title. A turn that called tools is a step towards
+  /// an answer and is not counted: a first reply that used tools has
+  /// several assistant messages and is still one answer.
+  @visibleForTesting
+  static bool hasOneAnswer(List<Message> messages) =>
+      messages
+          .where(
+            (m) =>
+                m.role == MessageRole.assistant &&
+                (m.toolCalls?.isEmpty ?? true),
+          )
+          .length ==
+      1;
 
   Future<void> _generateAndApplyTitle(String conversationId) {
     if (!_titleGenerationsInFlight.add(conversationId)) {
