@@ -616,6 +616,36 @@ void main() {
     });
   }
 
+  test('a finished reply is the last thing saved for it, after any checkpoint '
+      'still queued', () async {
+    await notifier.loadConversation(_conversationA);
+    await notifier.retryMessage('a-assistant');
+    await _pump();
+
+    // Enough of the reply to queue a checkpoint, then a little more that
+    // only the final save has.
+    for (var chunk = 0; chunk < 24; chunk++) {
+      chatService.emit('word$chunk ');
+    }
+    await _pump();
+    final replyId = container.read(chatProvider).streamingMessage!.id;
+    expect(
+      notifier.queuedCheckpoints.where((message) => message.id == replyId),
+      hasLength(1),
+    );
+    chatService.emit('the end.');
+    await chatService.finish();
+    await _pump();
+
+    // The save service's timer writes whatever is still queued a moment
+    // later. That must not put an older copy over the finished reply.
+    await notifier.flushCheckpoints();
+
+    final lastWrite = notifier.writes.lastWhere((m) => m.id == replyId);
+    expect(lastWrite.status, MessageStatus.complete);
+    expect(lastWrite.content, endsWith('the end.'));
+  });
+
   test('switching chats keeps the reply generating (#94)', () async {
     await startReplyInA();
 
@@ -1014,6 +1044,26 @@ final _messagesByConversation = {
 class _BackgroundTestChatNotifier extends ChatNotifier {
   final List<Message> saved = [];
 
+  /// Checkpoints waiting to be written, like the save service's queue.
+  final List<Message> queuedCheckpoints = [];
+
+  /// Every write in the order the database would get it: checkpoints when
+  /// they are flushed, direct saves when they are made.
+  final List<Message> writes = [];
+
+  @override
+  void enqueueCheckpoint(Message message) {
+    queuedCheckpoints
+      ..removeWhere((queued) => queued.id == message.id)
+      ..add(message);
+  }
+
+  @override
+  Future<void> flushCheckpoints() async {
+    writes.addAll(queuedCheckpoints);
+    queuedCheckpoints.clear();
+  }
+
   @override
   ChatState build() => const ChatState();
 
@@ -1029,6 +1079,7 @@ class _BackgroundTestChatNotifier extends ChatNotifier {
   @override
   Future<void> persistMessage(Message message) async {
     saved.add(message);
+    writes.add(message);
   }
 }
 
