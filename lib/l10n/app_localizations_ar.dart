@@ -774,7 +774,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auto_collapse_tool_calls_desc =>
-      'Show tool calls and their results collapsed in chats. Tap one to open it.';
+      'Show the tool calls of a reply as a short list of steps. Tap a step to see its details.';
 
   @override
   String get haptic_feedback => 'الاستجابة اللمسية';
@@ -2384,6 +2384,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get approve => 'Approve';
+
+  @override
+  String get tool_always_accept => 'Always accept';
+
+  @override
+  String tool_always_accept_title(String tool) {
+    return 'Always accept $tool?';
+  }
+
+  @override
+  String get tool_always_accept_desc =>
+      'The tool will run without asking, in this conversation or in all of them. You can undo this in the MCP settings.';
+
+  @override
+  String tool_approval_server(String server) {
+    return 'From the MCP server $server';
+  }
+
+  @override
+  String tool_always_accept_server_only(String server) {
+    return 'It covers this tool from $server only.';
+  }
+
+  @override
+  String get tool_always_accept_this_chat => 'This conversation';
+
+  @override
+  String get tool_always_accept_all_chats => 'All conversations';
+
+  @override
+  String get tool_always_accept_back => 'Back';
+
+  @override
+  String get auto_approved_tools_all_chats => 'Tools that run without asking';
+
+  @override
+  String get auto_approved_tools_this_chat =>
+      'Tools that run without asking in this conversation';
+
+  @override
+  String auto_approved_tool_remove(String tool) {
+    return 'Ask again before running $tool';
+  }
 
   @override
   String get server_type_help =>

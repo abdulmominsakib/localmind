@@ -1506,7 +1506,7 @@ abstract class AppLocalizations {
   /// Description for the auto-collapse thinking toggle
   ///
   /// In en, this message translates to:
-  /// **'Automatically collapse reasoning process after response generation completes when a main answer is present'**
+  /// **'Keep the reasoning process collapsed while a reply is written and after it. Tap it to read it. It opens by itself only when a reply has no other answer.'**
   String get auto_collapse_thinking_desc;
 
   /// Toggle for showing tool calls and their results collapsed in chats
@@ -1518,7 +1518,7 @@ abstract class AppLocalizations {
   /// Description for the collapse tool calls toggle
   ///
   /// In en, this message translates to:
-  /// **'Show tool calls and their results collapsed in chats. Tap one to open it.'**
+  /// **'Show the tool calls of a reply as a short list of steps. Tap a step to see its details.'**
   String get auto_collapse_tool_calls_desc;
 
   /// Toggle for haptic feedback
@@ -4454,6 +4454,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Approve'**
   String get approve;
+
+  /// Button in the tool approval dialog that stops the app asking before this tool runs
+  ///
+  /// In en, this message translates to:
+  /// **'Always accept'**
+  String get tool_always_accept;
+
+  /// Title of the step that asks where an always-accept choice applies
+  ///
+  /// In en, this message translates to:
+  /// **'Always accept {tool}?'**
+  String tool_always_accept_title(String tool);
+
+  /// Explains what always accepting a tool does
+  ///
+  /// In en, this message translates to:
+  /// **'The tool will run without asking, in this conversation or in all of them. You can undo this in the MCP settings.'**
+  String get tool_always_accept_desc;
+
+  /// Names the MCP server a tool comes from, in the tool approval dialog and in the lists of always-accepted tools
+  ///
+  /// In en, this message translates to:
+  /// **'From the MCP server {server}'**
+  String tool_approval_server(String server);
+
+  /// Added to the always-accept explanation for a tool that comes from an MCP server
+  ///
+  /// In en, this message translates to:
+  /// **'It covers this tool from {server} only.'**
+  String tool_always_accept_server_only(String server);
+
+  /// Always accept the tool in the current conversation only
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation'**
+  String get tool_always_accept_this_chat;
+
+  /// Always accept the tool in every conversation
+  ///
+  /// In en, this message translates to:
+  /// **'All conversations'**
+  String get tool_always_accept_all_chats;
+
+  /// Returns from the always-accept step to the tool approval dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tool_always_accept_back;
+
+  /// Heading of the list of tools always accepted in every conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Tools that run without asking'**
+  String get auto_approved_tools_all_chats;
+
+  /// Heading of the list of tools always accepted in the current conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Tools that run without asking in this conversation'**
+  String get auto_approved_tools_this_chat;
+
+  /// Tooltip of the button that removes a tool from an always-accepted list
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again before running {tool}'**
+  String auto_approved_tool_remove(String tool);
 
   /// No description provided for @server_type_help.
   ///

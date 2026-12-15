@@ -5,6 +5,7 @@ import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 
 import '../../../../core/models/enums.dart';
 import '../../../../features/chat/data/models/mcp_integration.dart';
+import '../../../../features/chat/data/tools/tool_grant.dart';
 import '../../../../features/chat/utils/image_upload_utils.dart';
 import '../../../../features/memory/data/models/user_memory.dart';
 import '../../../../features/tts/data/kitten_tts_model.dart';
@@ -141,6 +142,14 @@ class AppSettings {
   final List<UserMemory> memories;
   final List<McpIntegration> savedMcpIntegrations;
 
+  /// The tools that run without asking in every conversation, because the
+  /// user chose "Always accept" for them.
+  final List<ToolGrant> autoApprovedTools;
+
+  /// The tools that run without asking in one conversation, by conversation
+  /// id.
+  final Map<String, List<ToolGrant>> conversationAutoApprovedTools;
+
   AppSettings({
     this.temperature = 0.7,
     this.topP = 0.9,
@@ -212,6 +221,8 @@ class AppSettings {
     this.memoryProfile = '',
     this.memories = const [],
     this.savedMcpIntegrations = const [],
+    this.autoApprovedTools = const [],
+    this.conversationAutoApprovedTools = const {},
   });
 
   AppSettings copyWith({
@@ -283,6 +294,8 @@ class AppSettings {
     String? memoryProfile,
     List<UserMemory>? memories,
     List<McpIntegration>? savedMcpIntegrations,
+    List<ToolGrant>? autoApprovedTools,
+    Map<String, List<ToolGrant>>? conversationAutoApprovedTools,
   }) {
     return AppSettings(
       temperature: temperature ?? this.temperature,
@@ -386,6 +399,9 @@ class AppSettings {
       memoryProfile: memoryProfile ?? this.memoryProfile,
       memories: memories ?? this.memories,
       savedMcpIntegrations: savedMcpIntegrations ?? this.savedMcpIntegrations,
+      autoApprovedTools: autoApprovedTools ?? this.autoApprovedTools,
+      conversationAutoApprovedTools:
+          conversationAutoApprovedTools ?? this.conversationAutoApprovedTools,
     );
   }
 
@@ -461,6 +477,13 @@ class AppSettings {
       'savedMcpIntegrations': savedMcpIntegrations
           .map((i) => i.toJson())
           .toList(),
+      'autoApprovedTools': [
+        for (final grant in autoApprovedTools) grant.toJson(),
+      ],
+      'conversationAutoApprovedTools': {
+        for (final entry in conversationAutoApprovedTools.entries)
+          entry.key: [for (final grant in entry.value) grant.toJson()],
+      },
     };
   }
 
@@ -546,6 +569,17 @@ class AppSettings {
       savedMcpIntegrations: _parseSavedMcpIntegrations(
         map['savedMcpIntegrations'],
       ),
+      autoApprovedTools: ToolGrant.listFromJson(map['autoApprovedTools']),
+      conversationAutoApprovedTools:
+          switch (map['conversationAutoApprovedTools']) {
+            final Map byConversation => {
+              for (final entry in byConversation.entries)
+                if (ToolGrant.listFromJson(entry.value) case final grants
+                    when grants.isNotEmpty)
+                  entry.key.toString(): grants,
+            },
+            _ => const {},
+          },
     );
   }
 

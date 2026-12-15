@@ -18,7 +18,10 @@ class ToolLoopResult {
   });
 }
 
-typedef ToolApprovalCallback = Future<bool> Function(ParsedToolCall call);
+/// Asks whether [call] may run. [tool] is the tool the call will reach, or
+/// null when no provider has a tool of that name.
+typedef ToolApprovalCallback =
+    Future<bool> Function(ParsedToolCall call, ToolDefinition? tool);
 
 class ToolExecutionLoop {
   final ToolTransportAdapter adapter;
@@ -28,8 +31,17 @@ class ToolExecutionLoop {
   final Duration approvalTimeout;
   final ToolApprovalCallback? onRequestApproval;
 
+  /// Called with every event so far each time one is added, so the UI can
+  /// show a call that is waiting or running before the loop returns.
+  final void Function(List<ToolEvent> events)? onEvents;
+
   String _sessionId = '';
   final List<ToolEvent> _events = [];
+
+  void _record(ToolEvent event) {
+    _events.add(event);
+    onEvents?.call(List<ToolEvent>.unmodifiable(_events));
+  }
 
   ToolExecutionLoop({
     required this.adapter,
@@ -38,6 +50,7 @@ class ToolExecutionLoop {
     this.toolTimeout = const Duration(seconds: 30),
     this.approvalTimeout = const Duration(seconds: 60),
     this.onRequestApproval,
+    this.onEvents,
   });
 
   String get sessionId => _sessionId;
@@ -53,9 +66,12 @@ class ToolExecutionLoop {
 
     int iteration = 0;
     int toolCallCount = 0;
-    final toolDefinitions = {
-      for (final tool in await registry.listTools()) tool.name: tool,
-    };
+    // The first tool of a name is the one [ToolRegistry.execute] runs, so
+    // it is the one to ask about and to record.
+    final toolDefinitions = <String, ToolDefinition>{};
+    for (final tool in await registry.listTools()) {
+      toolDefinitions.putIfAbsent(tool.name, () => tool);
+    }
 
     final callsToProcess = preParsedCalls ?? adapter.takeCompletedCalls();
 
@@ -78,7 +94,7 @@ class ToolExecutionLoop {
       final providerRef = toolDefinition?.providerRef;
 
       if (onRequestApproval != null) {
-        _events.add(
+        _record(
           ToolEvent(
             eventId: '$baseId.requested',
             timestamp: DateTime.now(),
@@ -93,9 +109,10 @@ class ToolExecutionLoop {
         try {
           final approved = await onRequestApproval!(
             call,
+            toolDefinition,
           ).timeout(approvalTimeout);
           if (!approved) {
-            _events.add(
+            _record(
               ToolEvent(
                 eventId: '$baseId.rejected',
                 timestamp: DateTime.now(),
@@ -110,7 +127,7 @@ class ToolExecutionLoop {
             continue;
           }
         } on TimeoutException {
-          _events.add(
+          _record(
             ToolEvent(
               eventId: '$baseId.rejected',
               timestamp: DateTime.now(),
@@ -124,7 +141,7 @@ class ToolExecutionLoop {
           );
           continue;
         } catch (_) {
-          _events.add(
+          _record(
             ToolEvent(
               eventId: '$baseId.failed',
               timestamp: DateTime.now(),
@@ -139,7 +156,7 @@ class ToolExecutionLoop {
           continue;
         }
 
-        _events.add(
+        _record(
           ToolEvent(
             eventId: '$baseId.approved',
             timestamp: DateTime.now(),
@@ -152,7 +169,7 @@ class ToolExecutionLoop {
         );
       }
 
-      _events.add(
+      _record(
         ToolEvent(
           eventId: '$baseId.running',
           timestamp: DateTime.now(),
@@ -172,7 +189,7 @@ class ToolExecutionLoop {
 
         stopwatch.stop();
 
-        _events.add(
+        _record(
           ToolEvent(
             eventId: '$baseId.${result.success ? "completed" : "failed"}',
             timestamp: DateTime.now(),
@@ -191,7 +208,7 @@ class ToolExecutionLoop {
       } catch (e) {
         stopwatch.stop();
 
-        _events.add(
+        _record(
           ToolEvent(
             eventId: '$baseId.failed',
             timestamp: DateTime.now(),

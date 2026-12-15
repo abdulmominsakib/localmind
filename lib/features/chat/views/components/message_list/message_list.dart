@@ -5,9 +5,12 @@ import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/features/chat/data/models/message.dart';
 import 'package:localmind/features/chat/providers/chat_providers.dart';
+import 'package:localmind/features/chat/utils/tool_activity.dart';
 import 'package:localmind/features/conversations/providers/conversation_providers.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import '../chat_bubble.dart';
+import '../chat_bubble/tool_bubble/tool_activity_list.dart';
+import '../message_actions_sheet.dart';
 
 class MessageList extends StatelessWidget {
   const MessageList({
@@ -247,6 +250,9 @@ class _MessageList extends ConsumerWidget {
     final showSystemMessages = ref.watch(
       settingsProvider.select((s) => s.showSystemMessagesInChat),
     );
+    final collapseToolCalls = ref.watch(
+      settingsProvider.select((s) => s.autoCollapseToolCalls),
+    );
     final visibleMessages = <Message>[];
 
     // The streaming message only belongs at the end of the currently
@@ -273,6 +279,22 @@ class _MessageList extends ConsumerWidget {
     final showTrailingStreamingBubble =
         streamingBelongsToActiveTimeline && isStreaming;
 
+    // With tool calls collapsed, the working turns of a reply (thinking,
+    // tool calls, results) are one list of steps instead of a bubble each.
+    // Selecting messages needs every message on its own row.
+    final entries = [
+      ...visibleMessages,
+      if (showTrailingStreamingBubble) streamingMessage!,
+    ];
+    final items = collapseToolCalls && !selectionMode
+        ? groupToolActivity(
+            entries,
+            liveMessageId: showTrailingStreamingBubble
+                ? streamingMessage!.id
+                : null,
+          )
+        : [for (final message in entries) ChatListItem.message(message)];
+
     return ListView.builder(
       controller: scrollController,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -280,20 +302,67 @@ class _MessageList extends ConsumerWidget {
         top: 16,
         bottom: 120 + (hasSmartReplies ? 64 : 0) + bottomInset,
       ),
-      itemCount: visibleMessages.length + (showTrailingStreamingBubble ? 1 : 0),
+      itemCount: items.length,
       itemBuilder: (context, index) {
-        if (showTrailingStreamingBubble && index == visibleMessages.length) {
+        final item = items[index];
+        final steps = item.steps;
+        if (steps != null) {
+          return ToolActivityList(
+            key: messageKeys.putIfAbsent(steps.first.id, GlobalKey.new),
+            turns: steps,
+            continuation: item.continuation,
+            liveMessageId: showTrailingStreamingBubble
+                ? streamingMessage!.id
+                : null,
+            allMessages: allMessages,
+            onCycleVariant: onCycleVariant,
+            // These turns have no bubble, so a long press on one of their
+            // steps opens what the bubble's "more" button would.
+            onTurnActions: (turn) {
+              final isAssistant = turn.role == MessageRole.assistant;
+              showMessageActionsSheet(
+                context,
+                MessageActions(
+                  content: turn.content,
+                  messageId: turn.id,
+                  conversationId: turn.conversationId,
+                  modelId: turn.modelId,
+                  createdAt: turn.createdAt,
+                  tokenCount: turn.tokenCount,
+                  inputTokenCount: turn.inputTokenCount,
+                  generationTimeMs: turn.generationTimeMs,
+                  ttftMs: turn.ttftMs,
+                  tokensPerSecond: turn.tokensPerSecond,
+                  stopReason: turn.stopReason,
+                  costUsd: turn.costUsd,
+                  onRetry: isAssistant ? () => onRetry(turn.id) : null,
+                  onDelete: () => onDelete(turn.id),
+                  onEdit: isAssistant
+                      ? () => onEditAssistant(turn.id, turn.content)
+                      : null,
+                  onBranch: () => onBranch(turn.id),
+                ),
+              );
+            },
+          );
+        }
+
+        final message = item.message!;
+        if (showTrailingStreamingBubble &&
+            identical(message, streamingMessage)) {
           return ChatBubble(
             key: ValueKey(streamingMessage!.id),
             message: streamingMessage!,
             allMessages: allMessages,
             isStreaming: true,
+            showReasoning: !item.reasoningInSteps,
             onModelTap: onModelPicker,
           );
         }
 
-        final message = visibleMessages[index];
-        final isLast = index == visibleMessages.length - 1;
+        final isLast =
+            visibleMessages.isNotEmpty &&
+            identical(message, visibleMessages.last);
         final itemKey = messageKeys.putIfAbsent(message.id, GlobalKey.new);
 
         final bubble = ChatBubble(
@@ -325,6 +394,7 @@ class _MessageList extends ConsumerWidget {
               : null,
           onSave: onSave,
           onShare: onShare == null ? null : () => onShare!(message),
+          showReasoning: !item.reasoningInSteps,
         );
 
         return Column(

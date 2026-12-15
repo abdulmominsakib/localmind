@@ -11,6 +11,8 @@ import 'package:localmind/features/chat/data/chat_service.dart';
 import 'package:localmind/features/chat/data/models/chat_parameters.dart';
 import 'package:localmind/features/chat/data/models/message.dart' show Message;
 import 'package:localmind/features/chat/data/tools/tool_definition.dart';
+import 'package:localmind/features/chat/data/tools/tool_grant.dart';
+import 'package:localmind/features/chat/data/tools/tool_event.dart';
 import 'package:localmind/features/chat/data/tools/tool_registry.dart';
 import 'package:localmind/features/chat/providers/chat_mcp_providers.dart';
 import 'package:localmind/features/chat/providers/chat_notifier.dart';
@@ -18,6 +20,7 @@ import 'package:localmind/features/chat/providers/chat_params_providers.dart';
 import 'package:localmind/features/chat/providers/chat_service_providers.dart';
 import 'package:localmind/features/chat/providers/model_selection_providers.dart';
 
+import 'package:localmind/features/chat/providers/tool_grant_providers.dart';
 import 'package:localmind/features/chat/providers/tooling_providers.dart';
 import 'package:localmind/features/chat/providers/turn_instruction_provider.dart';
 import 'package:localmind/features/conversations/data/models/conversation.dart';
@@ -86,6 +89,9 @@ void main() {
     await _pump();
   }
 
+  PendingToolApproval pendingApproval() =>
+      container.read(chatProvider).pendingToolApproval!;
+
   /// Ends the current reply with a call to [tool] and approves it.
   Future<void> callAndApprove(String tool) async {
     chatService.emitToolResult(tool, null);
@@ -95,7 +101,7 @@ void main() {
       container.read(chatProvider).pendingToolApproval?.toolCall.name,
       tool,
     );
-    notifier.approveTool(true);
+    notifier.approveTool(pendingApproval(), true);
     await _pump();
   }
 
@@ -230,7 +236,7 @@ void main() {
       await chatService.finish();
       await _pump();
       expect(container.read(chatProvider).pendingToolApproval, isNotNull);
-      notifier.approveTool(true);
+      notifier.approveTool(pendingApproval(), true);
       await _pump();
 
       expect(mcpTools.executed, ['lookup']);
@@ -301,6 +307,256 @@ void main() {
         container.read(conv.conversationsProvider.notifier)
             as _FakeConversationsNotifier;
     expect(conversations.countedPrompts, [_conversationA.id]);
+  });
+
+  /// Ends the current reply with a call to [tool], which must run without
+  /// an approval prompt.
+  Future<void> callWithoutPrompt(String tool) async {
+    final ranBefore = mcpTools.executed.length;
+    chatService.emitToolResult(tool, null);
+    await chatService.finish();
+    await _pump();
+    expect(container.read(chatProvider).pendingToolApproval, isNull);
+    expect(mcpTools.executed, hasLength(ranBefore + 1));
+    expect(mcpTools.executed.last, tool);
+  }
+
+  Future<void> answerAndFinish() async {
+    chatService.emit('Done.');
+    await chatService.finish();
+    await _pump();
+  }
+
+  test('a tool call shows on the reply while it waits and runs', () async {
+    mcpTools.enabled = true;
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+
+    chatService.emit('Let me look.');
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+
+    // Waiting for approval: the reply already carries the call.
+    final waiting = container.read(chatProvider).streamingMessage!;
+    expect(waiting.content, 'Let me look.');
+    expect(waiting.toolEvents!.map((e) => e.toolName).toSet(), {'lookup'});
+    expect(waiting.toolEvents!.last.status, ToolEventStatus.requested);
+
+    notifier.approveTool(pendingApproval(), true);
+    await _pump();
+    await answerAndFinish();
+
+    final turns = container.read(chatProvider).messages;
+    final callTurn = turns.firstWhere((m) => m.toolCalls != null);
+    expect(callTurn.toolEvents!.last.status, ToolEventStatus.completed);
+    expect(turns.last.content, 'Done.');
+  });
+
+  test('always accept in one conversation stops asking there only', () async {
+    mcpTools
+      ..enabled = true
+      ..toolNames = ['lookup', 'fetch'];
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up twice, then fetch.');
+
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+    expect(container.read(chatProvider).pendingToolApproval, isNotNull);
+    notifier.approveToolAlways(pendingApproval(), everywhere: false);
+    await _pump();
+    expect(mcpTools.executed, ['lookup']);
+    expect(container.read(settingsProvider).conversationAutoApprovedTools, {
+      _conversationA.id: [mcpTools.grantFor('lookup')],
+    });
+    expect(container.read(settingsProvider).autoApprovedTools, isEmpty);
+
+    // The same tool runs without a prompt; another tool still asks.
+    await callWithoutPrompt('lookup');
+    await callAndApprove('fetch');
+    await answerAndFinish();
+
+    // Another conversation still asks for it.
+    await notifier.loadConversation(_conversationB);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+    await callAndApprove('lookup');
+    await answerAndFinish();
+  });
+
+  test('always accept everywhere stops asking in every conversation', () async {
+    mcpTools.enabled = true;
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+    notifier.approveToolAlways(pendingApproval(), everywhere: true);
+    await _pump();
+    expect(mcpTools.executed, ['lookup']);
+    expect(container.read(settingsProvider).autoApprovedTools, [
+      mcpTools.grantFor('lookup'),
+    ]);
+    await callWithoutPrompt('lookup');
+    await answerAndFinish();
+
+    await notifier.loadConversation(_conversationB);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+    await callWithoutPrompt('lookup');
+    await answerAndFinish();
+
+    // Asking again is one setting away.
+    container
+        .read(settingsProvider.notifier)
+        .setToolAutoApproved(mcpTools.grantFor('lookup'), false);
+    await notifier.sendMessage('Once more.');
+    await callAndApprove('lookup');
+    await answerAndFinish();
+  });
+
+  test('always accept covers one server\'s tool, not its namesakes', () async {
+    mcpTools.enabled = true;
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+    expect(pendingApproval().grant, mcpTools.grantFor('lookup'));
+    notifier.approveToolAlways(pendingApproval(), everywhere: true);
+    await _pump();
+    await callWithoutPrompt('lookup');
+
+    // Another server with a tool of that name is asked about.
+    mcpTools.serverLabel = 'Other server';
+    await callAndApprove('lookup');
+
+    // So is the same label once it points somewhere else.
+    mcpTools
+      ..serverLabel = 'Test server'
+      ..serverUrl = 'http://elsewhere.test/mcp';
+    await callAndApprove('lookup');
+
+    // And a tool of that name from another kind of provider.
+    mcpTools
+      ..serverUrl = 'http://tools.test/mcp'
+      ..providerType = ToolProviderType.builtIn;
+    await callAndApprove('lookup');
+
+    mcpTools.providerType = ToolProviderType.mcp;
+    await callWithoutPrompt('lookup');
+    await answerAndFinish();
+    expect(container.read(settingsProvider).autoApprovedTools, hasLength(1));
+  });
+
+  test('a call to a tool no provider has cannot be always accepted', () async {
+    mcpTools.enabled = true;
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+
+    chatService.emitToolResult('missing', null);
+    await chatService.finish();
+    await _pump();
+    expect(pendingApproval().grant, isNull);
+    notifier.approveToolAlways(pendingApproval(), everywhere: true);
+    await _pump();
+
+    expect(container.read(settingsProvider).autoApprovedTools, isEmpty);
+    expect(
+      container.read(settingsProvider).conversationAutoApprovedTools,
+      isEmpty,
+    );
+    // The call found no tool to run, so the reply ends there.
+    expect(mcpTools.executed, isEmpty);
+    expect(container.read(chatProvider).isStreaming, isFalse);
+  });
+
+  test('an answer to a request that timed out reaches no other request and '
+      'grants nothing', () async {
+    notifier.toolApprovalTimeout = const Duration(milliseconds: 40);
+    mcpTools
+      ..enabled = true
+      ..toolNames = ['lookup', 'fetch'];
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up, and fetch.');
+
+    chatService.emitToolResult('lookup', null);
+    chatService.emitToolResult('fetch', null);
+    await chatService.finish();
+    await _pump();
+    final first = pendingApproval();
+    expect(first.toolCall.name, 'lookup');
+    expect(first.isOpen, isTrue);
+    var firstClosed = false;
+    unawaited(first.closed.then((_) => firstClosed = true));
+
+    // Nobody answers. The first request times out and the reply moves on to
+    // the second call while the first dialog could still be on screen.
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await _pump();
+    expect(first.isOpen, isFalse);
+    expect(firstClosed, isTrue);
+    final second = pendingApproval();
+    expect(second.toolCall.name, 'fetch');
+
+    // Every answer the stale dialog can give is dropped.
+    notifier.approveToolAlways(first, everywhere: true);
+    notifier.approveToolAlways(first, everywhere: false);
+    notifier.approveTool(first, true);
+    await _pump();
+    final settings = container.read(settingsProvider);
+    expect(settings.autoApprovedTools, isEmpty);
+    expect(settings.conversationAutoApprovedTools, isEmpty);
+    expect(mcpTools.executed, isEmpty);
+    expect(second.isOpen, isTrue);
+    expect(identical(pendingApproval(), second), isTrue);
+
+    notifier.approveTool(second, true);
+    await _pump();
+    expect(mcpTools.executed, ['fetch']);
+    await answerAndFinish();
+  });
+
+  test('always accept in a temporary chat is kept in memory and can be '
+      'undone', () async {
+    mcpTools.enabled = true;
+    notifier.setTemporaryMode(true);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+    expect(pendingApproval().persisted, isFalse);
+    notifier.approveToolAlways(pendingApproval(), everywhere: false);
+    await _pump();
+
+    final chatId = notifier.openConversationId!;
+    final grant = mcpTools.grantFor('lookup');
+    expect(container.read(temporaryChatToolGrantsProvider), {
+      chatId: {grant},
+    });
+    expect(
+      container.read(settingsProvider).conversationAutoApprovedTools,
+      isEmpty,
+    );
+    await callWithoutPrompt('lookup');
+
+    container
+        .read(temporaryChatToolGrantsProvider.notifier)
+        .setGranted(chatId, grant, false);
+    expect(container.read(temporaryChatToolGrantsProvider), isEmpty);
+    await callAndApprove('lookup');
+    await answerAndFinish();
   });
 
   // The default limit, then limits the user set on the MCP page.
@@ -828,7 +1084,18 @@ class _ControllableChatService implements ChatService {
 class _TestMcpToolProvider implements ToolProvider {
   bool enabled = false;
   List<String> toolNames = ['lookup'];
+  ToolProviderType providerType = ToolProviderType.mcp;
+  String serverLabel = 'Test server';
+  String serverUrl = 'http://tools.test/mcp';
   final executed = <String>[];
+
+  /// What "Always accept" grants for [tool] as the provider is set up now.
+  ToolGrant grantFor(String tool) => ToolGrant(
+    providerType: providerType,
+    toolName: tool,
+    serverLabel: serverLabel,
+    serverUrl: serverUrl,
+  );
 
   @override
   Future<List<ToolDefinition>> listTools() async => [
@@ -838,7 +1105,9 @@ class _TestMcpToolProvider implements ToolProvider {
           name: name,
           description: 'Look up a value.',
           inputSchema: const {'type': 'object'},
-          providerType: ToolProviderType.mcp,
+          providerType: providerType,
+          providerRef: serverLabel,
+          providerUrl: serverUrl,
         ),
   ];
 

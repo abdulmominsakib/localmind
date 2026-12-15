@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -27,6 +25,7 @@ import 'components/top_bar/persona_indicator.dart';
 import 'components/top_bar/screen_app_bar.dart';
 import 'components/message_list/message_area.dart';
 import 'components/chat_bottom_bar.dart';
+import 'components/tool_approval_dialog.dart';
 import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/features/conversations/views/components/conversation_list.dart';
 import 'package:localmind/features/personas/views/components/persona_picker_sheet.dart';
@@ -88,8 +87,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       (previous, next) {
         if (next != null && !_isApprovalDialogOpen) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || _isApprovalDialogOpen) return;
-            _showToolApprovalDialog(context, next);
+            if (!mounted || _isApprovalDialogOpen || !next.isOpen) return;
+            _showToolApprovalDialog(this.context, next);
           });
         }
       },
@@ -235,56 +234,41 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     PendingToolApproval approval,
   ) {
     setState(() => _isApprovalDialogOpen = true);
-    final l10n = AppLocalizations.of(context)!;
 
-    showShadDialog<bool>(
+    showShadDialog<ToolApprovalChoice>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => ShadDialog.alert(
-        title: Text('${l10n.execute_tool_title}: ${approval.toolCall.name}?'),
-        description: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.execute_tool_request_desc),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Text(
-                  const JsonEncoder.withIndent(
-                    '  ',
-                  ).convert(approval.toolCall.arguments),
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          ShadButton.outline(
-            child: Text(l10n.reject),
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          ShadButton(
-            child: Text(l10n.approve),
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
+      builder: (context) => ToolApprovalDialog(
+        toolCall: approval.toolCall,
+        serverLabel: approval.grant?.serverLabel,
+        canAlwaysAccept: approval.grant != null,
+        requestClosed: approval.closed,
       ),
-    ).then((value) {
+    ).then((choice) {
       // `mounted` must guard every ref-touching branch here, not just the
       // setState — calling `ref.read` on a deactivated State throws
       // "Using 'ref' when a widget is about to or has been unmounted is unsafe".
       if (!mounted) return;
       setState(() => _isApprovalDialogOpen = false);
-      ref.read(chatProvider.notifier).approveTool(value ?? false);
+      // Every answer goes to the request this dialog opened for. If that
+      // request has timed out, the answer is dropped and nothing is granted.
+      final notifier = ref.read(chatProvider.notifier);
+      switch (choice ?? ToolApprovalChoice.reject) {
+        case ToolApprovalChoice.reject:
+          notifier.approveTool(approval, false);
+        case ToolApprovalChoice.once:
+          notifier.approveTool(approval, true);
+        case ToolApprovalChoice.alwaysInConversation:
+          notifier.approveToolAlways(approval, everywhere: false);
+        case ToolApprovalChoice.alwaysEverywhere:
+          notifier.approveToolAlways(approval, everywhere: true);
+      }
+      // A request that arrived while this dialog was still closing was not
+      // shown, because a dialog was open. Ask about it now.
+      final next = ref.read(chatProvider).pendingToolApproval;
+      if (next != null && !identical(next, approval) && next.isOpen) {
+        _showToolApprovalDialog(this.context, next);
+      }
     });
   }
 }
