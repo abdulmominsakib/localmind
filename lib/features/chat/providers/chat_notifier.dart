@@ -2842,9 +2842,10 @@ class ChatNotifier extends Notifier<ChatState> {
 
   /// After successful tool execution (issue #77), build `tool` role messages
   /// for each completed tool event, persist them, and re-issue the chat
-  /// completion so the model can produce the final answer.
+  /// completion so the model can answer or, while the reply has rounds left
+  /// ([GenerationSession.maxToolRounds]), call another tool (#177).
   ///
-  /// The assistant message emitted in the first turn has its `toolCalls`
+  /// The assistant message that made the calls has its `toolCalls`
   /// field populated with the executed results, plus matching `MessageRole.tool`
   /// messages are appended right after it so the OpenAI-compatible protocol
   /// gets the `tool_call_id` ↔ `tool_calls[].id` pairing the model needs to
@@ -2966,6 +2967,7 @@ class ChatNotifier extends Notifier<ChatState> {
       countsAsPrompt: origin.countsAsPrompt && !origin.promptCounted,
     );
     session.libraryContext = origin.libraryContext;
+    session.toolRounds = origin.toolRounds + 1;
     await _runAssistantStream(
       session,
       continuationMessage,
@@ -3025,8 +3027,14 @@ class ChatNotifier extends Notifier<ChatState> {
       final activeIntegrations = mcpConfig.integrations
           .where((i) => i.enabled)
           .toList();
-      final toolsEnabled = mcpConfig.enabled && !isToolFollowup;
-      final integrations = toolsEnabled && activeIntegrations.isNotEmpty
+      // A follow-up offers the tools again so the model can make another
+      // call after reading a result (#177). Once the reply has used its
+      // rounds, the request offers none and the model has to answer.
+      final toolsEnabled = mcpConfig.enabled && session.canOfferTools;
+      // A server that runs the integrations itself chains its calls inside
+      // one request, so a follow-up never sends them again.
+      final integrations =
+          toolsEnabled && !isToolFollowup && activeIntegrations.isNotEmpty
           ? activeIntegrations
           : null;
 

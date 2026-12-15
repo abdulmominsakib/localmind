@@ -35,6 +35,10 @@ class GenerationSession {
     this.turnInstruction,
   });
 
+  /// Rounds of tool calls one reply may run. The request that follows the
+  /// last round offers no tools, so the model has to answer in text.
+  static const maxToolRounds = 6;
+
   static const _checkpointChunkThreshold = 20;
   static const _checkpointTimeThreshold = Duration(seconds: 2);
 
@@ -66,6 +70,13 @@ class GenerationSession {
   /// Document library passages for this turn, when "Use my library" is on.
   /// Kept for tool follow-ups like [webContext].
   String? libraryContext;
+
+  /// Rounds of tool calls already run for this reply. Each tool follow-up
+  /// starts a new session with one more than the session it follows.
+  int toolRounds = 0;
+
+  /// Whether this session's request may still offer tools to the model.
+  bool get canOfferTools => toolRounds < maxToolRounds;
 
   bool get isOnDevice => server.isOnDevice;
 
