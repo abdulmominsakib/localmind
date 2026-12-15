@@ -194,6 +194,17 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(locationToolsEnabled: value));
   void setAutoCollapseThinking(bool value) =>
       _update(state.copyWith(autoCollapseThinking: value));
+  void setAutoCollapseToolCalls(bool value) =>
+      _update(state.copyWith(autoCollapseToolCalls: value));
+
+  /// A reply needs at least one round, so smaller numbers are ignored.
+  /// Larger numbers than [AppSettings.maxToolRoundsLimit] save as that limit.
+  void setMaxToolRounds(int value) {
+    final rounds = AppSettings.toolRoundsFrom(value);
+    if (rounds == null) return;
+    _update(state.copyWith(maxToolRounds: rounds));
+  }
+
   void setSendTemperature(bool value) =>
       _update(state.copyWith(sendTemperature: value));
   void setSendTopP(bool value) => _update(state.copyWith(sendTopP: value));
