@@ -12,6 +12,12 @@ class AppConstants {
   static const int connectionTimeoutMs = 5000;
   static const int receiveTimeoutMs = 60000;
 
+  /// How long a streamed chat request may wait for the server's first bytes.
+  /// Ollama and similar servers send no headers until prompt processing ends,
+  /// which can take minutes on CPU-only hosts with long chats or large tool
+  /// results, so the general [receiveTimeoutMs] is far too short (#189).
+  static const Duration chatStreamReceiveTimeout = Duration(minutes: 10);
+
   static const String serversBox = 'servers';
   static const String messagesBox = 'messages';
   static const String conversationsBox = 'conversations';

@@ -10,6 +10,7 @@ import 'models/message.dart';
 import 'models/chat_parameters.dart';
 import 'models/mcp_integration.dart';
 import 'tools/tool_definition.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/models/enums.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../on_device/data/on_device_gemma_service.dart';
@@ -293,6 +294,7 @@ class LMStudioChatService implements ChatService {
       data: body,
       options: Options(
         responseType: ResponseType.stream,
+        receiveTimeout: AppConstants.chatStreamReceiveTimeout,
         headers: {
           'Content-Type': 'application/json',
           ...buildServerAuthHeaders(server),
@@ -764,6 +766,7 @@ class OpenAICompatibleChatService implements ChatService {
         data: body,
         options: Options(
           responseType: ResponseType.stream,
+          receiveTimeout: AppConstants.chatStreamReceiveTimeout,
           headers: {
             'Content-Type': 'application/json',
             ...buildServerAuthHeaders(server),
@@ -1042,6 +1045,7 @@ class OllamaChatService implements ChatService {
         data: body,
         options: Options(
           responseType: ResponseType.stream,
+          receiveTimeout: AppConstants.chatStreamReceiveTimeout,
           // Ollama returns useful JSON error bodies for 4xx responses. Keep
           // the stream available so the actual error reaches the UI.
           validateStatus: (status) => status != null,
@@ -1294,6 +1298,7 @@ class OpenRouterChatService implements ChatService {
         data: body,
         options: Options(
           responseType: ResponseType.stream,
+          receiveTimeout: AppConstants.chatStreamReceiveTimeout,
           headers: {
             'Content-Type': 'application/json',
             ...buildServerAuthHeaders(server),
