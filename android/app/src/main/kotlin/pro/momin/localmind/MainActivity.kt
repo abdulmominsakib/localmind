@@ -95,7 +95,7 @@ class MainActivity : AudioServiceActivity() {
                     try {
                         ChatForegroundService.startService(appContext)
                         result.success(null)
-                    } catch (error: IllegalStateException) {
+                    } catch (error: RuntimeException) {
                         // Android 12+ refuses foreground services started
                         // from the background.
                         result.error(

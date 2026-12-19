@@ -14,13 +14,18 @@ class PdfTextService {
   static final instance = PdfTextService();
   final Future<void> Function() _initialize;
   final Future<String?> Function(String) _extract;
-  Future<void>? _initialization;
+  bool _initialized = false;
   Future<void> _tail = Future.value();
 
   Future<String?> read(String path) {
     final result = _tail.then((_) async {
       if (!await File(path).exists()) return null;
-      await (_initialization ??= _initialize());
+      // Reads are serialized. Only cache success so a transient failure
+      // doesn't disable both attachments and library imports until restart.
+      if (!_initialized) {
+        await _initialize();
+        _initialized = true;
+      }
       return _extract(path);
     });
     // A malformed document must not poison the queue for subsequent reads.

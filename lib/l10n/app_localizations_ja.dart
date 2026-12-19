@@ -4378,4 +4378,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String on_device_context_length_limit(int tokens) {
     return 'Model maximum: $tokens tokens';
   }
+
+  @override
+  String get thinking_only_max_tokens_notice =>
+      'The model reached the max tokens limit while thinking and did not produce a final answer. Increase Max Tokens in chat settings or continue the reply.';
+
+  @override
+  String get thinking_only_no_answer_notice =>
+      'The model finished thinking without producing a final answer. Try regenerating or increasing Max Tokens.';
 }

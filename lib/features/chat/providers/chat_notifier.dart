@@ -1419,6 +1419,23 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final trimmedContent = content.trim();
 
+    // A cold start can reach Send before the default selection or a
+    // restored chat's persona has loaded. Resolve it before creating the
+    // conversation or taking the request's parameter snapshot.
+    final previousId = _activeConversationId;
+    final needsPersona = previousId == null
+        ? ref.read(settingsProvider).defaultPersonaId != null &&
+              ref.read(selectedPersonasProvider).isEmpty
+        : ref.read(conv.activeConversationProvider)?.personaId != null;
+    if (needsPersona && ref.read(personasNotifierProvider).isLoading) {
+      try {
+        await ref.read(personasNotifierProvider.future);
+      } catch (_) {
+        // Keep the existing fallback to the chat or default prompt.
+      }
+      if (!ref.mounted || _activeConversationId != previousId) return;
+    }
+
     final titleSource = trimmedContent.isNotEmpty
         ? trimmedContent
         : (attachments?.isNotEmpty == true
@@ -1763,6 +1780,9 @@ class ChatNotifier extends Notifier<ChatState> {
                     if (response.stats != null) {
                       session.stats = response.stats;
                     }
+                    if (response.stopReason != null) {
+                      session.stopReason = response.stopReason;
+                    }
                     break;
                 }
               },
@@ -1816,7 +1836,7 @@ class ChatNotifier extends Notifier<ChatState> {
                       status: MessageStatus.complete,
                       isProcessing: false,
                     ),
-                    stopReason: 'complete',
+                    stopReason: session.stopReason ?? 'complete',
                     session: session,
                   );
 
@@ -3402,6 +3422,9 @@ class ChatNotifier extends Notifier<ChatState> {
                   if (response.stats != null) {
                     session.stats = response.stats;
                   }
+                  if (response.stopReason != null) {
+                    session.stopReason = response.stopReason;
+                  }
                   break;
                 default:
                   break;
@@ -3431,7 +3454,9 @@ class ChatNotifier extends Notifier<ChatState> {
                       : 'The model returned an empty reply. Try regenerating the response.',
                   isProcessing: false,
                 ),
-                stopReason: completed ? 'complete' : 'error',
+                stopReason: completed
+                    ? (session.stopReason ?? 'complete')
+                    : 'error',
                 session: session,
                 accumulateCost: continueGeneration,
               );

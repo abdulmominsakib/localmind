@@ -70,14 +70,16 @@ void main() {
       expect(File(added.storedPath).existsSync(), isTrue);
       expect(repo.chunksOf(added.id), ['The wifi password is on the fridge.']);
 
-      final hits = repo.buildIndex().search('payment terms of the invoice');
+      final hits = (await repo.buildIndex()).search(
+        'payment terms of the invoice',
+      );
       expect(hits.first.documentName, 'bill.pdf');
 
       await repo.deleteDocument(added.id);
       expect(repo.listDocuments().map((d) => d.name), ['bill.pdf']);
       expect(repo.chunksOf(added.id), isEmpty);
       expect(File(added.storedPath).existsSync(), isFalse);
-      expect(repo.buildIndex().search('wifi password'), isEmpty);
+      expect((await repo.buildIndex()).search('wifi password'), isEmpty);
     },
   );
 

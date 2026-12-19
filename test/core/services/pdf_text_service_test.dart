@@ -5,6 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/core/services/pdf_text_service.dart';
 
 void main() {
+  test('queued reads retry a failed initializer and reuse success', () async {
+    final dir = await Directory.systemTemp.createTemp('pdf-service-test');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = await File('${dir.path}/document.pdf').writeAsString('fake');
+    var attempts = 0;
+    final service = PdfTextService(
+      initialize: () async {
+        if (++attempts == 1) throw StateError('transient');
+      },
+      extract: (_) async => 'ok',
+    );
+    expect(
+      await Future.wait(List.generate(3, (_) => service.read(file.path))),
+      [null, 'ok', 'ok'],
+    );
+    expect(attempts, 2);
+  });
+
   test(
     'lazy initialization is shared and document reads never overlap',
     () async {

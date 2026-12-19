@@ -338,4 +338,65 @@ void main() {
       expect(find.text('1 / 2'), findsOneWidget);
     });
   });
+
+  group('thinking-only notice', () {
+    testWidgets('explains max tokens limit when stopReason is length', (
+      tester,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      final message = Message(
+        id: 'thinking-limit',
+        conversationId: 'conv-1',
+        role: MessageRole.assistant,
+        content: '',
+        reasoningContent: 'Working through the problem...',
+        stopReason: 'length',
+        createdAt: DateTime.now(),
+        status: MessageStatus.complete,
+      );
+
+      await tester.pumpWidget(
+        buildHarness(prefs: prefs, message: message, isStreaming: false),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'The model reached the max tokens limit while thinking and did not '
+          'produce a final answer. Increase Max Tokens in chat settings or '
+          'continue the reply.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('explains missing final answer for non-length stopReason', (
+      tester,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      final message = Message(
+        id: 'thinking-empty',
+        conversationId: 'conv-1',
+        role: MessageRole.assistant,
+        content: '',
+        reasoningContent: 'Finished thinking.',
+        stopReason: 'complete',
+        createdAt: DateTime.now(),
+        status: MessageStatus.complete,
+      );
+
+      await tester.pumpWidget(
+        buildHarness(prefs: prefs, message: message, isStreaming: false),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'The model finished thinking without producing a final answer. '
+          'Try regenerating or increasing Max Tokens.',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
 }

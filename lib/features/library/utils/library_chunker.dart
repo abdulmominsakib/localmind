@@ -33,11 +33,15 @@ class LibraryChunker {
       var next = end - overlapChars;
       if (next <= start) next = end;
       // Start the overlap on a word so the next chunk doesn't open mid-word.
-      final space = normalized.indexOf(RegExp(r'\s'), next);
-      start = (space == -1 || space >= end) ? next : space + 1;
+      // Searching the entire suffix on each iteration is quadratic for
+      // unspaced scripts and long tokens. Only the overlap matters here.
+      final space = normalized.substring(next, end).indexOf(_whitespace);
+      start = space < 0 ? next : next + space + 1;
     }
     return chunks;
   }
+
+  static final _whitespace = RegExp(r'\s');
 
   /// The best place to end a chunk that would otherwise end at [end]: the
   /// last paragraph break, sentence end, or space in its second half.
@@ -48,7 +52,7 @@ class LibraryChunker {
       RegExp(r'\n\n'),
       RegExp(r'[.!?。！？]\s'),
       RegExp(r'\n'),
-      RegExp(r'\s'),
+      _whitespace,
     ]) {
       final matches = pattern.allMatches(window);
       if (matches.isNotEmpty) return minEnd + matches.last.end;

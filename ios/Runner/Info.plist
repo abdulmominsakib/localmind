@@ -2,13 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -29,8 +22,6 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
-	<key>CFBundleVersion</key>
-	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -44,8 +35,41 @@
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Full access to view and edit your calendar events through AI chat.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Access your calendar to view and manage events through AI chat.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Add calendar events through AI chat without reading existing events.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app uses the camera only when you choose to take a photo to attach to a chat.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>This app requires local network access for model inference services.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Share your current location with AI chat only when you ask, including a human-readable place name.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Share your current location with AI chat only when you ask, including a human-readable place name.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Share your current location with AI chat only when you ask, including a human-readable place name.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app requires microphone access for offline voice interaction and speech-to-text features.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app requires access to your photo library to let you select and import files, documents, or images into your chats.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>This app requires speech recognition access to convert your voice messages into text.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -69,6 +93,13 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>audio</string>
+	</array>
+	<key>UIFileSharingEnabled</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -86,36 +117,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>fetch</string>
-		<string>audio</string>
-	</array>
-	<key>UIFileSharingEnabled</key>
-	<true/>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>This app requires local network access for model inference services.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>This app uses the camera only when you choose to take a photo to attach to a chat.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app requires access to your photo library to let you select and import files, documents, or images into your chats.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>This app requires microphone access for offline voice interaction and speech-to-text features.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>This app requires speech recognition access to convert your voice messages into text.</string>
-	<key>NSCalendarsUsageDescription</key>
-	<string>Access your calendar to view and manage events through AI chat.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Full access to view and edit your calendar events through AI chat.</string>
-	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>Add calendar events through AI chat without reading existing events.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Share your current location with AI chat only when you ask, including a human-readable place name.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Share your current location with AI chat only when you ask, including a human-readable place name.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Share your current location with AI chat only when you ask, including a human-readable place name.</string>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 </dict>
 </plist>

@@ -78,7 +78,7 @@ final chatParamsProvider = Provider<ChatParameters>((ref) {
   }
   Persona? persona;
   if (activeConv?.personaId != null) {
-    final personasAsync = ref.read(personasNotifierProvider);
+    final personasAsync = ref.watch(personasNotifierProvider);
     final personas = personasAsync.value ?? [];
     final selectedPersonas = PersonaPromptUtils.resolvePersonas(
       activeConv!.personaId,

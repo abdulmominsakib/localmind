@@ -21,6 +21,12 @@ const _pinned =
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('only request user-initiated transfers on Android 14 and up', () {
+    expect(ImportedModelTransfer.priorityForAndroidSdk(33), 5);
+    expect(ImportedModelTransfer.priorityForAndroidSdk(34), 0);
+    expect(ImportedModelTransfer.priorityForAndroidSdk(36), 0);
+  });
+
   test(
     'the model is pinned to a revision and checked before install',
     () async {

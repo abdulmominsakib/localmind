@@ -94,11 +94,13 @@ class GenerationSession {
   int lastSavedReasoningLength = 0;
 
   ChatStats? stats;
+  String? stopReason;
   DateTime? startTime;
   DateTime? firstTokenTime;
 
   void resetStreamMetrics() {
     stats = null;
+    stopReason = null;
     startTime = DateTime.now();
     firstTokenTime = null;
   }

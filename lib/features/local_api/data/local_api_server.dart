@@ -187,24 +187,28 @@ class LocalApiServer {
         'unsupported_media_type',
       );
     }
-    if (request.contentLength > _maxBodyBytes) {
-      throw const _ApiError(413, 'Request is too large.', 'request_too_large');
-    }
+    const tooLarge = _ApiError(
+      413,
+      'Request is too large.',
+      'request_too_large',
+    );
+    // Cancelling the request stream with bytes still in flight can reset
+    // the connection before the client receives the 413. Consume a bounded
+    // overrun without buffering it, including the chunked end marker.
+    const drainLimit = _maxBodyBytes + 64 * 1024;
+    if (request.contentLength > drainLimit) throw tooLarge;
+    var received = 0;
     final bytes = BytesBuilder(copy: false);
     final stopwatch = Stopwatch()..start();
     await for (final chunk in request.timeout(_ioTimeout)) {
       if (stopwatch.elapsed > _ioTimeout) {
         throw TimeoutException('Request body');
       }
-      if (bytes.length + chunk.length > _maxBodyBytes) {
-        throw const _ApiError(
-          413,
-          'Request is too large.',
-          'request_too_large',
-        );
-      }
-      bytes.add(chunk);
+      received += chunk.length;
+      if (received > drainLimit) throw tooLarge;
+      if (received <= _maxBodyBytes) bytes.add(chunk);
     }
+    if (received > _maxBodyBytes) throw tooLarge;
     Object? json;
     try {
       json = jsonDecode(utf8.decode(bytes.takeBytes()));

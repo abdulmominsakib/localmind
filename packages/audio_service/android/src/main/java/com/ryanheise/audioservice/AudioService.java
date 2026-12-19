@@ -704,13 +704,24 @@ public class AudioService extends MediaBrowserServiceCompat {
     }
 
     private void enterPlayingState() {
-        ContextCompat.startForegroundService(this, new Intent(AudioService.this, AudioService.class));
+        // Build the notification before starting Android's promotion timer.
+        // No media-session, artwork or power-manager calls in between.
+        Notification notification = buildNotification();
+        try {
+            ContextCompat.startForegroundService(this, new Intent(AudioService.this, AudioService.class));
+            startForeground(NOTIFICATION_ID, notification);
+            notificationCreated = true;
+        } catch (IllegalStateException | SecurityException denied) {
+            playing = false;
+            releaseWakeLock();
+            stopSelf();
+            throw denied;
+        }
         if (!mediaSession.isActive())
             mediaSession.setActive(true);
 
         acquireWakeLock();
         mediaSession.setSessionActivity(contentIntent);
-        internalStartForeground();
     }
 
     private void exitPlayingState() {
@@ -722,11 +733,6 @@ public class AudioService extends MediaBrowserServiceCompat {
     private void exitForegroundState() {
         ServiceCompat.stopForeground(this, STOP_FOREGROUND_DETACH);
         releaseWakeLock();
-    }
-
-    private void internalStartForeground() {
-        startForeground(NOTIFICATION_ID, buildNotification());
-        notificationCreated = true;
     }
 
     private void acquireWakeLock() {

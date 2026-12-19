@@ -216,6 +216,7 @@ void main() {
       int? modelContextLength,
       int? loadedContextLength,
       List<Persona> personas = const [],
+      bool readBeforeLoad = false,
     }) async {
       final container = ProviderContainer(
         overrides: [
@@ -249,7 +250,17 @@ void main() {
       );
       addTearDown(container.dispose);
       if (personas.isNotEmpty) {
+        if (readBeforeLoad) {
+          expect(container.read(chatParamsProvider).systemPrompt, isNull);
+        }
         await container.read(personasNotifierProvider.future);
+        if (readBeforeLoad) {
+          await container.pump();
+          expect(
+            container.read(chatParamsProvider).systemPrompt,
+            'Be concise.',
+          );
+        }
       }
       return container.read(chatParamsProvider).maxTokens;
     }
@@ -336,6 +347,16 @@ void main() {
             settings: withModelLimit,
             conversation: chat(personaId: 'p1'),
             personas: [personaWith(1024)],
+          ),
+          1024,
+        );
+
+        expect(
+          await maxTokens(
+            settings: withModelLimit,
+            conversation: chat(personaId: 'p1'),
+            personas: [personaWith(1024)],
+            readBeforeLoad: true,
           ),
           1024,
         );

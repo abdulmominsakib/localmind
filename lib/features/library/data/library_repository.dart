@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:path/path.dart' as p;
@@ -98,7 +99,7 @@ class LibraryRepository {
         failed[name] = LibraryImportFailure.unreadable;
         continue;
       }
-      final chunks = chunker.split(text);
+      final chunks = await _split(chunker, text);
       if (chunks.isEmpty) {
         failed[name] = LibraryImportFailure.empty;
         continue;
@@ -128,13 +129,10 @@ class LibraryRepository {
           chunkCount: chunks.length,
           addedAt: DateTime.now(),
         );
-        db.store.runInTransaction(TxMode.write, () {
-          db.libraryDocumentBox.put(entity);
-          db.libraryChunkBox.putMany([
-            for (var i = 0; i < chunks.length; i++)
-              LibraryChunkEntity(documentId: id, ordinal: i, text: chunks[i]),
-          ]);
-        });
+        await db.store.runInTransactionAsync(TxMode.write, _insert, (
+          entity,
+          chunks,
+        ));
       } catch (_) {
         try {
           final stored = File(storedPath);
@@ -148,6 +146,19 @@ class LibraryRepository {
       added.add(LibraryDocument.fromEntity(entity));
     }
     return LibraryImportResult(added: added, failed: failed);
+  }
+
+  // Keep the repository (and its native store) out of the isolate closure.
+  static Future<List<String>> _split(LibraryChunker chunker, String text) =>
+      Isolate.run(() => chunker.split(text));
+
+  static void _insert(Store store, (LibraryDocumentEntity, List<String>) data) {
+    final (entity, chunks) = data;
+    store.box<LibraryDocumentEntity>().put(entity);
+    store.box<LibraryChunkEntity>().putMany([
+      for (var i = 0; i < chunks.length; i++)
+        LibraryChunkEntity(documentId: entity.id, ordinal: i, text: chunks[i]),
+    ]);
   }
 
   Future<void> deleteDocument(String id) async {
@@ -192,12 +203,16 @@ class LibraryRepository {
     }
   }
 
-  LibrarySearchIndex buildIndex() {
+  Future<LibrarySearchIndex> buildIndex() =>
+      db.store.runAsync(_buildIndex, null);
+
+  static LibrarySearchIndex _buildIndex(Store store, void _) {
     final names = {
-      for (final doc in db.libraryDocumentBox.getAll()) doc.id: doc.name,
+      for (final doc in store.box<LibraryDocumentEntity>().getAll())
+        doc.id: doc.name,
     };
     return LibrarySearchIndex([
-      for (final chunk in db.libraryChunkBox.getAll())
+      for (final chunk in store.box<LibraryChunkEntity>().getAll())
         if (names[chunk.documentId] case final name?)
           IndexedChunk(
             documentId: chunk.documentId,

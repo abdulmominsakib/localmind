@@ -8126,6 +8126,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Model maximum: {tokens} tokens'**
   String on_device_context_length_limit(int tokens);
+
+  /// Shown below a thinking block when generation hit max tokens before emitting final answer text
+  ///
+  /// In en, this message translates to:
+  /// **'The model reached the max tokens limit while thinking and did not produce a final answer. Increase Max Tokens in chat settings or continue the reply.'**
+  String get thinking_only_max_tokens_notice;
+
+  /// Shown below a thinking block when generation finished with reasoning content and no final answer text
+  ///
+  /// In en, this message translates to:
+  /// **'The model finished thinking without producing a final answer. Try regenerating or increasing Max Tokens.'**
+  String get thinking_only_no_answer_notice;
 }
 
 class _AppLocalizationsDelegate

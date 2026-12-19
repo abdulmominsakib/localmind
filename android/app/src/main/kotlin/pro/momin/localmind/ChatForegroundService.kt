@@ -41,20 +41,23 @@ class ChatForegroundService : Service() {
             stopLabel: String,
             result: MethodChannel.Result
         ) {
-            if (localApiStart != null || TYPE_LOCAL_API in activeTypes) {
+            if (localApiStart != null || TYPE_LOCAL_API in holds) {
                 result.error("foreground_service_busy", "Local API already starting or running.", null)
                 return
             }
-            try {
-                startService(context, TYPE_LOCAL_API)
-            } catch (error: RuntimeException) {
-                result.error("foreground_service_unavailable", null, null)
-                return
-            }
+            // An existing service refreshes its notification synchronously.
             localApiStart = result
             localApiChannel = channel
             localApiText = text
             localApiStopLabel = stopLabel
+            try {
+                startService(context, TYPE_LOCAL_API)
+            } catch (error: RuntimeException) {
+                finishLocalApiStart(false)
+                localApiChannel = null
+                localApiText = null
+                localApiStopLabel = null
+            }
         }
 
         private fun finishLocalApiStart(success: Boolean) {
@@ -66,41 +69,32 @@ class ChatForegroundService : Service() {
 
         // Only touched on the main thread: the method channel handlers and
         // onStartCommand both run there.
-        private val activeTypes = mutableSetOf<String>()
-        private var pendingStarts = 0
+        private val holds = ForegroundHolds()
 
         /** Whether a chat reply, model load or voice capture still holds the service. */
         val isHeld: Boolean
-            get() = activeTypes.isNotEmpty()
+            get() = holds.held
 
         fun startService(context: Context, type: String = TYPE_SPECIAL_USE) {
             if (type == TYPE_MICROPHONE && !hasMicrophonePermission(context)) {
                 throw SecurityException("RECORD_AUDIO permission has not been granted")
             }
 
-            val intent = Intent(context, ChatForegroundService::class.java)
-            ContextCompat.startForegroundService(context, intent)
-            pendingStarts++
-            activeTypes.add(type)
+            holds.acquire(type, start = {
+                ContextCompat.startForegroundService(context, Intent(context, ChatForegroundService::class.java))
+            }, refresh = { instance?.refreshForeground() == true })
         }
 
         fun stopService(context: Context, type: String) {
-            activeTypes.remove(type)
             if (type == TYPE_LOCAL_API) {
                 finishLocalApiStart(false)
                 localApiChannel = null
                 localApiText = null
                 localApiStopLabel = null
             }
-            if (activeTypes.isNotEmpty()) {
-                if (pendingStarts == 0) instance?.refreshForeground()
-                return
-            }
-            // Stopping before onStartCommand has called startForeground()
-            // crashes the app with ForegroundServiceDidNotStartInTimeException,
-            // so onStartCommand finishes a stop that races a start.
-            if (pendingStarts > 0) return
-            context.stopService(Intent(context, ChatForegroundService::class.java))
+            holds.release(type, stop = {
+                context.stopService(Intent(context, ChatForegroundService::class.java))
+            }, refresh = { instance?.refreshForeground() })
         }
 
         private fun hasMicrophonePermission(context: Context): Boolean =
@@ -124,7 +118,7 @@ class ChatForegroundService : Service() {
             localApiChannel?.invokeMethod("stopLocalApiFromNotification", null)
             return START_NOT_STICKY
         }
-        if (pendingStarts > 0) pendingStarts--
+        holds.started()
         createNotificationChannel()
 
         // Every startForegroundService() must be answered by startForeground(),
@@ -134,7 +128,7 @@ class ChatForegroundService : Service() {
             return START_NOT_STICKY
         }
 
-        if (activeTypes.isEmpty() && pendingStarts == 0) {
+        if (!holds.held) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
@@ -147,14 +141,17 @@ class ChatForegroundService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
-        instance = null
-        finishLocalApiStart(false)
-        localApiChannel?.invokeMethod("localApiServiceEnded", null)
-        localApiChannel = null
-        localApiText = null
-        localApiStopLabel = null
-        activeTypes.clear()
-        pendingStarts = 0
+        if (instance === this) {
+            instance = null
+            holds.destroyed()
+            if (!holds.pending) {
+                finishLocalApiStart(false)
+                localApiChannel?.invokeMethod("localApiServiceEnded", null)
+                localApiChannel = null
+                localApiText = null
+                localApiStopLabel = null
+            }
+        }
         releaseLocks()
         serverWakeLock?.takeIf { it.isHeld }?.release()
         serverWakeLock = null
@@ -162,13 +159,13 @@ class ChatForegroundService : Service() {
     }
 
     private fun refreshForeground(): Boolean {
-        val useMic = TYPE_MICROPHONE in activeTypes && hasMicrophonePermission(this)
+        val useMic = TYPE_MICROPHONE in holds && hasMicrophonePermission(this)
         if (!promoteToForeground(useMic)) {
             finishLocalApiStart(false)
             return false
         }
-        if (activeTypes.isNotEmpty()) acquireLocks()
-        if (TYPE_LOCAL_API in activeTypes) {
+        if (holds.held) acquireLocks()
+        if (TYPE_LOCAL_API in holds) {
             if (serverWakeLock?.isHeld != true) {
                 serverWakeLock = getSystemService(PowerManager::class.java)
                     .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LocalMind:localApi")
@@ -222,7 +219,7 @@ class ChatForegroundService : Service() {
         val pendingIntent = PendingIntent.getActivity(
             this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE
         )
-        val serving = TYPE_LOCAL_API in activeTypes
+        val serving = TYPE_LOCAL_API in holds
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("LocalMind")
             .setContentText(
@@ -254,7 +251,7 @@ class ChatForegroundService : Service() {
         // not visible); fall back to special use so the start still completes.
         val candidates = if (useMicrophone) {
             listOf(
-                if (serving || TYPE_SPECIAL_USE in activeTypes)
+                if (serving || TYPE_SPECIAL_USE in holds)
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
                 else ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE

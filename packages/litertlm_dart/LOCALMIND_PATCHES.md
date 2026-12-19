@@ -15,9 +15,12 @@ from the release archive.
   conversation deleted before its end is reported, and the turn-end watcher
   used to read the freed conversation (SIGSEGV in
   `Conversation::GetBenchmarkInfo`, Play vitals on 1.12.0).
-- `LOCALMIND_LITERT_NO_CACHE=true` keeps the Android-only diagnostic available
-  and defaults to false. Its effect on the newer native runtime still needs
-  validation on affected hardware.
+- Android CPU loads (including explicit CPU vision/audio executors) pass
+  `:nocache` to avoid the XNNPACK mmap weight-cache abort. Other backends
+  retain the configured directory. The Android-only Dart define
+  `LOCALMIND_LITERT_NO_CACHE=false` restores the original cache for comparison,
+  and `true` bypasses it for every backend. Check peak memory and load time
+  on physical devices before rollout.
 
 Run the lifecycle regression tests from the repository root with
 `fvm flutter test test/features/on_device/native_stream_lifetime_test.dart`.

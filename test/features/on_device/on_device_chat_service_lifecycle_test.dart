@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_edge_ai/flutter_edge_ai.dart' as gemma;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:localmind/core/inference/local_inference.dart';
 import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/services/crash_report_service.dart';
 import 'package:localmind/features/chat/data/chat_api_error.dart';
@@ -1084,6 +1085,138 @@ void main() {
     expect(first.closeCount, 1);
     expect(inferenceService.toolLists.last.single.name, 'get_weather');
   });
+
+  test(
+    'user turn preempts an active auxiliary run instead of returning busy',
+    () async {
+      final coordinator = InferenceCoordinator();
+      final inferenceService = _FakeInferenceService();
+      final chatService = OnDeviceChatService(
+        inferenceService,
+        coordinator: coordinator,
+      );
+
+      final auxEvents = <ChatResponse>[];
+      final auxDone = chatService
+          .sendMessage(
+            server: _server(),
+            modelId: 'gemma-4',
+            messages: [
+              _message('Name this chat', id: 'title-generation-prompt'),
+            ],
+            params: ChatParameters.defaults(),
+          )
+          .listen(auxEvents.add)
+          .asFuture<void>();
+
+      await _waitFor(
+        () =>
+            inferenceService.sessions.length == 1 &&
+            inferenceService.sessions.first.didGenerate,
+      );
+      final auxSession = inferenceService.sessions.first;
+
+      final userEventsFuture = chatService
+          .sendMessage(
+            server: _server(),
+            modelId: 'gemma-4',
+            messages: [_message('Hello', id: 'user-1')],
+            params: ChatParameters.defaults(),
+          )
+          .toList();
+
+      await _waitFor(() => auxSession.stopCount > 0);
+      await auxSession.responses.close();
+      await auxDone;
+
+      await _waitFor(
+        () =>
+            inferenceService.sessions.length == 2 &&
+            inferenceService.sessions.last.didGenerate,
+      );
+      final userSession = inferenceService.sessions.last;
+      userSession.responses.add(const gemma.TextResponse('Hi there'));
+      await userSession.responses.close();
+
+      final userEvents = await userEventsFuture;
+      expect(
+        userEvents.where((e) => e.type == ChatResponseType.error),
+        isEmpty,
+      );
+      expect(
+        userEvents
+            .where((e) => e.type == ChatResponseType.message)
+            .map((e) => e.content)
+            .join(),
+        'Hi there',
+      );
+    },
+  );
+
+  test(
+    'user turn waits for a cancelling turn to drain instead of returning busy',
+    () async {
+      final coordinator = InferenceCoordinator();
+      final inferenceService = _FakeInferenceService();
+      final chatService = OnDeviceChatService(
+        inferenceService,
+        coordinator: coordinator,
+      );
+
+      final firstSub = chatService
+          .sendMessage(
+            server: _server(),
+            modelId: 'gemma-4',
+            messages: [_message('First', id: 'user-1')],
+            params: ChatParameters.defaults(),
+          )
+          .listen((_) {});
+
+      await _waitFor(
+        () =>
+            inferenceService.sessions.length == 1 &&
+            inferenceService.sessions.first.didGenerate,
+      );
+      final firstSession = inferenceService.sessions.first;
+
+      // Start second turn while the first is still winding down.
+      final secondEventsFuture = chatService
+          .sendMessage(
+            server: _server(),
+            modelId: 'gemma-4',
+            messages: [_message('Second', id: 'user-2')],
+            params: ChatParameters.defaults(),
+          )
+          .toList();
+
+      Timer(const Duration(milliseconds: 25), () {
+        unawaited(firstSub.cancel());
+        unawaited(firstSession.responses.close());
+      });
+
+      await _waitFor(
+        () =>
+            inferenceService.sessions.length == 2 &&
+            inferenceService.sessions.last.didGenerate,
+      );
+      final secondSession = inferenceService.sessions.last;
+      secondSession.responses.add(const gemma.TextResponse('Second reply'));
+      await secondSession.responses.close();
+
+      final secondEvents = await secondEventsFuture;
+      expect(
+        secondEvents.where((e) => e.type == ChatResponseType.error),
+        isEmpty,
+      );
+      expect(
+        secondEvents
+            .where((e) => e.type == ChatResponseType.message)
+            .map((e) => e.content)
+            .join(),
+        'Second reply',
+      );
+    },
+  );
 }
 
 class _FakeInferenceService implements OnDeviceInferenceService {

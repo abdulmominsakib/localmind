@@ -101,6 +101,7 @@ class ChatResponse {
   final InvalidToolCallData? invalidToolCall;
   final ChatStats? stats;
   final double? progress;
+  final String? stopReason;
 
   const ChatResponse({
     required this.type,
@@ -110,6 +111,7 @@ class ChatResponse {
     this.invalidToolCall,
     this.stats,
     this.progress,
+    this.stopReason,
   });
 }
 
@@ -123,6 +125,31 @@ enum ChatResponseType {
   prefillProgress,
   timeoutError,
   error,
+}
+
+/// Extracts plain text from an SSE delta field that may be a [String] or a
+/// list of structured content-part maps (e.g. `[{"type":"text","text":"..."}]`).
+String? _extractDeltaText(dynamic value) {
+  if (value is String) return value;
+  if (value is List) {
+    final buffer = StringBuffer();
+    for (final part in value) {
+      if (part is String) {
+        buffer.write(part);
+      } else if (part is Map) {
+        final text = part['text'] ?? part['content'];
+        if (text is String) buffer.write(text);
+      }
+    }
+    return buffer.isEmpty ? null : buffer.toString();
+  }
+  return null;
+}
+
+String? _normalizeStopReason(String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  if (raw == 'max_output_tokens' || raw == 'max_tokens') return 'length';
+  return raw;
 }
 
 /// Turns [ThinkTagDecoder] output into chat responses.
@@ -330,6 +357,7 @@ class LMStudioChatService implements ChatService {
       );
       String buffer = '';
       String? currentEventName;
+      var hasStreamedMessageContent = false;
       final lmStudioToolAdapter = LmStudioToolAdapter();
 
       await for (final chunk in stream) {
@@ -337,7 +365,10 @@ class LMStudioChatService implements ChatService {
         final lines = buffer.split('\n');
         buffer = lines.removeLast();
 
-        for (final line in lines) {
+        for (final rawLine in lines) {
+          final line = rawLine.endsWith('\r')
+              ? rawLine.substring(0, rawLine.length - 1)
+              : rawLine;
           if (line.isEmpty) {
             // Blank line = SSE event boundary. Flush any buffered event.
             currentEventName = null;
@@ -371,14 +402,16 @@ class LMStudioChatService implements ChatService {
               // Nothing to do — server is acknowledging the stream.
               break;
             case 'message.delta':
-              final content = json['content'] as String?;
+              final content = _extractDeltaText(json['content']);
               if (content != null && content.isNotEmpty) {
-                yield* _thinkPartResponses(
-                  contentDecoder.add(
-                    content,
-                    nativeThinking: hasNativeReasoning,
-                  ),
+                final parts = contentDecoder.add(
+                  content,
+                  nativeThinking: hasNativeReasoning,
                 );
+                if (parts.any((part) => !part.isReasoning)) {
+                  hasStreamedMessageContent = true;
+                }
+                yield* _thinkPartResponses(parts);
               }
               break;
             case 'message.start':
@@ -389,7 +422,7 @@ class LMStudioChatService implements ChatService {
               break;
             case 'reasoning.delta':
               hasNativeReasoning = true;
-              final content = json['content'] as String?;
+              final content = _extractDeltaText(json['content']);
               if (content != null && content.isNotEmpty) {
                 yield ChatResponse(
                   type: ChatResponseType.reasoning,
@@ -446,17 +479,46 @@ class LMStudioChatService implements ChatService {
               );
               return;
             case 'chat.end':
-              yield* _thinkPartResponses(contentDecoder.flush());
+              final flushed = contentDecoder.flush();
+              if (flushed.any((part) => !part.isReasoning)) {
+                hasStreamedMessageContent = true;
+              }
+              yield* _thinkPartResponses(flushed);
               final result = json['result'] as Map<String, dynamic>?;
               if (result != null) {
+                final output = result['output'];
+                if (!hasStreamedMessageContent && output is List) {
+                  for (final item in output) {
+                    if (item is! Map) continue;
+                    if (item['type'] == 'message') {
+                      final text = _extractDeltaText(item['content']);
+                      if (text != null && text.isNotEmpty) {
+                        final parts = [
+                          ...contentDecoder.add(
+                            text,
+                            nativeThinking: hasNativeReasoning,
+                          ),
+                          ...contentDecoder.flush(),
+                        ];
+                        if (parts.any((part) => !part.isReasoning)) {
+                          hasStreamedMessageContent = true;
+                        }
+                        yield* _thinkPartResponses(parts);
+                      }
+                    }
+                  }
+                }
+                final stopReason = _normalizeStopReason(
+                  (result['stop_reason'] ?? result['finish_reason']) as String?,
+                );
                 yield ChatResponse(
                   type: ChatResponseType.done,
                   stats: _extractStats(result),
+                  stopReason: stopReason,
                 );
                 // Surface any tool_call / invalid_tool_call items present
                 // in the final aggregated output that we may have missed
                 // in the stream.
-                final output = result['output'];
                 if (output is List) {
                   for (final item in output) {
                     if (item is! Map) continue;
@@ -759,6 +821,7 @@ class OpenAICompatibleChatService implements ChatService {
     Log.debug(
       'OpenAICompatible: Sending request to ${server.chatEndpoint} with model: $modelId',
     );
+    String? finishReason;
 
     try {
       final response = await _dio.post<ResponseBody>(
@@ -807,14 +870,18 @@ class OpenAICompatibleChatService implements ChatService {
           final lines = buffer.split('\n');
           buffer = lines.removeLast();
 
-          for (final line in lines) {
+          for (final rawLine in lines) {
+            final line = rawLine.endsWith('\r')
+                ? rawLine.substring(0, rawLine.length - 1)
+                : rawLine;
             logCounter++;
             if (logCounter % 10 == 0) {
               Log.debug('OpenAICompatible SSE line #$logCounter');
             }
 
-            if (line.startsWith('data: ')) {
-              final data = line.substring(6);
+            if (line.startsWith('data:')) {
+              final data = line.substring(5).trim();
+              if (data.isEmpty) continue;
               if (data == '[DONE]') {
                 _timeoutTimer?.cancel();
                 yield* _thinkPartResponses(contentDecoder.flush());
@@ -828,7 +895,10 @@ class OpenAICompatibleChatService implements ChatService {
                     ),
                   );
                 }
-                yield const ChatResponse(type: ChatResponseType.done);
+                yield ChatResponse(
+                  type: ChatResponseType.done,
+                  stopReason: _normalizeStopReason(finishReason),
+                );
                 return;
               }
               try {
@@ -854,14 +924,23 @@ class OpenAICompatibleChatService implements ChatService {
 
                 final firstChoice = choices[0] as Map<String, dynamic>?;
                 if (firstChoice == null) continue;
+                final chunkFinishReason = firstChoice['finish_reason'];
+                if (chunkFinishReason is String &&
+                    chunkFinishReason.isNotEmpty) {
+                  finishReason = chunkFinishReason;
+                }
 
                 final delta = firstChoice['delta'];
                 if (delta == null || delta is! Map<String, dynamic>) continue;
 
-                final content = (delta['content'] ?? delta['text']) as String?;
-                final reasoning =
-                    (delta['reasoning'] ?? delta['reasoning_content'])
-                        as String?;
+                final content = _extractDeltaText(
+                  delta['content'] ?? delta['text'],
+                );
+                final reasoning = _extractDeltaText(
+                  delta['reasoning'] ??
+                      delta['reasoning_content'] ??
+                      delta['thinking'],
+                );
                 final refusal = delta['refusal'] as String?;
 
                 // Check if content is empty/null (processing but not outputting)
@@ -932,7 +1011,10 @@ class OpenAICompatibleChatService implements ChatService {
       _timeoutTimer?.cancel();
     }
 
-    yield const ChatResponse(type: ChatResponseType.done);
+    yield ChatResponse(
+      type: ChatResponseType.done,
+      stopReason: _normalizeStopReason(finishReason),
+    );
     Log.debug('OpenAICompatible: Stream ended');
   }
 
@@ -1135,7 +1217,13 @@ class OllamaChatService implements ChatService {
                   ),
                 );
               }
-              yield const ChatResponse(type: ChatResponseType.done);
+              final doneReason = _normalizeStopReason(
+                json['done_reason'] as String?,
+              );
+              yield ChatResponse(
+                type: ChatResponseType.done,
+                stopReason: doneReason,
+              );
               return;
             }
           } catch (e) {
@@ -1291,6 +1379,7 @@ class OpenRouterChatService implements ChatService {
     Log.debug(
       'OpenRouter: Sending request to ${server.chatEndpoint} with model: $modelId',
     );
+    String? finishReason;
 
     try {
       final response = await _dio.post<ResponseBody>(
@@ -1341,7 +1430,10 @@ class OpenRouterChatService implements ChatService {
           final lines = buffer.split('\n');
           buffer = lines.removeLast();
 
-          for (final line in lines) {
+          for (final rawLine in lines) {
+            final line = rawLine.endsWith('\r')
+                ? rawLine.substring(0, rawLine.length - 1)
+                : rawLine;
             logCounter++;
             if (logCounter % 10 == 0) {
               Log.debug('OpenRouter SSE line #$logCounter: $line');
@@ -1366,6 +1458,7 @@ class OpenRouterChatService implements ChatService {
                 yield ChatResponse(
                   type: ChatResponseType.done,
                   stats: latestStats,
+                  stopReason: _normalizeStopReason(finishReason),
                 );
                 return;
               }
@@ -1404,14 +1497,23 @@ class OpenRouterChatService implements ChatService {
 
                 final firstChoice = choices[0] as Map<String, dynamic>?;
                 if (firstChoice == null) continue;
+                final chunkFinishReason = firstChoice['finish_reason'];
+                if (chunkFinishReason is String &&
+                    chunkFinishReason.isNotEmpty) {
+                  finishReason = chunkFinishReason;
+                }
 
                 final delta = firstChoice['delta'];
                 if (delta == null || delta is! Map<String, dynamic>) continue;
 
-                final content = (delta['content'] ?? delta['text']) as String?;
-                final reasoning =
-                    (delta['reasoning'] ?? delta['reasoning_content'])
-                        as String?;
+                final content = _extractDeltaText(
+                  delta['content'] ?? delta['text'],
+                );
+                final reasoning = _extractDeltaText(
+                  delta['reasoning'] ??
+                      delta['reasoning_content'] ??
+                      delta['thinking'],
+                );
                 final refusal = delta['refusal'] as String?;
 
                 // Check if content is empty/null (processing but not outputting)
@@ -1487,7 +1589,11 @@ class OpenRouterChatService implements ChatService {
       _timeoutTimer?.cancel();
     }
 
-    yield ChatResponse(type: ChatResponseType.done, stats: latestStats);
+    yield ChatResponse(
+      type: ChatResponseType.done,
+      stats: latestStats,
+      stopReason: _normalizeStopReason(finishReason),
+    );
     Log.debug('OpenRouter: Stream ended');
   }
 

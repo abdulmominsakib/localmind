@@ -179,10 +179,10 @@ packages:
     dependency: "direct main"
     description:
       name: background_downloader
-      sha256: "2ea4d638b12690d58ba5f797453f9f9e322bc2848f1f38cfe67aa56ece1ad072"
+      sha256: ae55e127f87397b372578fc9474568b879fa78326103c342e00160558d08e527
       url: "https://pub.dev"
     source: hosted
-    version: "9.5.7"
+    version: "9.5.9"
   boolean_selector:
     dependency: transitive
     description:

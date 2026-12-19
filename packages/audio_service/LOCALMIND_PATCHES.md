@@ -3,6 +3,8 @@
 Baseline: audio_service 0.18.18, published pub.dev archive. Original LICENSE retained.
 
 Local Android-only changes:
+- Prepare the media notification before requesting a foreground start,
+  promote immediately and release the playback hold on a denied start.
 - Opt-in `AudioServicePlugin.setRetainFlutterEngine(true)` preserves the shared
   engine across Activity/media-service destruction. LocalMind opts in from its
   Application before an engine is created; other hosts retain upstream behavior.

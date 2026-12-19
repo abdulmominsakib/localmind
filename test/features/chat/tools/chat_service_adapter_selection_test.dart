@@ -267,6 +267,126 @@ void main() {
         expect(joined(responses, ChatResponseType.reasoning), 'Unfinished');
       },
     );
+
+    test(
+      'OpenAI-compatible handles CRLF, data: without space, list content, and finish_reason length',
+      () async {
+        const raw =
+            'data:{"choices":[{"delta":{"thinking":"Plan"}}]}\r\n'
+            'data:{"choices":[{"delta":{"content":[{"type":"text","text":"Result"}]}}]}\r\n'
+            'data:{"choices":[{"delta":{},"finish_reason":"length"}]}\r\n'
+            'data:[DONE]\r\n';
+        final responses =
+            await OpenAICompatibleChatService(
+                  Dio()..interceptors.add(ByteStreamInterceptor(raw)),
+                )
+                .sendMessage(
+                  server: _openAiTestServer(),
+                  modelId: 'qwen3',
+                  messages: [],
+                  params: ChatParameters.defaults(),
+                )
+                .toList();
+
+        expect(joined(responses, ChatResponseType.reasoning), 'Plan');
+        expect(joined(responses, ChatResponseType.message), 'Result');
+        expect(responses.last.type, ChatResponseType.done);
+        expect(responses.last.stopReason, 'length');
+      },
+    );
+
+    test(
+      'LM Studio resets event name across CRLF boundaries and extracts chat.end fallback message',
+      () async {
+        final lmServer = Server(
+          id: 'lm',
+          name: 'LM Studio',
+          type: ServerType.lmStudio,
+          host: 'localhost',
+          port: 1234,
+          createdAt: DateTime.utc(2026),
+          lastConnectedAt: DateTime.utc(2026),
+          status: ConnectionStatus.connected,
+        );
+        const crlfRaw =
+            'event: reasoning.delta\r\n'
+            'data: {"type":"reasoning.delta","content":"Thinking..."}\r\n'
+            '\r\n'
+            'data: {"type":"message.delta","content":"Actual answer"}\r\n'
+            '\r\n'
+            'event: chat.end\r\n'
+            'data: {"type":"chat.end","result":{"stop_reason":"max_output_tokens","output":[]}}\r\n'
+            '\r\n';
+        final crlfResponses =
+            await LMStudioChatService(
+                  Dio()..interceptors.add(ByteStreamInterceptor(crlfRaw)),
+                )
+                .sendMessage(
+                  server: lmServer,
+                  modelId: 'qwen3',
+                  messages: [],
+                  params: ChatParameters.defaults(),
+                )
+                .toList();
+
+        expect(
+          joined(crlfResponses, ChatResponseType.reasoning),
+          'Thinking...',
+        );
+        expect(
+          joined(crlfResponses, ChatResponseType.message),
+          'Actual answer',
+        );
+        expect(crlfResponses.last.stopReason, 'length');
+
+        const fallbackRaw =
+            'event: reasoning.delta\r\n'
+            'data: {"type":"reasoning.delta","content":"Thought"}\r\n'
+            '\r\n'
+            'event: chat.end\r\n'
+            'data: {"type":"chat.end","result":{"stop_reason":"max_output_tokens","output":[{"type":"message","content":"Recovered final answer"}]}}\r\n'
+            '\r\n';
+        final fallbackResponses =
+            await LMStudioChatService(
+                  Dio()..interceptors.add(ByteStreamInterceptor(fallbackRaw)),
+                )
+                .sendMessage(
+                  server: lmServer,
+                  modelId: 'qwen3',
+                  messages: [],
+                  params: ChatParameters.defaults(),
+                )
+                .toList();
+
+        expect(
+          joined(fallbackResponses, ChatResponseType.message),
+          'Recovered final answer',
+        );
+        expect(fallbackResponses.last.stopReason, 'length');
+      },
+    );
+
+    test('Ollama propagates done_reason length as stopReason', () async {
+      final raw = jsonEncode({
+        'message': {'thinking': 'Still thinking...'},
+        'done': true,
+        'done_reason': 'length',
+      });
+      final responses =
+          await OllamaChatService(
+                Dio()..interceptors.add(ByteStreamInterceptor(raw)),
+              )
+              .sendMessage(
+                server: _ollamaTestServer(),
+                modelId: 'qwen3.5:9b',
+                messages: [],
+                params: ChatParameters.defaults(),
+              )
+              .toList();
+
+      expect(responses.last.type, ChatResponseType.done);
+      expect(responses.last.stopReason, 'length');
+    });
   });
 
   group('createAdapterForServerType', () {

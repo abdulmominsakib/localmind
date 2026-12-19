@@ -67,7 +67,8 @@ dependencies:
   objectbox_flutter_libs: ^5.3.1
   path: ^1.9.1
   flutter_edge_ai: ^2.7.2
-  background_downloader: ^9.5.7
+  # Android user-initiated transfers, retaining the existing task store.
+  background_downloader: ^9.5.9
   flutter_edge_ai_litertlm: ^1.21.2
   # Keep these two pinned in lockstep: the companion ships the Apple native
   # llama.cpp framework, and its tag must match llamadart's FFI bindings or

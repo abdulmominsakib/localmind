@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:localmind/l10n/app_localizations.dart';
+import 'message_draft_controller.dart';
+import 'message_draft_pages.dart';
 import 'edit_message_result.dart';
 
 class EditMessageDialog extends StatefulWidget {
@@ -53,16 +55,18 @@ class EditMessageDialog extends StatefulWidget {
 }
 
 class _EditMessageDialogState extends State<EditMessageDialog> {
-  late final TextEditingController _controller;
+  late final MessageDraftController _controller;
   late final FocusNode _focusNode;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.initialContent);
+    _controller = MessageDraftController(widget.initialContent);
     _focusNode = FocusNode();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _focusNode.requestFocus();
+      if (_controller.pageCount > 1) return;
       _controller.selection = TextSelection(
         baseOffset: 0,
         extentOffset: _controller.text.length,
@@ -78,7 +82,7 @@ class _EditMessageDialogState extends State<EditMessageDialog> {
   }
 
   String? _validatedText() {
-    final text = _controller.text.trim();
+    final text = _controller.draft.trim();
     if (text.isEmpty) return null;
     return text;
   }
@@ -150,6 +154,7 @@ class _EditMessageDialogState extends State<EditMessageDialog> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                MessageDraftPages(controller: _controller),
                 TextField(
                   controller: _controller,
                   focusNode: _focusNode,

@@ -33,6 +33,7 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
       versionCode = flutter.versionCode
       versionName = flutter.versionName
       multiDexEnabled = true
@@ -80,6 +81,8 @@ flutter {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test:core:1.7.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // LocalMindApplication supplies WorkManager's configuration.
     implementation("androidx.work:work-runtime:2.11.2")

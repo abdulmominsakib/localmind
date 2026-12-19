@@ -27,7 +27,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "bn": [
@@ -58,7 +60,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "de": [
@@ -89,7 +93,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "es": [
@@ -120,7 +126,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "fr": [
@@ -151,7 +159,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "hi": [
@@ -182,7 +192,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "it": [
@@ -213,7 +225,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "ja": [
@@ -244,7 +258,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "ko": [
@@ -275,7 +291,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "pl": [
@@ -306,7 +324,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "pt": [
@@ -337,7 +357,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "ro": [
@@ -368,7 +390,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "ru": [
@@ -399,7 +423,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "tr": [
@@ -430,7 +456,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "vi": [
@@ -461,7 +489,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "zh": [
@@ -492,7 +522,9 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ],
 
   "zh_TW": [
@@ -523,6 +555,8 @@
     "gguf_diagnostics_copy_hint",
     "gguf_diagnostics_copied",
     "on_device_context_limit_error",
-    "on_device_context_length_limit"
+    "on_device_context_length_limit",
+    "thinking_only_max_tokens_notice",
+    "thinking_only_no_answer_notice"
   ]
 }

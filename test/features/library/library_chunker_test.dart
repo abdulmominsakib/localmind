@@ -46,4 +46,14 @@ void main() {
     final chunks = chunker.split('x' * 450);
     expect(chunks.join().length, greaterThanOrEqualTo(450));
   });
+
+  test('large unspaced documents preserve the full overlap', () {
+    final text = '文' * 512000;
+    final chunks = const LibraryChunker().split(text);
+    expect(chunks, hasLength(683));
+    expect(
+      chunks.first + chunks.skip(1).map((c) => c.substring(150)).join(),
+      text,
+    );
+  });
 }

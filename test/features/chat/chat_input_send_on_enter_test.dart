@@ -82,6 +82,25 @@ void main() {
     expect(sent, ['hello']);
   });
 
+  testWidgets('large pastes stay editable and send every page', (tester) async {
+    final sent = await pumpBar(tester, sendOnEnter: true);
+    final field = find.byKey(const ValueKey('chat_input'));
+    final prefix = 'x' * 8191;
+    await tester.enterText(field, '$prefix🌍after');
+    await tester.pump();
+    final controller = tester.widget<TextField>(field).controller!;
+    expect(controller.text, '🌍after');
+    await tester.tap(find.byTooltip('Previous page'));
+    await tester.pump();
+    expect(controller.text, prefix);
+    await tester.enterText(field, 'before');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(sent, ['before🌍after']);
+    expect(controller.text, isEmpty);
+    expect(find.byTooltip('Next page'), findsNothing);
+  });
+
   testWidgets('Shift+Enter does not send when Send on Enter is on', (
     tester,
   ) async {

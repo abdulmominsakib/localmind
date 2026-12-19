@@ -36,6 +36,7 @@ void main() {
     String? token = key,
     Object? body,
     String? raw,
+    bool fixedLength = false,
   }) async {
     final request = await client.openUrl(
       body != null || raw != null ? 'POST' : 'GET',
@@ -44,7 +45,9 @@ void main() {
     if (token != null) request.headers.set('Authorization', 'Bearer $token');
     if (body != null || raw != null) {
       request.headers.contentType = ContentType.json;
-      request.write(raw ?? jsonEncode(body));
+      final data = utf8.encode(raw ?? jsonEncode(body));
+      if (fixedLength) request.contentLength = data.length;
+      request.add(data);
     }
     final response = await request.close();
     return (
@@ -93,6 +96,23 @@ void main() {
       );
       inference.model = null;
       expect((await call('chat/completions', body: textRequest)).status, 503);
+      expect(inference.requests, isEmpty);
+    },
+  );
+
+  test(
+    'oversized uploads return 413 for chunked and fixed-length bodies',
+    () async {
+      final raw = 'a' * (512 * 1024 + 1);
+      for (var i = 0; i < 12; i++) {
+        final result = await call(
+          'chat/completions',
+          raw: raw,
+          fixedLength: i.isEven,
+        );
+        expect(result.status, 413);
+        expect(jsonDecode(result.body)['error']['code'], 'request_too_large');
+      }
       expect(inference.requests, isEmpty);
     },
   );

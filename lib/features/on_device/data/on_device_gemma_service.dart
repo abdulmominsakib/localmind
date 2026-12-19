@@ -47,7 +47,11 @@ bool isCorruptedOnDeviceEngineError(Object error) {
   return message.contains('failed to invoke the compiled model') ||
       message.contains('per_layer_embedding_lookup') ||
       message.contains('failed_precondition') ||
-      message.contains('internal: error');
+      message.contains('internal: error') ||
+      message.contains('client shut down') ||
+      message.contains('model is closed') ||
+      message.contains('model was closed') ||
+      message.contains('unusable after a llama.cpp exception');
 }
 
 /// Whether [error] indicates the prompt or conversation exceeded the active
@@ -693,13 +697,28 @@ class OnDeviceGemmaService implements OnDeviceInferenceService {
       if (staleModel != null) {
         await _drainGenerations();
         for (final session in _sessions.toList()) {
-          await session.close();
+          try {
+            await session.close();
+          } on NativeGenerationDrainTimeout {
+            rethrow;
+          } catch (error) {
+            Log.warning(
+              'Error closing on-device session during recovery: $error',
+            );
+            _sessions.remove(session);
+          }
         }
         try {
           await staleModel.close();
         } catch (error) {
-          Log.warning('Error awaiting stale Gemma model shutdown: $error');
-          rethrow;
+          if (_isClosedClientError(error)) {
+            Log.warning(
+              'On-device model was already closed during recovery: $error',
+            );
+          } else {
+            Log.warning('Error awaiting stale Gemma model shutdown: $error');
+            rethrow;
+          }
         }
       }
       _model = null;

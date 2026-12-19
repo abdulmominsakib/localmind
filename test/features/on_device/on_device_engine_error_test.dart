@@ -27,6 +27,29 @@ void main() {
       );
     });
 
+    test('matches closed-client and poisoned llama.cpp errors', () {
+      expect(
+        isCorruptedOnDeviceEngineError(StateError('Client shut down')),
+        isTrue,
+      );
+      expect(
+        isCorruptedOnDeviceEngineError(StateError('Model is closed')),
+        isTrue,
+      );
+      expect(
+        isCorruptedOnDeviceEngineError(StateError('Model was closed')),
+        isTrue,
+      );
+      expect(
+        isCorruptedOnDeviceEngineError(
+          StateError(
+            'This context is unusable after a llama.cpp exception in llama_decode.',
+          ),
+        ),
+        isTrue,
+      );
+    });
+
     test('ignores unrelated errors', () {
       expect(isCorruptedOnDeviceEngineError(StateError('boom')), isFalse);
       expect(

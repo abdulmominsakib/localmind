@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../../../core/services/screen_awake.dart';
 
 import '../../../core/logger/app_logger.dart';
 import 'kitten_tts_model.dart';
@@ -45,7 +46,7 @@ class KittenTtsDownloader {
       final variantDir = await _getVariantDir(variant);
       await variantDir.parent.create(recursive: true);
 
-      await WakelockPlus.enable();
+      ScreenAwake.shared.acquire();
 
       try {
         final cancelToken = CancelToken();
@@ -115,9 +116,7 @@ class KittenTtsDownloader {
         }
       } finally {
         _activeDownloads.remove(variantKey);
-        if (_activeDownloads.isEmpty) {
-          await WakelockPlus.disable();
-        }
+        ScreenAwake.shared.release();
         await controller.close();
       }
     });

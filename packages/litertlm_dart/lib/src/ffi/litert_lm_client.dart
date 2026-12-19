@@ -150,6 +150,23 @@ String? thinkingBudgetChannelWarning(
 /// Whether this device exposes Qualcomm's KGSL GPU node.
 bool _deviceHasAdrenoGpu() => File('/dev/kgsl-3d0').existsSync();
 
+/// XNNPACK can abort inside MMapWeightCacheProvider while packing CPU
+/// weights. That abort cannot be recovered by catching a Dart exception.
+/// Leave accelerator caches alone unless a CPU tower was requested too.
+@visibleForTesting
+String? engineCacheDirectory({
+  required bool isAndroid,
+  required String? directory,
+  required String backend,
+  String? visionBackend,
+  String? audioBackend,
+  bool? disableCache,
+}) {
+  final usesCpu =
+      backend == 'cpu' || visionBackend == 'cpu' || audioBackend == 'cpu';
+  return isAndroid && (disableCache ?? usesCpu) ? ':nocache' : directory;
+}
+
 /// The `hint_kernel_batch_size` a load on [backend] hands LiteRT-LM, or null
 /// to leave the engine's own default.
 ///
@@ -1216,12 +1233,17 @@ EngineCreateResult createEngineWith(
         );
       }
 
-      const disableAndroidCache = bool.fromEnvironment(
-        'LOCALMIND_LITERT_NO_CACHE',
+      const flag = 'LOCALMIND_LITERT_NO_CACHE';
+      final cacheDir = engineCacheDirectory(
+        isAndroid: Platform.isAndroid,
+        directory: r.cacheDir,
+        backend: r.backend,
+        visionBackend: r.visionBackend,
+        audioBackend: r.audioBackend,
+        disableCache: const bool.hasEnvironment(flag)
+            ? const bool.fromEnvironment(flag)
+            : null,
       );
-      final cacheDir = Platform.isAndroid && disableAndroidCache
-          ? ':nocache'
-          : r.cacheDir;
       if (cacheDir != null) {
         final cacheDirPtr = cacheDir.toNativeUtf8();
         try {

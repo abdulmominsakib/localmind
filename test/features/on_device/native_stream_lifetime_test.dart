@@ -7,6 +7,27 @@ import 'package:litertlm_dart/src/ffi/litert_lm_client.dart';
 import 'package:litertlm_dart/src/runtime/types.dart';
 
 void main() {
+  test('Android CPU loads bypass the native mmap weight cache', () {
+    String? cache(
+      String backend, {
+      bool android = true,
+      String? vision,
+      bool? override,
+    }) => engineCacheDirectory(
+      isAndroid: android,
+      directory: '/cache',
+      backend: backend,
+      visionBackend: vision,
+      disableCache: override,
+    );
+    expect(cache('cpu'), ':nocache');
+    expect(cache('gpu', vision: 'cpu'), ':nocache');
+    expect(cache('gpu'), '/cache');
+    expect(cache('cpu', android: false), '/cache');
+    expect(cache('cpu', override: false), '/cache');
+    expect(cache('gpu', override: true), ':nocache');
+  });
+
   test('cancelling a queued turn leaves the native mutex usable', () async {
     final client = LiteRtLmFfiClient();
     final release = Completer<void>();

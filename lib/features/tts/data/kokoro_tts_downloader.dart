@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../../../core/services/screen_awake.dart';
 
 import 'kokoro_tts_model.dart';
 import 'model_downloader.dart';
@@ -49,7 +50,7 @@ class KokoroTtsDownloader {
       final cancelToken = CancelToken();
       _cancelToken = cancelToken;
       final engineDir = await _getEngineDir();
-      await WakelockPlus.enable();
+      ScreenAwake.shared.acquire();
 
       try {
         final tempDir = await getTemporaryDirectory();
@@ -110,7 +111,7 @@ class KokoroTtsDownloader {
         }
       } finally {
         _cancelToken = null;
-        await WakelockPlus.disable();
+        ScreenAwake.shared.release();
         await controller.close();
       }
     });

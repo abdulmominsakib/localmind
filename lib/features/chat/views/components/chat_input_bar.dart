@@ -34,6 +34,8 @@ import 'web_search_next_chip.dart';
 import 'library_in_chat_chip.dart';
 import '../../providers/library_in_chat_provider.dart';
 import '../../../library/providers/library_providers.dart';
+import 'message_draft_controller.dart';
+import 'message_draft_pages.dart';
 import 'image_preview_dialog.dart';
 import '../../../voice_mode/views/voice_mode_overlay.dart';
 
@@ -86,13 +88,9 @@ class ChatInputBar extends ConsumerStatefulWidget {
 
 class ChatInputBarState extends ConsumerState<ChatInputBar>
     with TickerProviderStateMixin {
-  final _normalController = TextEditingController();
-  final _incognitoController = TextEditingController();
+  final _controller = MessageDraftController();
   late final FocusNode _focusNode;
   late final FocusNode _incognitoFocus;
-
-  TextEditingController get _controller =>
-      widget.keyboardIncognito ? _incognitoController : _normalController;
 
   FocusNode get _activeFocus =>
       widget.keyboardIncognito ? _incognitoFocus : _focusNode;
@@ -160,7 +158,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
       if (!mounted) return;
       final pendingPrompt = ref.read(widgetPendingPromptProvider);
       if (pendingPrompt != null && pendingPrompt.isNotEmpty) {
-        _controller.text = pendingPrompt;
+        _controller.draft = pendingPrompt;
         _controller.selection = TextSelection.fromPosition(
           TextPosition(offset: _controller.text.length),
         );
@@ -175,32 +173,16 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.keyboardIncognito == widget.keyboardIncognito) return;
 
-    final text = _normalController.text;
-    final selection = _normalController.selection;
-
-    if (widget.keyboardIncognito) {
-      _incognitoController.value = TextEditingValue(
-        text: text,
-        selection: selection,
-      );
-      if (_focusNode.hasFocus) {
-        _incognitoFocus.requestFocus();
-      }
-    } else {
-      _normalController.value = TextEditingValue(
-        text: text,
-        selection: selection,
-      );
-      if (_incognitoFocus.hasFocus) {
-        _focusNode.requestFocus();
-      }
-    }
+    final previousFocus = oldWidget.keyboardIncognito
+        ? _incognitoFocus
+        : _focusNode;
+    _controller.clearComposing();
+    if (previousFocus.hasFocus) _activeFocus.requestFocus();
   }
 
   @override
   void dispose() {
-    _normalController.dispose();
-    _incognitoController.dispose();
+    _controller.dispose();
 
     if (widget.focusNode == null) {
       _focusNode.dispose();
@@ -221,12 +203,12 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
 
     if (insert.isEmpty) return;
 
-    final current = _controller.text;
+    final current = _controller.draft;
 
     if (current.isEmpty) {
-      _controller.text = insert;
+      _controller.draft = insert;
     } else {
-      _controller.text = '$current\n\n$insert';
+      _controller.draft = '$current\n\n$insert';
     }
 
     setState(() {});
@@ -409,7 +391,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
     if (isListening) {
       await stt.stopListening();
     } else {
-      _preSpeechText = _controller.text;
+      _preSpeechText = _controller.draft;
 
       await stt.startListening(onResult: _onSpeechResult);
     }
@@ -419,9 +401,9 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
     if (words.isEmpty || !mounted) return;
     setState(() {
       if (_preSpeechText.isEmpty) {
-        _controller.text = words;
+        _controller.draft = words;
       } else {
-        _controller.text = '$_preSpeechText $words';
+        _controller.draft = '$_preSpeechText $words';
       }
 
       _controller.selection = TextSelection.fromPosition(
@@ -592,7 +574,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
   }
 
   void _handleSubmit() {
-    final text = _controller.text.trim();
+    final text = _controller.draft.trim();
     final isImageGeneration = ref
         .read(activeChatTargetProvider)
         .isImageGeneration;
@@ -630,7 +612,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
   }
 
   void _handleInsertWithoutGenerating() {
-    final text = _controller.text.trim();
+    final text = _controller.draft.trim();
     if (text.isEmpty && _attachedFiles.isEmpty) return;
 
     if (!_ensureChatTarget()) return;
@@ -916,7 +898,8 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
         reasoning.enabled;
     final sendingAsAssistant =
         !isImageGeneration && showRoleSwapButton && _sendAsAssistant;
-    final composerEmpty = _controller.text.isEmpty;
+    final composerEmpty =
+        (_controller.pageCount == 1 && _controller.text.isEmpty);
     final hint = isImageGeneration
         ? l10n.image_generation_prompt
         : sendingAsAssistant
@@ -943,7 +926,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
       if (next != null && next.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          _controller.text = next;
+          _controller.draft = next;
           _controller.selection = TextSelection.fromPosition(
             TextPosition(offset: _controller.text.length),
           );
@@ -1008,7 +991,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
       final sttActive = ref.read(sttProvider).isListening;
       if (!shouldAutoSpeak || voiceActive || ttsSpeaking || sttActive) return;
 
-      _preSpeechText = _controller.text;
+      _preSpeechText = _controller.draft;
       final preSpeechText = _preSpeechText;
       Future.microtask(() async {
         // Small delay so the OS finishes releasing the audio session before
@@ -1022,7 +1005,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
             .startListening(onResult: _onSpeechResult);
         // Ensure _preSpeechText didn't drift while the async chain ran.
         if (mounted && _preSpeechText == preSpeechText) {
-          _preSpeechText = _controller.text;
+          _preSpeechText = _controller.draft;
         }
       });
     });
@@ -1035,13 +1018,13 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
         !widget.isStreaming &&
         !_isGeneratingAiUser &&
         !aiUserHoldEnabled &&
-        _controller.text.trim().isEmpty &&
+        !_controller.hasContent &&
         _attachedFiles.isEmpty;
 
     final canSend =
         widget.enabled &&
         isConnected &&
-        (_controller.text.trim().isNotEmpty || _attachedFiles.isNotEmpty) &&
+        (_controller.hasContent || _attachedFiles.isNotEmpty) &&
         !widget.isStreaming &&
         imageNotice == null &&
         (!widget.sendBlocked || sendingAsAssistant);
@@ -1209,6 +1192,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                 key: ValueKey('composer-status'),
               ),
             ),
+            MessageDraftPages(controller: _controller),
             // One row: add, the text (growing upward as it wraps), mic,
             // and voice mode or send. Thinking and send-as-assistant live in
             // the + sheet; a dot on + shows when either is on.
@@ -1224,130 +1208,73 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                 Expanded(
                   child: Stack(
                     children: [
-                      IgnorePointer(
-                        ignoring: widget.keyboardIncognito,
-                        child: Opacity(
-                          opacity: widget.keyboardIncognito ? 0 : 1,
-                          child: Focus(
-                            canRequestFocus: false,
-                            skipTraversal: true,
-                            onKeyEvent: _handleComposerKey,
-                            child: TextField(
-                              key: const ValueKey('chat_input'),
-                              controller: _normalController,
-                              focusNode: _focusNode,
-                              enabled: widget.enabled,
-                              maxLines: 6,
-                              strutStyle: const StrutStyle(
-                                fontSize: 16,
-                                height: _inputLineHeight,
-                                forceStrutHeight: true,
-                              ),
-                              minLines: 1,
-                              textInputAction: TextInputAction.newline,
-                              keyboardType: TextInputType.multiline,
-                              textCapitalization: TextCapitalization.sentences,
-                              enableSuggestions: true,
-                              autocorrect: true,
-                              enableIMEPersonalizedLearning: true,
-                              onChanged: (_) => setState(() {}),
-                              style: TextStyle(
-                                fontSize: 16,
-                                height: _inputLineHeight,
-                                color: theme.colorScheme.onSurface,
-                              ),
-                              decoration: InputDecoration(
-                                filled: false,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                disabledBorder: InputBorder.none,
-                                hintText: hint,
-                                hintStyle: TextStyle(
-                                  color: theme.colorScheme.onSurface.withValues(
-                                    alpha: 0.38,
-                                  ),
-                                  fontSize: 16,
-                                  height: _inputLineHeight,
-                                ),
-                                isDense: true,
-                                contentPadding: EdgeInsets.fromLTRB(
-                                  8,
-                                  8,
-                                  // Room for the token-usage indicator, which
-                                  // only shows while the field is empty.
-                                  _controller.text.isEmpty
-                                      ? _tokenUsageReservedWidth
-                                      : 4,
-                                  8,
-                                ),
-                              ),
-                            ),
+                      Focus(
+                        canRequestFocus: false,
+                        skipTraversal: true,
+                        onKeyEvent: _handleComposerKey,
+                        child: TextField(
+                          key: ValueKey(
+                            widget.keyboardIncognito
+                                ? 'chat_input_incognito'
+                                : 'chat_input',
                           ),
-                        ),
-                      ),
-                      IgnorePointer(
-                        ignoring: !widget.keyboardIncognito,
-                        child: Opacity(
-                          opacity: widget.keyboardIncognito ? 1 : 0,
-                          child: Focus(
-                            canRequestFocus: false,
-                            skipTraversal: true,
-                            onKeyEvent: _handleComposerKey,
-                            child: TextField(
-                              key: const ValueKey('chat_input_incognito'),
-                              controller: _incognitoController,
-                              focusNode: _incognitoFocus,
-                              enabled: widget.enabled,
-                              maxLines: 6,
-                              strutStyle: const StrutStyle(
-                                fontSize: 16,
-                                height: _inputLineHeight,
-                                forceStrutHeight: true,
+                          controller: _controller,
+                          focusNode: _activeFocus,
+                          enabled: widget.enabled,
+                          maxLines: 6,
+                          strutStyle: const StrutStyle(
+                            fontSize: 16,
+                            height: _inputLineHeight,
+                            forceStrutHeight: true,
+                          ),
+                          minLines: 1,
+                          textInputAction: TextInputAction.newline,
+                          keyboardType: TextInputType.multiline,
+                          textCapitalization: TextCapitalization.sentences,
+                          enableSuggestions: !widget.keyboardIncognito,
+                          autocorrect: !widget.keyboardIncognito,
+                          enableIMEPersonalizedLearning:
+                              !widget.keyboardIncognito,
+                          spellCheckConfiguration: widget.keyboardIncognito
+                              ? const SpellCheckConfiguration.disabled()
+                              : null,
+                          smartDashesType: widget.keyboardIncognito
+                              ? SmartDashesType.disabled
+                              : null,
+                          smartQuotesType: widget.keyboardIncognito
+                              ? SmartQuotesType.disabled
+                              : null,
+                          onChanged: (_) => setState(() {}),
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: _inputLineHeight,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                          decoration: InputDecoration(
+                            filled: false,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            hintText: hint,
+                            hintStyle: TextStyle(
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.38,
                               ),
-                              minLines: 1,
-                              textInputAction: TextInputAction.newline,
-                              keyboardType: TextInputType.multiline,
-                              textCapitalization: TextCapitalization.sentences,
-                              enableSuggestions: false,
-                              autocorrect: false,
-                              enableIMEPersonalizedLearning: false,
-                              spellCheckConfiguration:
-                                  const SpellCheckConfiguration.disabled(),
-                              smartDashesType: SmartDashesType.disabled,
-                              smartQuotesType: SmartQuotesType.disabled,
-                              onChanged: (_) => setState(() {}),
-                              style: TextStyle(
-                                fontSize: 16,
-                                height: _inputLineHeight,
-                                color: theme.colorScheme.onSurface,
-                              ),
-                              decoration: InputDecoration(
-                                filled: false,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                disabledBorder: InputBorder.none,
-                                hintText: hint,
-                                hintStyle: TextStyle(
-                                  color: theme.colorScheme.onSurface.withValues(
-                                    alpha: 0.38,
-                                  ),
-                                  fontSize: 16,
-                                  height: _inputLineHeight,
-                                ),
-                                isDense: true,
-                                contentPadding: EdgeInsets.fromLTRB(
-                                  8,
-                                  8,
-                                  // Room for the token-usage indicator, which
-                                  // only shows while the field is empty.
-                                  _controller.text.isEmpty
-                                      ? _tokenUsageReservedWidth
-                                      : 4,
-                                  8,
-                                ),
-                              ),
+                              fontSize: 16,
+                              height: _inputLineHeight,
+                            ),
+                            isDense: true,
+                            contentPadding: EdgeInsets.fromLTRB(
+                              8,
+                              8,
+                              // Room for the token-usage indicator, which
+                              // only shows while the field is empty.
+                              (_controller.pageCount == 1 &&
+                                      _controller.text.isEmpty)
+                                  ? _tokenUsageReservedWidth
+                                  : 4,
+                              8,
                             ),
                           ),
                         ),

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:background_downloader/background_downloader.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
@@ -24,6 +25,21 @@ class ImportedModelTransfer {
   final bool Function()? wifiOnly;
   final String? Function()? currentToken;
   final _requests = <String, CancelToken>{};
+
+  // With a running notification, priority zero selects JobScheduler's
+  // user-initiated transfer on Android 14+. Avoid expedited WorkManager
+  // jobs (short timeout) on older phones.
+  static int priorityForAndroidSdk(int sdk) => sdk >= 34 ? 0 : 5;
+
+  static Future<int> _downloadPriority() async {
+    if (!Platform.isAndroid) return 5;
+    try {
+      final info = await DeviceInfoPlugin().androidInfo;
+      return priorityForAndroidSdk(info.version.sdkInt);
+    } catch (_) {
+      return 5;
+    }
+  }
 
   Future<DownloadTask> prepare({
     required String id,
@@ -67,6 +83,7 @@ class ImportedModelTransfer {
       directory: directory,
       baseDirectory: BaseDirectory.applicationSupport,
       metaData: artifact.digest ?? '',
+      priority: await _downloadPriority(),
       allowPause: true,
       retries: 3,
       updates: Updates.statusAndProgress,

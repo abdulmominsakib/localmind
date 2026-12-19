@@ -42,4 +42,30 @@ void main() {
       expect(parts.map((p) => p.text).join(), 'Reason</thi');
     },
   );
+
+  for (final pair in [
+    (opening: '<thought>', closing: '</thought>'),
+    (opening: '<thinking>', closing: '</thinking>'),
+    (opening: '<|channel>thought\n', closing: '<channel|>'),
+  ]) {
+    test('every split point preserves ${pair.opening.trim()} block', () {
+      final raw = ' \n${pair.opening}Internal plan${pair.closing}Final answer';
+      for (var split = 0; split <= raw.length; split++) {
+        final decoder = ThinkTagDecoder();
+        final parts = [
+          ...decoder.add(raw.substring(0, split), nativeThinking: false),
+          ...decoder.add(raw.substring(split), nativeThinking: false),
+          ...decoder.flush(),
+        ];
+        expect(
+          parts.where((p) => p.isReasoning).map((p) => p.text).join(),
+          'Internal plan',
+        );
+        expect(
+          parts.where((p) => !p.isReasoning).map((p) => p.text).join(),
+          'Final answer',
+        );
+      }
+    });
+  }
 }

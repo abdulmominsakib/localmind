@@ -551,6 +551,9 @@ class _FakeCalendarService implements CalendarService {
   final Future<bool> _access;
 
   @override
+  bool get isRequestingAccess => false;
+
+  @override
   Future<bool> requestAccess() => _access;
 
   @override
@@ -560,6 +563,9 @@ class _FakeCalendarService implements CalendarService {
 class _FakeLocationService implements LocationService {
   _FakeLocationService(this._access);
   final Future<bool> _access;
+
+  @override
+  bool get isRequestingAccess => false;
 
   @override
   Future<bool> requestAccess() => _access;
