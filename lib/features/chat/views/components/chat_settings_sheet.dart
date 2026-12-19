@@ -149,6 +149,7 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
                           isDark,
                           sendTemperature: settings.sendTemperature,
                           sendTopP: settings.sendTopP,
+                          sendMaxTokens: settings.sendMaxTokens,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -214,6 +215,7 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
     bool isDark, {
     required bool sendTemperature,
     required bool sendTopP,
+    required bool sendMaxTokens,
   }) {
     final settingsNotifier = ref.read(settingsProvider.notifier);
     return Padding(
@@ -258,6 +260,9 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
                 : l10n.max_tokens_desc,
             onChanged: (v) => _updateParam(ref, conversationId, maxTokens: v),
             isDark: isDark,
+            sendToApi: sendMaxTokens,
+            sendToApiLabel: l10n.limit_max_tokens,
+            onSendToApiChanged: settingsNotifier.setSendMaxTokens,
           ),
         ],
       ),
@@ -791,6 +796,9 @@ class _ParamInput extends StatefulWidget {
     required this.description,
     required this.onChanged,
     required this.isDark,
+    required this.sendToApi,
+    required this.sendToApiLabel,
+    required this.onSendToApiChanged,
   });
 
   final String label;
@@ -798,6 +806,9 @@ class _ParamInput extends StatefulWidget {
   final String description;
   final ValueChanged<int> onChanged;
   final bool isDark;
+  final bool sendToApi;
+  final String sendToApiLabel;
+  final ValueChanged<bool> onSendToApiChanged;
 
   @override
   State<_ParamInput> createState() => _ParamInputState();
@@ -886,6 +897,7 @@ class _ParamInputState extends State<_ParamInput> {
           key: const ValueKey('chat_max_tokens'),
           controller: _controller,
           focusNode: _focusNode,
+          enabled: widget.sendToApi,
           keyboardType: TextInputType.number,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
@@ -901,6 +913,24 @@ class _ParamInputState extends State<_ParamInput> {
             fontSize: 11,
             color: widget.isDark ? Colors.white54 : Colors.black54,
           ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.sendToApiLabel,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: widget.isDark ? Colors.white70 : Colors.black87,
+                ),
+              ),
+            ),
+            Switch.adaptive(
+              key: const ValueKey('chat_max_tokens_limit_toggle'),
+              value: widget.sendToApi,
+              onChanged: widget.onSendToApiChanged,
+            ),
+          ],
         ),
       ],
     );

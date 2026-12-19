@@ -159,6 +159,7 @@ final chatParamsProvider = Provider<ChatParameters>((ref) {
     topP: topP,
     sendTemperature: settings.sendTemperature,
     sendTopP: settings.sendTopP,
+    sendMaxTokens: settings.sendMaxTokens,
     maxTokens: maxTokens,
     contextLength: contextLength,
     contextLengthExplicit: contextLengthExplicit,

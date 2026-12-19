@@ -763,10 +763,12 @@ class DefaultMaxTokensSetting extends StatelessWidget
     super.key,
     required this.value,
     required this.onChanged,
+    this.enabled = true,
   });
 
   final int value;
   final ValueChanged<int> onChanged;
+  final bool enabled;
 
   @override
   List<String> searchTerms(AppLocalizations l10n) => [
@@ -836,7 +838,7 @@ class DefaultMaxTokensSetting extends StatelessWidget
           ),
           const SizedBox(width: 12),
           Text(
-            '$value',
+            enabled ? '$value' : l10n.max_tokens_unlimited,
             key: const ValueKey('default_max_tokens_value'),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: settingsMutedColor(context),

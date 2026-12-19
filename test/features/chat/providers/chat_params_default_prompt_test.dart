@@ -35,6 +35,7 @@ void main() {
     expect(params.systemPrompt, 'Default prompt');
     expect(params.sendTemperature, isFalse);
     expect(params.sendTopP, isTrue);
+    expect(params.sendMaxTokens, isFalse);
   });
 
   test('a chat-specific prompt wins over the default', () async {
@@ -57,6 +58,7 @@ class _SettingsNotifier extends SettingsNotifier {
   AppSettings build() => AppSettings(
     defaultSystemPrompt: 'Default prompt',
     sendTemperature: false,
+    sendMaxTokens: false,
   );
 }
 

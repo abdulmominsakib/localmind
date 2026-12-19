@@ -4505,4 +4505,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get thinking_only_no_answer_notice =>
       'The model finished thinking without producing a final answer. Try regenerating or increasing Max Tokens.';
+
+  @override
+  String get limit_max_tokens => 'Limit max tokens';
+
+  @override
+  String get max_tokens_unlimited => 'Unlimited';
+
+  @override
+  String get limit_max_tokens_desc =>
+      'Turn off to let the server or model decide when to stop instead of capping each reply.';
 }

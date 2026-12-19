@@ -42,6 +42,7 @@ class TitleGenerationService {
     final titleParams = params.copyWith(
       temperature: 0.3,
       maxTokens: 32,
+      sendMaxTokens: true,
       reasoningEnabled: params.reasoningEnabled == null ? null : false,
       systemPrompt:
           'You generate concise chat titles. Output only the title string, nothing else.',

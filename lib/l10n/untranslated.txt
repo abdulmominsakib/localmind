@@ -29,7 +29,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "bn": [
@@ -62,7 +65,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "de": [
@@ -95,7 +101,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "es": [
@@ -128,7 +137,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "fr": [
@@ -161,7 +173,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "hi": [
@@ -194,7 +209,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "it": [
@@ -227,7 +245,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "ja": [
@@ -260,7 +281,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "ko": [
@@ -293,7 +317,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "pl": [
@@ -326,7 +353,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "pt": [
@@ -359,7 +389,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "ro": [
@@ -392,7 +425,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "ru": [
@@ -425,7 +461,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "tr": [
@@ -458,7 +497,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "vi": [
@@ -491,7 +533,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "zh": [
@@ -524,7 +569,10 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ],
 
   "zh_TW": [
@@ -557,6 +605,9 @@
     "on_device_context_limit_error",
     "on_device_context_length_limit",
     "thinking_only_max_tokens_notice",
-    "thinking_only_no_answer_notice"
+    "thinking_only_no_answer_notice",
+    "limit_max_tokens",
+    "max_tokens_unlimited",
+    "limit_max_tokens_desc"
   ]
 }

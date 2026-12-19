@@ -499,7 +499,9 @@ class OnDeviceLlamaService {
           contentParts,
           enableThinking: enableThinking,
           params: llama.GenerationParams(
-            maxTokens: params.maxTokens,
+            maxTokens: (isAuxiliary || params.sendMaxTokens)
+                ? params.maxTokens
+                : effectiveContextLength,
             temp: params.temperature,
             topP: params.topP,
             topK: params.topK ?? 40,

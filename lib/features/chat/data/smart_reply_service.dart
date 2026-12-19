@@ -83,6 +83,7 @@ class SmartReplyService {
     final suggestionParams = params.copyWith(
       temperature: 0.2,
       maxTokens: 128,
+      sendMaxTokens: true,
       reasoningEnabled: params.reasoningEnabled == null ? null : false,
       systemPrompt:
           personaSystemPrompt != null && personaSystemPrompt.trim().isNotEmpty
@@ -189,6 +190,7 @@ class SmartReplyService {
     final suggestionParams = params.copyWith(
       temperature: 0.7,
       maxTokens: 256,
+      sendMaxTokens: true,
       reasoningEnabled: params.reasoningEnabled == null ? null : false,
       systemPrompt:
           'You write realistic user messages for chat conversations. Output only the user message text.',

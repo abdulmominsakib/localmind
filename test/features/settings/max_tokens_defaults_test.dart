@@ -15,6 +15,7 @@ import 'package:localmind/features/personas/providers/personas_providers.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
 import 'package:localmind/features/servers/providers/server_providers.dart';
 import 'package:localmind/features/settings/data/models/app_settings.dart';
+import 'package:localmind/features/settings/views/chat_settings_page.dart';
 import 'package:localmind/features/settings/views/components/setting_controls.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -504,6 +505,67 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(saved, [AppSettings.maxTokensLimit]);
+    });
+
+    testWidgets('shows Unlimited when disabled', (tester) async {
+      await tester.pumpWidget(
+        ShadTheme(
+          data: AppTheme.lightShadTheme,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: DefaultMaxTokensSetting(
+                value: 2048,
+                enabled: false,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('default_max_tokens_value')),
+            )
+            .data,
+        l10n.max_tokens_unlimited,
+      );
+    });
+
+    testWidgets('ChatSettingsPage renders the Limit max tokens toggle', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            settingsProvider.overrideWith(
+              () => _SettingsNotifier(AppSettings(sendMaxTokens: true)),
+            ),
+          ],
+          child: ShadTheme(
+            data: AppTheme.lightShadTheme,
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: ChatSettingsPage(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text(l10n.limit_max_tokens),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(l10n.limit_max_tokens), findsOneWidget);
     });
   });
 }

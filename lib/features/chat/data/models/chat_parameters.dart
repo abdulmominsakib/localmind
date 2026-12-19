@@ -21,6 +21,10 @@ class ChatParameters {
   final bool sendTemperature;
   final bool sendTopP;
 
+  /// When false, remote chat services omit the reply token limit so the server
+  /// or model decides when to stop, and on-device runtimes use the full context.
+  final bool sendMaxTokens;
+
   /// Null when the active model doesn't support reasoning (no reasoning
   /// control fields should be sent); otherwise reflects the Think toggle.
   final bool? reasoningEnabled;
@@ -50,6 +54,7 @@ class ChatParameters {
     this.repeatPenalty,
     this.sendTemperature = true,
     this.sendTopP = true,
+    this.sendMaxTokens = true,
     this.reasoningEnabled,
     this.reasoningEffort = ReasoningEffort.low,
     this.reasoningAllowedOptions,
@@ -80,6 +85,7 @@ class ChatParameters {
     double? repeatPenalty,
     bool? sendTemperature,
     bool? sendTopP,
+    bool? sendMaxTokens,
     bool? reasoningEnabled,
     ReasoningEffort? reasoningEffort,
     List<String>? reasoningAllowedOptions,
@@ -98,6 +104,7 @@ class ChatParameters {
       repeatPenalty: repeatPenalty ?? this.repeatPenalty,
       sendTemperature: sendTemperature ?? this.sendTemperature,
       sendTopP: sendTopP ?? this.sendTopP,
+      sendMaxTokens: sendMaxTokens ?? this.sendMaxTokens,
       reasoningEnabled: reasoningEnabled ?? this.reasoningEnabled,
       reasoningEffort: reasoningEffort ?? this.reasoningEffort,
       reasoningAllowedOptions:

@@ -570,7 +570,9 @@ class OnDeviceMlxService {
       final stream = manager.generateStream(
         messages: formattedMessages,
         temperature: params.temperature,
-        maxTokens: params.maxTokens,
+        maxTokens: (isAuxiliary || params.sendMaxTokens)
+            ? params.maxTokens
+            : null,
         thinking: isAuxiliary ? false : _currentModelSupportsThinking,
       );
 

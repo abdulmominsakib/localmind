@@ -8138,6 +8138,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The model finished thinking without producing a final answer. Try regenerating or increasing Max Tokens.'**
   String get thinking_only_no_answer_notice;
+
+  /// Toggle label controlling whether a per-reply max token limit is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Limit max tokens'**
+  String get limit_max_tokens;
+
+  /// Label shown in place of a numeric limit when max tokens limiting is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get max_tokens_unlimited;
+
+  /// Description under the Limit max tokens toggle in Chat settings
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to let the server or model decide when to stop instead of capping each reply.'**
+  String get limit_max_tokens_desc;
 }
 
 class _AppLocalizationsDelegate

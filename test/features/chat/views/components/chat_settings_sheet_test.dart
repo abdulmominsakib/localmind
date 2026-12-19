@@ -150,6 +150,29 @@ void main() {
         expect(editableText().controller.text, '2048');
       },
     );
+
+    testWidgets('toggling Limit max tokens disables the max tokens input', (
+      tester,
+    ) async {
+      final convNotifier = _FakeConversationsNotifier(makeConv());
+
+      await pumpSheet(
+        tester,
+        convNotifier: convNotifier,
+        settings: AppSettings(maxTokens: 2048, sendMaxTokens: true),
+      );
+
+      final inputFinder = find.byKey(const ValueKey('chat_max_tokens'));
+      final toggleFinder = find.byKey(
+        const ValueKey('chat_max_tokens_limit_toggle'),
+      );
+      expect(tester.widget<ShadInput>(inputFinder).enabled, isTrue);
+
+      await tester.tap(toggleFinder);
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<ShadInput>(inputFinder).enabled, isFalse);
+    });
   });
 
   group('ChatSettingsSheet MCP tab scrolling', () {

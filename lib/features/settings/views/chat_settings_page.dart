@@ -149,8 +149,15 @@ class ChatSettingsPage extends ConsumerWidget {
             currentPrompt: settings.defaultSystemPrompt,
             onSave: notifier.setDefaultSystemPrompt,
           ),
+          ToggleSetting(
+            label: l10n.limit_max_tokens,
+            description: l10n.limit_max_tokens_desc,
+            value: settings.sendMaxTokens,
+            onChanged: notifier.setSendMaxTokens,
+          ),
           DefaultMaxTokensSetting(
             value: settings.maxTokens,
+            enabled: settings.sendMaxTokens,
             onChanged: notifier.setMaxTokens,
           ),
           ToggleSetting(

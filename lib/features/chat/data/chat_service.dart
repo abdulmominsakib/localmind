@@ -273,7 +273,7 @@ class LMStudioChatService implements ChatService {
       if (systemPrompt.isNotEmpty) 'system_prompt': systemPrompt,
       if (params.sendTemperature) 'temperature': params.temperature,
       if (params.sendTopP) 'top_p': params.topP,
-      'max_output_tokens': params.maxTokens,
+      if (params.sendMaxTokens) 'max_output_tokens': params.maxTokens,
       'stream': true,
     };
 
@@ -802,7 +802,7 @@ class OpenAICompatibleChatService implements ChatService {
       'messages': apiMessages,
       if (params.sendTemperature) 'temperature': params.temperature,
       if (params.sendTopP) 'top_p': params.topP,
-      'max_tokens': params.maxTokens,
+      if (params.sendMaxTokens) 'max_tokens': params.maxTokens,
       'stream': true,
     };
     _applyOpenAICompatibleReasoningControl(body, params);
@@ -1099,7 +1099,7 @@ class OllamaChatService implements ChatService {
       'options': {
         if (params.sendTemperature) 'temperature': params.temperature,
         if (params.sendTopP) 'top_p': params.topP,
-        'num_predict': params.maxTokens,
+        if (params.sendMaxTokens) 'num_predict': params.maxTokens,
       },
     };
     _applyOllamaReasoningControl(body, params);
@@ -1364,7 +1364,7 @@ class OpenRouterChatService implements ChatService {
       'messages': apiMessages,
       if (params.sendTemperature) 'temperature': params.temperature,
       if (params.sendTopP) 'top_p': params.topP,
-      'max_tokens': params.maxTokens,
+      if (params.sendMaxTokens) 'max_tokens': params.maxTokens,
       'stream': true,
     };
     _applyOpenRouterReasoningControl(body, params);

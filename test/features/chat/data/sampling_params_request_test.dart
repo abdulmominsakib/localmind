@@ -132,4 +132,77 @@ void main() {
     expect(options.containsKey('top_p'), isFalse);
     expect(options.containsKey('num_predict'), isTrue);
   });
+
+  group('sendMaxTokens toggle', () {
+    final noLimit = ChatParameters.defaults().copyWith(sendMaxTokens: false);
+
+    test(
+      'OpenAI-compatible omits max_tokens when sendMaxTokens is false',
+      () async {
+        final body = await _captureBody(
+          OpenAICompatibleChatService.new,
+          ServerType.openAICompatible,
+          noLimit,
+        );
+        expect(body.containsKey('max_tokens'), isFalse);
+      },
+    );
+
+    test('OpenRouter omits max_tokens when sendMaxTokens is false', () async {
+      final body = await _captureBody(
+        OpenRouterChatService.new,
+        ServerType.openRouter,
+        noLimit,
+      );
+      expect(body.containsKey('max_tokens'), isFalse);
+    });
+
+    test(
+      'LM Studio omits max_output_tokens when sendMaxTokens is false',
+      () async {
+        final body = await _captureBody(
+          LMStudioChatService.new,
+          ServerType.lmStudio,
+          noLimit,
+          lines: const [
+            'event: chat.end',
+            'data: {"type":"chat.end","result":{"output":[]}}',
+            '',
+          ],
+        );
+        expect(body.containsKey('max_output_tokens'), isFalse);
+
+        final withLimit = await _captureBody(
+          LMStudioChatService.new,
+          ServerType.lmStudio,
+          ChatParameters.defaults(),
+          lines: const [
+            'event: chat.end',
+            'data: {"type":"chat.end","result":{"output":[]}}',
+            '',
+          ],
+        );
+        expect(
+          withLimit['max_output_tokens'],
+          ChatParameters.defaults().maxTokens,
+        );
+      },
+    );
+
+    test('Ollama omits num_predict when sendMaxTokens is false', () async {
+      final body = await _captureBody(
+        OllamaChatService.new,
+        ServerType.ollama,
+        noLimit,
+        lines: [
+          jsonEncode({
+            'message': {'content': ''},
+            'done': true,
+          }),
+        ],
+      );
+      final options = body['options'] as Map<String, dynamic>;
+      expect(options.containsKey('num_predict'), isFalse);
+    });
+  });
 }

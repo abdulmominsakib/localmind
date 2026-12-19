@@ -6,6 +6,7 @@ void main() {
     final settings = AppSettings(
       sendTemperature: false,
       sendTopP: false,
+      sendMaxTokens: false,
       defaultSystemPrompt: 'Be brief.',
     );
 
@@ -13,6 +14,7 @@ void main() {
 
     expect(restored.sendTemperature, isFalse);
     expect(restored.sendTopP, isFalse);
+    expect(restored.sendMaxTokens, isFalse);
     expect(restored.defaultSystemPrompt, 'Be brief.');
   });
 
@@ -21,6 +23,7 @@ void main() {
 
     expect(restored.sendTemperature, isTrue);
     expect(restored.sendTopP, isTrue);
+    expect(restored.sendMaxTokens, isTrue);
     expect(restored.defaultSystemPrompt, isEmpty);
   });
 

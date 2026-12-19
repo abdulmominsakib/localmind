@@ -312,6 +312,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setSendTemperature(bool value) =>
       _update(state.copyWith(sendTemperature: value));
   void setSendTopP(bool value) => _update(state.copyWith(sendTopP: value));
+  void setSendMaxTokens(bool value) =>
+      _update(state.copyWith(sendMaxTokens: value));
   void setAllowBackgroundDownloads(bool value) =>
       _update(state.copyWith(allowBackgroundDownloads: value));
   void setDownloadOverWifiOnly(bool value) =>

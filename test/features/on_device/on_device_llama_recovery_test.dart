@@ -29,6 +29,7 @@ class _StubEngine implements llama.LlamaEngine {
   onCreate;
   final _FakeBackend backendInstance = _FakeBackend();
   final List<bool> thinkingCalls = [];
+  final List<int> maxTokensCalls = [];
   bool disposed = false;
 
   @override
@@ -53,6 +54,9 @@ class _StubEngine implements llama.LlamaEngine {
       case #create:
         final thinking = invocation.namedArguments[#enableThinking] as bool;
         thinkingCalls.add(thinking);
+        final genParams =
+            invocation.namedArguments[#params] as llama.GenerationParams?;
+        if (genParams != null) maxTokensCalls.add(genParams.maxTokens);
         if (onCreate != null) return onCreate!(thinking);
         return Stream.value(_chunk(content: 'ok', finishReason: 'stop'));
       default:
@@ -302,4 +306,39 @@ void main() {
     final done = events.firstWhere((e) => e.type == ChatResponseType.done);
     expect(done.stopReason, 'length');
   });
+
+  test(
+    'uses effectiveContextLength when sendMaxTokens is false, but caps auxiliary turns',
+    () async {
+      final engine = _StubEngine();
+      final service = OnDeviceLlamaService(engineFactory: () => engine);
+      await service.loadModel(_testModel(), contextLength: 8192);
+
+      await service
+          .sendMessage(
+            modelId: 'gguf-test',
+            messages: [_user('u-1', 'Full reply')],
+            params: ChatParameters.defaults().copyWith(
+              contextLength: 8192,
+              maxTokens: 1024,
+              sendMaxTokens: false,
+            ),
+          )
+          .toList();
+
+      await service
+          .sendMessage(
+            modelId: 'gguf-test',
+            messages: [_user('title-generation-prompt', 'Name chat')],
+            params: ChatParameters.defaults().copyWith(
+              contextLength: 8192,
+              maxTokens: 32,
+              sendMaxTokens: false,
+            ),
+          )
+          .toList();
+
+      expect(engine.maxTokensCalls, [8192, 32]);
+    },
+  );
 }

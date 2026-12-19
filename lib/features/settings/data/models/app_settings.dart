@@ -124,6 +124,11 @@ class AppSettings {
   final bool sendTemperature;
   final bool sendTopP;
 
+  /// Whether a per-reply max token limit is sent to servers / applied locally.
+  /// When false, remote requests omit the limit so the server or model decides
+  /// when to stop, and on-device runtimes use the full context window.
+  final bool sendMaxTokens;
+
   /// Whether downloads may continue while the app is backgrounded.
   final bool allowBackgroundDownloads;
 
@@ -241,6 +246,7 @@ class AppSettings {
     this.showPromptProcessingIndicator = true,
     this.sendTemperature = true,
     this.sendTopP = true,
+    this.sendMaxTokens = true,
     this.allowBackgroundDownloads = false,
     this.downloadOverWifiOnly = true,
     this.defaultSystemPrompt = '',
@@ -315,6 +321,7 @@ class AppSettings {
     bool? showPromptProcessingIndicator,
     bool? sendTemperature,
     bool? sendTopP,
+    bool? sendMaxTokens,
     bool? allowBackgroundDownloads,
     bool? downloadOverWifiOnly,
     String? defaultSystemPrompt,
@@ -420,6 +427,7 @@ class AppSettings {
           showPromptProcessingIndicator ?? this.showPromptProcessingIndicator,
       sendTemperature: sendTemperature ?? this.sendTemperature,
       sendTopP: sendTopP ?? this.sendTopP,
+      sendMaxTokens: sendMaxTokens ?? this.sendMaxTokens,
       allowBackgroundDownloads:
           allowBackgroundDownloads ?? this.allowBackgroundDownloads,
       downloadOverWifiOnly: downloadOverWifiOnly ?? this.downloadOverWifiOnly,
@@ -498,6 +506,7 @@ class AppSettings {
       'showPromptProcessingIndicator': showPromptProcessingIndicator,
       'sendTemperature': sendTemperature,
       'sendTopP': sendTopP,
+      'sendMaxTokens': sendMaxTokens,
       'allowBackgroundDownloads': allowBackgroundDownloads,
       'downloadOverWifiOnly': downloadOverWifiOnly,
       'defaultSystemPrompt': defaultSystemPrompt,
@@ -591,6 +600,9 @@ class AppSettings {
           map['showPromptProcessingIndicator'] ?? true,
       sendTemperature: map['sendTemperature'] ?? true,
       sendTopP: map['sendTopP'] ?? true,
+      sendMaxTokens: map['sendMaxTokens'] is bool
+          ? map['sendMaxTokens'] as bool
+          : true,
       allowBackgroundDownloads: map['allowBackgroundDownloads'] ?? false,
       downloadOverWifiOnly: map['downloadOverWifiOnly'] ?? true,
       defaultSystemPrompt: map['defaultSystemPrompt'] as String? ?? '',
