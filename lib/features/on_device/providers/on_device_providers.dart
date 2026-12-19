@@ -822,9 +822,15 @@ class OnDeviceEngineNotifier extends Notifier<OnDeviceEngineState> {
         }
 
         if (model.isImported) {
-          await ref
-              .read(importedGgufModelsProvider.notifier)
-              .deleteModel(model.id);
+          if (model.runtime == OnDeviceModelRuntime.llamaCpp) {
+            await ref
+                .read(importedGgufModelsProvider.notifier)
+                .deleteModel(model.id);
+          } else {
+            await ref
+                .read(importedLitertModelsProvider.notifier)
+                .deleteModel(model.id);
+          }
         } else if (model.runtime == OnDeviceModelRuntime.mlx) {
           await _mlxService.deleteModel(model.id);
         } else {

@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -121,10 +123,65 @@ void main() {
     expect(available, isFalse);
     expect(container.read(sttProvider).error, sttUnavailableCode);
   });
+
+  test(
+    'passes resolved Chinese localeId on iOS and keeps it on retry',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      platform.availableLocales = [
+        'en-US:English (United States)',
+        'zh-TW:Chinese (Taiwan)',
+        'zh-CN:Chinese (China)',
+      ];
+      final localizedContainer = ProviderContainer(
+        overrides: [
+          sttProvider.overrideWith(
+            () => SttNotifier(
+              speechFactory: SpeechToText.withMethodChannel,
+              deviceLocaleReader: () => const Locale.fromSubtags(
+                languageCode: 'zh',
+                scriptCode: 'Hans',
+                countryCode: 'CN',
+              ),
+              appLocaleCodeReader: () => null,
+            ),
+          ),
+        ],
+      );
+      addTearDown(localizedContainer.dispose);
+
+      await localizedContainer
+          .read(sttProvider.notifier)
+          .startListening(onResult: (_) {});
+      expect(platform.localeIds, ['zh-CN']);
+
+      platform.emitError('error_client');
+      await waitForRetry();
+      expect(platform.localeIds, ['zh-CN', 'zh-CN']);
+    },
+  );
+
+  test(
+    'aborts listen when cancelled while locales lookup is pending',
+    () async {
+      platform.localesCompleter = Completer<List<dynamic>>();
+
+      final listenFuture = startListening();
+      await Future<void>.delayed(Duration.zero);
+      await container.read(sttProvider.notifier).cancelListening();
+      platform.localesCompleter!.complete(['zh-CN:Chinese (China)']);
+      await listenFuture;
+
+      expect(platform.onDeviceFlags, isEmpty);
+    },
+  );
 }
 
 class _FakeSpeechPlatform extends SpeechToTextPlatform {
   final List<bool> onDeviceFlags = [];
+  final List<String?> localeIds = [];
+  List<String> availableLocales = const [];
+  Completer<List<dynamic>>? localesCompleter;
   PlatformException? initError;
 
   void emitError(String code) {
@@ -154,6 +211,7 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform {
     SpeechListenOptions? options,
   }) async {
     onDeviceFlags.add(options?.onDevice ?? onDevice as bool);
+    localeIds.add(options?.localeId ?? localeId);
     return true;
   }
 
@@ -164,5 +222,9 @@ class _FakeSpeechPlatform extends SpeechToTextPlatform {
   Future<void> cancel() async {}
 
   @override
-  Future<List<dynamic>> locales() async => [];
+  Future<List<dynamic>> locales() async {
+    final completer = localesCompleter;
+    if (completer != null) return completer.future;
+    return availableLocales;
+  }
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -6,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../core/logger/app_logger.dart';
+import '../../../core/providers/app_providers.dart';
 import '../utils/stt_error_messages.dart';
+import '../utils/stt_locale_resolver.dart';
 
 /// Double in dB-ish units (iOS) or 0..1-ish (Android) reported by the
 /// speech_to_text plugin via `onSoundLevelChange`. Higher = louder.
@@ -42,15 +45,21 @@ class SttState {
 }
 
 class SttNotifier extends Notifier<SttState> {
-  SttNotifier({SpeechToText Function()? speechFactory})
-    : _speechFactory = speechFactory ?? SpeechToText.new;
+  SttNotifier({
+    SpeechToText Function()? speechFactory,
+    this._deviceLocaleReader,
+    this._appLocaleCodeReader,
+  }) : _speechFactory = speechFactory ?? SpeechToText.new;
 
   /// Delay before re-listening after a recognizer error, giving the platform
   /// recognizer time to release the previous session.
   static const recognizerRetryDelay = Duration(milliseconds: 300);
 
   final SpeechToText Function() _speechFactory;
+  final Locale Function()? _deviceLocaleReader;
+  final String? Function()? _appLocaleCodeReader;
   late SpeechToText _speech;
+  List<LocaleName>? _cachedLocales;
   bool _isInit = false;
   Future<bool>? _initialization;
   // Monotonically increasing counter; status callbacks from a previous
@@ -126,11 +135,13 @@ class SttNotifier extends Notifier<SttState> {
       // A denied permission must remain retryable after the user changes it
       // in Android Settings. Do not cache an unsuccessful initialization.
       _isInit = available;
+      if (!available) _cachedLocales = null;
       state = state.copyWith(isAvailable: available, clearError: available);
       return available;
     } catch (e) {
       if (!ref.mounted) return false;
       Log.error('STT initialization failed: $e');
+      _cachedLocales = null;
       final noRecognizer =
           e is PlatformException && e.code == 'recognizerNotAvailable';
       state = state.copyWith(
@@ -172,13 +183,57 @@ class SttNotifier extends Notifier<SttState> {
     await _relisten!();
   }
 
+  Future<String?> _resolveLocaleId() async {
+    if (!_isInit) {
+      _cachedLocales = null;
+      return null;
+    }
+
+    var locales = _cachedLocales;
+    if (locales == null || locales.isEmpty) {
+      try {
+        locales = await _speech.locales();
+        if (locales.isNotEmpty) {
+          _cachedLocales = locales;
+        }
+      } catch (e) {
+        Log.warning('STT locales lookup failed: $e');
+        locales = const [];
+      }
+    }
+    if (!ref.mounted) return null;
+
+    final deviceLocale =
+        _deviceLocaleReader?.call() ?? PlatformDispatcher.instance.locale;
+    final appLocaleCode = _appLocaleCodeReader != null
+        ? _appLocaleCodeReader()
+        : _readAppLocaleCode();
+
+    return resolveSttLocaleId(
+      appLocaleCode: appLocaleCode,
+      deviceLocale: deviceLocale,
+      availableLocales: locales,
+    );
+  }
+
+  String? _readAppLocaleCode() {
+    try {
+      return ref.read(settingsProvider).localeCode;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _listen({
     required void Function(String) onResult,
     void Function(String)? onFinal,
     SoundLevelChange? onSoundLevelChange,
   }) async {
-    _session++;
-    _activeSession = _session;
+    final session = ++_session;
+    _activeSession = session;
+
+    final localeId = await _resolveLocaleId();
+    if (!ref.mounted || _activeSession != session) return;
 
     try {
       await _speech.listen(
@@ -203,6 +258,7 @@ class SttNotifier extends Notifier<SttState> {
           partialResults: true,
           cancelOnError: true,
           onDevice: _useOnDeviceRecognizer,
+          localeId: localeId,
         ),
       );
     } catch (e) {

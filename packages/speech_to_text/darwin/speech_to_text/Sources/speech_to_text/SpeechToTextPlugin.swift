@@ -341,7 +341,7 @@ public class SpeechToTextPlugin: NSObject, FlutterPlugin {
   }
 
   private func setupSpeechRecognition(_ result: @escaping FlutterResult) {
-    setupRecognizerForLocale(locale: Locale.current)
+    setupRecognizerForLocale(locale: defaultLocale())
     guard recognizer != nil else {
       sendBoolResult(false, result)
       return
@@ -373,9 +373,23 @@ public class SpeechToTextPlugin: NSObject, FlutterPlugin {
     recognizer = SFSpeechRecognizer(locale: locale)
   }
 
+  private func defaultLocale() -> Locale {
+    if let preferred = Locale.preferredLanguages.first, !preferred.isEmpty {
+      let preferredLocale = Locale(identifier: preferred)
+      if SFSpeechRecognizer(locale: preferredLocale) != nil {
+        return preferredLocale
+      }
+    }
+    let current = Locale.current
+    if SFSpeechRecognizer(locale: current) != nil {
+      return current
+    }
+    return Locale(identifier: "en-US")
+  }
+
   private func getLocale(_ localeStr: String?) -> Locale {
-    guard let aLocaleStr = localeStr else {
-      return Locale.current
+    guard let aLocaleStr = localeStr, !aLocaleStr.isEmpty else {
+      return defaultLocale()
     }
     let locale = Locale(identifier: aLocaleStr)
     return locale
@@ -662,7 +676,9 @@ public class SpeechToTextPlugin: NSObject, FlutterPlugin {
     if Locale.preferredLanguages.count > 0 {
       currentLocaleId = Locale.preferredLanguages[0]
     }
-    if let idName = buildIdNameForLocale(forIdentifier: currentLocaleId) {
+    if SFSpeechRecognizer(locale: Locale(identifier: currentLocaleId)) != nil,
+      let idName = buildIdNameForLocale(forIdentifier: currentLocaleId)
+    {
       localeNames.append(idName)
     }
     for locale in locales {

@@ -64,6 +64,51 @@ void main() {
       expect(find.byTooltip('Download'), findsOneWidget);
     });
   }
+
+  test(
+    'engine deleteModel routes imported LiteRT models to LiteRT store',
+    () async {
+      const importedLitert = OnDeviceModel(
+        id: 'imported-litert-1',
+        name: 'Imported LiteRT',
+        huggingFaceUrl: 'https://example.com/model.litertlm',
+        fileSizeBytes: 1024,
+        license: 'Apache-2.0',
+        description: 'Test imported LiteRT model',
+        minRamMb: 2048,
+        parameterLabel: '1B',
+        bestFor: 'Testing',
+        languagesLabel: 'English',
+        runtime: OnDeviceModelRuntime.gemma,
+        format: OnDeviceModelFormat.litertlm,
+        isImported: true,
+      );
+      final gguf = _RecordingImportedGgufNotifier();
+      final litert = _RecordingImportedLitertNotifier();
+      final gemma = _RecordingGemmaService();
+      final mlx = _RecordingMlxService();
+
+      final container = ProviderContainer(
+        overrides: [
+          importedGgufModelsProvider.overrideWith(() => gguf),
+          importedLitertModelsProvider.overrideWith(() => litert),
+          onDeviceGemmaServiceProvider.overrideWithValue(gemma),
+          onDeviceMlxServiceProvider.overrideWithValue(mlx),
+          downloadedModelsProvider.overrideWith((ref) async => <String>{}),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container
+          .read(onDeviceEngineProvider.notifier)
+          .deleteModel(importedLitert);
+
+      expect(litert.deleted, [importedLitert.id]);
+      expect(gguf.deleted, isEmpty);
+      expect(gemma.deleted, isEmpty);
+      expect(mlx.deleted, isEmpty);
+    },
+  );
 }
 
 class _RecordingMlxService extends OnDeviceMlxService {
@@ -80,6 +125,26 @@ class _RecordingGemmaService extends OnDeviceGemmaService {
 
   @override
   String? get restoredActiveModelName => null;
+
+  @override
+  Future<void> deleteModel(String modelId) async => deleted.add(modelId);
+}
+
+class _RecordingImportedGgufNotifier extends ImportedGgufModelsNotifier {
+  final deleted = <String>[];
+
+  @override
+  List<OnDeviceModel> build() => const [];
+
+  @override
+  Future<void> deleteModel(String modelId) async => deleted.add(modelId);
+}
+
+class _RecordingImportedLitertNotifier extends ImportedLitertModelsNotifier {
+  final deleted = <String>[];
+
+  @override
+  List<OnDeviceModel> build() => const [];
 
   @override
   Future<void> deleteModel(String modelId) async => deleted.add(modelId);
