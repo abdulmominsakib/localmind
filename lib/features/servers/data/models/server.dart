@@ -55,6 +55,9 @@ String displayServerAddress(
   if (type == ServerType.standardCompute) {
     return 'api.stdcmpt.com';
   }
+  if (type == ServerType.martllm) {
+    return 'api.martllm.com';
+  }
   if (type == ServerType.ollamaCloud) {
     return 'ollama.com';
   }
@@ -112,6 +115,9 @@ String buildServerBaseUrl(String host, int port, ServerType type) {
   }
   if (type == ServerType.standardCompute) {
     return AppConstants.standardComputeBaseUrl;
+  }
+  if (type == ServerType.martllm) {
+    return AppConstants.martllmBaseUrl;
   }
   if (type == ServerType.ollamaCloud) {
     return AppConstants.ollamaCloudBaseUrl;
@@ -238,6 +244,7 @@ class Server {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.martllm:
         return '$baseUrl/chat/completions';
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
@@ -267,6 +274,7 @@ class Server {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.martllm:
         return '$baseUrl/models';
       case ServerType.onDevice:
         return '';
@@ -289,6 +297,7 @@ class Server {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.martllm:
         return '';
     }
   }
@@ -305,6 +314,7 @@ class Server {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.martllm:
         return '';
     }
   }
@@ -323,6 +333,7 @@ class Server {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.martllm:
         return '';
     }
   }
@@ -341,6 +352,7 @@ class Server {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.martllm:
         return '';
     }
   }

@@ -120,7 +120,13 @@ class ServerEntity {
       return ServerType.openRouter;
     }
 
-    // 3. Ollama Cloud detection:
+    // 3. MartLLM detection: its profiles always store the MartLLM base URL as
+    // host, so a shifted or stale type index still resolves to MartLLM.
+    if (trimmedHost.contains('api.martllm.com')) {
+      return ServerType.martllm;
+    }
+
+    // 4. Ollama Cloud detection:
     final isProbablyOllamaCloud =
         trimmedHost.contains('ollama.com') ||
         lowerName.contains('ollama cloud');
@@ -128,7 +134,7 @@ class ServerEntity {
       return ServerType.ollamaCloud;
     }
 
-    // 4. Default bounds-checked enum resolution:
+    // 5. Default bounds-checked enum resolution:
     if (typeIndex >= 0 && typeIndex < ServerType.values.length) {
       return ServerType.values[typeIndex];
     }

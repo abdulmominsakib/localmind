@@ -178,6 +178,29 @@ void main() {
         ),
         ServerType.standardCompute,
       );
+
+      expect(
+        ServerEntity.resolveServerType(
+          typeIndex: ServerType.martllm.index,
+          id: 'martllm-1',
+          name: 'MartLLM',
+          host: 'https://api.martllm.com/v1',
+          port: 443,
+        ),
+        ServerType.martllm,
+      );
+
+      // A stale index never moves a MartLLM profile to another provider.
+      expect(
+        ServerEntity.resolveServerType(
+          typeIndex: 3,
+          id: 'martllm-2',
+          name: 'My cloud',
+          host: 'https://api.martllm.com/v1',
+          port: 443,
+        ),
+        ServerType.martllm,
+      );
     });
   });
 
