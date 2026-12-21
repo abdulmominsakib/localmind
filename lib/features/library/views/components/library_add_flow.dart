@@ -15,6 +15,13 @@ Future<void> pickAndAddLibraryDocuments(
   BuildContext context,
   WidgetRef ref,
 ) async {
+  // Capture everything tied to this context before the first await: Android
+  // can rebuild or deactivate the screen while the system file picker is open
+  // (#190), which makes reading WidgetRef after the await throw.
+  final l10n = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+
   final result = await SafeFilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: LibraryRepository.supportedExtensions,
@@ -30,25 +37,25 @@ Future<void> pickAndAddLibraryDocuments(
 
   final LibraryImportResult outcome;
   try {
-    outcome = await ref.read(libraryDocumentsProvider.notifier).addFiles(files);
+    outcome = await container
+        .read(libraryDocumentsProvider.notifier)
+        .addFiles(files);
   } catch (error) {
     Log.warning('Failed to import library documents: $error');
-    if (!context.mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(l10n.error_with_message(error.toString()))),
-    );
+    if (messenger?.mounted ?? false) {
+      messenger!.showSnackBar(
+        SnackBar(content: Text(l10n.error_with_message(error.toString()))),
+      );
+    }
     return;
   }
-  if (!context.mounted) return;
-  final l10n = AppLocalizations.of(context)!;
   final messages = [
     if (outcome.added.isNotEmpty) l10n.library_added(outcome.added.length),
     if (outcome.failed.isNotEmpty)
       l10n.library_not_added(outcome.failed.keys.join(', ')),
   ];
   if (messages.isEmpty) return;
-  ScaffoldMessenger.maybeOf(
-    context,
-  )?.showSnackBar(SnackBar(content: Text(messages.join('\n'))));
+  if (messenger?.mounted ?? false) {
+    messenger!.showSnackBar(SnackBar(content: Text(messages.join('\n'))));
+  }
 }

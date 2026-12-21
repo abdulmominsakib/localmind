@@ -150,6 +150,7 @@ class DataBackupActions extends ConsumerWidget {
       if (path == null) return;
 
       final json = await File(path).readAsString();
+      if (!context.mounted) return;
       await importer(json);
 
       if (context.mounted) {
@@ -207,6 +208,7 @@ class DataBackupActions extends ConsumerWidget {
       if (path == null) return;
 
       final bytes = await File(path).readAsBytes();
+      if (!context.mounted) return;
       final db = ref.read(databaseProvider);
       await DataBackupService().importZip(db.store, bytes);
 

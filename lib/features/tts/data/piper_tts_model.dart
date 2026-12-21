@@ -1,4 +1,4 @@
-enum PiperTtsModelVariant { enUsLessacMedium, enUsRyanMedium }
+enum PiperTtsModelVariant { enUsLessacMedium, enUsRyanMedium, ptBrFaberMedium }
 
 extension PiperTtsModelVariantExtension on PiperTtsModelVariant {
   String get id {
@@ -7,6 +7,8 @@ extension PiperTtsModelVariantExtension on PiperTtsModelVariant {
         return 'en_US-lessac-medium';
       case PiperTtsModelVariant.enUsRyanMedium:
         return 'en_US-ryan-medium';
+      case PiperTtsModelVariant.ptBrFaberMedium:
+        return 'pt_BR-faber-medium';
     }
   }
 
@@ -16,6 +18,8 @@ extension PiperTtsModelVariantExtension on PiperTtsModelVariant {
         return 'English (US) - Lessac (Medium)';
       case PiperTtsModelVariant.enUsRyanMedium:
         return 'English (US) - Ryan (Medium)';
+      case PiperTtsModelVariant.ptBrFaberMedium:
+        return 'Portuguese (BR) - Faber (Medium)';
     }
   }
 
@@ -36,6 +40,8 @@ extension PiperTtsModelVariantExtension on PiperTtsModelVariant {
       case PiperTtsModelVariant.enUsLessacMedium:
       case PiperTtsModelVariant.enUsRyanMedium:
         return 60 * 1024 * 1024;
+      case PiperTtsModelVariant.ptBrFaberMedium:
+        return 67183065;
     }
   }
 

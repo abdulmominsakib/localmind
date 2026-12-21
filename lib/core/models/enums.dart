@@ -198,6 +198,15 @@ const List<Voice> piperVoices = [
     gender: 'm',
     accent: 'US',
   ),
+  Voice(
+    id: 'pt_BR-faber-medium',
+    name: 'Faber',
+    engine: EngineId.piper,
+    family: 'Piper',
+    language: 'pt',
+    gender: 'm',
+    accent: 'BR',
+  ),
 ];
 
 /// Kokoro v0.19 speakers. The order is the model's speaker id (sid) order,

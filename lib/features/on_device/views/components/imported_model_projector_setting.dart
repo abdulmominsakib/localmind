@@ -25,6 +25,8 @@ class _ImportedModelProjectorSettingState
   Future<void> _attachProjector() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final modelId = widget.model.id;
 
     try {
       final result = await SafeFilePicker.pickFiles(
@@ -35,24 +37,28 @@ class _ImportedModelProjectorSettingState
 
       final path = result.files.single.path;
       if (path == null || !path.toLowerCase().endsWith('.gguf')) {
-        messenger?.showSnackBar(
-          SnackBar(content: Text(l10n.gguf_only_supported)),
-        );
+        if (messenger?.mounted ?? false) {
+          messenger!.showSnackBar(
+            SnackBar(content: Text(l10n.gguf_only_supported)),
+          );
+        }
         return;
       }
 
-      setState(() => _busy = true);
-      await ref
+      if (mounted) setState(() => _busy = true);
+      await container
           .read(importedGgufModelsProvider.notifier)
-          .attachProjector(widget.model.id, path);
+          .attachProjector(modelId, path);
 
-      if (!mounted) return;
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.gguf_projector_attached)),
-      );
+      if (messenger?.mounted ?? false) {
+        messenger!.showSnackBar(
+          SnackBar(content: Text(l10n.gguf_projector_attached)),
+        );
+      }
     } catch (e) {
-      if (!mounted) return;
-      messenger?.showSnackBar(SnackBar(content: Text(e.toString())));
+      if (messenger?.mounted ?? false) {
+        messenger!.showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -215,50 +215,62 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
         }
     }
 
-    private val onInitListenerWithCallback: TextToSpeech.OnInitListener =
-        TextToSpeech.OnInitListener { status ->
-            // Handle pending method calls (sent while TTS was initializing)
-            synchronized(this@FlutterTtsPlugin) {
-                ttsStatus = status
-                for (call in pendingMethodCalls) {
-                    call.run()
-                }
-                pendingMethodCalls.clear()
-            }
-
-            if (status == TextToSpeech.SUCCESS) {
-                tts!!.setOnUtteranceProgressListener(utteranceProgressListener)
-                // LocalMind patch: no main-thread defaultVoice lookup; see
-                // onInitListenerWithoutCallback.
-                engineResult!!.success(1)
-            } else {
-                engineResult!!.error("TtsError","Failed to initialize TextToSpeech with status: $status", null)
-            }
-            //engineResult = null
+    private fun finishInit(status: Int, withCallback: Boolean) {
+        // LocalMind patch: drain and clear pendingMethodCalls BEFORE running
+        // them, and post execution to the main Handler. On devices where
+        // TextToSpeech.<init> invokes OnInitListener synchronously with ERROR,
+        // running pendingMethodCalls inline before clear() caused infinite
+        // recursion (StackOverflowError + ANR) via speak() -> TextToSpeech().
+        val drained: List<Runnable>
+        synchronized(this@FlutterTtsPlugin) {
+            ttsStatus = status
+            drained = ArrayList(pendingMethodCalls)
+            pendingMethodCalls.clear()
         }
 
-    private val onInitListenerWithoutCallback: TextToSpeech.OnInitListener =
-        TextToSpeech.OnInitListener { status ->
-            // Handle pending method calls (sent while TTS was initializing)
-            synchronized(this@FlutterTtsPlugin) {
-                ttsStatus = status
-                for (call in pendingMethodCalls) {
-                    call.run()
-                }
-                pendingMethodCalls.clear()
-            }
-
+        val dispatch = Runnable {
             if (status == TextToSpeech.SUCCESS) {
-                tts!!.setOnUtteranceProgressListener(utteranceProgressListener)
+                tts?.setOnUtteranceProgressListener(utteranceProgressListener)
                 // LocalMind patch: upstream read tts.defaultVoice here to set
                 // the engine's own default language again. On older Android
                 // builds that runs a full getVoices() binder call on the main
                 // thread at every app start (the plugin attaches with the
                 // engine), and slow TTS engines turned it into an ANR. The
                 // engine already starts in its default language.
+                if (withCallback) {
+                    engineResult?.success(1)
+                }
             } else {
                 Log.e(tag, "Failed to initialize TextToSpeech with status: $status")
+                if (withCallback) {
+                    engineResult?.error(
+                        "TtsError",
+                        "Failed to initialize TextToSpeech with status: $status",
+                        null
+                    )
+                }
             }
+            for (call in drained) {
+                call.run()
+            }
+        }
+
+        val mainHandler = handler
+        if (mainHandler != null) {
+            mainHandler.post(dispatch)
+        } else {
+            dispatch.run()
+        }
+    }
+
+    private val onInitListenerWithCallback: TextToSpeech.OnInitListener =
+        TextToSpeech.OnInitListener { status ->
+            finishInit(status, withCallback = true)
+        }
+
+    private val onInitListenerWithoutCallback: TextToSpeech.OnInitListener =
+        TextToSpeech.OnInitListener { status ->
+            finishInit(status, withCallback = false)
         }
 
     override fun onMethodCall(call: MethodCall, result: Result) {
@@ -273,44 +285,7 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
         }
         when (call.method) {
             "speak" -> {
-                var text: String = call.argument("text")!!
-                val focus: Boolean = call.argument("focus")!!
-                if (pauseText == null) {
-                    pauseText = text
-                    currentText = pauseText!!
-                }
-                if (isPaused) {
-                    // Ensure the text hasn't changed
-                    if (currentText == text) {
-                        text = pauseText!!
-                    } else {
-                        pauseText = text
-                        currentText = pauseText!!
-                        lastProgress = 0
-                    }
-                }
-                if (speaking) {
-                    // If TTS is set to queue mode, allow the utterance to be queued up rather than discarded
-                    if (queueMode == TextToSpeech.QUEUE_FLUSH) {
-                        result.success(0)
-                        return
-                    }
-                }
-                val b = speak(text, focus)
-                if (!b) {
-                    synchronized(this@FlutterTtsPlugin) {
-                        val suspendedCall = Runnable { onMethodCall(call, result) }
-                        pendingMethodCalls.add(suspendedCall)
-                    }
-                    return
-                }
-                // Only use await speak completion if queueMode is set to QUEUE_FLUSH
-                if (awaitSpeakCompletion && queueMode == TextToSpeech.QUEUE_FLUSH) {
-                    speaking = true
-                    speakResult = result
-                } else {
-                    result.success(1)
-                }
+                handleSpeak(call, result, allowReinit = true)
             }
 
             "awaitSpeakCompletion" -> {
@@ -670,28 +645,77 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
         result.success(data)
     }
 
+    private fun handleSpeak(call: MethodCall, result: Result, allowReinit: Boolean) {
+        var text: String = call.argument("text")!!
+        val focus: Boolean = call.argument("focus")!!
+        if (pauseText == null) {
+            pauseText = text
+            currentText = pauseText!!
+        }
+        if (isPaused) {
+            // Ensure the text hasn't changed
+            if (currentText == text) {
+                text = pauseText!!
+            } else {
+                pauseText = text
+                currentText = pauseText!!
+                lastProgress = 0
+            }
+        }
+        if (speaking) {
+            // If TTS is set to queue mode, allow the utterance to be queued up rather than discarded
+            if (queueMode == TextToSpeech.QUEUE_FLUSH) {
+                result.success(0)
+                return
+            }
+        }
+        if (!ismServiceConnectionUsable(tts)) {
+            val ctx = context
+            if (!allowReinit || ctx == null) {
+                result.success(0)
+                return
+            }
+            // LocalMind patch: queue the single retry BEFORE constructing
+            // TextToSpeech so synchronous OnInitListener callbacks don't miss
+            // it or trigger an infinite re-init loop.
+            synchronized(this@FlutterTtsPlugin) {
+                ttsStatus = null
+                pendingMethodCalls.add(Runnable { handleSpeak(call, result, allowReinit = false) })
+            }
+            tts = TextToSpeech(ctx, onInitListenerWithoutCallback, selectedEngine)
+            return
+        }
+        val started = speak(text, focus)
+        if (!started) {
+            result.success(0)
+            return
+        }
+        // Only use await speak completion if queueMode is set to QUEUE_FLUSH
+        if (awaitSpeakCompletion && queueMode == TextToSpeech.QUEUE_FLUSH) {
+            speaking = true
+            speakResult = result
+        } else {
+            result.success(1)
+        }
+    }
+
     private fun speak(text: String, focus: Boolean): Boolean {
         val uuid: String = UUID.randomUUID().toString()
         utterances[uuid] = text
-        return if (ismServiceConnectionUsable(tts)) {
-            if(focus){
-                requestAudioFocus()
-            }
+        val engine = tts ?: return false
+        if (focus) {
+            requestAudioFocus()
+        }
 
-            if (silencems > 0) {
-                tts!!.playSilentUtterance(
-                    silencems.toLong(),
-                    TextToSpeech.QUEUE_FLUSH,
-                    SILENCE_PREFIX + uuid
-                )
-                tts!!.speak(text, TextToSpeech.QUEUE_ADD, bundle, uuid) == 0
-            } else {
-                tts!!.speak(text, queueMode, bundle, uuid) == 0
-            }
+        return if (silencems > 0) {
+            engine.playSilentUtterance(
+                silencems.toLong(),
+                TextToSpeech.QUEUE_FLUSH,
+                SILENCE_PREFIX + uuid
+            )
+            engine.speak(text, TextToSpeech.QUEUE_ADD, bundle, uuid) == 0
         } else {
-            ttsStatus = null
-            tts = TextToSpeech(context, onInitListenerWithoutCallback, selectedEngine)
-            false
+            engine.speak(text, queueMode, bundle, uuid) == 0
         }
     }
 
