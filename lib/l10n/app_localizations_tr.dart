@@ -9,6 +9,40 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get setup_question => 'Yapay zekâ nerede çalışsın?';
+
+  @override
+  String get setup_phone => 'Bu cihazda';
+
+  @override
+  String get setup_phone_detail =>
+      'Bir kez indirin, çevrimdışı sohbet edin. Hesap gerekmez.';
+
+  @override
+  String get setup_computer => 'Bilgisayarımda';
+
+  @override
+  String get setup_cloud => 'Bir bulut sağlayıcısında';
+
+  @override
+  String get setup_later => 'Önce keşfet';
+
+  @override
+  String get setup_start => 'Yapay zekâyı kur';
+
+  @override
+  String get setup_browse => 'Tüm modellere göz at';
+
+  @override
+  String get setup_download => 'İndir ve sohbet et';
+
+  @override
+  String get setup_chat => 'Sohbete başla';
+
+  @override
+  String get setup_connect => 'Sunucuya bağlan';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

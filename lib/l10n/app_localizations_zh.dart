@@ -9,6 +9,39 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get setup_question => '你想在哪里运行 AI？';
+
+  @override
+  String get setup_phone => '在此设备上';
+
+  @override
+  String get setup_phone_detail => '下载一次即可离线聊天，无需账号。';
+
+  @override
+  String get setup_computer => '在我的电脑上';
+
+  @override
+  String get setup_cloud => '使用云服务';
+
+  @override
+  String get setup_later => '先探索一下';
+
+  @override
+  String get setup_start => '设置 AI';
+
+  @override
+  String get setup_browse => '浏览所有模型';
+
+  @override
+  String get setup_download => '下载并聊天';
+
+  @override
+  String get setup_chat => '开始聊天';
+
+  @override
+  String get setup_connect => '连接服务器';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override
@@ -4351,6 +4384,39 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
 class AppLocalizationsZhTw extends AppLocalizationsZh {
   AppLocalizationsZhTw() : super('zh_TW');
+
+  @override
+  String get setup_question => '你想在哪裡執行 AI？';
+
+  @override
+  String get setup_phone => '在此裝置上';
+
+  @override
+  String get setup_phone_detail => '下載一次即可離線聊天，不需要帳號。';
+
+  @override
+  String get setup_computer => '在我的電腦上';
+
+  @override
+  String get setup_cloud => '使用雲端服務';
+
+  @override
+  String get setup_later => '先逛逛';
+
+  @override
+  String get setup_start => '設定 AI';
+
+  @override
+  String get setup_browse => '瀏覽所有模型';
+
+  @override
+  String get setup_download => '下載並聊天';
+
+  @override
+  String get setup_chat => '開始聊天';
+
+  @override
+  String get setup_connect => '連接伺服器';
 
   @override
   String get app_name => 'LocalMind';

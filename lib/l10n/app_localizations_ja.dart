@@ -9,6 +9,39 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get setup_question => 'AI をどこで実行しますか？';
+
+  @override
+  String get setup_phone => 'このデバイス';
+
+  @override
+  String get setup_phone_detail => '一度ダウンロードすればオフラインでチャットできます。アカウントは不要です。';
+
+  @override
+  String get setup_computer => '自分のパソコン';
+
+  @override
+  String get setup_cloud => 'クラウドサービス';
+
+  @override
+  String get setup_later => 'まずはアプリを見る';
+
+  @override
+  String get setup_start => 'AI を設定';
+
+  @override
+  String get setup_browse => 'すべてのモデルを見る';
+
+  @override
+  String get setup_download => 'ダウンロードしてチャット';
+
+  @override
+  String get setup_chat => 'チャットを始める';
+
+  @override
+  String get setup_connect => 'サーバーに接続';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

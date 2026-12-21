@@ -62,6 +62,18 @@ String _allText(WidgetTester tester) => tester
     .join('\n');
 
 void main() {
+  for (final type in [null, ServerType.onDevice]) {
+    testWidgets('unconfigured $type offers setup instead of unusable prompts', (
+      tester,
+    ) async {
+      await _pump(tester, type: type, readiness: NewChatReadiness.noModel);
+      expect(find.text('Set up AI'), findsOneWidget);
+      expect(find.text('Connect a server'), findsOneWidget);
+      expect(find.byKey(const ValueKey('quick_prompt_0')), findsNothing);
+      expect(_allText(tester), isNot(contains('Ask anything.')));
+    });
+  }
+
   testWidgets('on-device promises the chat stays on the phone', (tester) async {
     await _pump(tester, type: ServerType.onDevice);
     final text = _allText(tester);

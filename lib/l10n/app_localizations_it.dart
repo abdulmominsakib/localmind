@@ -9,6 +9,40 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get setup_question => 'Dove vuoi eseguire l’IA?';
+
+  @override
+  String get setup_phone => 'Su questo dispositivo';
+
+  @override
+  String get setup_phone_detail =>
+      'Scarica una volta e chatta offline. Nessun account richiesto.';
+
+  @override
+  String get setup_computer => 'Sul mio computer';
+
+  @override
+  String get setup_cloud => 'Con un provider cloud';
+
+  @override
+  String get setup_later => 'Prima esplora';
+
+  @override
+  String get setup_start => 'Configura l’IA';
+
+  @override
+  String get setup_browse => 'Sfoglia tutti i modelli';
+
+  @override
+  String get setup_download => 'Scarica e chatta';
+
+  @override
+  String get setup_chat => 'Inizia a chattare';
+
+  @override
+  String get setup_connect => 'Connetti un server';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

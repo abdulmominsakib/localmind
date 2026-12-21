@@ -1,6 +1,8 @@
 import 'package:cue/cue.dart';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:localmind/core/routes/app_routes.dart';
 import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/features/chat/utils/new_chat_presence.dart';
@@ -10,10 +12,7 @@ import 'package:localmind/features/chat/views/components/message_list/quick_prom
 import 'package:localmind/l10n/app_localizations.dart';
 
 /// The new-chat screen: the active provider's logo in animated ASCII, what
-/// happens to messages sent from here, and a row of starter prompts just
-/// above the composer. The model is chosen from the app bar, personas from
-/// the menu, and past chats from the drawer, so none of them are repeated
-/// here.
+/// happens to messages sent from here, and either setup actions or prompts.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -79,14 +78,18 @@ class EmptyState extends StatelessWidget {
                     keyboardOpen: keyboardOpen,
                   ),
                 ),
-                Actor(
-                  delay: 180.ms,
-                  acts: [.fadeIn(), .slideY(from: 0.2)],
-                  child: QuickPromptChips(
-                    prompts: quickPrompts,
-                    onSelected: onQuickPrompt,
-                  ),
-                ),
+                if (readiness == NewChatReadiness.ready &&
+                    presence.reach != NewChatReach.none)
+                  Actor(
+                    delay: 180.ms,
+                    acts: [.fadeIn(), .slideY(from: 0.2)],
+                    child: QuickPromptChips(
+                      prompts: quickPrompts,
+                      onSelected: onQuickPrompt,
+                    ),
+                  )
+                else
+                  const SizedBox.shrink(),
               ],
             ),
           ),
@@ -149,6 +152,10 @@ class NewChatIntro extends StatelessWidget {
             : l10n.new_chat_router_detail(provider ?? server),
       ),
     };
+    final setup =
+        presence.reach == NewChatReach.none ||
+        (presence.reach == NewChatReach.onDevice &&
+            readiness != NewChatReadiness.ready);
     final status = switch (readiness) {
       NewChatReadiness.disconnected => l10n.new_chat_not_connected,
       NewChatReadiness.noModel => l10n.new_chat_no_model,
@@ -177,12 +184,15 @@ class NewChatIntro extends StatelessWidget {
           acts: [.fadeIn(), .slideY(from: 0.1)],
           child: Text.rich(
             TextSpan(
-              text: '${l10n.new_chat_title}\n',
+              text: setup
+                  ? l10n.new_chat_no_server_headline
+                  : '${l10n.new_chat_title}\n',
               children: [
-                TextSpan(
-                  text: headline,
-                  style: TextStyle(color: muted),
-                ),
+                if (!setup)
+                  TextSpan(
+                    text: headline,
+                    style: TextStyle(color: muted),
+                  ),
               ],
             ),
             textAlign: .center,
@@ -202,13 +212,32 @@ class NewChatIntro extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),
             child: Text(
-              detail,
+              setup ? l10n.new_chat_no_server_detail : detail,
               textAlign: .center,
               style: TextStyle(fontSize: 15, height: 1.5, color: muted),
             ),
           ),
         ),
-        if (presence.reach != NewChatReach.none) ...[
+        if (setup) ...[
+          const SizedBox(height: 20),
+          Actor(
+            delay: 140.ms,
+            acts: [.fadeIn(), .slideY(from: 0.08)],
+            child: Column(
+              children: [
+                FilledButton(
+                  onPressed: () => context.push(AppRoutes.setupModel),
+                  child: Text(l10n.setup_start),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      context.push('${AppRoutes.addServer}?activate=true'),
+                  child: Text(l10n.setup_connect),
+                ),
+              ],
+            ),
+          ),
+        ] else if (presence.reach != NewChatReach.none) ...[
           const SizedBox(height: 20),
           Actor(
             delay: 140.ms,
@@ -222,6 +251,20 @@ class NewChatIntro extends StatelessWidget {
                   : null,
             ),
           ),
+          if (readiness == NewChatReadiness.noModel &&
+              onModelPicker != null) ...[
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: onModelPicker,
+              child: Text(l10n.select_model),
+            ),
+          ] else if (readiness == NewChatReadiness.disconnected) ...[
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => context.push(AppRoutes.servers),
+              child: Text(l10n.manage_servers),
+            ),
+          ],
         ],
       ],
     );

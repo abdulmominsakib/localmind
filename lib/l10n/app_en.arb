@@ -1,5 +1,16 @@
 {
   "@@locale": "en",
+  "setup_question": "Where should your AI run?",
+  "setup_phone": "On this device",
+  "setup_phone_detail": "Download once and chat offline. No account needed.",
+  "setup_computer": "On my computer",
+  "setup_cloud": "With a cloud provider",
+  "setup_later": "Explore first",
+  "setup_start": "Set up AI",
+  "setup_browse": "Browse all models",
+  "setup_download": "Download & chat",
+  "setup_chat": "Start chatting",
+  "setup_connect": "Connect a server",
   "app_name": "LocalMind",
   "@app_name": {
     "description": "Application display name"

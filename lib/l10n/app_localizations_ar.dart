@@ -9,6 +9,40 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get setup_question => 'أين تريد تشغيل الذكاء الاصطناعي؟';
+
+  @override
+  String get setup_phone => 'على هذا الجهاز';
+
+  @override
+  String get setup_phone_detail =>
+      'نزّل النموذج مرة واحدة ودردش بلا إنترنت أو حساب.';
+
+  @override
+  String get setup_computer => 'على حاسوبي';
+
+  @override
+  String get setup_cloud => 'لدى مزوّد سحابي';
+
+  @override
+  String get setup_later => 'استكشف أولًا';
+
+  @override
+  String get setup_start => 'إعداد الذكاء الاصطناعي';
+
+  @override
+  String get setup_browse => 'تصفّح كل النماذج';
+
+  @override
+  String get setup_download => 'تنزيل وبدء الدردشة';
+
+  @override
+  String get setup_chat => 'بدء الدردشة';
+
+  @override
+  String get setup_connect => 'الاتصال بخادم';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

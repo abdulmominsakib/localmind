@@ -9,6 +9,40 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get setup_question => 'Wo soll deine KI laufen?';
+
+  @override
+  String get setup_phone => 'Auf diesem Gerät';
+
+  @override
+  String get setup_phone_detail =>
+      'Einmal herunterladen und offline chatten. Kein Konto nötig.';
+
+  @override
+  String get setup_computer => 'Auf meinem Computer';
+
+  @override
+  String get setup_cloud => 'Bei einem Cloud-Anbieter';
+
+  @override
+  String get setup_later => 'Erst umsehen';
+
+  @override
+  String get setup_start => 'KI einrichten';
+
+  @override
+  String get setup_browse => 'Alle Modelle ansehen';
+
+  @override
+  String get setup_download => 'Laden und chatten';
+
+  @override
+  String get setup_chat => 'Chat starten';
+
+  @override
+  String get setup_connect => 'Server verbinden';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

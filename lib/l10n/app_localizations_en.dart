@@ -9,6 +9,40 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get setup_question => 'Where should your AI run?';
+
+  @override
+  String get setup_phone => 'On this device';
+
+  @override
+  String get setup_phone_detail =>
+      'Download once and chat offline. No account needed.';
+
+  @override
+  String get setup_computer => 'On my computer';
+
+  @override
+  String get setup_cloud => 'With a cloud provider';
+
+  @override
+  String get setup_later => 'Explore first';
+
+  @override
+  String get setup_start => 'Set up AI';
+
+  @override
+  String get setup_browse => 'Browse all models';
+
+  @override
+  String get setup_download => 'Download & chat';
+
+  @override
+  String get setup_chat => 'Start chatting';
+
+  @override
+  String get setup_connect => 'Connect a server';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

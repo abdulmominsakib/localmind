@@ -20,6 +20,11 @@
         android:name=".LocalMindApplication"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
+        <!-- Geolocator binds this service on plugin attachment. LocalMind only
+             requests one-shot positions and never starts a location stream. -->
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:remove="android:foregroundServiceType" />
         <!-- LocalMind uses RemoteViews, never Glance action trampolines. -->
         <activity android:name="androidx.glance.appwidget.action.ActionTrampolineActivity"
             tools:node="remove" />

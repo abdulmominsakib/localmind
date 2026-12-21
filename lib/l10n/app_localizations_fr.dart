@@ -9,6 +9,40 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get setup_question => 'Où exécuter votre IA ?';
+
+  @override
+  String get setup_phone => 'Sur cet appareil';
+
+  @override
+  String get setup_phone_detail =>
+      'Téléchargez une fois et discutez hors ligne, sans compte.';
+
+  @override
+  String get setup_computer => 'Sur mon ordinateur';
+
+  @override
+  String get setup_cloud => 'Chez un fournisseur cloud';
+
+  @override
+  String get setup_later => 'Explorer d’abord';
+
+  @override
+  String get setup_start => 'Configurer l’IA';
+
+  @override
+  String get setup_browse => 'Voir tous les modèles';
+
+  @override
+  String get setup_download => 'Télécharger et discuter';
+
+  @override
+  String get setup_chat => 'Discuter';
+
+  @override
+  String get setup_connect => 'Connecter un serveur';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

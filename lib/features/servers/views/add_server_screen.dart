@@ -21,8 +21,13 @@ import 'components/stable_diffusion_options_fields.dart';
 
 class AddServerScreen extends ConsumerStatefulWidget {
   final Server? editServer;
+  final bool activateOnSave;
 
-  const AddServerScreen({super.key, this.editServer});
+  const AddServerScreen({
+    super.key,
+    this.editServer,
+    this.activateOnSave = false,
+  });
 
   @override
   ConsumerState<AddServerScreen> createState() => _AddServerScreenState();
@@ -348,6 +353,12 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
         await ref.read(serversProvider.notifier).updateServer(server);
       } else {
         await ref.read(serversProvider.notifier).addServer(server);
+        if (!mounted) return;
+        if (widget.activateOnSave) {
+          await ref.read(serversProvider.notifier).setDefault(server.id);
+          if (!mounted) return;
+          ref.read(activeServerIdProvider.notifier).setActiveServer(server);
+        }
       }
       // Guard every ref-touching statement post-await — the user can pop
       // this screen after the provider mutation succeeds.

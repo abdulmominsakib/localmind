@@ -351,7 +351,7 @@ class _ChatBody extends ConsumerWidget {
           onTap: () => showPersonaPickerSheet(context),
           onClear: () => _clearPersonas(ref),
         ),
-        const NotificationPermissionBanner(),
+        if (messages.isNotEmpty) const NotificationPermissionBanner(),
         if (selectedModel?.isImageGeneration != true &&
             (connectionStatus == ConnectionStatus.disconnected ||
                 connectionStatus == ConnectionStatus.error))

@@ -266,17 +266,6 @@ class _OnboardingLanguageScreenState
           ],
         ),
         centerTitle: false,
-        actions: [
-          TextButton.icon(
-            onPressed: () => _skipOnboarding(),
-            label: Text(l10n.skip),
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedNext,
-              color: theme.colorScheme.primary,
-              size: 20,
-            ),
-          ),
-        ],
       ),
       body: Cue.onMount(
         motion: .smooth(),
@@ -548,7 +537,11 @@ class _OnboardingLanguageScreenState
                     ShadButton(
                       width: double.infinity,
                       onPressed: () {
-                        context.push(AppRoutes.onboardingServerType);
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(AppRoutes.onboarding);
+                        }
                       },
                       child: Text(
                         l10n.continue_action,
@@ -567,19 +560,5 @@ class _OnboardingLanguageScreenState
         ),
       ),
     );
-  }
-
-  Future<void> _completeOnboarding() async {
-    final settings = ref.read(settingsProvider);
-    await ref
-        .read(settingsProvider.notifier)
-        .updateSettings(settings.copyWith(hasCompletedOnboarding: true));
-    if (mounted) {
-      context.go(AppRoutes.home);
-    }
-  }
-
-  void _skipOnboarding() {
-    _completeOnboarding();
   }
 }

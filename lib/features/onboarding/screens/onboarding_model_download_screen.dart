@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:cue/cue.dart';
 
-import '../../../core/models/enums.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../on_device/data/models/on_device_model.dart';
@@ -18,16 +17,21 @@ import '../../on_device/data/models/download_progress_info.dart';
 import '../../on_device/providers/on_device_providers.dart';
 import '../../on_device/providers/foreground_download_providers.dart';
 import '../../on_device/views/components/import_model_from_device.dart';
-import '../../servers/data/models/server.dart';
-import '../../servers/providers/server_providers.dart';
 import '../../../core/providers/device_info_providers.dart';
 import '../../../core/device/device_memory_service.dart';
-import '../../../core/providers/app_providers.dart';
 import '../../models/components/ram_warning_dialog.dart';
 import '../components/onboarding_model_warning_dialog.dart';
+import '../views/components/starter_model_card.dart';
 
 class OnboardingModelDownloadScreen extends ConsumerStatefulWidget {
-  const OnboardingModelDownloadScreen({super.key});
+  const OnboardingModelDownloadScreen({
+    super.key,
+    required this.onReady,
+    this.returning = false,
+  });
+
+  final Future<void> Function(String? modelId) onReady;
+  final bool returning;
 
   @override
   ConsumerState<OnboardingModelDownloadScreen> createState() =>
@@ -36,201 +40,297 @@ class OnboardingModelDownloadScreen extends ConsumerStatefulWidget {
 
 class _OnboardingModelDownloadScreenState
     extends ConsumerState<OnboardingModelDownloadScreen> {
-  bool _isCreatingServer = false;
+  bool _showAll = false;
+  bool _activating = false;
+  Object? _pending;
+  String? _loadingName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final models = ref.watch(onDeviceModelsProvider);
-    final downloadedModelsAsync = ref.watch(downloadedModelsProvider);
-    final downloadStates = ref.watch(foregroundDownloadNotifierProvider);
-    final deviceMemoryAsync = ref.watch(deviceMemoryProvider);
-
-    final hasDownloadedModels = downloadedModelsAsync.value?.isNotEmpty == true;
-    final hasActiveDownloads = downloadStates.values.any(
-      (info) =>
-          info.status == DownloadStatus.running ||
-          info.status == DownloadStatus.pending,
+    final downloads = ref.watch(downloadedModelsProvider);
+    final installed = downloads.value ?? const <String>{};
+    final states = ref.watch(foregroundDownloadNotifierProvider);
+    final memory = ref.watch(deviceMemoryProvider);
+    final suggested = OnDeviceModel.starter(
+      models,
+      installed,
+      memory.value?.totalMemoryMb,
     );
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.download_model_title),
-        actions: [
-          TextButton.icon(
-            onPressed: _isCreatingServer ? null : _skipOnboarding,
-            label: Text(l10n.skip),
-            icon: const HugeIcon(icon: HugeIcons.strokeRoundedNext, size: 18),
+    final info = states[suggested?.id];
+    final loading =
+        !_showAll &&
+        ((downloads.isLoading && !downloads.hasValue) ||
+            (memory.isLoading && !memory.hasValue));
+    final all = _showAll || suggested == null;
+    final active = states.values.any(
+      (d) =>
+          d.status == DownloadStatus.running ||
+          d.status == DownloadStatus.pending,
+    );
+    final running =
+        info?.status == DownloadStatus.running ||
+        info?.status == DownloadStatus.pending;
+    final canReturnToSuggestion = _showAll && suggested != null;
+    final catalog = [
+      ...models.where((m) => installed.contains(m.id)),
+      ...models.where((m) => !installed.contains(m.id)),
+    ];
+    return PopScope(
+      canPop: !_activating && !canReturnToSuggestion,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && !_activating && canReturnToSuggestion) {
+          setState(() => _showAll = false);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: RotatedBox(
+              quarterTurns: Directionality.of(context) == TextDirection.rtl
+                  ? 2
+                  : 0,
+              child: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01),
+            ),
+            onPressed: _activating ? null : () => Navigator.maybePop(context),
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: Cue.onMount(
-          motion: .smooth(),
-          child: Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24.0,
-                    vertical: 16.0,
-                  ),
-                  children: [
-                    Actor(
-                      acts: [.fadeIn(), .slideY(from: 0.08)],
+          title: Text(all ? l10n.download_model_title : l10n.setup_phone),
+          actions: [
+            if (!widget.returning)
+              TextButton(
+                onPressed: _activating
+                    ? null
+                    : installed.isEmpty && (active || all)
+                    ? _confirmSkip
+                    : () => _activate(null),
+                child: Text(l10n.skip),
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: Align(
+            alignment: .topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: loading || _activating
+                  ? Center(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: .min,
                         children: [
-                          Text(
-                            l10n.download_model_desc,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurface.withValues(
-                                alpha: 0.7,
+                          const CircularProgressIndicator(),
+                          if (_loadingName != null)
+                            Padding(
+                              padding: const .all(18),
+                              child: Text(
+                                l10n.loading_model(_loadingName!),
+                                textAlign: .center,
                               ),
+                            ),
+                        ],
+                      ),
+                    )
+                  : Cue.onMount(
+                      key: ValueKey(all),
+                      motion: .smooth(),
+                      child: ListView(
+                        padding: const .fromLTRB(20, 20, 20, 28),
+                        children: [
+                          if (!all) ...[
+                            Actor(
+                              acts: [.fadeIn(), .slideY(from: 0.08)],
+                              child: StarterModelCard(
+                                name: suggested.name,
+                                size: installed.contains(suggested.id)
+                                    ? null
+                                    : suggested.fileSizeFormatted,
+                                progress: running || _pending != null
+                                    ? (info?.progress ?? 0).clamp(0.0, 1.0)
+                                    : null,
+                                paused: info?.status == DownloadStatus.paused,
+                                error: info?.status == DownloadStatus.failed
+                                    ? info?.error ?? l10n.download_failed
+                                    : null,
+                                onStart: () => _start(suggested),
+                                onCancel: () {
+                                  setState(() => _pending = null);
+                                  ref
+                                      .read(
+                                        foregroundDownloadNotifierProvider
+                                            .notifier,
+                                      )
+                                      .cancelDownload(suggested.id);
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Actor(
+                              delay: 70.ms,
+                              acts: [.fadeIn(), .slideY(from: 0.08)],
+                              child: ShadButton.outline(
+                                onPressed: () => setState(() {
+                                  _pending = null;
+                                  _showAll = true;
+                                }),
+                                expands: true,
+                                height: 0,
+                                padding: const .symmetric(
+                                  vertical: 12,
+                                  horizontal: 12,
+                                ),
+                                child: Text(
+                                  l10n.setup_browse,
+                                  textAlign: .center,
+                                ),
+                              ),
+                            ),
+                          ] else ...[
+                            Text(
+                              l10n.download_model_desc,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 16),
+                            _MemoryInfo(memory: memory),
+                          ],
+                          TextButton.icon(
+                            onPressed: () async {
+                              setState(() {
+                                _pending = null;
+                                _showAll = true;
+                              });
+                              await importModelFromDevice(context, l10n);
+                            },
+                            icon: const HugeIcon(
+                              icon: HugeIcons.strokeRoundedFile01,
+                              size: 18,
+                            ),
+                            label: Text(
+                              l10n.onDeviceImportFromDevice,
+                              textAlign: .center,
                             ),
                           ),
-                          const SizedBox(height: 24),
-                          if (!Platform.isAndroid && !Platform.isIOS)
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              margin: const EdgeInsets.only(bottom: 16),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.orange),
+                          if (all) ...[
+                            if (installed.isEmpty && !active)
+                              Padding(
+                                padding: const .symmetric(vertical: 10),
+                                child: Text(
+                                  l10n.download_model_required_hint,
+                                  textAlign: .center,
+                                  style: theme.textTheme.bodySmall,
+                                ),
                               ),
-                              child: Row(
-                                children: [
-                                  const HugeIcon(
-                                    icon: HugeIcons
-                                        .strokeRoundedInformationCircle,
-                                    color: Colors.orange,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      l10n.on_device_android_only,
-                                      style: const TextStyle(
-                                        color: Colors.orange,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                            const SizedBox(height: 16),
+                            for (final model in catalog)
+                              Padding(
+                                padding: const .only(bottom: 12),
+                                child: _ModelCard(
+                                  key: ValueKey(model.id),
+                                  model: model,
+                                  isDownloaded: installed.contains(model.id),
+                                  progressInfo: states[model.id],
+                                  theme: theme,
+                                  deviceMemory: memory.value,
+                                  onUse: () => _activate(model),
+                                ),
                               ),
-                            ),
-                          _buildMemoryInfo(context, ref, deviceMemoryAsync),
+                          ],
                         ],
                       ),
                     ),
-                    Actor(
-                      delay: 60.ms,
-                      acts: [.fadeIn(), .slideY(from: 0.08)],
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: models.map((model) {
-                          final isDownloaded = downloadedModelsAsync.when(
-                            data: (set) => set.contains(model.id),
-                            loading: () => false,
-                            error: (_, _) => false,
-                          );
-                          final progressInfo = downloadStates[model.id];
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _ModelCard(
-                              model: model,
-                              isDownloaded: isDownloaded,
-                              progressInfo: progressInfo,
-                              theme: theme,
-                              deviceMemory: deviceMemoryAsync.value,
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Actor(
-                delay: 120.ms,
-                acts: [.fadeIn(), .slideY(from: 0.08)],
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Models already on the phone can be imported here too,
-                      // not only downloaded (#165).
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: ShadButton.outline(
-                          width: double.infinity,
-                          enabled: !_isCreatingServer,
-                          onPressed: () => importModelFromDevice(context, l10n),
-                          leading: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedFile01,
-                            size: 18,
-                          ),
-                          child: Text(l10n.onDeviceImportFromDevice),
-                        ),
-                      ),
-                      if (!hasDownloadedModels && !hasActiveDownloads)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            l10n.download_model_required_hint,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface.withValues(
-                                alpha: 0.6,
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (_isCreatingServer)
-                        const Center(child: CircularProgressIndicator())
-                      else
-                        ShadButton(
-                          width: double.infinity,
-                          onPressed: _handleContinue,
-                          child: Text(
-                            l10n.continue_action,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Future<void> _skipOnboarding() async {
-    await _createOnDeviceServer(skipToHome: true);
+  Future<void> _start(OnDeviceModel model) async {
+    if (_activating || _pending != null) return;
+    if (ref.read(downloadedModelsProvider).value?.contains(model.id) == true) {
+      return _activate(model);
+    }
+    final attempt = Object();
+    setState(() => _pending = attempt);
+    try {
+      final notifier = ref.read(foregroundDownloadNotifierProvider.notifier);
+      final currentStatus = ref
+          .read(foregroundDownloadNotifierProvider)[model.id]
+          ?.status;
+      if (currentStatus == DownloadStatus.paused) {
+        await notifier.resumeDownload(model.id);
+      } else {
+        if (currentStatus == DownloadStatus.failed) {
+          await notifier.cancelDownload(model.id);
+          if (!mounted || _pending != attempt) return;
+        }
+        final failure = await notifier.startDownload(model.id);
+        if (failure != null) throw StateError(failure);
+      }
+      // A canceled or paused transfer can also resolve successfully.
+      if (!mounted || _pending != attempt) return;
+      final status = ref
+          .read(foregroundDownloadNotifierProvider)[model.id]
+          ?.status;
+      if (status != null && status != DownloadStatus.complete) return;
+      final installed = await ref.read(downloadedModelsProvider.future);
+      if (!mounted ||
+          _pending != attempt ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      if (installed.contains(model.id)) {
+        await _activate(model);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.download_failed),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted && _pending == attempt) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.download_failed),
+          ),
+        );
+      }
+    } finally {
+      if (mounted && _pending == attempt) setState(() => _pending = null);
+    }
   }
 
-  Future<void> _handleContinue() async {
-    if (_isCreatingServer) return;
-
-    final downloadedSet =
-        ref.read(downloadedModelsProvider).value ?? <String>{};
-    if (downloadedSet.isNotEmpty) {
-      await _createOnDeviceServer();
-      return;
+  Future<void> _activate(OnDeviceModel? model) async {
+    if (_activating) return;
+    setState(() {
+      _pending = null;
+      _activating = true;
+      _loadingName = model?.name;
+    });
+    try {
+      await widget.onReady(model?.id);
+      if (mounted) context.go(AppRoutes.home);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(
+                context,
+              )!.error_with_message(error.toString()),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _activating = false);
     }
+  }
 
+  Future<void> _confirmSkip() async {
+    if (_activating) return;
     final downloadStates = ref.read(foregroundDownloadNotifierProvider);
     final hasActiveDownload = downloadStates.values.any(
       (info) =>
@@ -244,7 +344,7 @@ class _OnboardingModelDownloadScreenState
         context,
       );
       if (action == OnboardingWarningAction.continueAnyway && mounted) {
-        await _createOnDeviceServer();
+        await _activate(null);
       }
       return;
     }
@@ -254,75 +354,19 @@ class _OnboardingModelDownloadScreenState
       context,
     );
     if (action == OnboardingWarningAction.skipForNow && mounted) {
-      await _createOnDeviceServer();
+      await _activate(null);
     }
   }
+}
 
-  Future<void> _createOnDeviceServer({bool skipToHome = false}) async {
-    setState(() => _isCreatingServer = true);
+class _MemoryInfo extends StatelessWidget {
+  const _MemoryInfo({required this.memory});
+  final AsyncValue<DeviceMemoryInfo> memory;
 
-    try {
-      // Startup already creates the On-Device server; adding another one
-      // left two that can't be deleted (#165).
-      final servers = await ref.read(serversProvider.future);
-      if (!mounted) return;
-      var server = servers.where((s) => s.isOnDevice).firstOrNull;
-      if (server == null) {
-        server = Server(
-          id: onDeviceServerId,
-          name: 'On-Device',
-          type: ServerType.onDevice,
-          host: '',
-          port: 0,
-          isDefault: true,
-          createdAt: DateTime.now(),
-          lastConnectedAt: DateTime.now(),
-          status: ConnectionStatus.connected,
-          iconName: 'strokeRoundedSmartPhone01',
-        );
-        await ref.read(serversProvider.notifier).addServer(server);
-        if (!mounted) return;
-      }
-      await ref.read(serversProvider.notifier).setDefault(server.id);
-      if (!mounted) return;
-      ref.read(activeServerIdProvider.notifier).setActiveServer(server);
-
-      if (mounted) {
-        if (skipToHome) {
-          final settings = ref.read(settingsProvider);
-          await ref
-              .read(settingsProvider.notifier)
-              .updateSettings(settings.copyWith(hasCompletedOnboarding: true));
-          if (!mounted) return;
-          context.go(AppRoutes.home);
-        } else {
-          context.push(AppRoutes.onboardingTheme);
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context)!.error_with_message(e.toString()),
-            ),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isCreatingServer = false);
-      }
-    }
-  }
-
-  Widget _buildMemoryInfo(
-    BuildContext context,
-    WidgetRef ref,
-    AsyncValue<DeviceMemoryInfo> memoryAsync,
-  ) {
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return memoryAsync.when(
+    return memory.when(
       data: (info) {
         if (info.totalMemoryMb == 0) return const SizedBox.shrink();
         final theme = Theme.of(context);
@@ -338,14 +382,15 @@ class _OnboardingModelDownloadScreenState
               color: theme.colorScheme.outline.withValues(alpha: 0.1),
             ),
           ),
-          child: Row(
+          child: Wrap(
+            spacing: 18,
+            runSpacing: 8,
             children: [
               _MemoryStat(
                 label: l10n.total_ram,
                 value: info.totalMemoryFormatted,
                 icon: HugeIcons.strokeRoundedCpu,
               ),
-              const SizedBox(width: 24),
               _MemoryStat(
                 label: l10n.available,
                 value: info.availableMemoryFormatted,
@@ -379,6 +424,7 @@ class _MemoryStat extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Row(
+      mainAxisSize: .min,
       children: [
         HugeIcon(
           icon: icon,
@@ -416,7 +462,10 @@ class _ModelCard extends ConsumerWidget {
   final ThemeData theme;
   final DeviceMemoryInfo? deviceMemory;
 
+  final VoidCallback onUse;
   const _ModelCard({
+    super.key,
+    required this.onUse,
     required this.model,
     required this.isDownloaded,
     this.progressInfo,
@@ -455,14 +504,15 @@ class _ModelCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Text(
-                  model.name,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              Text(
+                model.name,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
               ),
               if (model.isRecommended)
@@ -508,6 +558,7 @@ class _ModelCard extends ConsumerWidget {
           ),
           if (!Platform.isIOS &&
               deviceMemory != null &&
+              deviceMemory!.totalMemoryMb > 0 &&
               deviceMemory!.isOversized(model.minRamMb))
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -539,14 +590,14 @@ class _ModelCard extends ConsumerWidget {
           const SizedBox(height: 8),
           _buildCapabilityChips(context),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
             children: [
               Text(model.fileSizeFormatted, style: theme.textTheme.labelMedium),
-              const SizedBox(width: 12),
               Text(model.license, style: theme.textTheme.labelMedium),
-              const SizedBox(width: 12),
               Text(
-                l10n.ram_min_required('${model.minRamMb ~/ 1024 + 1}'),
+                l10n.ram_min_required('${(model.minRamMb / 1024).ceil()}'),
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                 ),
@@ -555,22 +606,22 @@ class _ModelCard extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           if (isDownloaded)
-            Row(
-              children: [
-                const HugeIcon(
-                  icon: HugeIcons.strokeRoundedCheckmarkCircle01,
-                  color: Colors.green,
-                  size: 18,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  l10n.downloaded,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.green,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            ShadButton(
+              onPressed: () async {
+                if (!Platform.isIOS &&
+                    deviceMemory != null &&
+                    deviceMemory!.totalMemoryMb > 0 &&
+                    deviceMemory!.isOversized(model.minRamMb)) {
+                  if (!await _showRamWarning(context) || !context.mounted) {
+                    return;
+                  }
+                }
+                onUse();
+              },
+              expands: true,
+              height: 0,
+              padding: const .symmetric(vertical: 12, horizontal: 12),
+              child: Text(l10n.setup_chat, textAlign: .center),
             )
           else if (isDownloading)
             Row(
@@ -670,7 +721,9 @@ class _ModelCard extends ConsumerWidget {
                 const Spacer(),
                 ShadButton.outline(
                   size: ShadButtonSize.sm,
-                  onPressed: () => _startDownload(context, ref),
+                  onPressed: () => ref
+                      .read(foregroundDownloadNotifierProvider.notifier)
+                      .resumeDownload(model.id),
                   child: Text(l10n.resume),
                 ),
               ],
@@ -750,7 +803,9 @@ class _ModelCard extends ConsumerWidget {
   }
 
   Future<void> _startDownload(BuildContext context, WidgetRef ref) async {
-    if (!Platform.isIOS && deviceMemory != null) {
+    if (!Platform.isIOS &&
+        deviceMemory != null &&
+        deviceMemory!.totalMemoryMb > 0) {
       if (deviceMemory!.isOversized(model.minRamMb)) {
         final proceed = await _showRamWarning(context);
         if (!proceed) return;
@@ -775,7 +830,7 @@ class _ModelCard extends ConsumerWidget {
 
   Future<bool> _showRamWarning(BuildContext context) async {
     final availableRam = deviceMemory?.totalMemoryFormatted;
-    final requiredRam = '${model.minRamMb ~/ 1024 + 1} GB';
+    final requiredRam = '${(model.minRamMb / 1024).ceil()} GB';
 
     return RamWarningDialog.show(
       context: context,

@@ -38,7 +38,7 @@ Widget _createTestWidget({
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const OnboardingModelDownloadScreen(),
+        home: OnboardingModelDownloadScreen(onReady: (_) async {}),
       ),
     ),
   );
@@ -59,7 +59,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'shows warning dialog when user presses Continue without downloaded model',
+    'shows warning dialog when user skips setup without downloaded model',
     (tester) async {
       await tester.pumpWidget(_createTestWidget());
       await tester.pumpAndSettle();
@@ -67,7 +67,9 @@ void main() {
       // Verify Skip button in AppBar
       expect(find.text('Skip'), findsOneWidget);
 
-      // Verify hint above continue button
+      await tester.tap(find.text('Browse all models'));
+      await tester.pumpAndSettle();
+      // Verify hint in the catalog
       expect(
         find.text(
           'At least one downloaded model is required for on-device chat.',
@@ -75,10 +77,8 @@ void main() {
         findsOneWidget,
       );
 
-      // Tap Continue
-      final continueButton = find.widgetWithText(ShadButton, 'Continue');
-      expect(continueButton, findsOneWidget);
-      await tester.tap(continueButton);
+      expect(find.text('Continue'), findsNothing);
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
       // Verify warning dialog is shown
@@ -104,7 +104,7 @@ void main() {
   );
 
   testWidgets(
-    'shows in-progress dialog when user presses Continue during active download',
+    'shows in-progress dialog when user skips setup during active download',
     (tester) async {
       final downloadStates = <String, DownloadProgressInfo>{
         'qwen-3-0.6b': const DownloadProgressInfo(
@@ -120,6 +120,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.text('Browse all models'));
+      await tester.pumpAndSettle();
       // Hint should NOT be shown when download is active
       expect(
         find.text(
@@ -128,9 +130,7 @@ void main() {
         findsNothing,
       );
 
-      // Tap Continue
-      final continueButton = find.widgetWithText(ShadButton, 'Continue');
-      await tester.tap(continueButton);
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
       // Verify download in-progress dialog is shown

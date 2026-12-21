@@ -9,6 +9,40 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get setup_question => 'आपका एआई कहाँ चलेगा?';
+
+  @override
+  String get setup_phone => 'इस डिवाइस पर';
+
+  @override
+  String get setup_phone_detail =>
+      'एक बार डाउनलोड करें और ऑफ़लाइन चैट करें। खाते की ज़रूरत नहीं है।';
+
+  @override
+  String get setup_computer => 'मेरे कंप्यूटर पर';
+
+  @override
+  String get setup_cloud => 'क्लाउड सेवा पर';
+
+  @override
+  String get setup_later => 'पहले ऐप देखें';
+
+  @override
+  String get setup_start => 'एआई सेट अप करें';
+
+  @override
+  String get setup_browse => 'सभी मॉडल देखें';
+
+  @override
+  String get setup_download => 'डाउनलोड करके चैट करें';
+
+  @override
+  String get setup_chat => 'चैट शुरू करें';
+
+  @override
+  String get setup_connect => 'सर्वर से जुड़ें';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

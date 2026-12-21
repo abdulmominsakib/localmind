@@ -9,6 +9,40 @@ class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
+  String get setup_question => 'Gdzie ma działać Twoja AI?';
+
+  @override
+  String get setup_phone => 'Na tym urządzeniu';
+
+  @override
+  String get setup_phone_detail =>
+      'Pobierz raz i rozmawiaj offline. Konto nie jest wymagane.';
+
+  @override
+  String get setup_computer => 'Na moim komputerze';
+
+  @override
+  String get setup_cloud => 'U dostawcy chmury';
+
+  @override
+  String get setup_later => 'Najpierw rozejrzyj się';
+
+  @override
+  String get setup_start => 'Skonfiguruj AI';
+
+  @override
+  String get setup_browse => 'Zobacz wszystkie modele';
+
+  @override
+  String get setup_download => 'Pobierz i rozmawiaj';
+
+  @override
+  String get setup_chat => 'Rozpocznij czat';
+
+  @override
+  String get setup_connect => 'Połącz z serwerem';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

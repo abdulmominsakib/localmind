@@ -9,6 +9,40 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get setup_question => 'আপনার এআই কোথায় চলবে?';
+
+  @override
+  String get setup_phone => 'এই ডিভাইসে';
+
+  @override
+  String get setup_phone_detail =>
+      'একবার ডাউনলোড করে অফলাইনে চ্যাট করুন। অ্যাকাউন্ট লাগবে না।';
+
+  @override
+  String get setup_computer => 'আমার কম্পিউটারে';
+
+  @override
+  String get setup_cloud => 'ক্লাউড সেবায়';
+
+  @override
+  String get setup_later => 'আগে ঘুরে দেখি';
+
+  @override
+  String get setup_start => 'এআই সেট আপ করুন';
+
+  @override
+  String get setup_browse => 'সব মডেল দেখুন';
+
+  @override
+  String get setup_download => 'ডাউনলোড করে চ্যাট করুন';
+
+  @override
+  String get setup_chat => 'চ্যাট শুরু করুন';
+
+  @override
+  String get setup_connect => 'সার্ভারে যুক্ত হোন';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

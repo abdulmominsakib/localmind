@@ -9,6 +9,40 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get setup_question => 'Bạn muốn chạy AI ở đâu?';
+
+  @override
+  String get setup_phone => 'Trên thiết bị này';
+
+  @override
+  String get setup_phone_detail =>
+      'Tải một lần để trò chuyện ngoại tuyến. Không cần tài khoản.';
+
+  @override
+  String get setup_computer => 'Trên máy tính của tôi';
+
+  @override
+  String get setup_cloud => 'Qua nhà cung cấp đám mây';
+
+  @override
+  String get setup_later => 'Khám phá trước';
+
+  @override
+  String get setup_start => 'Thiết lập AI';
+
+  @override
+  String get setup_browse => 'Xem tất cả mô hình';
+
+  @override
+  String get setup_download => 'Tải xuống và trò chuyện';
+
+  @override
+  String get setup_chat => 'Bắt đầu trò chuyện';
+
+  @override
+  String get setup_connect => 'Kết nối máy chủ';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

@@ -129,6 +129,72 @@ abstract class AppLocalizations {
     Locale('zh', 'TW'),
   ];
 
+  /// No description provided for @setup_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should your AI run?'**
+  String get setup_question;
+
+  /// No description provided for @setup_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get setup_phone;
+
+  /// No description provided for @setup_phone_detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Download once and chat offline. No account needed.'**
+  String get setup_phone_detail;
+
+  /// No description provided for @setup_computer.
+  ///
+  /// In en, this message translates to:
+  /// **'On my computer'**
+  String get setup_computer;
+
+  /// No description provided for @setup_cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'With a cloud provider'**
+  String get setup_cloud;
+
+  /// No description provided for @setup_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore first'**
+  String get setup_later;
+
+  /// No description provided for @setup_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up AI'**
+  String get setup_start;
+
+  /// No description provided for @setup_browse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse all models'**
+  String get setup_browse;
+
+  /// No description provided for @setup_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download & chat'**
+  String get setup_download;
+
+  /// No description provided for @setup_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Start chatting'**
+  String get setup_chat;
+
+  /// No description provided for @setup_connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a server'**
+  String get setup_connect;
+
   /// Application display name
   ///
   /// In en, this message translates to:

@@ -3,7 +3,8 @@ import 'package:flutter/foundation.dart';
 class AppRoutes {
   static const String home = '/';
   static const String onboarding = '/onboarding';
-  static const String onboardingServerType = '/onboarding/server-type';
+  static const String onboardingLanguage = '/onboarding/language';
+  static const String setupModel = '/setup/model';
   static const String onboardingSetup = '/onboarding/setup';
   static const String onboardingModelDownload = '/onboarding/model-download';
   static const String onboardingTheme = '/onboarding/theme';

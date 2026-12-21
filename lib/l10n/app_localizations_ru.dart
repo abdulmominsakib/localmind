@@ -9,6 +9,40 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get setup_question => 'Где запускать ИИ?';
+
+  @override
+  String get setup_phone => 'На этом устройстве';
+
+  @override
+  String get setup_phone_detail =>
+      'Скачайте модель один раз и общайтесь офлайн. Аккаунт не нужен.';
+
+  @override
+  String get setup_computer => 'На моём компьютере';
+
+  @override
+  String get setup_cloud => 'У облачного провайдера';
+
+  @override
+  String get setup_later => 'Сначала осмотреться';
+
+  @override
+  String get setup_start => 'Настроить ИИ';
+
+  @override
+  String get setup_browse => 'Все модели';
+
+  @override
+  String get setup_download => 'Скачать и начать чат';
+
+  @override
+  String get setup_chat => 'Начать чат';
+
+  @override
+  String get setup_connect => 'Подключить сервер';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

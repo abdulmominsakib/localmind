@@ -9,6 +9,39 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get setup_question => 'AI를 어디에서 실행할까요?';
+
+  @override
+  String get setup_phone => '이 기기에서';
+
+  @override
+  String get setup_phone_detail => '한 번 다운로드하면 계정 없이 오프라인으로 채팅할 수 있어요.';
+
+  @override
+  String get setup_computer => '내 컴퓨터에서';
+
+  @override
+  String get setup_cloud => '클라우드 서비스에서';
+
+  @override
+  String get setup_later => '먼저 둘러보기';
+
+  @override
+  String get setup_start => 'AI 설정';
+
+  @override
+  String get setup_browse => '모든 모델 보기';
+
+  @override
+  String get setup_download => '다운로드 후 채팅';
+
+  @override
+  String get setup_chat => '채팅 시작';
+
+  @override
+  String get setup_connect => '서버 연결';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

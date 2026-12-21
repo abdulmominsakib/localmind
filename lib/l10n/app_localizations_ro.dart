@@ -9,6 +9,40 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get setup_question => 'Unde vrei să ruleze AI-ul?';
+
+  @override
+  String get setup_phone => 'Pe acest dispozitiv';
+
+  @override
+  String get setup_phone_detail =>
+      'Descarcă o singură dată și discută offline. Nu ai nevoie de cont.';
+
+  @override
+  String get setup_computer => 'Pe computerul meu';
+
+  @override
+  String get setup_cloud => 'La un furnizor cloud';
+
+  @override
+  String get setup_later => 'Explorează mai întâi';
+
+  @override
+  String get setup_start => 'Configurează AI';
+
+  @override
+  String get setup_browse => 'Vezi toate modelele';
+
+  @override
+  String get setup_download => 'Descarcă și discută';
+
+  @override
+  String get setup_chat => 'Începe conversația';
+
+  @override
+  String get setup_connect => 'Conectează un server';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

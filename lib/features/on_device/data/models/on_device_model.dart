@@ -191,6 +191,38 @@ class OnDeviceModel {
     }
   }
 
+  /// Prefer something already available. Only suggest new downloads from
+  /// the platform's curated chat models, never a gated or specialist model.
+  static OnDeviceModel? starter(
+    List<OnDeviceModel> models,
+    Set<String> installed,
+    int? totalMemoryMb,
+  ) {
+    final candidates = models.where(
+      (m) =>
+          totalMemoryMb == null ||
+          totalMemoryMb <= 0 ||
+          m.minRamMb <= totalMemoryMb,
+    );
+    final ready = candidates.where((m) => installed.contains(m.id));
+    if (ready.isNotEmpty) return ready.first;
+    final downloads = candidates.where(
+      (m) =>
+          !m.isBuiltIn &&
+          !m.isImported &&
+          !m.requiresHuggingFaceToken &&
+          m.fileSizeBytes > 0 &&
+          m.huggingFaceUrl.isNotEmpty,
+    );
+    return downloads.where((m) => m.isRecommended).firstOrNull ??
+        downloads
+            .where(
+              (m) =>
+                  m.id == 'gemma3-270m-it' || m.id == 'smollm2-135m-instruct',
+            )
+            .firstOrNull;
+  }
+
   static const List<OnDeviceModel> curatedModels = [
     OnDeviceModel(
       id: 'qwen3-0.6b',
