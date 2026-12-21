@@ -43,6 +43,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String get setup_connect => 'Подключить сервер';
 
   @override
+  String get setup_highlight_offline_title => 'Приватно и офлайн';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      'Работает прямо на устройстве без аккаунта — даже в авиарежиме.';
+
+  @override
+  String get setup_highlight_servers_title =>
+      'Компьютер или облако в любой момент';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Подключайте Ollama, LM Studio, OpenRouter, Requesty или любой OpenAI-совместимый сервер.';
+
+  @override
+  String get setup_highlight_multimodal_title => 'Голос, фото и документы';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      'Общайтесь голосом на устройстве или прикрепляйте фотографии и PDF прямо в чат.';
+
+  @override
+  String get setup_highlight_tools_title => 'Персоны, память и инструменты';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      'Создавайте своих ассистентов, сохраняйте предпочтения между чатами и подключайте MCP.';
+
+  @override
+  String get setup_highlight_background_title => 'Продолжается в фоне';
+
+  @override
+  String get setup_highlight_background_desc =>
+      'Можно переключиться на другие приложения — прогресс останется в шторке уведомлений.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

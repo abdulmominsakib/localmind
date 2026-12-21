@@ -211,8 +211,43 @@ class ForegroundDownloadNotifier
       }
 
       if (ref.mounted) {
+        // Clear stale persisted entries for curated models that already
+        // finished downloading while the app was backgrounded or closed.
+        try {
+          final installedIds = await ref
+              .read(onDeviceGemmaServiceProvider)
+              .getInstalledModelIds();
+          for (final id in installedIds) {
+            if (next.containsKey(id) &&
+                !_activeDownloads.containsKey(id) &&
+                !_updateInProgress.contains(id)) {
+              next.remove(id);
+            }
+          }
+        } catch (_) {}
+
         state = next;
         _saveState();
+      }
+
+      // Re-attach to any curated SmartDownloader tasks still running natively
+      // after process death so progress updates resume seamlessly.
+      if (ref.mounted) {
+        try {
+          final curatedTasks = await FileDownloader().allTasks(
+            group: 'smart_downloads',
+          );
+          for (final task in curatedTasks) {
+            final match = models
+                .where((m) => !m.isImported && m.fileName == task.filename)
+                .firstOrNull;
+            if (match != null &&
+                !_inFlightDownloads.containsKey(match.id) &&
+                !_activeOperationIds.containsKey(match.id)) {
+              unawaited(startDownload(match.id));
+            }
+          }
+        } catch (_) {}
       }
 
       // Start polling for active tasks.
@@ -1116,9 +1151,9 @@ class ForegroundDownloadNotifier
         final repository = ref.read(importedGgufModelRepositoryProvider);
         paused = await repository.pauseDownload(modelId);
       }
-    } else {
-      paused = true;
     }
+    // Curated LiteRT/MLX transfers do not support native pause; keep running
+    // state accurate instead of faking a paused UI that drops progress events.
     if (!paused && ref.mounted) {
       Log.warning('Native pause failed for $modelId');
       _pausedDownloads.remove(modelId);

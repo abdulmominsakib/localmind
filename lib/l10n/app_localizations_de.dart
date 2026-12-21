@@ -43,6 +43,41 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setup_connect => 'Server verbinden';
 
   @override
+  String get setup_highlight_offline_title => 'Privat & offline';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      'Läuft direkt auf deinem Gerät ohne Konto – funktioniert sogar im Flugmodus.';
+
+  @override
+  String get setup_highlight_servers_title => 'Jederzeit Desktop oder Cloud';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Verbinde Ollama, LM Studio, OpenRouter, Requesty oder jeden OpenAI-kompatiblen Server.';
+
+  @override
+  String get setup_highlight_multimodal_title => 'Sprache, Bilder & Dokumente';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      'Sprich freihändig mit lokaler Spracherkennung oder füge Fotos und PDFs im Chat hinzu.';
+
+  @override
+  String get setup_highlight_tools_title => 'Personas, Speicher & Tools';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      'Erstelle eigene Assistenten, merke dir Vorlieben über Chats hinweg und verbinde MCP-Tools.';
+
+  @override
+  String get setup_highlight_background_title => 'Läuft im Hintergrund weiter';
+
+  @override
+  String get setup_highlight_background_desc =>
+      'Du kannst problemlos die App wechseln – der Fortschritt bleibt in den Benachrichtigungen.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

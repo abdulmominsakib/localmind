@@ -43,6 +43,41 @@ class AppLocalizationsRo extends AppLocalizations {
   String get setup_connect => 'Conectează un server';
 
   @override
+  String get setup_highlight_offline_title => 'Privat și offline';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      'Rulează direct pe dispozitiv fără cont — funcționează chiar și în modul avion.';
+
+  @override
+  String get setup_highlight_servers_title => 'Desktop sau cloud oricând';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Conectează Ollama, LM Studio, OpenRouter, Requesty sau orice server compatibil OpenAI.';
+
+  @override
+  String get setup_highlight_multimodal_title => 'Voce, imagini și documente';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      'Vorbește hands-free cu voce pe dispozitiv sau atașează fotografii și PDF-uri direct în chat.';
+
+  @override
+  String get setup_highlight_tools_title => 'Persoane, memorie și unelte';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      'Creează asistenți personalizați, păstrează preferințele între discuții și conectează unelte MCP.';
+
+  @override
+  String get setup_highlight_background_title => 'Continuă în fundal';
+
+  @override
+  String get setup_highlight_background_desc =>
+      'Poți folosi alte aplicații cât timp se descarcă — progresul rămâne în bara de notificări.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

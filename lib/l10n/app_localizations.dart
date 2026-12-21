@@ -195,6 +195,66 @@ abstract class AppLocalizations {
   /// **'Connect a server'**
   String get setup_connect;
 
+  /// No description provided for @setup_highlight_offline_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Private & offline'**
+  String get setup_highlight_offline_title;
+
+  /// No description provided for @setup_highlight_offline_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs directly on your device with no account required — works even in airplane mode.'**
+  String get setup_highlight_offline_desc;
+
+  /// No description provided for @setup_highlight_servers_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop or cloud anytime'**
+  String get setup_highlight_servers_title;
+
+  /// No description provided for @setup_highlight_servers_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Ollama, LM Studio, OpenRouter, Requesty, or any OpenAI-compatible server.'**
+  String get setup_highlight_servers_desc;
+
+  /// No description provided for @setup_highlight_multimodal_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice, images & documents'**
+  String get setup_highlight_multimodal_title;
+
+  /// No description provided for @setup_highlight_multimodal_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk hands-free with on-device speech, or attach photos and PDFs right in chat.'**
+  String get setup_highlight_multimodal_desc;
+
+  /// No description provided for @setup_highlight_tools_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Personas, memory & tools'**
+  String get setup_highlight_tools_title;
+
+  /// No description provided for @setup_highlight_tools_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom assistants, save preferences across chats, and connect MCP tools.'**
+  String get setup_highlight_tools_desc;
+
+  /// No description provided for @setup_highlight_background_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Continues in the background'**
+  String get setup_highlight_background_title;
+
+  /// No description provided for @setup_highlight_background_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel free to switch apps while it finishes — progress stays in your notification bar.'**
+  String get setup_highlight_background_desc;
+
   /// Application display name
   ///
   /// In en, this message translates to:

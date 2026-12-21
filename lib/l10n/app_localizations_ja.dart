@@ -42,6 +42,41 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setup_connect => 'サーバーに接続';
 
   @override
+  String get setup_highlight_offline_title => 'プライベート＆オフライン';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      'アカウント不要で端末上で直接動作します。機内モードでも利用できます。';
+
+  @override
+  String get setup_highlight_servers_title => 'いつでもPCやクラウドに切替';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Ollama、LM Studio、OpenRouter、Requesty、OpenAI互換サーバーに接続できます。';
+
+  @override
+  String get setup_highlight_multimodal_title => '音声・画像・ドキュメント';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      'オンデバイス音声でハンズフリー会話でき、写真やPDFもチャットに添付できます。';
+
+  @override
+  String get setup_highlight_tools_title => 'ペルソナ・メモリ・ツール';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      'カスタムアシスタントを作成し、好みを記憶させ、MCPツールを連携できます。';
+
+  @override
+  String get setup_highlight_background_title => 'バックグラウンドで続行';
+
+  @override
+  String get setup_highlight_background_desc =>
+      'ダウンロード中に他のアプリへ切り替えても大丈夫。進捗は通知バーに表示されます。';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

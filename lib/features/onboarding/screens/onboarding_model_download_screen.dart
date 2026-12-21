@@ -21,6 +21,7 @@ import '../../../core/providers/device_info_providers.dart';
 import '../../../core/device/device_memory_service.dart';
 import '../../models/components/ram_warning_dialog.dart';
 import '../components/onboarding_model_warning_dialog.dart';
+import '../views/components/download_highlights_carousel.dart';
 import '../views/components/starter_model_card.dart';
 
 class OnboardingModelDownloadScreen extends ConsumerStatefulWidget {
@@ -112,9 +113,9 @@ class _OnboardingModelDownloadScreenState
         ),
         body: SafeArea(
           child: Align(
-            alignment: .topCenter,
+            alignment: all ? Alignment.topCenter : Alignment.center,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
+              constraints: BoxConstraints(maxWidth: all ? 600 : 480),
               child: loading || _activating
                   ? Center(
                       child: Column(
@@ -136,6 +137,7 @@ class _OnboardingModelDownloadScreenState
                       key: ValueKey(all),
                       motion: .smooth(),
                       child: ListView(
+                        shrinkWrap: !all,
                         padding: const .fromLTRB(20, 20, 20, 28),
                         children: [
                           if (!all) ...[
@@ -146,8 +148,25 @@ class _OnboardingModelDownloadScreenState
                                 size: installed.contains(suggested.id)
                                     ? null
                                     : suggested.fileSizeFormatted,
+                                tags: [
+                                  if (suggested.parameterLabel.isNotEmpty)
+                                    suggested.parameterLabel,
+                                  suggested.languagesLabel,
+                                  if (suggested.supportsFunctionCalling)
+                                    'Tools',
+                                  if (suggested.supportsThinking) 'Thinking',
+                                  if (suggested.supportsVision) 'Vision',
+                                ],
                                 progress: running || _pending != null
                                     ? (info?.progress ?? 0).clamp(0.0, 1.0)
+                                    : null,
+                                speedLabel:
+                                    info?.bytesPerSecond != null &&
+                                        info!.bytesPerSecond! > 0
+                                    ? info.speedFormatted
+                                    : null,
+                                etaLabel: info?.etaSeconds != null
+                                    ? l10n.eta_label(info!.etaFormatted)
                                     : null,
                                 paused: info?.status == DownloadStatus.paused,
                                 error: info?.status == DownloadStatus.failed
@@ -165,7 +184,11 @@ class _OnboardingModelDownloadScreenState
                                 },
                               ),
                             ),
-                            const SizedBox(height: 14),
+                            if (running || _pending != null) ...[
+                              const SizedBox(height: 14),
+                              const DownloadHighlightsCarousel(),
+                            ],
+                            const SizedBox(height: 16),
                             Actor(
                               delay: 70.ms,
                               acts: [.fadeIn(), .slideY(from: 0.08)],
@@ -177,8 +200,8 @@ class _OnboardingModelDownloadScreenState
                                 expands: true,
                                 height: 0,
                                 padding: const .symmetric(
-                                  vertical: 12,
-                                  horizontal: 12,
+                                  vertical: 13,
+                                  horizontal: 14,
                                 ),
                                 child: Text(
                                   l10n.setup_browse,
@@ -186,6 +209,7 @@ class _OnboardingModelDownloadScreenState
                                 ),
                               ),
                             ),
+                            const SizedBox(height: 4),
                           ] else ...[
                             Text(
                               l10n.download_model_desc,

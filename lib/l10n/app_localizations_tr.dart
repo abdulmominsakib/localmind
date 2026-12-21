@@ -43,6 +43,42 @@ class AppLocalizationsTr extends AppLocalizations {
   String get setup_connect => 'Sunucuya bağlan';
 
   @override
+  String get setup_highlight_offline_title => 'Gizli ve çevrimdışı';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      'Hesap gerekmeden doğrudan cihazınızda çalışır — uçak modunda bile kullanılabilir.';
+
+  @override
+  String get setup_highlight_servers_title =>
+      'İstediğiniz zaman bilgisayar veya bulut';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Ollama, LM Studio, OpenRouter, Requesty veya herhangi bir OpenAI uyumlu sunucuya bağlanın.';
+
+  @override
+  String get setup_highlight_multimodal_title => 'Ses, görseller ve belgeler';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      'Cihaz içi sesle eller serbest konuşun veya sohbete fotoğraf ve PDF ekleyin.';
+
+  @override
+  String get setup_highlight_tools_title => 'Kişilikler, bellek ve araçlar';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      'Özel asistanlar oluşturun, tercihleri sohbetler arasında saklayın ve MCP araçlarını bağlayın.';
+
+  @override
+  String get setup_highlight_background_title => 'Arka planda devam eder';
+
+  @override
+  String get setup_highlight_background_desc =>
+      'İndirme sürerken başka uygulamalara geçebilirsiniz — ilerleme bildirim çubuğunda kalır.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

@@ -42,6 +42,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setup_connect => '连接服务器';
 
   @override
+  String get setup_highlight_offline_title => '私密离线运行';
+
+  @override
+  String get setup_highlight_offline_desc => '无需账号，直接在设备本地运行，飞行模式下也能正常聊天。';
+
+  @override
+  String get setup_highlight_servers_title => '随时连接电脑或云端';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      '支持连接 Ollama、LM Studio、OpenRouter、Requesty 或任意 OpenAI 兼容服务。';
+
+  @override
+  String get setup_highlight_multimodal_title => '语音、图片与文档';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      '支持本地语音免提对话，也可在聊天中直接发送照片和 PDF 文档。';
+
+  @override
+  String get setup_highlight_tools_title => '角色、记忆与工具';
+
+  @override
+  String get setup_highlight_tools_desc => '自定义专属助手、跨对话记住偏好，并接入各类 MCP 工具。';
+
+  @override
+  String get setup_highlight_background_title => '后台持续下载';
+
+  @override
+  String get setup_highlight_background_desc => '下载期间可随时切换其他应用，进度会在通知栏持续显示。';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override
@@ -4417,6 +4449,38 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get setup_connect => '連接伺服器';
+
+  @override
+  String get setup_highlight_offline_title => '私密離線執行';
+
+  @override
+  String get setup_highlight_offline_desc => '無需帳號，直接在裝置本地執行，飛航模式下也能正常聊天。';
+
+  @override
+  String get setup_highlight_servers_title => '隨時連接電腦或雲端';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      '支援連接 Ollama、LM Studio、OpenRouter、Requesty 或任何 OpenAI 相容服務。';
+
+  @override
+  String get setup_highlight_multimodal_title => '語音、圖片與文件';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      '支援本機語音免持對話，也能在聊天中直接附加照片和 PDF 文件。';
+
+  @override
+  String get setup_highlight_tools_title => '角色、記憶與工具';
+
+  @override
+  String get setup_highlight_tools_desc => '建立自訂助手、跨對話記住偏好，並串接各種 MCP 工具。';
+
+  @override
+  String get setup_highlight_background_title => '背景持續下載';
+
+  @override
+  String get setup_highlight_background_desc => '下載期間可隨時切換其他應用程式，進度會持續顯示於通知列。';
 
   @override
   String get app_name => 'LocalMind';

@@ -42,6 +42,41 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setup_connect => '서버 연결';
 
   @override
+  String get setup_highlight_offline_title => '프라이빗 & 오프라인';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      '계정 없이 기기에서 바로 실행됩니다. 비행기 모드에서도 사용할 수 있어요.';
+
+  @override
+  String get setup_highlight_servers_title => '언제든 PC 또는 클라우드 연결';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Ollama, LM Studio, OpenRouter, Requesty 및 모든 OpenAI 호환 서버에 연결하세요.';
+
+  @override
+  String get setup_highlight_multimodal_title => '음성, 이미지 및 문서';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      '온디바이스 음성으로 편하게 대화하고 사진이나 PDF를 채팅에 바로 첨부하세요.';
+
+  @override
+  String get setup_highlight_tools_title => '페르소나, 메모리 & 도구';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      '맞춤 어시스턴트를 만들고, 대화 간 설정을 기억하며, MCP 도구를 연결할 수 있어요.';
+
+  @override
+  String get setup_highlight_background_title => '백그라운드에서 계속 진행';
+
+  @override
+  String get setup_highlight_background_desc =>
+      '다운로드 중 다른 앱을 사용해도 괜찮습니다. 알림 표시줄에서 진행 상황을 확인하세요.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

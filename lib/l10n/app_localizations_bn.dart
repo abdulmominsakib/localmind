@@ -43,6 +43,42 @@ class AppLocalizationsBn extends AppLocalizations {
   String get setup_connect => 'সার্ভারে যুক্ত হোন';
 
   @override
+  String get setup_highlight_offline_title => 'ব্যক্তিগত ও অফলাইন';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      'কোনো অ্যাকাউন্ট ছাড়াই সরাসরি আপনার ডিভাইসে চলে — এয়ারপ্লেন মোডেও কাজ করে।';
+
+  @override
+  String get setup_highlight_servers_title => 'যেকোনো সময় ডেস্কটপ বা ক্লাউড';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Ollama, LM Studio, OpenRouter, Requesty বা যেকোনো OpenAI-সামঞ্জস্যপূর্ণ সার্ভারে যুক্ত হোন।';
+
+  @override
+  String get setup_highlight_multimodal_title => 'ভয়েস, ছবি ও ডকুমেন্ট';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      'অন-ডিভাইস ভয়েসে কথা বলুন, অথবা চ্যাটে সরাসরি ছবি ও PDF সংযুক্ত করুন।';
+
+  @override
+  String get setup_highlight_tools_title => 'পার্সোনা, মেমোরি ও টুলস';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      'নিজের মতো সহকারী তৈরি করুন, পছন্দ সংরক্ষণ করুন এবং MCP টুল যুক্ত করুন।';
+
+  @override
+  String get setup_highlight_background_title =>
+      'ব্যাকগ্রাউন্ডে ডাউনলোড চলতে থাকে';
+
+  @override
+  String get setup_highlight_background_desc =>
+      'ডাউনলোড চলাকালে অন্য অ্যাপ ব্যবহার করতে পারেন — নোটিফিকেশনে অগ্রগতি দেখা যাবে।';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

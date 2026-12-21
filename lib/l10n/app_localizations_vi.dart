@@ -43,6 +43,43 @@ class AppLocalizationsVi extends AppLocalizations {
   String get setup_connect => 'Kết nối máy chủ';
 
   @override
+  String get setup_highlight_offline_title => 'Riêng tư & ngoại tuyến';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      'Chạy trực tiếp trên thiết bị không cần tài khoản — hoạt động ngay cả ở chế độ máy bay.';
+
+  @override
+  String get setup_highlight_servers_title =>
+      'Máy tính hoặc đám mây bất cứ lúc nào';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Kết nối Ollama, LM Studio, OpenRouter, Requesty hoặc bất kỳ máy chủ tương thích OpenAI nào.';
+
+  @override
+  String get setup_highlight_multimodal_title =>
+      'Giọng nói, hình ảnh & tài liệu';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      'Trò chuyện rảnh tay bằng giọng nói trên thiết bị, hoặc đính kèm ảnh và PDF ngay trong chat.';
+
+  @override
+  String get setup_highlight_tools_title => 'Nhân vật, bộ nhớ & công cụ';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      'Tạo trợ lý tùy chỉnh, lưu tùy chọn qua các cuộc trò chuyện và kết nối công cụ MCP.';
+
+  @override
+  String get setup_highlight_background_title => 'Tiếp tục tải trong nền';
+
+  @override
+  String get setup_highlight_background_desc =>
+      'Bạn có thể chuyển sang ứng dụng khác khi đang tải — tiến trình vẫn hiển thị ở thanh thông báo.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

@@ -89,6 +89,12 @@ class AppTheme {
       color: AppColors.darkBorder,
       thickness: 1,
     ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: AppColors.darkAccent,
+      linearTrackColor: AppColors.darkAccent.withValues(alpha: 0.16),
+      circularTrackColor: AppColors.darkAccent.withValues(alpha: 0.16),
+      linearMinHeight: 6,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.darkSurfaceInput,
@@ -207,6 +213,12 @@ class AppTheme {
       color: AppColors.lightBorder,
       thickness: 1,
     ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: AppColors.lightAccent,
+      linearTrackColor: AppColors.lightAccent.withValues(alpha: 0.14),
+      circularTrackColor: AppColors.lightAccent.withValues(alpha: 0.14),
+      linearMinHeight: 6,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.lightSurface,
@@ -308,6 +320,12 @@ class AppTheme {
     dividerTheme: const DividerThemeData(
       color: AppColors.claudeBorder,
       thickness: 1,
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: AppColors.claudeAccent,
+      linearTrackColor: AppColors.claudeAccent.withValues(alpha: 0.16),
+      circularTrackColor: AppColors.claudeAccent.withValues(alpha: 0.16),
+      linearMinHeight: 6,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

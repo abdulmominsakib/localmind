@@ -1,4 +1,4 @@
-# LocalMind first chat test · 1.13.3 (107)
+# LocalMind first chat test · 1.13.3 (108)
 
 Use a fresh install or a clean Android test profile for first launch. Updating
 an existing install keeps its onboarding status, servers, language and theme.

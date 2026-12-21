@@ -247,7 +247,7 @@ class AppSettings {
     this.sendTemperature = true,
     this.sendTopP = true,
     this.sendMaxTokens = true,
-    this.allowBackgroundDownloads = false,
+    this.allowBackgroundDownloads = true,
     this.downloadOverWifiOnly = true,
     this.defaultSystemPrompt = '',
     this.memoryEnabled = true,
@@ -603,7 +603,7 @@ class AppSettings {
       sendMaxTokens: map['sendMaxTokens'] is bool
           ? map['sendMaxTokens'] as bool
           : true,
-      allowBackgroundDownloads: map['allowBackgroundDownloads'] ?? false,
+      allowBackgroundDownloads: map['allowBackgroundDownloads'] ?? true,
       downloadOverWifiOnly: map['downloadOverWifiOnly'] ?? true,
       defaultSystemPrompt: map['defaultSystemPrompt'] as String? ?? '',
       memoryEnabled: map['memoryEnabled'] as bool? ?? true,

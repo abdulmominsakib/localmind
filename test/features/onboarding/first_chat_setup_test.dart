@@ -24,6 +24,7 @@ import 'package:localmind/features/onboarding/screens/onboarding_model_download_
 import 'package:localmind/features/onboarding/screens/onboarding_server_type_screen.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
 import 'package:localmind/features/servers/providers/server_providers.dart';
+import 'package:localmind/features/settings/data/models/app_settings.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -197,6 +198,35 @@ Future<void> _tap(WidgetTester tester, String label) async {
 }
 
 void main() {
+  test('background downloads default on and progress themes have contrast', () {
+    expect(AppSettings().allowBackgroundDownloads, isTrue);
+    expect(AppSettings.fromMap(const {}).allowBackgroundDownloads, isTrue);
+    expect(
+      AppTheme.lightTheme.progressIndicatorTheme.linearTrackColor,
+      isNotNull,
+    );
+    expect(
+      AppTheme.lightTheme.progressIndicatorTheme.linearTrackColor,
+      isNot(AppTheme.lightTheme.progressIndicatorTheme.color),
+    );
+    expect(
+      AppTheme.darkTheme.progressIndicatorTheme.linearTrackColor,
+      isNotNull,
+    );
+    expect(
+      AppTheme.darkTheme.progressIndicatorTheme.linearTrackColor,
+      isNot(AppTheme.darkTheme.progressIndicatorTheme.color),
+    );
+    expect(
+      AppTheme.claudeTheme.progressIndicatorTheme.linearTrackColor,
+      isNotNull,
+    );
+    expect(
+      AppTheme.claudeTheme.progressIndicatorTheme.linearTrackColor,
+      isNot(AppTheme.claudeTheme.progressIndicatorTheme.color),
+    );
+  });
+
   test('recommendations use installed models, support and RAM limits', () {
     final models = [
       OnDeviceModel.geminiNanoBuiltIn,
@@ -249,8 +279,22 @@ void main() {
     await _tap(tester, 'On this device');
     expect(find.text('Qwen 3 0.6B'), findsOneWidget);
     expect(find.text('586 MB'), findsOneWidget);
+    expect(find.text('Private & offline'), findsNothing);
     await _tap(tester, 'Download & chat');
     expect(find.text('40%'), findsOneWidget);
+    expect(find.text('Private & offline'), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, closeTo(0.4, 0.001));
+    expect(bar.backgroundColor, isNotNull);
+    expect(
+      bar.backgroundColor,
+      isNot((bar.valueColor as AlwaysStoppedAnimation<Color>?)?.value),
+    );
+    await tester.drag(find.byType(PageView), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Desktop or cloud anytime'), findsOneWidget);
     downloads.completer.complete();
     await tester.pumpAndSettle();
     expect(find.text('Chat home'), findsOneWidget);

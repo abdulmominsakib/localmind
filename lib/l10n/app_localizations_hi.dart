@@ -43,6 +43,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get setup_connect => 'सर्वर से जुड़ें';
 
   @override
+  String get setup_highlight_offline_title => 'निजी और ऑफ़लाइन';
+
+  @override
+  String get setup_highlight_offline_desc =>
+      'बिना किसी खाते के सीधे आपके डिवाइस पर चलता है — एयरप्लेन मोड में भी काम करता है।';
+
+  @override
+  String get setup_highlight_servers_title => 'कभी भी डेस्कटॉप या क्लाउड';
+
+  @override
+  String get setup_highlight_servers_desc =>
+      'Ollama, LM Studio, OpenRouter, Requesty या किसी भी OpenAI-संगत सर्वर से जुड़ें।';
+
+  @override
+  String get setup_highlight_multimodal_title => 'वॉइस, इमेज और दस्तावेज़';
+
+  @override
+  String get setup_highlight_multimodal_desc =>
+      'ऑन-डिवाइस स्पीच से हैंड्स-फ़्री बात करें, या चैट में फ़ोटो और PDF जोड़ें।';
+
+  @override
+  String get setup_highlight_tools_title => 'पर्सोना, मेमोरी और टूल';
+
+  @override
+  String get setup_highlight_tools_desc =>
+      'कस्टम असिस्टेंट बनाएं, चैट में प्राथमिकताएं सहेजें और MCP टूल कनेक्ट करें।';
+
+  @override
+  String get setup_highlight_background_title => 'बैकग्राउंड में जारी रहता है';
+
+  @override
+  String get setup_highlight_background_desc =>
+      'डाउनलोड पूरा होने तक आप अन्य ऐप इस्तेमाल कर सकते हैं — प्रगति नोटिफ़िकेशन में दिखेगी।';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

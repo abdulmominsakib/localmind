@@ -25,74 +25,94 @@ class SetupChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Material(
-      color: primary ? colors.primary.withValues(alpha: 0.06) : colors.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: .circular(14),
-        side: BorderSide(
-          color: primary
-              ? colors.primary
-              : colors.outline.withValues(alpha: 0.3),
-          width: primary ? 1.5 : 1,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const .symmetric(horizontal: 14, vertical: 18),
-          child: Row(
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: primary
-                      ? colors.primary
-                      : theme.scaffoldBackgroundColor,
-                  borderRadius: .circular(11),
+    final isDark = theme.brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: .circular(16),
+        boxShadow: isDark || !primary
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
-                child: Padding(
-                  padding: const .all(10),
-                  child: HugeIcon(
-                    icon: icon,
-                    size: 22,
-                    color: primary ? colors.onPrimary : colors.onSurface,
+              ],
+      ),
+      child: Material(
+        color: colors.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: .circular(16),
+          side: BorderSide(
+            color: primary
+                ? colors.primary
+                : colors.outline.withValues(alpha: isDark ? 0.65 : 0.85),
+            width: primary ? 1.5 : 1,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const .symmetric(horizontal: 16, vertical: 18),
+            child: Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: primary
+                        ? colors.primary
+                        : theme.scaffoldBackgroundColor,
+                    borderRadius: .circular(12),
+                    border: primary
+                        ? null
+                        : Border.all(
+                            color: colors.outline.withValues(alpha: 0.45),
+                          ),
+                  ),
+                  child: Padding(
+                    padding: const .all(10),
+                    child: HugeIcon(
+                      icon: icon,
+                      size: 22,
+                      color: primary ? colors.onPrimary : colors.onSurface,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: .w700,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: .w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      detail,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        height: 1.45,
-                        color: colors.onSurfaceVariant,
+                      const SizedBox(height: 4),
+                      Text(
+                        detail,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          height: 1.45,
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              RotatedBox(
-                quarterTurns: Directionality.of(context) == TextDirection.rtl
-                    ? 2
-                    : 0,
-                child: HugeIcon(
-                  icon: HugeIcons.strokeRoundedArrowRight01,
-                  size: 18,
-                  color: colors.onSurfaceVariant,
+                const SizedBox(width: 6),
+                RotatedBox(
+                  quarterTurns: Directionality.of(context) == TextDirection.rtl
+                      ? 2
+                      : 0,
+                  child: HugeIcon(
+                    icon: HugeIcons.strokeRoundedArrowRight01,
+                    size: 18,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

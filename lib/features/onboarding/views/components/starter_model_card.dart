@@ -12,6 +12,9 @@ class StarterModelCard extends StatelessWidget {
     required this.onStart,
     required this.onCancel,
     this.progress,
+    this.speedLabel,
+    this.etaLabel,
+    this.tags = const [],
     this.error,
     this.paused = false,
   });
@@ -21,6 +24,9 @@ class StarterModelCard extends StatelessWidget {
   final VoidCallback onStart;
   final VoidCallback onCancel;
   final double? progress;
+  final String? speedLabel;
+  final String? etaLabel;
+  final List<String> tags;
   final String? error;
   final bool paused;
 
@@ -29,6 +35,7 @@ class StarterModelCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final label = size == null
         ? l10n.setup_chat
         : paused
@@ -36,39 +43,97 @@ class StarterModelCard extends StatelessWidget {
         : error != null
         ? l10n.retry
         : l10n.setup_download;
+    final ctaIcon = size == null
+        ? HugeIcons.strokeRoundedMessage02
+        : error != null
+        ? HugeIcons.strokeRoundedRefresh
+        : HugeIcons.strokeRoundedDownload04;
+    final pct = progress != null ? (progress! * 100).round().clamp(0, 100) : 0;
+
     return Container(
-      padding: const .all(20),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        borderRadius: .circular(14),
-        border: Border.all(color: colors.primary.withValues(alpha: 0.45)),
-        color: colors.primary.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(20),
+        color: colors.surface,
+        border: Border.all(
+          color: colors.outline.withValues(alpha: isDark ? 0.7 : 0.9),
+        ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
       ),
       child: Column(
-        crossAxisAlignment: .stretch,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              HugeIcon(
-                icon: HugeIcons.strokeRoundedSmartPhone01,
-                size: 20,
-                color: colors.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.recommended,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colors.primary,
-                    fontWeight: .w700,
-                  ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: isDark ? 0.14 : 0.08),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedSmartPhone01,
+                      size: 14,
+                      color: colors.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.recommended,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const Spacer(),
+              if (size != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.scaffoldBackgroundColor,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: colors.outline.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: Text(
+                    size!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: colors.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 18),
           Text(
             name,
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: .w700),
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -80,36 +145,165 @@ class StarterModelCard extends StatelessWidget {
               height: 1.45,
             ),
           ),
-          if (size != null) ...[
-            const SizedBox(height: 12),
-            Text(size!, style: theme.textTheme.labelLarge),
-          ],
-          const SizedBox(height: 22),
-          if (progress != null) ...[
-            LinearProgressIndicator(
-              value: progress,
-              borderRadius: .circular(6),
-              minHeight: 6,
-            ),
-            Row(
-              mainAxisAlignment: .spaceBetween,
+          if (tags.isNotEmpty && progress == null) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
               children: [
-                Text('${(progress! * 100).round()}%'),
-                TextButton(onPressed: onCancel, child: Text(l10n.cancel)),
+                for (final tag in tags)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.scaffoldBackgroundColor,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: colors.outline.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Text(
+                      tag,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
               ],
             ),
-          ] else ...[
+          ],
+          const SizedBox(height: 22),
+          if (progress != null)
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: colors.outline.withValues(alpha: 0.5),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '$pct%',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const Spacer(),
+                      if (speedLabel != null)
+                        Text(
+                          speedLabel!,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 8,
+                      backgroundColor: colors.primary.withValues(
+                        alpha: isDark ? 0.18 : 0.12,
+                      ),
+                      valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      if (etaLabel != null)
+                        Expanded(
+                          child: Text(
+                            etaLabel!,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                        ),
+                        onPressed: onCancel,
+                        child: Text(l10n.cancel),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          else ...[
             if (error != null)
-              Padding(
-                padding: const .only(bottom: 12),
-                child: Text(error!, style: TextStyle(color: colors.error)),
+              Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.error.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: colors.error.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedAlertCircle,
+                      size: 16,
+                      color: colors.error,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        error!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ShadButton(
               expands: true,
               height: 0,
-              padding: const .symmetric(vertical: 14, horizontal: 12),
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
               onPressed: onStart,
-              child: Text(label, textAlign: .center),
+              leading: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: HugeIcon(
+                  icon: ctaIcon,
+                  size: 18,
+                  color: colors.onPrimary,
+                ),
+              ),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ],
