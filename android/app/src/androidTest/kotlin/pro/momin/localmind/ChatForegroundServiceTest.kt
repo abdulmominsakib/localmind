@@ -2,7 +2,6 @@ package pro.momin.localmind
 
 import android.app.ActivityManager
 import android.os.SystemClock
-import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,7 +23,7 @@ class ChatForegroundServiceTest {
     }
 
     @Test fun rapidStopsAndRestartsLeaveOnlyTheFinalHold() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        MainActivityTestHost().use { scenario ->
             try {
                 repeat(3) {
                     scenario.onActivity { activity ->

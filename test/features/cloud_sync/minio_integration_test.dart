@@ -56,7 +56,23 @@ void main() {
           crypto.decryptState(downloaded.bytes, List<int>.filled(32, 5)),
           throwsA(isA<CloudSyncFailure>()),
         );
-        await secondClient.writeState(encrypted, expectedEtag: etag);
+        final updated = await crypto.encryptState(
+          utf8.encode('{"device":"two"}'),
+          masterKey: key,
+          salt: salt,
+        );
+        await secondClient.writeState(updated, expectedEtag: etag);
+        await expectLater(
+          firstClient.writeState(encrypted, expectedEtag: etag),
+          throwsA(
+            isA<CloudSyncFailure>().having(
+              (error) => error.kind,
+              'kind',
+              CloudSyncFailureKind.conflict,
+            ),
+          ),
+        );
+        expect((await firstClient.readState())?.bytes, updated);
       } finally {
         await firstClient.deleteObject(firstClient.stateKey);
       }

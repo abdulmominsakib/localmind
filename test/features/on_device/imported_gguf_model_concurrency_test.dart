@@ -6,6 +6,8 @@ import 'package:localmind/features/on_device/data/imported_gguf_model_repository
 import 'package:localmind/features/on_device/data/models/on_device_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_download_task_gateway.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -18,6 +20,7 @@ void main() {
     return ImportedGgufModelRepository(
       prefs,
       Dio(),
+      gateway: FakeDownloadTaskGateway(),
       modelsDirectoryProvider: modelsDirectory == null
           ? null
           : () async => modelsDirectory,

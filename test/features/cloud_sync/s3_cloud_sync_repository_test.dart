@@ -7,6 +7,56 @@ import 'package:localmind/features/cloud_sync/data/repositories/s3_cloud_sync_re
 import 'package:localmind/features/cloud_sync/services/cloud_sync_crypto_service.dart';
 
 void main() {
+  test('a reset upload is a conflict only when HEAD confirms it', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    var currentEtag = '"one"';
+    final methods = <String>[];
+    server.listen((request) async {
+      methods.add(request.method);
+      if (request.method == 'PUT') {
+        await request.drain<void>();
+        final socket = await request.response.detachSocket(writeHeaders: false);
+        socket.destroy();
+        return;
+      }
+      request.response.headers.set(HttpHeaders.etagHeader, currentEtag);
+      await request.response.close();
+    });
+    final repository = S3CloudSyncRepository(
+      config: S3SyncConfig(
+        endpoint: 'http://${server.address.address}:${server.port}',
+        bucket: 'bucket',
+        allowInsecureHttp: true,
+      ),
+      credentials: const CloudSyncCredentials(
+        accessKeyId: 'access',
+        secretAccessKey: 'secret',
+      ),
+    );
+    Matcher failsWith(CloudSyncFailureKind kind) =>
+        throwsA(isA<CloudSyncFailure>().having((e) => e.kind, 'kind', kind));
+
+    await expectLater(
+      repository.writeState([1], expectedEtag: '"one"'),
+      failsWith(CloudSyncFailureKind.connectivity),
+    );
+    currentEtag = '"two"';
+    await expectLater(
+      repository.writeState([1], expectedEtag: '"one"'),
+      failsWith(CloudSyncFailureKind.conflict),
+    );
+    await expectLater(
+      repository.writeState([1], createOnly: true),
+      failsWith(CloudSyncFailureKind.conflict),
+    );
+    await expectLater(
+      repository.writeState([1]),
+      failsWith(CloudSyncFailureKind.connectivity),
+    );
+    expect(methods, ['PUT', 'HEAD', 'PUT', 'HEAD', 'PUT', 'HEAD', 'PUT']);
+  });
+
   test('connection test uses signed path-style conditional requests', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final paths = <String>[];

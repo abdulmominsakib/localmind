@@ -113,14 +113,16 @@ class S3CloudSyncRepository {
 
   Future<CloudSyncRemoteState?> readState() => readObject(stateKey);
 
-  Future<bool> objectExists(String key) async {
+  Future<AWSHttpResponse> _headObject(String key) {
     final uri = _objectUri(key);
-    final response = await _send(
+    return _send(
       AWSHttpRequest.head(uri, headers: {AWSHeaders.host: uri.authority}),
       success: const {200, 404},
     );
-    return response.statusCode == 200;
   }
+
+  Future<bool> objectExists(String key) async =>
+      (await _headObject(key)).statusCode == 200;
 
   Future<CloudSyncRemoteState?> readObject(String key) async {
     final uri = _objectUri(key);
@@ -147,6 +149,46 @@ class S3CloudSyncRepository {
   );
 
   Future<String?> writeObject(
+    String key,
+    List<int> bytes, {
+    String? expectedEtag,
+    bool createOnly = false,
+  }) async {
+    try {
+      return await _putObject(
+        key,
+        bytes,
+        expectedEtag: expectedEtag,
+        createOnly: createOnly,
+      );
+    } on CloudSyncFailure catch (error) {
+      if (error.kind != CloudSyncFailureKind.connectivity ||
+          error.statusCode != null ||
+          (!createOnly && expectedEtag == null)) {
+        rethrow;
+      }
+      // MinIO can reset a rejected upload before the client reads its 412.
+      // Only trigger a fresh merge if HEAD confirms the condition is now false.
+      AWSHttpResponse? current;
+      try {
+        current = await _headObject(key);
+      } on CloudSyncFailure {
+        // Preserve the original upload error when verification is unavailable.
+      }
+      if (current == null) rethrow;
+      final etag = current.headers['etag'];
+      final changed = createOnly
+          ? current.statusCode == 200
+          : current.statusCode == 404 || (etag != null && etag != expectedEtag);
+      if (!changed) rethrow;
+      throw const CloudSyncFailure(
+        CloudSyncFailureKind.conflict,
+        'The cloud data changed on another device.',
+      );
+    }
+  }
+
+  Future<String?> _putObject(
     String key,
     List<int> bytes, {
     String? expectedEtag,
@@ -188,7 +230,7 @@ class S3CloudSyncRepository {
     final suffix = Random.secure().nextInt(1 << 32).toRadixString(16);
     final key = _key('v1/.connection-test-$suffix');
     try {
-      final firstEtag = await writeObject(key, const [1], createOnly: true);
+      final firstEtag = await _putObject(key, const [1], createOnly: true);
       final read = await readObject(key);
       if (read == null || read.bytes.length != 1 || read.bytes.single != 1) {
         throw const CloudSyncFailure(
@@ -202,7 +244,7 @@ class S3CloudSyncRepository {
           'The S3 server does not expose ETags required for safe sync.',
         );
       }
-      final secondEtag = await writeObject(key, const [
+      final secondEtag = await _putObject(key, const [
         2,
       ], expectedEtag: firstEtag);
       if (secondEtag == null) {
@@ -212,7 +254,10 @@ class S3CloudSyncRepository {
         );
       }
       try {
-        await writeObject(key, const [3], expectedEtag: firstEtag);
+        // A server may reject the stale ETag before reading a PUT body and
+        // reset the connection. Probe with an empty object so the client can
+        // reliably read the precondition failure.
+        await _putObject(key, const [], expectedEtag: firstEtag);
       } on CloudSyncFailure catch (error) {
         if (error.kind == CloudSyncFailureKind.conflict) return;
         rethrow;

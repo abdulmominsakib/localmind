@@ -1,5 +1,8 @@
 # Android stability fixes — 2026-11-04
 
+For current LiteRT cache defaults and newer Play reports, see the
+[December follow-up](#december-follow-up).
+
 The investigation covered Google Play LocalMind 1.9.1 (96): 73 crash occurrences
 in six signature families and 30 ANR occurrences. The Reporting API returned some
 events outside the requested Oct 27–Nov 3 boundary; these are query totals, not
@@ -98,3 +101,39 @@ Available native symbols: `build/app/outputs/native-debug-symbols/release/native
 The APK keeps the repository's existing 1.9.1+96 version for local validation.
 Assign a new version/build number before any Play submission. No release was
 uploaded, committed, or rolled out.
+
+## December follow-up
+
+The 2026-12-21 review used `gplay vitals errors issues` for 2026-11-21 through
+2026-12-21 UTC. The query returned 296 crashes and 112 ANRs across 91 groups.
+Groups whose highest reported version was 96 or earlier accounted for 275
+crashes. Separate version filters gave the following counts.
+
+| Play track | Build | Crashes | ANRs |
+| --- | ---: | ---: | ---: |
+| Production | 102 | 6 | 9 |
+| Open testing | 103 | 0 | 9 |
+| Internal | 106 | 0 | 0 |
+
+These are reported events. The internal track has unknown exposure and the
+latest local changes postdate its upload. Twelve ANRs on builds 102 and 103
+were grouped under `nativePollOnce` without an actionable cause.
+
+| Path | Change | Verification still needed |
+| --- | --- | --- |
+| Foreground services | Coalesce chat starts, honor pending stops after promotion, prepare audio notifications before starting and request user-initiated jobs for Android 14+ imported models with `RUN_USER_INITIATED_JOBS`. | Test large transfers, fallback scheduling and background playback on physical devices. The start-timeout traces did not identify the service. |
+| Startup | Leave splash dismissal to Android 13 and defer the retained engine's media connection until a media item or play request. | Check cold launch on affected OPPO and Itel devices, TTS playback and lock-screen controls. |
+| LiteRT | Android CPU executors now bypass the mmap cache by default. `--dart-define=LOCALMIND_LITERT_NO_CACHE=false` restores it for comparison. | Compare cold load time, peak memory and inference output on affected CPUs. |
+| UI responsiveness | Bound chunk scans, move library processing off the UI isolate, page large drafts and coordinate screen wake requests with the app lifecycle. | Import long unbroken text, navigate and edit a large paste, then background and resume during chat and TTS downloads. |
+
+Run `fvm flutter analyze` and `fvm flutter test` with ObjectBox available and
+the MinIO integration environment configured. With an Android device attached,
+run `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest` from
+`android/`. The device tests cover first frame before media binding, a later
+media connection, and repeated chat service starts and stops. Compare Play
+reports by version after users have exercised a build containing these changes.
+
+Local verification on 2026-12-21 passed 1,383 Flutter tests, including ObjectBox
+and a two-client MinIO conflict test, four Android unit tests and two device
+tests on an API 37 emulator. Flutter analysis and the Android debug build
+passed. The device tests preceded the final Dart sync and downloader changes.

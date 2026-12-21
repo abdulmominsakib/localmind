@@ -8,9 +8,10 @@ Local Android-only changes:
 - Opt-in `AudioServicePlugin.setRetainFlutterEngine(true)` preserves the shared
   engine across Activity/media-service destruction. LocalMind opts in from its
   Application before an engine is created; other hosts retain upstream behavior.
-- Service recreation reattaches the existing audio handler and replays its last
-  queue, media item, and playback state. Starting playback without an Activity
-  rebinds the media service when needed.
+- With engine retention, startup configures the handler without a blocking
+  MediaBrowser bind. The first media item or play request starts the connection.
+  Service creation reattaches the handler and replays its last queue, media
+  item, Android playback info and playback state, even without an Activity.
 - Service destruction still releases media-session, notification, bitmap and
   wake-lock resources. Android can reclaim the entire idle process.
 

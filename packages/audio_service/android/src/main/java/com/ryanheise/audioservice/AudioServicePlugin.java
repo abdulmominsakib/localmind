@@ -294,7 +294,9 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
             audioHandlerInterface = new AudioHandlerInterface(flutterPluginBinding.getBinaryMessenger());
             AudioService.init(audioHandlerInterface);
         }
-        if (mediaBrowser == null) {
+        // MediaBrowser binds via Binder on the main thread. A retained engine
+        // can cache the initial idle state without starting a service at launch.
+        if (!retainFlutterEngine && mediaBrowser == null) {
             connect();
         }
     }
@@ -335,7 +337,7 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
         if (mediaController != null) {
             MediaControllerCompat.setMediaController(mainClientInterface.activity, mediaController);
         }
-        if (mediaBrowser == null) {
+        if (mediaBrowser == null && (!retainFlutterEngine || AudioService.instance != null)) {
             connect();
         }
 
@@ -517,7 +519,7 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
                         }
                         audioHandlerInterface.invokePendingMethods();
                     }
-                    if (mediaController != null) {
+                    if (mediaController != null || retainFlutterEngine) {
                         result.success(mapOf());
                     } else {
                         configureResult = result;
@@ -852,7 +854,7 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
                 }
                 public void notImplemented() {}
             };
-            for (String method : new String[]{"setQueue", "setMediaItem", "setState"}) {
+            for (String method : new String[]{"setQueue", "setMediaItem", "setAndroidPlaybackInfo", "setState"}) {
                 MethodCall call = retainedState.get(method);
                 if (call != null) onMethodCall(call, replayResult);
             }
@@ -867,14 +869,17 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
         public void onMethodCall(MethodCall call, Result result) {
             try {
                 Map<?, ?> args = (Map<?, ?>)call.arguments;
-                if (retainFlutterEngine && (call.method.equals("setMediaItem") ||
+                if (retainFlutterEngine && (call.method.equals("setAndroidPlaybackInfo") ||
+                        call.method.equals("setMediaItem") ||
                         call.method.equals("setQueue") || call.method.equals("setState"))) {
                     retainedState.put(call.method, call);
                     if (AudioService.instance == null) {
-                        // A retained Dart player can start playback without an
-                        // Activity. Rebind so its new service restores state.
-                        if (call.method.equals("setState") && retainedPlugin != null &&
-                                Boolean.TRUE.equals(((Map<?, ?>)args.get("state")).get("playing"))) {
+                        // Bind on the first media item, or on play if no metadata
+                        // is available. onServiceCreated restores the latest state.
+                        boolean needsService = call.method.equals("setMediaItem") ||
+                                (call.method.equals("setState") &&
+                                Boolean.TRUE.equals(((Map<?, ?>)args.get("state")).get("playing")));
+                        if (needsService && retainedPlugin != null) {
                             retainedPlugin.connect();
                         }
                         result.success(null);
@@ -990,6 +995,11 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
                     break;
                 }
                 case "notifyChildrenChanged": {
+                    // No clients can be subscribed while the service is absent.
+                    if (retainFlutterEngine && AudioService.instance == null) {
+                        result.success(null);
+                        break;
+                    }
                     String parentMediaId = (String)args.get("parentMediaId");
                     Map<?, ?> options = (Map<?, ?>)args.get("options");
                     AudioService.instance.notifyChildrenChanged(parentMediaId, mapToBundle(options));

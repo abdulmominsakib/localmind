@@ -39,6 +39,10 @@ class MainActivity : AudioServiceActivity() {
     // its first frame: the same brain, in the same place.
     private fun holdSplashUntilFlutterShows() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        // On Android 13 the framework can dereference a missing SurfaceControl
+        // during splash transfer, before our exit callback runs. Leave removal
+        // to the system on that release.
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU) return
         splashScreen.setOnExitAnimationListener { splashView ->
             var removed = false
             val remove = {
