@@ -1048,6 +1048,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get context_length_desc => '履歴ウィンドウ';
 
   @override
+  String get context_sliding_title => 'Context shifting';
+
+  @override
+  String get context_sliding_desc =>
+      'Automatically drop older messages while keeping the system prompt when the context fills up.';
+
+  @override
+  String get context_history_limit_label => 'Recent messages to keep';
+
+  @override
+  String get context_history_limit_auto => 'Auto';
+
+  @override
+  String context_history_limit_count(int count) {
+    return '$count msgs';
+  }
+
+  @override
   String get mcp_disabled_warning => 'MCPはグローバルで無効化されています。設定画面から有効化して使用してください。';
 
   @override

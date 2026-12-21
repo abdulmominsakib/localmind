@@ -1075,6 +1075,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get context_length_desc => 'Geçmiş penceresi';
 
   @override
+  String get context_sliding_title => 'Context shifting';
+
+  @override
+  String get context_sliding_desc =>
+      'Automatically drop older messages while keeping the system prompt when the context fills up.';
+
+  @override
+  String get context_history_limit_label => 'Recent messages to keep';
+
+  @override
+  String get context_history_limit_auto => 'Auto';
+
+  @override
+  String context_history_limit_count(int count) {
+    return '$count msgs';
+  }
+
+  @override
   String get mcp_disabled_warning =>
       'MCP is disabled globally. Enable it in Ayarlar to use these features.';
 

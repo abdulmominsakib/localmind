@@ -154,6 +154,13 @@ class SettingsNotifier extends Notifier<AppSettings> {
       contextLengthOverridden: false,
     ),
   );
+  void setContextSlidingEnabled(bool value) =>
+      _update(state.copyWith(contextSlidingEnabled: value));
+  void setContextHistoryLimit(int? value) => _update(
+    state.copyWith(
+      contextHistoryLimit: AppSettings.contextHistoryLimitFrom(value),
+    ),
+  );
   void setFontSize(double value) => _update(state.copyWith(fontSize: value));
   void setShowSystemMessages(bool value) =>
       _update(state.copyWith(showSystemMessages: value));

@@ -24,6 +24,14 @@ class AppSettings {
   /// remote servers that manage their own context (LM Studio) receive no
   /// `context_length`, so the server's configured value is kept.
   final bool contextLengthOverridden;
+
+  /// When true, older conversation messages are dropped automatically to fit
+  /// inside the active context window while preserving the system prompt.
+  final bool contextSlidingEnabled;
+
+  /// Optional hard cap on how many recent non-system messages to keep when
+  /// [contextSlidingEnabled] is true. Null uses automatic token-budget sliding.
+  final int? contextHistoryLimit;
   final ThemeMode themeMode;
   final double fontSize;
   final bool showSystemMessages;
@@ -182,12 +190,20 @@ class AppSettings {
     _ => null,
   };
 
+  /// [value] as a sliding-window history message limit, or null for Auto mode.
+  static int? contextHistoryLimitFrom(Object? value) => switch (value) {
+    final num limit when limit >= 2 => limit.toInt().clamp(2, 200),
+    _ => null,
+  };
+
   AppSettings({
     this.temperature = 0.7,
     this.topP = 0.9,
     this.maxTokens = 2048,
     this.contextLength = 4096,
     this.contextLengthOverridden = false,
+    this.contextSlidingEnabled = true,
+    this.contextHistoryLimit,
     this.themeMode = ThemeMode.dark,
     this.fontSize = 16.0,
     this.showSystemMessages = false,
@@ -265,6 +281,8 @@ class AppSettings {
     int? maxTokens,
     int? contextLength,
     bool? contextLengthOverridden,
+    bool? contextSlidingEnabled,
+    Object? contextHistoryLimit = _unset,
     ThemeMode? themeMode,
     double? fontSize,
     bool? showSystemMessages,
@@ -340,6 +358,11 @@ class AppSettings {
       contextLength: contextLength ?? this.contextLength,
       contextLengthOverridden:
           contextLengthOverridden ?? this.contextLengthOverridden,
+      contextSlidingEnabled:
+          contextSlidingEnabled ?? this.contextSlidingEnabled,
+      contextHistoryLimit: identical(contextHistoryLimit, _unset)
+          ? this.contextHistoryLimit
+          : contextHistoryLimit as int?,
       themeMode: themeMode ?? this.themeMode,
       fontSize: fontSize ?? this.fontSize,
       showSystemMessages: showSystemMessages ?? this.showSystemMessages,
@@ -450,6 +473,8 @@ class AppSettings {
       'maxTokens': maxTokens,
       'contextLength': contextLength,
       'contextLengthOverridden': contextLengthOverridden,
+      'contextSlidingEnabled': contextSlidingEnabled,
+      'contextHistoryLimit': contextHistoryLimit,
       'themeMode': themeMode.index,
       'fontSize': fontSize,
       'showSystemMessages': showSystemMessages,
@@ -538,6 +563,8 @@ class AppSettings {
       contextLengthOverridden:
           map['contextLengthOverridden'] as bool? ??
           ((map['contextLength'] as num?)?.toInt() ?? 4096) != 4096,
+      contextSlidingEnabled: map['contextSlidingEnabled'] as bool? ?? true,
+      contextHistoryLimit: contextHistoryLimitFrom(map['contextHistoryLimit']),
       themeMode: ThemeMode.values[map['themeMode'] ?? 2],
       fontSize: map['fontSize']?.toDouble() ?? 16.0,
       showSystemMessages: map['showSystemMessages'] ?? false,

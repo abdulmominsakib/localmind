@@ -2,6 +2,8 @@ import '../../../../core/constants/app_constants.dart';
 import '../../providers/chat_reasoning_providers.dart';
 
 class ChatParameters {
+  static const Object _unset = Object();
+
   final double temperature;
   final double topP;
   final int maxTokens;
@@ -11,6 +13,8 @@ class ChatParameters {
   /// When false it is only a local estimate for history truncation, and
   /// servers that manage context themselves must not receive it.
   final bool contextLengthExplicit;
+  final bool contextSlidingEnabled;
+  final int? contextHistoryLimit;
   final String? systemPrompt;
   final int? topK;
   final double? minP;
@@ -48,6 +52,8 @@ class ChatParameters {
     required this.maxTokens,
     required this.contextLength,
     this.contextLengthExplicit = true,
+    this.contextSlidingEnabled = true,
+    this.contextHistoryLimit,
     this.systemPrompt,
     this.topK,
     this.minP,
@@ -79,6 +85,8 @@ class ChatParameters {
     int? maxTokens,
     int? contextLength,
     bool? contextLengthExplicit,
+    bool? contextSlidingEnabled,
+    Object? contextHistoryLimit = _unset,
     String? systemPrompt,
     int? topK,
     double? minP,
@@ -98,6 +106,11 @@ class ChatParameters {
       contextLength: contextLength ?? this.contextLength,
       contextLengthExplicit:
           contextLengthExplicit ?? this.contextLengthExplicit,
+      contextSlidingEnabled:
+          contextSlidingEnabled ?? this.contextSlidingEnabled,
+      contextHistoryLimit: identical(contextHistoryLimit, _unset)
+          ? this.contextHistoryLimit
+          : contextHistoryLimit as int?,
       systemPrompt: systemPrompt ?? this.systemPrompt,
       topK: topK ?? this.topK,
       minP: minP ?? this.minP,

@@ -2067,6 +2067,36 @@ abstract class AppLocalizations {
   /// **'History window'**
   String get context_length_desc;
 
+  /// Toggle label for automatic sliding history window
+  ///
+  /// In en, this message translates to:
+  /// **'Context shifting'**
+  String get context_sliding_title;
+
+  /// Description under the context shifting toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically drop older messages while keeping the system prompt when the context fills up.'**
+  String get context_sliding_desc;
+
+  /// Label above recent-message limit chips for context shifting
+  ///
+  /// In en, this message translates to:
+  /// **'Recent messages to keep'**
+  String get context_history_limit_label;
+
+  /// Chip label meaning automatic token-budget sliding window
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get context_history_limit_auto;
+
+  /// Chip label for capping kept conversation messages
+  ///
+  /// In en, this message translates to:
+  /// **'{count} msgs'**
+  String context_history_limit_count(int count);
+
   /// Warning when MCP is disabled
   ///
   /// In en, this message translates to:

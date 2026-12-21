@@ -13,6 +13,7 @@ import '../../providers/chat_notifier.dart';
 import '../../providers/tool_grant_providers.dart';
 import '../../providers/chat_service_providers.dart';
 import 'auto_approved_tools_list.dart';
+import 'context_sliding_section.dart';
 import '../../providers/chat_params_providers.dart';
 import '../../providers/model_selection_providers.dart';
 import '../../../models/data/models/model_info.dart';
@@ -150,6 +151,8 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
                           sendTemperature: settings.sendTemperature,
                           sendTopP: settings.sendTopP,
                           sendMaxTokens: settings.sendMaxTokens,
+                          contextSlidingEnabled: settings.contextSlidingEnabled,
+                          contextHistoryLimit: settings.contextHistoryLimit,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -216,6 +219,8 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
     required bool sendTemperature,
     required bool sendTopP,
     required bool sendMaxTokens,
+    required bool contextSlidingEnabled,
+    required int? contextHistoryLimit,
   }) {
     final settingsNotifier = ref.read(settingsProvider.notifier);
     return Padding(
@@ -263,6 +268,14 @@ class _ChatSettingsSheetState extends ConsumerState<ChatSettingsSheet> {
             sendToApi: sendMaxTokens,
             sendToApiLabel: l10n.limit_max_tokens,
             onSendToApiChanged: settingsNotifier.setSendMaxTokens,
+          ),
+          const SizedBox(height: 24),
+          ContextSlidingSection(
+            enabled: contextSlidingEnabled,
+            historyLimit: contextHistoryLimit,
+            isDark: isDark,
+            onEnabledChanged: settingsNotifier.setContextSlidingEnabled,
+            onHistoryLimitChanged: settingsNotifier.setContextHistoryLimit,
           ),
         ],
       ),

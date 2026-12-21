@@ -163,6 +163,8 @@ final chatParamsProvider = Provider<ChatParameters>((ref) {
     maxTokens: maxTokens,
     contextLength: contextLength,
     contextLengthExplicit: contextLengthExplicit,
+    contextSlidingEnabled: settings.contextSlidingEnabled,
+    contextHistoryLimit: settings.contextHistoryLimit,
     systemPrompt: systemPrompt,
     reasoningEnabled: reasoningEnabled,
     reasoningEffort: resolveEffortForModel(

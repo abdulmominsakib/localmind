@@ -1067,6 +1067,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get context_length_desc => 'نافذة السجل';
 
   @override
+  String get context_sliding_title => 'Context shifting';
+
+  @override
+  String get context_sliding_desc =>
+      'Automatically drop older messages while keeping the system prompt when the context fills up.';
+
+  @override
+  String get context_history_limit_label => 'Recent messages to keep';
+
+  @override
+  String get context_history_limit_auto => 'Auto';
+
+  @override
+  String context_history_limit_count(int count) {
+    return '$count msgs';
+  }
+
+  @override
   String get mcp_disabled_warning =>
       'MCP معطل عالمياً. فعّله في الإعدادات لاستخدام هذه الميزات.';
 

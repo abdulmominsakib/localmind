@@ -45,6 +45,7 @@ import '../data/tools/tool_execution_loop.dart';
 import '../data/tools/tool_grant.dart';
 import '../data/tools/adapters/tool_transport_adapter.dart' show ParsedToolCall;
 import '../utils/attachment_helpers.dart';
+import '../utils/context_window_trimmer.dart';
 import '../utils/image_readout_messages.dart';
 import 'chat_mcp_providers.dart';
 import 'chat_origin_provider.dart';
@@ -2212,19 +2213,14 @@ class ChatNotifier extends Notifier<ChatState> {
       }
     }
 
-    final contextLength = ref.read(chatParamsProvider).contextLength;
-    final history = _truncateToContextWindow(messages, contextLength);
-    final callIds = {
-      for (final message in history)
-        for (final call in message.toolCalls ?? const []) call.id,
-    };
-    return history
-        .where(
-          (message) =>
-              message.role != MessageRole.tool ||
-              callIds.contains(message.toolCallId),
-        )
-        .toList();
+    final params = ref.read(chatParamsProvider);
+    return trimMessagesToContextWindow(
+      messages: messages,
+      contextLength: params.contextLength,
+      maxOutputTokens: params.sendMaxTokens ? params.maxTokens : null,
+      maxHistoryMessages: params.contextHistoryLimit,
+      slidingWindowEnabled: params.contextSlidingEnabled,
+    );
   }
 
   List<Message> _buildMessagesForContinue(
@@ -2276,29 +2272,6 @@ class ChatNotifier extends Notifier<ChatState> {
   String? _defaultSystemPrompt() {
     final prompt = ref.read(settingsProvider).defaultSystemPrompt.trim();
     return prompt.isEmpty ? null : prompt;
-  }
-
-  List<Message> _truncateToContextWindow(
-    List<Message> messages,
-    int contextLength,
-  ) {
-    if (messages.isEmpty) return messages;
-
-    int estimatedTokens = 0;
-    final result = <Message>[];
-    const tokensPerChar = 4;
-
-    for (int i = messages.length - 1; i >= 0; i--) {
-      final message = messages[i];
-      estimatedTokens += (message.content.length / tokensPerChar).ceil();
-
-      if (estimatedTokens > contextLength) {
-        break;
-      }
-      result.insert(0, message);
-    }
-
-    return result;
   }
 
   /// Waits for any in-flight AI title generation on [conversationId] to complete.

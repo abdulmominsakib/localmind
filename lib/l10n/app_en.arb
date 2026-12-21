@@ -1360,6 +1360,31 @@
   "@context_length_desc": {
     "description": "Context length description"
   },
+  "context_sliding_title": "Context shifting",
+  "@context_sliding_title": {
+    "description": "Toggle label for automatic sliding history window"
+  },
+  "context_sliding_desc": "Automatically drop older messages while keeping the system prompt when the context fills up.",
+  "@context_sliding_desc": {
+    "description": "Description under the context shifting toggle"
+  },
+  "context_history_limit_label": "Recent messages to keep",
+  "@context_history_limit_label": {
+    "description": "Label above recent-message limit chips for context shifting"
+  },
+  "context_history_limit_auto": "Auto",
+  "@context_history_limit_auto": {
+    "description": "Chip label meaning automatic token-budget sliding window"
+  },
+  "context_history_limit_count": "{count} msgs",
+  "@context_history_limit_count": {
+    "description": "Chip label for capping kept conversation messages",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mcp_disabled_warning": "MCP is disabled globally. Enable it in Settings to use these features.",
   "@mcp_disabled_warning": {
     "description": "Warning when MCP is disabled"
