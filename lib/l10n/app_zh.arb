@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "自定义专属助手、跨对话记住偏好，并接入各类 MCP 工具。",
   "setup_highlight_background_title": "后台持续下载",
   "setup_highlight_background_desc": "下载期间可随时切换其他应用，进度会在通知栏持续显示。",
+  "setup_notification_title": "保持后台下载",
+  "setup_notification_desc": "LocalMind 使用通知来显示下载进度，并在您切换应用时保持模型在后台继续下载。",
   "app_name": "LocalMind",
   "app_tagline": "您的 AI。您的设备。您的规则。",
   "app_version": "1.0.0",

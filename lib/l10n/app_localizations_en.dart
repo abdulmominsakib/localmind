@@ -78,6 +78,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Feel free to switch apps while it finishes — progress stays in your notification bar.';
 
   @override
+  String get setup_notification_title => 'Keep your download running';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind uses a notification to show download progress and keep your model downloading in the background if you switch apps.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "कस्टम असिस्टेंट बनाएं, चैट में प्राथमिकताएं सहेजें और MCP टूल कनेक्ट करें।",
   "setup_highlight_background_title": "बैकग्राउंड में जारी रहता है",
   "setup_highlight_background_desc": "डाउनलोड पूरा होने तक आप अन्य ऐप इस्तेमाल कर सकते हैं — प्रगति नोटिफ़िकेशन में दिखेगी।",
+  "setup_notification_title": "डाउनलोड जारी रखें",
+  "setup_notification_desc": "डाउनलोड की प्रगति दिखाने और ऐप बदलने पर बैकग्राउंड में मॉडल डाउनलोड जारी रखने के लिए LocalMind नोटिफ़िकेशन का उपयोग करता है।",
   "app_name": "LocalMind",
   "app_tagline": "आपका AI. आपका डिवाइस. आपके नियम।",
   "app_version": "1.0.0",

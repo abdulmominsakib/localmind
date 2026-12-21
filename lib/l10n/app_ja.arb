@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "カスタムアシスタントを作成し、好みを記憶させ、MCPツールを連携できます。",
   "setup_highlight_background_title": "バックグラウンドで続行",
   "setup_highlight_background_desc": "ダウンロード中に他のアプリへ切り替えても大丈夫。進捗は通知バーに表示されます。",
+  "setup_notification_title": "ダウンロードを継続するために",
+  "setup_notification_desc": "LocalMindはダウンロードの進捗を表示し、別のアプリへ切り替えてもバックグラウンドで継続するために通知を使用します。",
   "app_name": "LocalMind",
   "app_tagline": "ローカルAI。プライバシーを保護して、あなたのルールで。",
   "app_version": "1.0.0",

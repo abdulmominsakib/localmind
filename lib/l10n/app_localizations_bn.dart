@@ -79,6 +79,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'ডাউনলোড চলাকালে অন্য অ্যাপ ব্যবহার করতে পারেন — নোটিফিকেশনে অগ্রগতি দেখা যাবে।';
 
   @override
+  String get setup_notification_title => 'ডাউনলোড চালু রাখুন';
+
+  @override
+  String get setup_notification_desc =>
+      'ডাউনলোডের অগ্রগতি দেখাতে এবং অন্য অ্যাপে গেলে ব্যাকগ্রাউন্ডে মডেল ডাউনলোড চালু রাখতে LocalMind একটি নোটিফিকেশন ব্যবহার করে।';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

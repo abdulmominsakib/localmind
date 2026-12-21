@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "Crie assistentes personalizados, salve preferências entre conversas e conecte ferramentas MCP.",
   "setup_highlight_background_title": "Continua em segundo plano",
   "setup_highlight_background_desc": "Pode trocar de app enquanto termina — o progresso continua na barra de notificações.",
+  "setup_notification_title": "Mantenha o download ativo",
+  "setup_notification_desc": "O LocalMind usa uma notificação para mostrar o progresso e manter o download do modelo em segundo plano se você trocar de app.",
   "app_name": "LocalMind",
   "app_tagline": "Sua IA. Seu dispositivo. Suas regras.",
   "app_version": "1.0.0",

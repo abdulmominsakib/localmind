@@ -80,6 +80,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn có thể chuyển sang ứng dụng khác khi đang tải — tiến trình vẫn hiển thị ở thanh thông báo.';
 
   @override
+  String get setup_notification_title => 'Giữ quá trình tải tiếp tục';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind dùng thông báo để hiển thị tiến trình và tiếp tục tải mô hình trong nền khi bạn chuyển sang ứng dụng khác.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

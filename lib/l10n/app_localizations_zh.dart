@@ -74,6 +74,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setup_highlight_background_desc => '下载期间可随时切换其他应用，进度会在通知栏持续显示。';
 
   @override
+  String get setup_notification_title => '保持后台下载';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind 使用通知来显示下载进度，并在您切换应用时保持模型在后台继续下载。';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override
@@ -4481,6 +4488,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get setup_highlight_background_desc => '下載期間可隨時切換其他應用程式，進度會持續顯示於通知列。';
+
+  @override
+  String get setup_notification_title => '保持背景下載';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind 使用通知來顯示下載進度，並在您切換應用程式時讓模型於背景持續下載。';
 
   @override
   String get app_name => 'LocalMind';

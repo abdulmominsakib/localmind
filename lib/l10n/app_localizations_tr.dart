@@ -79,6 +79,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'İndirme sürerken başka uygulamalara geçebilirsiniz — ilerleme bildirim çubuğunda kalır.';
 
   @override
+  String get setup_notification_title => 'İndirmeyi sürdürün';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind, indirme ilerlemesini göstermek ve uygulama değiştirdiğinizde model indirmesini arka planda sürdürmek için bildirim kullanır.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

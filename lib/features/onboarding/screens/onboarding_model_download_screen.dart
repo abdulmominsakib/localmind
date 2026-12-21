@@ -17,11 +17,13 @@ import '../../on_device/data/models/download_progress_info.dart';
 import '../../on_device/providers/on_device_providers.dart';
 import '../../on_device/providers/foreground_download_providers.dart';
 import '../../on_device/views/components/import_model_from_device.dart';
+import '../../../core/providers/app_providers.dart';
 import '../../../core/providers/device_info_providers.dart';
 import '../../../core/device/device_memory_service.dart';
 import '../../models/components/ram_warning_dialog.dart';
 import '../components/onboarding_model_warning_dialog.dart';
 import '../views/components/download_highlights_carousel.dart';
+import '../views/components/download_notification_rationale_dialog.dart';
 import '../views/components/starter_model_card.dart';
 
 class OnboardingModelDownloadScreen extends ConsumerStatefulWidget {
@@ -74,6 +76,8 @@ class _OnboardingModelDownloadScreenState
     final running =
         info?.status == DownloadStatus.running ||
         info?.status == DownloadStatus.pending;
+    final starterDownloading = !all && (running || _pending != null);
+    final isDark = theme.brightness == Brightness.dark;
     final canReturnToSuggestion = _showAll && suggested != null;
     final catalog = [
       ...models.where((m) => installed.contains(m.id)),
@@ -101,39 +105,85 @@ class _OnboardingModelDownloadScreenState
           title: Text(all ? l10n.download_model_title : l10n.setup_phone),
           actions: [
             if (!widget.returning)
-              TextButton(
-                onPressed: _activating
-                    ? null
-                    : installed.isEmpty && (active || all)
-                    ? _confirmSkip
-                    : () => _activate(null),
-                child: Text(l10n.skip),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary.withValues(
+                      alpha: isDark ? 0.16 : 0.10,
+                    ),
+                    foregroundColor: theme.colorScheme.primary,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    shape: const StadiumBorder(),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  onPressed: _activating
+                      ? null
+                      : installed.isEmpty && (active || all)
+                      ? _confirmSkip
+                      : () => _activate(null),
+                  child: Text(l10n.skip),
+                ),
               ),
           ],
         ),
-        body: SafeArea(
-          child: Align(
-            alignment: all ? Alignment.topCenter : Alignment.center,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: all ? 600 : 480),
-              child: loading || _activating
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: .min,
-                        children: [
-                          const CircularProgressIndicator(),
-                          if (_loadingName != null)
-                            Padding(
-                              padding: const .all(18),
-                              child: Text(
-                                l10n.loading_model(_loadingName!),
-                                textAlign: .center,
-                              ),
-                            ),
-                        ],
-                      ),
-                    )
-                  : Cue.onMount(
+        body: loading || _activating
+            ? SafeArea(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      if (_loadingName != null)
+                        Padding(
+                          padding: const .all(18),
+                          child: Text(
+                            l10n.loading_model(_loadingName!),
+                            textAlign: .center,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              )
+            : starterDownloading
+            ? Column(
+                children: [
+                  const Expanded(child: DownloadHighlightsCarousel()),
+                  StarterDownloadDock(
+                    name: suggested.name,
+                    size: suggested.fileSizeFormatted,
+                    progress: (info?.progress ?? 0).clamp(0.0, 1.0),
+                    speedLabel:
+                        info?.bytesPerSecond != null &&
+                            info!.bytesPerSecond! > 0
+                        ? info.speedFormatted
+                        : null,
+                    etaLabel: info?.etaSeconds != null
+                        ? l10n.eta_label(info!.etaFormatted)
+                        : null,
+                    onBrowseAll: () => setState(() {
+                      _pending = null;
+                      _showAll = true;
+                    }),
+                    onCancel: () {
+                      setState(() => _pending = null);
+                      ref
+                          .read(foregroundDownloadNotifierProvider.notifier)
+                          .cancelDownload(suggested.id);
+                    },
+                  ),
+                ],
+              )
+            : SafeArea(
+                child: Align(
+                  alignment: all ? Alignment.topCenter : Alignment.center,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: all ? 600 : 480),
+                    child: Cue.onMount(
                       key: ValueKey(all),
                       motion: .smooth(),
                       child: ListView(
@@ -157,17 +207,6 @@ class _OnboardingModelDownloadScreenState
                                   if (suggested.supportsThinking) 'Thinking',
                                   if (suggested.supportsVision) 'Vision',
                                 ],
-                                progress: running || _pending != null
-                                    ? (info?.progress ?? 0).clamp(0.0, 1.0)
-                                    : null,
-                                speedLabel:
-                                    info?.bytesPerSecond != null &&
-                                        info!.bytesPerSecond! > 0
-                                    ? info.speedFormatted
-                                    : null,
-                                etaLabel: info?.etaSeconds != null
-                                    ? l10n.eta_label(info!.etaFormatted)
-                                    : null,
                                 paused: info?.status == DownloadStatus.paused,
                                 error: info?.status == DownloadStatus.failed
                                     ? info?.error ?? l10n.download_failed
@@ -184,10 +223,6 @@ class _OnboardingModelDownloadScreenState
                                 },
                               ),
                             ),
-                            if (running || _pending != null) ...[
-                              const SizedBox(height: 14),
-                              const DownloadHighlightsCarousel(),
-                            ],
                             const SizedBox(height: 16),
                             Actor(
                               delay: 70.ms,
@@ -263,11 +298,35 @@ class _OnboardingModelDownloadScreenState
                         ],
                       ),
                     ),
-            ),
-          ),
-        ),
+                  ),
+                ),
+              ),
       ),
     );
+  }
+
+  Future<void> _explainNotificationsIfNeeded() async {
+    if (!Platform.isAndroid || !mounted) return;
+    final settings = ref.read(settingsProvider);
+    if (settings.hasAskedForNotifications) return;
+    final notificationService = ref.read(notificationPermissionServiceProvider);
+    bool granted = false;
+    try {
+      granted = await notificationService.isPermissionGranted();
+    } catch (_) {}
+    if (granted || !mounted) return;
+    final proceed = await DownloadNotificationRationaleDialog.show(context);
+    if (!mounted) return;
+    await ref
+        .read(settingsProvider.notifier)
+        .updateSettings(
+          ref.read(settingsProvider).copyWith(hasAskedForNotifications: true),
+        );
+    if (proceed && mounted) {
+      try {
+        await notificationService.requestPermission();
+      } catch (_) {}
+    }
   }
 
   Future<void> _start(OnDeviceModel model) async {
@@ -275,6 +334,8 @@ class _OnboardingModelDownloadScreenState
     if (ref.read(downloadedModelsProvider).value?.contains(model.id) == true) {
       return _activate(model);
     }
+    await _explainNotificationsIfNeeded();
+    if (!mounted || _activating || _pending != null) return;
     final attempt = Object();
     setState(() => _pending = attempt);
     try {

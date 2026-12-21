@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "Tạo trợ lý tùy chỉnh, lưu tùy chọn qua các cuộc trò chuyện và kết nối công cụ MCP.",
   "setup_highlight_background_title": "Tiếp tục tải trong nền",
   "setup_highlight_background_desc": "Bạn có thể chuyển sang ứng dụng khác khi đang tải — tiến trình vẫn hiển thị ở thanh thông báo.",
+  "setup_notification_title": "Giữ quá trình tải tiếp tục",
+  "setup_notification_desc": "LocalMind dùng thông báo để hiển thị tiến trình và tiếp tục tải mô hình trong nền khi bạn chuyển sang ứng dụng khác.",
   "app_name": "LocalMind",
   "app_tagline": "AI của bạn. Thiết bị của bạn. Quy tắc của bạn.",
   "app_version": "1.0.0",

@@ -226,7 +226,7 @@ class ChatForegroundService : Service() {
                 if (serving) localApiText
                 else if (useMicrophone) "Listening…" else "Generating response…"
             )
-            .setSmallIcon(android.R.drawable.stat_notify_chat)
+            .setSmallIcon(R.mipmap.ic_launcher_monochrome)
             .setOngoing(true)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)

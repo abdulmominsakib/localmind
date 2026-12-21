@@ -78,6 +78,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'डाउनलोड पूरा होने तक आप अन्य ऐप इस्तेमाल कर सकते हैं — प्रगति नोटिफ़िकेशन में दिखेगी।';
 
   @override
+  String get setup_notification_title => 'डाउनलोड जारी रखें';
+
+  @override
+  String get setup_notification_desc =>
+      'डाउनलोड की प्रगति दिखाने और ऐप बदलने पर बैकग्राउंड में मॉडल डाउनलोड जारी रखने के लिए LocalMind नोटिफ़िकेशन का उपयोग करता है।';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

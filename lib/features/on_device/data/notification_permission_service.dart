@@ -5,7 +5,9 @@ class NotificationPermissionService {
       FlutterLocalNotificationsPlugin();
 
   Future<void> init() async {
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings(
+      '@mipmap/ic_launcher_monochrome',
+    );
     const darwinInit = DarwinInitializationSettings();
     const initSettings = InitializationSettings(
       android: androidInit,

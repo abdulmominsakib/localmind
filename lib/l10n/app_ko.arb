@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "맞춤 어시스턴트를 만들고, 대화 간 설정을 기억하며, MCP 도구를 연결할 수 있어요.",
   "setup_highlight_background_title": "백그라운드에서 계속 진행",
   "setup_highlight_background_desc": "다운로드 중 다른 앱을 사용해도 괜찮습니다. 알림 표시줄에서 진행 상황을 확인하세요.",
+  "setup_notification_title": "다운로드 계속 진행하기",
+  "setup_notification_desc": "LocalMind는 다운로드 진행률을 표시하고 다른 앱으로 전환해도 백그라운드에서 모델 다운로드를 이어가기 위해 알림을 사용합니다.",
   "app_name": "LocalMind",
   "app_tagline": "당신의 AI. 귀하의 장치. 귀하의 규칙.",
   "app_version": "1.0.0",

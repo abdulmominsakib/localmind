@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "নিজের মতো সহকারী তৈরি করুন, পছন্দ সংরক্ষণ করুন এবং MCP টুল যুক্ত করুন।",
   "setup_highlight_background_title": "ব্যাকগ্রাউন্ডে ডাউনলোড চলতে থাকে",
   "setup_highlight_background_desc": "ডাউনলোড চলাকালে অন্য অ্যাপ ব্যবহার করতে পারেন — নোটিফিকেশনে অগ্রগতি দেখা যাবে।",
+  "setup_notification_title": "ডাউনলোড চালু রাখুন",
+  "setup_notification_desc": "ডাউনলোডের অগ্রগতি দেখাতে এবং অন্য অ্যাপে গেলে ব্যাকগ্রাউন্ডে মডেল ডাউনলোড চালু রাখতে LocalMind একটি নোটিফিকেশন ব্যবহার করে।",
   "app_name": "LocalMind",
   "app_tagline": "আপনার এআই। আপনার ডিভাইস। আপনার নিয়ম।",
   "app_version": "1.0.0",

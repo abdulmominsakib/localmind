@@ -78,6 +78,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Poți folosi alte aplicații cât timp se descarcă — progresul rămâne în bara de notificări.';
 
   @override
+  String get setup_notification_title => 'Păstrează descărcarea activă';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind folosește o notificare pentru a afișa progresul și a continua descărcarea modelului în fundal dacă schimbi aplicația.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

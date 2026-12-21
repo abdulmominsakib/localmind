@@ -292,7 +292,7 @@ void main() {
       bar.backgroundColor,
       isNot((bar.valueColor as AlwaysStoppedAnimation<Color>?)?.value),
     );
-    await tester.drag(find.byType(PageView), const Offset(-300, 0));
+    await tester.fling(find.byType(PageView), const Offset(-450, 0), 800);
     await tester.pumpAndSettle();
     expect(find.text('Desktop or cloud anytime'), findsOneWidget);
     downloads.completer.complete();

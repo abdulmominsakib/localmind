@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "Özel asistanlar oluşturun, tercihleri sohbetler arasında saklayın ve MCP araçlarını bağlayın.",
   "setup_highlight_background_title": "Arka planda devam eder",
   "setup_highlight_background_desc": "İndirme sürerken başka uygulamalara geçebilirsiniz — ilerleme bildirim çubuğunda kalır.",
+  "setup_notification_title": "İndirmeyi sürdürün",
+  "setup_notification_desc": "LocalMind, indirme ilerlemesini göstermek ve uygulama değiştirdiğinizde model indirmesini arka planda sürdürmek için bildirim kullanır.",
   "app_name": "LocalMind",
   "app_tagline": "Sizin Yapay Zekanız. Sizin Cihazınız. Sizin Kurallarınız.",
   "app_version": "1.0.0",

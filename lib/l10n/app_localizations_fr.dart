@@ -79,6 +79,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous pouvez changer d’application pendant le téléchargement — la progression reste dans vos notifications.';
 
   @override
+  String get setup_notification_title => 'Gardez le téléchargement actif';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind utilise une notification pour afficher la progression et poursuivre le téléchargement du modèle en arrière-plan si vous changez d’app.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

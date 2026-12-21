@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "Twórz własnych asystentów, zapisuj preferencje między czatami i podłączaj narzędzia MCP.",
   "setup_highlight_background_title": "Pobieranie trwa w tle",
   "setup_highlight_background_desc": "Możesz przełączyć się na inne aplikacje — postęp zobaczysz na pasku powiadomień.",
+  "setup_notification_title": "Utrzymaj pobieranie w tle",
+  "setup_notification_desc": "LocalMind używa powiadomienia, aby pokazywać postęp i kontynuować pobieranie modelu w tle po przełączeniu aplikacji.",
   "app_name": "LocalMind",
   "app_tagline": "Twoja AI. Twoje urządzenie. Twoje zasady.",
   "app_version": "1.0.0",

@@ -105,13 +105,6 @@ class OnboardingModelWarningDialog extends StatelessWidget {
                   color: iconColor.withValues(alpha: 0.3),
                   width: 1.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: iconColor.withValues(alpha: 0.15),
-                    blurRadius: 16,
-                    spreadRadius: 2,
-                  ),
-                ],
               ),
               child: Center(
                 child: HugeIcon(icon: icon, color: iconColor, size: 30),

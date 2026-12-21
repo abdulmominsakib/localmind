@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "建立自訂助手、跨對話記住偏好，並串接各種 MCP 工具。",
   "setup_highlight_background_title": "背景持續下載",
   "setup_highlight_background_desc": "下載期間可隨時切換其他應用程式，進度會持續顯示於通知列。",
+  "setup_notification_title": "保持背景下載",
+  "setup_notification_desc": "LocalMind 使用通知來顯示下載進度，並在您切換應用程式時讓模型於背景持續下載。",
   "app_name": "LocalMind",
   "app_tagline": "您的 AI。您的裝置。您的規則。",
   "app_version": "1.0.0",

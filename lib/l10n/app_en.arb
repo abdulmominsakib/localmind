@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "Create custom assistants, save preferences across chats, and connect MCP tools.",
   "setup_highlight_background_title": "Continues in the background",
   "setup_highlight_background_desc": "Feel free to switch apps while it finishes — progress stays in your notification bar.",
+  "setup_notification_title": "Keep your download running",
+  "setup_notification_desc": "LocalMind uses a notification to show download progress and keep your model downloading in the background if you switch apps.",
   "app_name": "LocalMind",
   "@app_name": {
     "description": "Application display name"

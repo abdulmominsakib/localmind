@@ -255,6 +255,18 @@ abstract class AppLocalizations {
   /// **'Feel free to switch apps while it finishes — progress stays in your notification bar.'**
   String get setup_highlight_background_desc;
 
+  /// No description provided for @setup_notification_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your download running'**
+  String get setup_notification_title;
+
+  /// No description provided for @setup_notification_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'LocalMind uses a notification to show download progress and keep your model downloading in the background if you switch apps.'**
+  String get setup_notification_desc;
+
   /// Application display name
   ///
   /// In en, this message translates to:

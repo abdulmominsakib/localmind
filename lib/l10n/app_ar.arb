@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "أنشئ مساعدين مخصصين، واحفظ تفضيلاتك عبر المحادثات، واربط أدوات MCP.",
   "setup_highlight_background_title": "يستمر التنزيل في الخلفية",
   "setup_highlight_background_desc": "يمكنك التبديل إلى تطبيقات أخرى أثناء اكتماله — سيظهر التقدم في شريط الإشعارات.",
+  "setup_notification_title": "حافظ على استمرار التنزيل",
+  "setup_notification_desc": "يستخدم LocalMind إشعارًا لعرض تقدم التنزيل وإبقاء تنزيل النموذج يعمل في الخلفية عند تبديل التطبيقات.",
   "app_name": "LocalMind",
   "app_tagline": "ذكاؤك. جهازك. قواعدك.",
   "app_version": "1.0.0",

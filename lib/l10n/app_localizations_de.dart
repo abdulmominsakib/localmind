@@ -78,6 +78,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du kannst problemlos die App wechseln – der Fortschritt bleibt in den Benachrichtigungen.';
 
   @override
+  String get setup_notification_title => 'Download im Hintergrund fortsetzen';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind nutzt eine Benachrichtigung, um den Fortschritt anzuzeigen und den Modell-Download beim App-Wechsel weiterlaufen zu lassen.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

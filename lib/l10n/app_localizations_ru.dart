@@ -79,6 +79,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Можно переключиться на другие приложения — прогресс останется в шторке уведомлений.';
 
   @override
+  String get setup_notification_title => 'Не прерывать загрузку';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind использует уведомление, чтобы показывать прогресс и продолжать загрузку модели в фоне при переключении приложений.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

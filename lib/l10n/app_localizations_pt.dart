@@ -79,6 +79,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pode trocar de app enquanto termina — o progresso continua na barra de notificações.';
 
   @override
+  String get setup_notification_title => 'Mantenha o download ativo';
+
+  @override
+  String get setup_notification_desc =>
+      'O LocalMind usa uma notificação para mostrar o progresso e manter o download do modelo em segundo plano se você trocar de app.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

@@ -309,7 +309,7 @@ class LmDownloadManagerNotifier extends Notifier<LmDownloadManagerState> {
   Future<void> _ensureNotifications() async {
     if (_notificationsReady) return;
     const initSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('@mipmap/ic_launcher_monochrome'),
       iOS: DarwinInitializationSettings(),
     );
     await _notifications.initialize(settings: initSettings);

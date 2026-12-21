@@ -77,6 +77,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'ダウンロード中に他のアプリへ切り替えても大丈夫。進捗は通知バーに表示されます。';
 
   @override
+  String get setup_notification_title => 'ダウンロードを継続するために';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMindはダウンロードの進捗を表示し、別のアプリへ切り替えてもバックグラウンドで継続するために通知を使用します。';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

@@ -18,8 +18,8 @@ class _HighlightSlide {
   final String description;
 }
 
-/// Swipeable showcase of LocalMind capabilities displayed while the first
-/// on-device model is downloading.
+/// Full-screen swipeable showcase of LocalMind capabilities displayed while
+/// the first on-device model is downloading.
 class DownloadHighlightsCarousel extends StatefulWidget {
   const DownloadHighlightsCarousel({super.key});
 
@@ -62,7 +62,7 @@ class _DownloadHighlightsCarouselState
       final next = (_currentPage + 1) % _slideCount;
       _pageController.animateToPage(
         next,
-        duration: const Duration(milliseconds: 350),
+        duration: const Duration(milliseconds: 380),
         curve: Curves.easeOutCubic,
       );
     });
@@ -117,47 +117,35 @@ class _DownloadHighlightsCarouselState
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final slides = _slides(l10n);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final viewportHeight = (132.0 * textScale.clamp(1.0, 1.5)).roundToDouble();
 
     return Cue.onMount(
       motion: .smooth(),
       child: Actor(
-        acts: [.fadeIn(), .slideY(from: 0.08)],
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: colors.surface,
-            border: Border.all(
-              color: colors.outline.withValues(alpha: isDark ? 0.65 : 0.85),
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NotificationListener<ScrollStartNotification>(
+        acts: [.fadeIn(), .slideY(from: -0.06)],
+        child: Column(
+          children: [
+            Expanded(
+              child: NotificationListener<ScrollStartNotification>(
                 onNotification: (notification) {
                   if (notification.dragDetails != null) {
                     _pauseAutoAdvance();
                   }
                   return false;
                 },
-                child: SizedBox(
-                  height: viewportHeight,
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: slides.length,
-                    onPageChanged: (index) {
-                      if (mounted) setState(() => _currentPage = index);
-                    },
-                    itemBuilder: (context, index) =>
-                        _HighlightSlideView(slide: slides[index]),
-                  ),
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: slides.length,
+                  onPageChanged: (index) {
+                    if (mounted) setState(() => _currentPage = index);
+                  },
+                  itemBuilder: (context, index) =>
+                      _HighlightSlideView(slide: slides[index]),
                 ),
               ),
-              const SizedBox(height: 10),
-              Row(
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   for (var i = 0; i < slides.length; i++)
@@ -174,13 +162,13 @@ class _DownloadHighlightsCarouselState
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 4,
-                          vertical: 4,
+                          vertical: 6,
                         ),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOut,
-                          width: i == _currentPage ? 18 : 6,
-                          height: 6,
+                          width: i == _currentPage ? 22 : 7,
+                          height: 7,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
                             color: i == _currentPage
@@ -194,8 +182,8 @@ class _DownloadHighlightsCarouselState
                     ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -213,55 +201,56 @@ class _HighlightSlideView extends StatelessWidget {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: isDark ? 0.14 : 0.08),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: HugeIcon(
-                icon: slide.icon,
-                size: 20,
-                color: colors.primary,
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: isDark ? 0.14 : 0.08),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: colors.outline.withValues(
+                      alpha: isDark ? 0.5 : 0.65,
+                    ),
+                  ),
+                ),
+                child: Center(
+                  child: HugeIcon(
+                    icon: slide.icon,
+                    size: 36,
+                    color: colors.primary,
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  slide.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    height: 1.25,
-                  ),
+              const SizedBox(height: 28),
+              Text(
+                slide.title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  height: 1.2,
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  slide.description,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    height: 1.45,
-                  ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                slide.description,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.5,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

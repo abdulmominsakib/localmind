@@ -77,6 +77,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '다운로드 중 다른 앱을 사용해도 괜찮습니다. 알림 표시줄에서 진행 상황을 확인하세요.';
 
   @override
+  String get setup_notification_title => '다운로드 계속 진행하기';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind는 다운로드 진행률을 표시하고 다른 앱으로 전환해도 백그라운드에서 모델 다운로드를 이어가기 위해 알림을 사용합니다.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

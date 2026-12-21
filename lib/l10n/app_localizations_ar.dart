@@ -78,6 +78,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكنك التبديل إلى تطبيقات أخرى أثناء اكتماله — سيظهر التقدم في شريط الإشعارات.';
 
   @override
+  String get setup_notification_title => 'حافظ على استمرار التنزيل';
+
+  @override
+  String get setup_notification_desc =>
+      'يستخدم LocalMind إشعارًا لعرض تقدم التنزيل وإبقاء تنزيل النموذج يعمل في الخلفية عند تبديل التطبيقات.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

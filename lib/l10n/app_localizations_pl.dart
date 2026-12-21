@@ -79,6 +79,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Możesz przełączyć się na inne aplikacje — postęp zobaczysz na pasku powiadomień.';
 
   @override
+  String get setup_notification_title => 'Utrzymaj pobieranie w tle';
+
+  @override
+  String get setup_notification_desc =>
+      'LocalMind używa powiadomienia, aby pokazywać postęp i kontynuować pobieranie modelu w tle po przełączeniu aplikacji.';
+
+  @override
   String get app_name => 'LocalMind';
 
   @override

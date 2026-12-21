@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "Erstelle eigene Assistenten, merke dir Vorlieben über Chats hinweg und verbinde MCP-Tools.",
   "setup_highlight_background_title": "Läuft im Hintergrund weiter",
   "setup_highlight_background_desc": "Du kannst problemlos die App wechseln – der Fortschritt bleibt in den Benachrichtigungen.",
+  "setup_notification_title": "Download im Hintergrund fortsetzen",
+  "setup_notification_desc": "LocalMind nutzt eine Benachrichtigung, um den Fortschritt anzuzeigen und den Modell-Download beim App-Wechsel weiterlaufen zu lassen.",
   "app_name": "LocalMind",
   "app_tagline": "Ihre KI. Ihr Gerät. Ihre Regeln.",
   "app_version": "1.0.0",

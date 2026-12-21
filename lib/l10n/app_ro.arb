@@ -21,6 +21,8 @@
   "setup_highlight_tools_desc": "Creează asistenți personalizați, păstrează preferințele între discuții și conectează unelte MCP.",
   "setup_highlight_background_title": "Continuă în fundal",
   "setup_highlight_background_desc": "Poți folosi alte aplicații cât timp se descarcă — progresul rămâne în bara de notificări.",
+  "setup_notification_title": "Păstrează descărcarea activă",
+  "setup_notification_desc": "LocalMind folosește o notificare pentru a afișa progresul și a continua descărcarea modelului în fundal dacă schimbi aplicația.",
   "app_name": "LocalMind",
   "app_tagline": "AI-ul tău. Dispozitivul tău. Regulile tale.",
   "app_version": "1.0.0",
