@@ -4057,6 +4057,16 @@ class AppLocalizationsZh extends AppLocalizations {
       '连接到使用 --api 启动的 Automatic1111、Forge 或 SD.Next 服务器。其模型可在图像聊天和 [picture] 标签中绘制图像。';
 
   @override
+  String get server_type_local_dream => 'Local Dream';
+
+  @override
+  String get server_type_local_dream_display => 'Local Dream';
+
+  @override
+  String get add_server_local_dream_subtitle =>
+      'Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.';
+
+  @override
   String get stable_diffusion_options => '图像选项';
 
   @override

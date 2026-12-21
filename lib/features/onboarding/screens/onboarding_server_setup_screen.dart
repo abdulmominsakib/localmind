@@ -91,6 +91,11 @@ class _OnboardingServerSetupScreenState
         defaultPort = AppConstants.stableDiffusionDefaultPort.toString();
         defaultHost = Platform.isAndroid ? '192.168.0.0' : '127.0.0.1';
         break;
+      case ServerType.localDream:
+        defaultName = 'Local Dream';
+        defaultPort = AppConstants.localDreamControlDefaultPort.toString();
+        defaultHost = '127.0.0.1';
+        break;
     }
 
     _nameController = TextEditingController(text: defaultName);
@@ -114,6 +119,7 @@ class _OnboardingServerSetupScreenState
       ServerType.standardCompute => 443,
       ServerType.onDevice => 0,
       ServerType.stableDiffusion => AppConstants.stableDiffusionDefaultPort,
+      ServerType.localDream => AppConstants.localDreamControlDefaultPort,
     };
   }
 
@@ -345,6 +351,8 @@ class _OnboardingServerSetupScreenState
         return l10n.server_type_on_device;
       case ServerType.stableDiffusion:
         return l10n.server_type_stable_diffusion;
+      case ServerType.localDream:
+        return l10n.server_type_local_dream;
     }
   }
 

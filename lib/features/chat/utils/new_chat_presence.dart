@@ -52,6 +52,7 @@ class NewChatPresence {
       ServerType.requesty => (NewChatReach.cloud, AsciiLogo.requesty),
       ServerType.standardCompute => (NewChatReach.cloud, AsciiLogo.server),
       ServerType.stableDiffusion => (NewChatReach.endpoint, AsciiLogo.server),
+      ServerType.localDream => (NewChatReach.endpoint, AsciiLogo.server),
     };
     return NewChatPresence(reach: reach, logo: logo, serverType: serverType);
   }

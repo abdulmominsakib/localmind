@@ -223,6 +223,7 @@ class _ImageService extends ImageGenerationService {
     required CancelToken cancelToken,
     ImageApiFormat format = ImageApiFormat.openAI,
     StableDiffusionOptions stableDiffusion = const StableDiffusionOptions(),
+    Uri? localDreamControlEndpoint,
   }) async {
     prompts.add(prompt);
     return GeneratedImage(Uint8List.fromList([1, 2, 3]), 'png');

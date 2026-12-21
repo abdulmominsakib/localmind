@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show compute;
 
+import '../../../core/constants/app_constants.dart';
 import '../../servers/data/models/stable_diffusion_options.dart';
 
 /// The wire format an image endpoint speaks.
@@ -17,6 +18,12 @@ enum ImageApiFormat {
   /// `POST /sdapi/v1/txt2img` (Automatic1111, Forge, SD.Next):
   /// `{prompt, steps, width, height, override_settings}` in, `images[0]` out.
   automatic1111,
+
+  /// `POST /generate` (Local Dream native backend):
+  /// `{prompt, steps, width, height, output_format: "png", show_diffusion_process: false}`
+  /// in, SSE stream (`event: progress`, `event: complete`, `event: error`) out,
+  /// with optional Host Mode `/select` + `/status` + `/health` handshake.
+  localDream,
 }
 
 enum ImageGenerationFailure implements Exception {
@@ -46,6 +53,7 @@ class ImageGenerationService {
   ImageGenerationService(
     this._dio, {
     this.timeout = const Duration(minutes: 3),
+    this.localDreamPollInterval = const Duration(milliseconds: 300),
   });
 
   static const _maxImageBytes = 20 * 1024 * 1024;
@@ -53,6 +61,7 @@ class ImageGenerationService {
   static const _maxPixels = 24 * 1024 * 1024;
   final Dio _dio;
   final Duration timeout;
+  final Duration localDreamPollInterval;
 
   Future<GeneratedImage> generate({
     required Uri endpoint,
@@ -63,11 +72,25 @@ class ImageGenerationService {
     required CancelToken cancelToken,
     ImageApiFormat format = ImageApiFormat.openAI,
     StableDiffusionOptions stableDiffusion = const StableDiffusionOptions(),
+    Uri? localDreamControlEndpoint,
   }) async {
     final timer = Timer(timeout, () {
       cancelToken.cancel(ImageGenerationFailure.timeout);
     });
     try {
+      if (format == ImageApiFormat.localDream &&
+          localDreamControlEndpoint != null &&
+          modelId != AppConstants.localDreamActiveModelId) {
+        await _ensureLocalDreamModelReady(
+          controlBase: localDreamControlEndpoint,
+          generateEndpoint: endpoint,
+          authHeaders: authHeaders,
+          modelId: modelId,
+          options: stableDiffusion,
+          cancelToken: cancelToken,
+        );
+      }
+
       final response = await _dio.postUri<ResponseBody>(
         endpoint,
         data: switch (format) {
@@ -84,20 +107,35 @@ class ImageGenerationService {
             'override_settings': {'sd_model_checkpoint': modelId},
             'override_settings_restore_afterwards': true,
           },
+          ImageApiFormat.localDream => {
+            'prompt': prompt,
+            'steps': stableDiffusion.steps,
+            'width': stableDiffusion.width,
+            'height': stableDiffusion.height,
+            'output_format': 'png',
+            'show_diffusion_process': false,
+          },
         },
         options: _options(headers: authHeaders),
         cancelToken: cancelToken,
       );
-      final responseBytes = await _read(response, _maxJsonBytes);
-      final payload = await compute(
-        switch (format) {
-          ImageApiFormat.openAI => _decode,
-          ImageApiFormat.automatic1111 => _decodeAutomatic1111,
-        },
-        (responseBytes, allowsUrlResults),
-      );
-      final bytes =
-          payload.bytes ?? await _download(endpoint, payload.url!, cancelToken);
+      final Uint8List bytes;
+      if (format == ImageApiFormat.localDream) {
+        bytes = await _readLocalDreamSse(response, _maxJsonBytes);
+      } else {
+        final responseBytes = await _read(response, _maxJsonBytes);
+        final payload = await compute(
+          switch (format) {
+            ImageApiFormat.openAI => _decode,
+            ImageApiFormat.automatic1111 => _decodeAutomatic1111,
+            ImageApiFormat.localDream => _decode,
+          },
+          (responseBytes, allowsUrlResults),
+        );
+        bytes =
+            payload.bytes ??
+            await _download(endpoint, payload.url!, cancelToken);
+      }
       final image = await _validate(bytes);
       if (cancelToken.isCancelled) throw cancelToken.cancelError!;
       return image;
@@ -191,6 +229,176 @@ class ImageGenerationService {
       cancelToken: cancelToken,
     );
     return _read(response, _maxImageBytes);
+  }
+
+  static Uint8List _decodeBase64(String value) => base64Decode(value);
+
+  static Uri _localDreamHealthUri(Uri generateEndpoint) {
+    final path = generateEndpoint.path;
+    final healthPath = path.endsWith('/generate')
+        ? '${path.substring(0, path.length - '/generate'.length)}/health'
+        : '/health';
+    return generateEndpoint.replace(path: healthPath);
+  }
+
+  static Uri _localDreamControlUri(Uri controlBase, String route) {
+    final basePath = controlBase.path.endsWith('/')
+        ? controlBase.path.substring(0, controlBase.path.length - 1)
+        : controlBase.path;
+    return controlBase.replace(path: '$basePath$route');
+  }
+
+  static Map<String, dynamic>? _asJsonMap(dynamic data) {
+    if (data is Map) return Map<String, dynamic>.from(data);
+    if (data is String && data.trim().startsWith('{')) {
+      final decoded = jsonDecode(data);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    }
+    return null;
+  }
+
+  Future<bool> _probeLocalDreamHealth(
+    Uri healthUri,
+    Map<String, String> authHeaders,
+    CancelToken cancelToken,
+  ) async {
+    try {
+      final response = await _dio.getUri<dynamic>(
+        healthUri,
+        options: Options(headers: authHeaders, followRedirects: false),
+        cancelToken: cancelToken,
+      );
+      return response.statusCode == 200;
+    } on DioException catch (e) {
+      if (CancelToken.isCancel(e)) rethrow;
+      return false;
+    }
+  }
+
+  Future<void> _ensureLocalDreamModelReady({
+    required Uri controlBase,
+    required Uri generateEndpoint,
+    required Map<String, String> authHeaders,
+    required String modelId,
+    required StableDiffusionOptions options,
+    required CancelToken cancelToken,
+  }) async {
+    final statusUri = _localDreamControlUri(controlBase, '/status');
+    final selectUri = _localDreamControlUri(controlBase, '/select');
+    final healthUri = _localDreamHealthUri(generateEndpoint);
+    final requestOptions = Options(
+      headers: authHeaders,
+      followRedirects: false,
+    );
+
+    final initialResponse = await _dio.getUri<dynamic>(
+      statusUri,
+      options: requestOptions,
+      cancelToken: cancelToken,
+    );
+    final initial = _asJsonMap(initialResponse.data);
+    if (initial != null &&
+        initial['state'] == 'running' &&
+        initial['serving_model_id'] == modelId) {
+      final statusWidth = initial['width'];
+      final statusHeight = initial['height'];
+      final resolutionMatches =
+          statusWidth == null ||
+          (statusWidth == options.width && statusHeight == options.height);
+      if (resolutionMatches &&
+          await _probeLocalDreamHealth(healthUri, authHeaders, cancelToken)) {
+        return;
+      }
+    }
+
+    await _dio.postUri<dynamic>(
+      selectUri,
+      data: {
+        'model_id': modelId,
+        'width': options.width,
+        'height': options.height,
+      },
+      options: requestOptions,
+      cancelToken: cancelToken,
+    );
+
+    while (true) {
+      if (cancelToken.isCancelled) throw cancelToken.cancelError!;
+      final statusResponse = await _dio.getUri<dynamic>(
+        statusUri,
+        options: requestOptions,
+        cancelToken: cancelToken,
+      );
+      final status = _asJsonMap(statusResponse.data);
+      final state = status?['state'];
+      if (state == 'error') {
+        final errorModelId = status?['error_model_id'];
+        if (errorModelId == null || errorModelId == modelId) {
+          throw ImageGenerationFailure.failed;
+        }
+      }
+      if (state == 'running' && status?['serving_model_id'] == modelId) {
+        if (await _probeLocalDreamHealth(healthUri, authHeaders, cancelToken)) {
+          return;
+        }
+      }
+      await Future<void>.delayed(localDreamPollInterval);
+      if (cancelToken.isCancelled) throw cancelToken.cancelError!;
+    }
+  }
+
+  Future<Uint8List> _readLocalDreamSse(
+    Response<ResponseBody> response,
+    int limit,
+  ) async {
+    final body = response.data;
+    if (body == null) throw ImageGenerationFailure.invalid;
+
+    Future<Uint8List?> handleLine(String rawLine) async {
+      final line = rawLine.endsWith('\r')
+          ? rawLine.substring(0, rawLine.length - 1)
+          : rawLine;
+      if (!line.startsWith('data:')) return null;
+      final payload = line.substring(5).trimLeft();
+      if (payload.isEmpty) return null;
+      final decoded = jsonDecode(payload);
+      if (decoded is! Map) throw ImageGenerationFailure.invalid;
+      final type = decoded['type'];
+      if (type == 'error') throw ImageGenerationFailure.failed;
+      if (type != 'complete') return null;
+
+      var base64 = decoded['image'];
+      if (base64 is! String || base64.isEmpty) {
+        throw ImageGenerationFailure.invalid;
+      }
+      final comma = base64.indexOf(',');
+      if (base64.startsWith('data:') && comma > 0) {
+        base64 = base64.substring(comma + 1);
+      }
+      if (base64.length > (_maxImageBytes * 4 ~/ 3) + 4) {
+        throw ImageGenerationFailure.invalid;
+      }
+      return compute(_decodeBase64, base64);
+    }
+
+    var buffer = '';
+    await for (final chunk in utf8.decoder.bind(body.stream)) {
+      buffer += chunk;
+      final lines = buffer.split('\n');
+      buffer = lines.removeLast();
+      if (buffer.length > limit) throw ImageGenerationFailure.invalid;
+      for (final line in lines) {
+        if (line.length > limit) throw ImageGenerationFailure.invalid;
+        final result = await handleLine(line);
+        if (result != null) return result;
+      }
+    }
+    if (buffer.isNotEmpty) {
+      if (buffer.length > limit) throw ImageGenerationFailure.invalid;
+      final result = await handleLine(buffer);
+      if (result != null) return result;
+    }
+    throw ImageGenerationFailure.invalid;
   }
 
   Future<Uint8List> _read(Response<ResponseBody> response, int limit) async {

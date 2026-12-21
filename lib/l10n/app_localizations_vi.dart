@@ -4211,6 +4211,16 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kết nối với máy chủ Automatic1111, Forge hoặc SD.Next đã khởi chạy với --api. Các mô hình trên máy chủ này tạo ảnh trong cuộc trò chuyện có ảnh và qua thẻ ảnh.';
 
   @override
+  String get server_type_local_dream => 'Local Dream';
+
+  @override
+  String get server_type_local_dream_display => 'Local Dream';
+
+  @override
+  String get add_server_local_dream_subtitle =>
+      'Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.';
+
+  @override
   String get stable_diffusion_options => 'Tùy chọn ảnh';
 
   @override

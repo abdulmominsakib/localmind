@@ -4233,6 +4233,16 @@ class AppLocalizationsRo extends AppLocalizations {
       'Conectează-te la un server Automatic1111, Forge sau SD.Next pornit cu --api. Modelele sale generează imagini în conversațiile cu imagini și prin etichetele pentru imagini.';
 
   @override
+  String get server_type_local_dream => 'Local Dream';
+
+  @override
+  String get server_type_local_dream_display => 'Local Dream';
+
+  @override
+  String get add_server_local_dream_subtitle =>
+      'Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.';
+
+  @override
   String get stable_diffusion_options => 'Opțiuni pentru imagini';
 
   @override

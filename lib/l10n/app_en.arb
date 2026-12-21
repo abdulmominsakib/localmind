@@ -4233,6 +4233,18 @@
   "@add_server_stable_diffusion_subtitle": {
     "description": "Add server screen subtitle for Stable Diffusion"
   },
+  "server_type_local_dream": "Local Dream",
+  "@server_type_local_dream": {
+    "description": "Local Dream server type card title"
+  },
+  "server_type_local_dream_display": "Local Dream",
+  "@server_type_local_dream_display": {
+    "description": "Local Dream server type display"
+  },
+  "add_server_local_dream_subtitle": "Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.",
+  "@add_server_local_dream_subtitle": {
+    "description": "Add server screen subtitle for Local Dream"
+  },
   "stable_diffusion_options": "Image options",
   "@stable_diffusion_options": {
     "description": "Section title for Stable Diffusion steps and size on the add server screen"

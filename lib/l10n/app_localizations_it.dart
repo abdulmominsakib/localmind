@@ -4218,6 +4218,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Connettiti a un server Automatic1111, Forge o SD.Next avviato con --api. I suoi modelli generano immagini nelle chat con immagini e tramite i tag [picture].';
 
   @override
+  String get server_type_local_dream => 'Local Dream';
+
+  @override
+  String get server_type_local_dream_display => 'Local Dream';
+
+  @override
+  String get add_server_local_dream_subtitle =>
+      'Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.';
+
+  @override
   String get stable_diffusion_options => 'Opzioni immagine';
 
   @override

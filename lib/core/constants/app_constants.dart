@@ -31,6 +31,17 @@ class AppConstants {
   /// Automatic1111, Forge and SD.Next listen here by default.
   static const int stableDiffusionDefaultPort = 7860;
 
+  /// Local Dream Host Mode control API port (`/info`, `/models`, `/select`,
+  /// `/status`, `/stop`).
+  static const int localDreamControlDefaultPort = 8808;
+
+  /// Local Dream native generation backend port (`/health`, `/generate`).
+  static const int localDreamGenerationDefaultPort = 8081;
+
+  /// Synthetic model id used when connecting directly to Local Dream's native
+  /// `:8081` generation port without Host Mode (`:8808`).
+  static const String localDreamActiveModelId = 'localdream-active';
+
   static const String openRouterBaseUrl = 'https://openrouter.ai/api/v1';
   static const String requestyBaseUrl = 'https://router.requesty.ai/v1';
   static const String standardComputeBaseUrl = 'https://api.stdcmpt.com/v1';

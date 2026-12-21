@@ -7665,6 +7665,24 @@ abstract class AppLocalizations {
   /// **'Connect to an Automatic1111, Forge or SD.Next server started with --api. Its models draw images in image chats and picture tags.'**
   String get add_server_stable_diffusion_subtitle;
 
+  /// Local Dream server type card title
+  ///
+  /// In en, this message translates to:
+  /// **'Local Dream'**
+  String get server_type_local_dream;
+
+  /// Local Dream server type display
+  ///
+  /// In en, this message translates to:
+  /// **'Local Dream'**
+  String get server_type_local_dream_display;
+
+  /// Add server screen subtitle for Local Dream
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.'**
+  String get add_server_local_dream_subtitle;
+
   /// Section title for Stable Diffusion steps and size on the add server screen
   ///
   /// In en, this message translates to:

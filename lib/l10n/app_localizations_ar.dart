@@ -4182,6 +4182,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'اتصل بخادم Automatic1111 أو Forge أو SD.Next مشغّل باستخدام --api. ترسم نماذجه الصور في محادثات الصور ووسوم الصور.';
 
   @override
+  String get server_type_local_dream => 'Local Dream';
+
+  @override
+  String get server_type_local_dream_display => 'Local Dream';
+
+  @override
+  String get add_server_local_dream_subtitle =>
+      'Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.';
+
+  @override
   String get stable_diffusion_options => 'خيارات الصورة';
 
   @override

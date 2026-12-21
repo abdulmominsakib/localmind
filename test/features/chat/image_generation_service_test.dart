@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:localmind/core/constants/app_constants.dart';
 import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/features/chat/data/image_generation_service.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
@@ -289,6 +290,270 @@ void main() {
     );
     expect(token.isCancelled, isTrue);
   });
+
+  group('Local Dream SSE image generation', () {
+    test(
+      'Host Mode selects model, polls until running + healthy, and decodes SSE complete',
+      () async {
+        final calls = <String>[];
+        var statusPolls = 0;
+        final adapter = _Adapter((request) {
+          calls.add('${request.method} ${request.uri}');
+          switch ('${request.method} ${request.uri}') {
+            case 'GET http://127.0.0.1:8808/status':
+              statusPolls++;
+              if (statusPolls == 1) {
+                return _json({'state': 'idle', 'serving_model_id': null});
+              }
+              if (statusPolls == 2) {
+                return _json({
+                  'state': 'starting',
+                  'serving_model_id': 'sd15-qnn',
+                });
+              }
+              return _json({
+                'state': 'running',
+                'serving_model_id': 'sd15-qnn',
+                'width': 512,
+                'height': 512,
+              });
+            case 'POST http://127.0.0.1:8808/select':
+              expect(request.data, {
+                'model_id': 'sd15-qnn',
+                'width': 512,
+                'height': 512,
+              });
+              return _json({'ok': true});
+            case 'GET http://127.0.0.1:8081/health':
+              return ResponseBody.fromString('', 200);
+            case 'POST http://127.0.0.1:8081/generate':
+              expect(request.data, {
+                'prompt': 'A sunset over mountains',
+                'steps': 20,
+                'width': 512,
+                'height': 512,
+                'output_format': 'png',
+                'show_diffusion_process': false,
+              });
+              final sse =
+                  'event: progress\n'
+                  'data: {"type":"progress","step":1,"total_steps":20}\n\n'
+                  'event: complete\n'
+                  'data: {"type":"complete","image":"$_png","format":"png"}\n\n';
+              return _sseChunked(sse, splitAt: 42);
+            default:
+              throw StateError(
+                'Unexpected request: ${request.method} ${request.uri}',
+              );
+          }
+        });
+
+        final service = ImageGenerationService(
+          Dio()..httpClientAdapter = adapter,
+          localDreamPollInterval: Duration.zero,
+        );
+        final result = await service.generate(
+          endpoint: Uri.parse('http://127.0.0.1:8081/generate'),
+          authHeaders: const {},
+          allowsUrlResults: false,
+          modelId: 'sd15-qnn',
+          prompt: 'A sunset over mountains',
+          cancelToken: CancelToken(),
+          format: ImageApiFormat.localDream,
+          stableDiffusion: const StableDiffusionOptions(
+            steps: 20,
+            width: 512,
+            height: 512,
+          ),
+          localDreamControlEndpoint: Uri.parse('http://127.0.0.1:8808'),
+        );
+
+        expect(result.extension, 'png');
+        expect(result.bytes, base64Decode(_png));
+        expect(calls, [
+          'GET http://127.0.0.1:8808/status',
+          'POST http://127.0.0.1:8808/select',
+          'GET http://127.0.0.1:8808/status',
+          'GET http://127.0.0.1:8808/status',
+          'GET http://127.0.0.1:8081/health',
+          'POST http://127.0.0.1:8081/generate',
+        ]);
+      },
+    );
+
+    test(
+      'Host Mode skips /select when model and resolution are already running and healthy',
+      () async {
+        final calls = <String>[];
+        final adapter = _Adapter((request) {
+          calls.add('${request.method} ${request.uri}');
+          if (request.uri.path == '/status') {
+            return _json({
+              'state': 'running',
+              'serving_model_id': 'sd15-qnn',
+              'width': 512,
+              'height': 512,
+            });
+          }
+          if (request.uri.path == '/health') {
+            return ResponseBody.fromString('', 200);
+          }
+          return _sseChunked(
+            'event: complete\ndata: {"type":"complete","image":"$_png"}\n\n',
+          );
+        });
+
+        final service = ImageGenerationService(
+          Dio()..httpClientAdapter = adapter,
+          localDreamPollInterval: Duration.zero,
+        );
+        final result = await service.generate(
+          endpoint: Uri.parse('http://127.0.0.1:8081/generate'),
+          authHeaders: const {},
+          allowsUrlResults: false,
+          modelId: 'sd15-qnn',
+          prompt: 'Draw a cat',
+          cancelToken: CancelToken(),
+          format: ImageApiFormat.localDream,
+          localDreamControlEndpoint: Uri.parse('http://127.0.0.1:8808'),
+        );
+
+        expect(result.bytes, base64Decode(_png));
+        expect(calls, [
+          'GET http://127.0.0.1:8808/status',
+          'GET http://127.0.0.1:8081/health',
+          'POST http://127.0.0.1:8081/generate',
+        ]);
+      },
+    );
+
+    test(
+      'Direct Mode skips control endpoints and posts straight to /generate',
+      () async {
+        final calls = <String>[];
+        final adapter = _Adapter((request) {
+          calls.add('${request.method} ${request.uri}');
+          return _sseChunked(
+            'event: complete\ndata: {"type":"complete","image":"$_png"}\n\n',
+          );
+        });
+
+        final service = ImageGenerationService(
+          Dio()..httpClientAdapter = adapter,
+        );
+        final result = await service.generate(
+          endpoint: Uri.parse('http://127.0.0.1:8081/generate'),
+          authHeaders: const {},
+          allowsUrlResults: false,
+          modelId: AppConstants.localDreamActiveModelId,
+          prompt: 'Draw a bird',
+          cancelToken: CancelToken(),
+          format: ImageApiFormat.localDream,
+          localDreamControlEndpoint: Uri.parse('http://127.0.0.1:8808'),
+        );
+
+        expect(result.bytes, base64Decode(_png));
+        expect(calls, ['POST http://127.0.0.1:8081/generate']);
+      },
+    );
+
+    test('SSE error event maps to ImageGenerationFailure.failed', () async {
+      final service = ImageGenerationService(
+        Dio()
+          ..httpClientAdapter = _Adapter(
+            (_) => _sseChunked(
+              'event: error\ndata: {"type":"error","message":"boom"}\n\n',
+            ),
+          ),
+      );
+      await expectLater(
+        service.generate(
+          endpoint: Uri.parse('http://127.0.0.1:8081/generate'),
+          authHeaders: const {},
+          allowsUrlResults: false,
+          modelId: AppConstants.localDreamActiveModelId,
+          prompt: 'Draw a bird',
+          cancelToken: CancelToken(),
+          format: ImageApiFormat.localDream,
+        ),
+        throwsA(ImageGenerationFailure.failed),
+      );
+    });
+
+    test(
+      'Host Mode /status error maps to ImageGenerationFailure.failed',
+      () async {
+        var polls = 0;
+        final service = ImageGenerationService(
+          Dio()
+            ..httpClientAdapter = _Adapter((request) {
+              if (request.uri.path == '/select') return _json({'ok': true});
+              polls++;
+              if (polls == 1) return _json({'state': 'idle'});
+              return _json({
+                'state': 'error',
+                'error_model_id': 'sd15-qnn',
+                'message': 'out of memory',
+              });
+            }),
+          localDreamPollInterval: Duration.zero,
+        );
+        await expectLater(
+          service.generate(
+            endpoint: Uri.parse('http://127.0.0.1:8081/generate'),
+            authHeaders: const {},
+            allowsUrlResults: false,
+            modelId: 'sd15-qnn',
+            prompt: 'Draw a bird',
+            cancelToken: CancelToken(),
+            format: ImageApiFormat.localDream,
+            localDreamControlEndpoint: Uri.parse('http://127.0.0.1:8808'),
+          ),
+          throwsA(ImageGenerationFailure.failed),
+        );
+      },
+    );
+
+    test(
+      'SSE stream ending without complete maps to ImageGenerationFailure.invalid',
+      () async {
+        final service = ImageGenerationService(
+          Dio()
+            ..httpClientAdapter = _Adapter(
+              (_) => _sseChunked(
+                'event: progress\ndata: {"type":"progress","step":1,"total_steps":2}\n\n',
+              ),
+            ),
+        );
+        await expectLater(
+          service.generate(
+            endpoint: Uri.parse('http://127.0.0.1:8081/generate'),
+            authHeaders: const {},
+            allowsUrlResults: false,
+            modelId: AppConstants.localDreamActiveModelId,
+            prompt: 'Draw a bird',
+            cancelToken: CancelToken(),
+            format: ImageApiFormat.localDream,
+          ),
+          throwsA(ImageGenerationFailure.invalid),
+        );
+      },
+    );
+  });
+}
+
+ResponseBody _sseChunked(String body, {int? splitAt}) {
+  final bytes = Uint8List.fromList(utf8.encode(body));
+  final chunks = splitAt != null && splitAt > 0 && splitAt < bytes.length
+      ? [bytes.sublist(0, splitAt), bytes.sublist(splitAt)]
+      : [bytes];
+  return ResponseBody(
+    Stream<Uint8List>.fromIterable(chunks),
+    200,
+    headers: {
+      Headers.contentTypeHeader: ['text/event-stream'],
+    },
+  );
 }
 
 ResponseBody _json(Map<String, Object?> body) => ResponseBody.fromString(

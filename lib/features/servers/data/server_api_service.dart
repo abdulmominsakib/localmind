@@ -45,6 +45,11 @@ class ServerApiService {
     } else if (server.type == ServerType.ollama) {
       endpointsToTry.add('${server.baseUrl}$prefix/api/tags');
       endpointsToTry.add('${server.baseUrl}$prefix/api/version');
+    } else if (server.type == ServerType.localDream) {
+      final health = server.localDreamHealthEndpoint;
+      if (health != null && health.isNotEmpty) {
+        endpointsToTry.add(health);
+      }
     }
 
     ConnectionDiagnosis? worst;
@@ -166,6 +171,15 @@ class ServerApiService {
       return [];
     }
     try {
+      if (server.type == ServerType.localDream &&
+          server.localDreamControlBaseUrl == null) {
+        await _dio.get(
+          server.modelsEndpoint,
+          options: Options(headers: buildServerAuthHeaders(server)),
+        );
+        return [_localDreamActiveModel(server)];
+      }
+
       Response response;
       try {
         response = await _dio.get(
@@ -179,6 +193,20 @@ class ServerApiService {
             '${server.baseUrl}${server.apiPathPrefix}/v1/models',
             options: Options(headers: buildServerAuthHeaders(server)),
           );
+        } else if (server.type == ServerType.localDream &&
+            server.localDreamHealthEndpoint != null) {
+          try {
+            final healthResponse = await _dio.get(
+              server.localDreamHealthEndpoint!,
+              options: Options(headers: buildServerAuthHeaders(server)),
+            );
+            if (healthResponse.statusCode == 200) {
+              return [_localDreamActiveModel(server)];
+            }
+          } catch (_) {
+            // Fall through to report the original Host Mode error.
+          }
+          rethrow;
         } else {
           rethrow;
         }
@@ -208,6 +236,9 @@ class ServerApiService {
           break;
         case ServerType.stableDiffusion:
           models = parseStableDiffusionModels(response.data, server);
+          break;
+        case ServerType.localDream:
+          models = parseLocalDreamModels(response.data, server);
           break;
       }
       return models;
@@ -254,6 +285,7 @@ class ServerApiService {
         server.type == ServerType.standardCompute ||
         server.type == ServerType.openAICompatible ||
         server.type == ServerType.stableDiffusion ||
+        server.type == ServerType.localDream ||
         server.isOnDevice) {
       return {};
     }
@@ -278,6 +310,7 @@ class ServerApiService {
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
         server.type == ServerType.stableDiffusion ||
+        server.type == ServerType.localDream ||
         server.isOnDevice) {
       return;
     }
@@ -307,6 +340,7 @@ class ServerApiService {
       case ServerType.standardCompute:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         break;
     }
   }
@@ -320,6 +354,7 @@ class ServerApiService {
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
         server.type == ServerType.stableDiffusion ||
+        server.type == ServerType.localDream ||
         server.isOnDevice) {
       return null;
     }
@@ -372,6 +407,7 @@ class ServerApiService {
       case ServerType.standardCompute:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         return null;
     }
   }
@@ -407,6 +443,7 @@ class ServerApiService {
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
         server.type == ServerType.stableDiffusion ||
+        server.type == ServerType.localDream ||
         server.isOnDevice) {
       return;
     }
@@ -440,6 +477,7 @@ class ServerApiService {
       case ServerType.standardCompute:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         break;
     }
   }
@@ -1209,6 +1247,42 @@ class ServerApiService {
         serverType: server.type,
         serverId: server.id,
         isImageGeneration: true,
+      );
+    }
+    return models.values.toList();
+  }
+
+  static ModelInfo _localDreamActiveModel(Server server) => ModelInfo(
+    id: AppConstants.localDreamActiveModelId,
+    name: 'Active Local Dream model',
+    serverType: server.type,
+    serverId: server.id,
+    isImageGeneration: true,
+  );
+
+  /// Local Dream's Host Mode `/models` returns `{ "models": [ { "id", "name", ... } ] }`.
+  @visibleForTesting
+  static List<ModelInfo> parseLocalDreamModels(dynamic data, Server server) {
+    if (data is String && data.trim().startsWith('{')) {
+      data = jsonDecode(data);
+    }
+    if (data is! Map || data['models'] is! List) {
+      throw const FormatException('Invalid Local Dream model list');
+    }
+    final models = <String, ModelInfo>{};
+    for (final item in (data['models'] as List).whereType<Map>()) {
+      final id = item['id']?.toString().trim() ?? '';
+      if (id.isEmpty) continue;
+      final name = item['name']?.toString().trim() ?? '';
+      models.putIfAbsent(
+        id,
+        () => ModelInfo(
+          id: id,
+          name: name.isNotEmpty ? name : id,
+          serverType: server.type,
+          serverId: server.id,
+          isImageGeneration: true,
+        ),
       );
     }
     return models.values.toList();

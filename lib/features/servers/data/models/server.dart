@@ -241,19 +241,56 @@ class Server {
         return '$baseUrl/chat/completions';
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         return '';
     }
+  }
+
+  /// Base URL for Local Dream's native generation port (`:8081`).
+  /// Returns `null` for non-Local Dream servers or invalid hosts.
+  String? get localDreamGenerationBaseUrl {
+    if (type != ServerType.localDream) return null;
+    final parsed = parseServerAddressInput(baseUrl);
+    if (parsed == null || parsed.host.isEmpty) return null;
+    return parsed
+        .replace(port: AppConstants.localDreamGenerationDefaultPort)
+        .toString();
+  }
+
+  /// Base URL for Local Dream's Host Mode control API (e.g. `:8808`).
+  /// Returns `null` when configured directly against `:8081`.
+  String? get localDreamControlBaseUrl {
+    if (type != ServerType.localDream) return null;
+    final parsed = parseServerAddressInput(baseUrl);
+    if (parsed == null || parsed.host.isEmpty) return null;
+    final effectivePort = parsed.hasPort ? parsed.port : port;
+    if (effectivePort == AppConstants.localDreamGenerationDefaultPort) {
+      return null;
+    }
+    return '$baseUrl$apiPathPrefix';
+  }
+
+  /// Health-check URL for Local Dream's native generation backend.
+  String? get localDreamHealthEndpoint {
+    final genBase = localDreamGenerationBaseUrl;
+    if (genBase == null) return null;
+    return '$genBase${_apiPath('/health')}';
   }
 
   String? get imageGenerationEndpoint => switch (type) {
     ServerType.openRouter => '$baseUrl/images',
     ServerType.openAICompatible => '$baseUrl$_openAiPrefix/images/generations',
     ServerType.stableDiffusion => '$baseUrl${_apiPath('/sdapi/v1/txt2img')}',
+    ServerType.localDream =>
+      localDreamGenerationBaseUrl == null
+          ? null
+          : '$localDreamGenerationBaseUrl${_apiPath('/generate')}',
     _ => null,
   };
 
   /// Whether this server can only draw images, never chat.
-  bool get isImageOnly => type == ServerType.stableDiffusion;
+  bool get isImageOnly =>
+      type == ServerType.stableDiffusion || type == ServerType.localDream;
 
   String get modelsEndpoint {
     switch (type) {
@@ -272,6 +309,10 @@ class Server {
         return '';
       case ServerType.stableDiffusion:
         return '$baseUrl${_apiPath('/sdapi/v1/sd-models')}';
+      case ServerType.localDream:
+        final control = localDreamControlBaseUrl;
+        if (control != null) return '$control/models';
+        return localDreamHealthEndpoint ?? '';
     }
   }
 
@@ -289,6 +330,7 @@ class Server {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         return '';
     }
   }
@@ -305,6 +347,7 @@ class Server {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         return '';
     }
   }
@@ -323,6 +366,7 @@ class Server {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         return '';
     }
   }
@@ -341,6 +385,7 @@ class Server {
       case ServerType.requesty:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         return '';
     }
   }

@@ -4093,6 +4093,16 @@ class AppLocalizationsKo extends AppLocalizations {
       '--api 옵션으로 실행한 Automatic1111, Forge 또는 SD.Next 서버에 연결합니다. 해당 모델은 이미지 채팅과 그림 태그에서 이미지를 그립니다.';
 
   @override
+  String get server_type_local_dream => 'Local Dream';
+
+  @override
+  String get server_type_local_dream_display => 'Local Dream';
+
+  @override
+  String get add_server_local_dream_subtitle =>
+      'Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.';
+
+  @override
   String get stable_diffusion_options => '이미지 옵션';
 
   @override

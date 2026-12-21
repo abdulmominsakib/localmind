@@ -4221,6 +4221,16 @@ class AppLocalizationsTr extends AppLocalizations {
       '--api ile başlatılmış bir Automatic1111, Forge veya SD.Next sunucusuna bağlanın. Bu sunuculardaki modeller, görsel sohbetlerinde ve görsel etiketlerinde resim oluşturur.';
 
   @override
+  String get server_type_local_dream => 'Local Dream';
+
+  @override
+  String get server_type_local_dream_display => 'Local Dream';
+
+  @override
+  String get add_server_local_dream_subtitle =>
+      'Connect to Local Dream on this device (127.0.0.1:8808 in Host Mode or :8081) or over LAN for NPU/GPU image generation.';
+
+  @override
   String get stable_diffusion_options => 'Görsel seçenekleri';
 
   @override

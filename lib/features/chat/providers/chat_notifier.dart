@@ -1228,6 +1228,8 @@ class ChatNotifier extends Notifier<ChatState> {
     final endpoint = server.imageGenerationEndpoint;
     if (endpoint == null) throw ImageGenerationFailure.unavailable;
     final isStableDiffusion = server.type == ServerType.stableDiffusion;
+    final isLocalDream = server.type == ServerType.localDream;
+    final controlBaseUrl = server.localDreamControlBaseUrl;
     return ref
         .read(imageGenerationServiceProvider)
         .generate(
@@ -1239,10 +1241,15 @@ class ChatNotifier extends Notifier<ChatState> {
           cancelToken: cancelToken,
           format: isStableDiffusion
               ? ImageApiFormat.automatic1111
+              : isLocalDream
+              ? ImageApiFormat.localDream
               : ImageApiFormat.openAI,
-          stableDiffusion: isStableDiffusion
+          stableDiffusion: (isStableDiffusion || isLocalDream)
               ? ref.read(stableDiffusionOptionsProvider(server.id))
               : const StableDiffusionOptions(),
+          localDreamControlEndpoint: controlBaseUrl != null
+              ? Uri.parse(controlBaseUrl)
+              : null,
         );
   }
 

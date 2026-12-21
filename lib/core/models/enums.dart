@@ -349,6 +349,11 @@ enum ServerType {
   /// Automatic1111-style Stable Diffusion API (`/sdapi/v1`). Image only:
   /// it has no chat endpoint, and every model it lists draws images.
   stableDiffusion,
+
+  /// Local Dream HTTP backend: connects to Host Mode control API (`:8808`)
+  /// and native `/generate` SSE backend (`:8081`), or directly to `:8081`.
+  /// Image only.
+  localDream,
 }
 
 extension ServerTypeLogoExtension on ServerType {
@@ -367,6 +372,7 @@ extension ServerTypeLogoExtension on ServerType {
       case ServerType.onDevice:
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
+      case ServerType.localDream:
         return null;
     }
   }

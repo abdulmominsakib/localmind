@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:localmind/core/constants/app_constants.dart';
 import 'package:localmind/core/models/enums.dart';
+import 'package:localmind/core/storage/entities.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
 import 'package:localmind/features/servers/data/server_api_service.dart';
 import 'dart:convert';
@@ -1393,6 +1395,124 @@ void main() {
           'detail': 'Not Found',
         }, sdServer),
         throwsFormatException,
+      );
+    });
+  });
+
+  group('ServerApiService - Local Dream', () {
+    final hostModeServer = Server(
+      id: 'ld-host',
+      name: 'Local Dream',
+      type: ServerType.localDream,
+      host: '127.0.0.1',
+      port: AppConstants.localDreamControlDefaultPort,
+      createdAt: DateTime.utc(2026),
+      lastConnectedAt: DateTime.utc(2026),
+    );
+    final directServer = Server(
+      id: 'ld-direct',
+      name: 'Local Dream Direct',
+      type: ServerType.localDream,
+      host: '127.0.0.1',
+      port: AppConstants.localDreamGenerationDefaultPort,
+      createdAt: DateTime.utc(2026),
+      lastConnectedAt: DateTime.utc(2026),
+    );
+
+    test('computes Host Mode and Direct Mode endpoints', () {
+      expect(hostModeServer.isImageOnly, isTrue);
+      expect(hostModeServer.chatEndpoint, isEmpty);
+      expect(hostModeServer.localDreamControlBaseUrl, 'http://127.0.0.1:8808');
+      expect(
+        hostModeServer.localDreamGenerationBaseUrl,
+        'http://127.0.0.1:8081',
+      );
+      expect(
+        hostModeServer.localDreamHealthEndpoint,
+        'http://127.0.0.1:8081/health',
+      );
+      expect(hostModeServer.modelsEndpoint, 'http://127.0.0.1:8808/models');
+      expect(
+        hostModeServer.imageGenerationEndpoint,
+        'http://127.0.0.1:8081/generate',
+      );
+
+      expect(directServer.isImageOnly, isTrue);
+      expect(directServer.localDreamControlBaseUrl, isNull);
+      expect(directServer.modelsEndpoint, 'http://127.0.0.1:8081/health');
+      expect(
+        directServer.imageGenerationEndpoint,
+        'http://127.0.0.1:8081/generate',
+      );
+    });
+
+    test('parses Host Mode model catalog and rejects invalid JSON', () {
+      final models = ServerApiService.parseLocalDreamModels({
+        'models': [
+          {'id': 'sd15-qnn', 'name': 'SD 1.5 NPU'},
+          {'id': 'sdxl-qnn', 'name': ''},
+          {'id': '', 'name': 'Ignored'},
+          {'id': 'sd15-qnn', 'name': 'Duplicate'},
+          'not a map',
+        ],
+      }, hostModeServer);
+      expect(models.map((m) => m.id), ['sd15-qnn', 'sdxl-qnn']);
+      expect(models.map((m) => m.name), ['SD 1.5 NPU', 'sdxl-qnn']);
+      expect(models.every((m) => m.isImageGeneration), isTrue);
+      expect(models.every((m) => m.serverId == 'ld-host'), isTrue);
+
+      expect(
+        () => ServerApiService.parseLocalDreamModels({
+          'error': 'bad',
+        }, hostModeServer),
+        throwsFormatException,
+      );
+    });
+
+    test('falls back to direct :8081 /health when Host Mode is off', () async {
+      final requested = <String>[];
+      final service = ServerApiService(
+        Dio()
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) {
+                requested.add(options.uri.toString());
+                if (options.uri.toString() == 'http://127.0.0.1:8808/models') {
+                  handler.reject(
+                    DioException(
+                      requestOptions: options,
+                      type: DioExceptionType.connectionError,
+                    ),
+                  );
+                  return;
+                }
+                handler.resolve(
+                  Response(requestOptions: options, statusCode: 200, data: ''),
+                );
+              },
+            ),
+          ),
+      );
+
+      final models = await service.fetchModels(hostModeServer);
+      expect(requested, [
+        'http://127.0.0.1:8808/models',
+        'http://127.0.0.1:8081/health',
+      ]);
+      expect(models.single.id, AppConstants.localDreamActiveModelId);
+      expect(models.single.isImageGeneration, isTrue);
+    });
+
+    test('ServerEntity.resolveServerType preserves localDream index', () {
+      expect(
+        ServerEntity.resolveServerType(
+          typeIndex: ServerType.localDream.index,
+          id: 'ld',
+          name: 'openrouter',
+          host: '127.0.0.1',
+          port: 8808,
+        ),
+        ServerType.localDream,
       );
     });
   });

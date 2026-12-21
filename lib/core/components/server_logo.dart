@@ -39,6 +39,8 @@ class ServerLogo extends StatelessWidget {
         return HugeIcons.strokeRoundedSmartPhone01;
       case ServerType.stableDiffusion:
         return HugeIcons.strokeRoundedImage02;
+      case ServerType.localDream:
+        return HugeIcons.strokeRoundedSparkles;
     }
   }
 

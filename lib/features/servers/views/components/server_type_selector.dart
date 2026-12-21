@@ -69,6 +69,12 @@ class ServerTypeSelector extends StatelessWidget {
         HugeIcons.strokeRoundedImage02,
         Colors.pink,
       ),
+      (
+        ServerType.localDream,
+        l10n.server_type_local_dream,
+        HugeIcons.strokeRoundedSparkles,
+        Colors.deepPurple,
+      ),
     ];
 
     return LayoutBuilder(
