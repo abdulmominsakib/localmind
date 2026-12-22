@@ -57,5 +57,32 @@ void main() {
       expect(_wellFormed(preview), isTrue);
       expect(preview, '${'😀' * 100}...');
     });
+
+    test('returns exact-limit emoji string untouched without ellipsis', () {
+      final text = '😀' * 30;
+      expect(truncateChars(text, 30), text);
+    });
+
+    test('does not split an emoji at the 30 char app bar cut', () {
+      final text = '${'a' * 29}😀 hello world';
+      final result = truncateChars(text, 30);
+      expect(_wellFormed(result), isTrue);
+      expect(result, '${'a' * 29}😀...');
+    });
+
+    test('keeps flag emoji and combining marks whole', () {
+      final flag = '${'a' * 9}🇯🇵 extra';
+      expect(truncateChars(flag, 10), '${'a' * 9}🇯🇵...');
+      final accented = '${'a' * 9}e\u0301 extra';
+      expect(truncateChars(accented, 10), '${'a' * 9}e\u0301...');
+    });
+
+    test('trimRight strips trailing spaces before ellipsis', () {
+      expect(
+        truncateChars('hello world   more', 14, trimRight: true),
+        'hello world...',
+      );
+      expect(truncateChars('hello ', 10, trimRight: true), 'hello ');
+    });
   });
 }

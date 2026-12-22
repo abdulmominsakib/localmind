@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:characters/characters.dart';
-
 import '../../../core/logger/app_logger.dart';
 import '../../../core/models/enums.dart';
 import '../../../core/utils/text_truncation.dart';
@@ -135,10 +133,6 @@ class TitleGenerationService {
       title = title.substring(1, title.length - 1).trim();
     }
 
-    if (title.characters.length > 80) {
-      title = '${title.characters.take(80).toString().trim()}...';
-    }
-
-    return title;
+    return truncateChars(title, 80, trimRight: true);
   }
 }

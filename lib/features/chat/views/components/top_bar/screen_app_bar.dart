@@ -7,6 +7,7 @@ import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import 'package:localmind/core/services/export_choice_dialog.dart';
+import 'package:localmind/core/utils/text_truncation.dart';
 import 'package:localmind/features/conversations/data/models/conversation.dart';
 import 'package:localmind/features/chat/views/components/chat_settings_sheet.dart';
 import 'package:localmind/core/components/anchored_menu.dart';
@@ -208,11 +209,7 @@ class ScreenAppBar extends ConsumerWidget {
   String _appBarTitle(AppLocalizations l10n) {
     if (isTemporary) return l10n.temporary_chat;
     if (activeConversation?.title.isNotEmpty == true) {
-      final title = activeConversation!.title;
-      if (title.length > 30) {
-        return '${title.substring(0, 30)}...';
-      }
-      return title;
+      return truncateChars(activeConversation!.title, 30);
     }
     return l10n.nav_new_chat;
   }
