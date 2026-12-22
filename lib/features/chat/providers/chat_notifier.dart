@@ -17,6 +17,7 @@ import 'package:localmind/core/services/app_haptics.dart';
 import 'package:localmind/core/services/generated_image_files.dart';
 import 'package:localmind/core/services/message_save_service.dart';
 import 'package:localmind/core/storage/entities.dart';
+import 'package:localmind/core/utils/text_truncation.dart';
 import 'package:localmind/features/conversations/data/models/conversation.dart';
 import 'package:localmind/features/conversations/providers/conversation_providers.dart'
     as conv;
@@ -513,9 +514,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
     if (!ref.mounted) return;
     final previewText = imagePrompt ?? finalMessage.content;
-    final preview = previewText.length > 100
-        ? '${previewText.substring(0, 100)}...'
-        : previewText;
+    final preview = truncateChars(previewText, 100);
     final totalChars = timeline.fold<int>(
       0,
       (sum, message) => sum + message.content.length,
@@ -1555,9 +1554,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
     if (!_isInMemoryChat && _currentConversationId != null) {
       final preview = trimmedContent.isNotEmpty
-          ? (trimmedContent.length > 100
-                ? '${trimmedContent.substring(0, 100)}...'
-                : trimmedContent)
+          ? truncateChars(trimmedContent, 100)
           : (attachments?.isNotEmpty == true ? '[attachment]' : 'New message');
       final timeline = [...state.messages, userMessage];
       await ref
@@ -2056,9 +2053,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
     if (!_isInMemoryChat && _currentConversationId != null) {
       final preview = trimmedContent.isNotEmpty
-          ? (trimmedContent.length > 100
-                ? '${trimmedContent.substring(0, 100)}...'
-                : trimmedContent)
+          ? truncateChars(trimmedContent, 100)
           : (attachments?.isNotEmpty == true ? '[attachment]' : 'New message');
       final timeline = state.messages;
       await ref
@@ -3601,9 +3596,7 @@ class ChatNotifier extends Notifier<ChatState> {
     if (activeConv == null) return;
 
     final messagesToCopy = state.messages.sublist(0, messageIndex + 1);
-    final branchTitle = activeConv.title.length > 40
-        ? '${activeConv.title.substring(0, 40)}...'
-        : activeConv.title;
+    final branchTitle = truncateChars(activeConv.title, 40);
 
     final newConversation = await ref
         .read(conv.conversationsProvider.notifier)
@@ -3640,9 +3633,7 @@ class ChatNotifier extends Notifier<ChatState> {
     }
 
     final lastMessage = messagesToCopy.last;
-    final preview = lastMessage.content.length > 100
-        ? '${lastMessage.content.substring(0, 100)}...'
-        : lastMessage.content;
+    final preview = truncateChars(lastMessage.content, 100);
 
     await ref
         .read(conv.conversationsProvider.notifier)
