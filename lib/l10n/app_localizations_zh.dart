@@ -4446,6 +4446,25 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get limit_max_tokens_desc =>
       'Turn off to let the server or model decide when to stop instead of capping each reply.';
+
+  @override
+  String setup_mounting_title(String model) {
+    return '正在挂载 $model';
+  }
+
+  @override
+  String get setup_mounting_desc => '正在将模型载入内存，首次加载可能需要一点时间。';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model 已就绪';
+  }
+
+  @override
+  String get setup_mounted_note => '在低端设备上，刚开始可能会有些卡顿。如果太慢，可以换一个模型，或使用本地服务器。';
+
+  @override
+  String get setup_try_chatting => '试着聊聊';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -8737,4 +8756,23 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get tts_accent_uk => '英式英語';
+
+  @override
+  String setup_mounting_title(String model) {
+    return '正在掛載 $model';
+  }
+
+  @override
+  String get setup_mounting_desc => '正在將模型載入記憶體，首次載入可能需要一點時間。';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model 已就緒';
+  }
+
+  @override
+  String get setup_mounted_note => '在低階裝置上，剛開始可能會有些卡頓。如果太慢，可以換一個模型，或使用本機伺服器。';
+
+  @override
+  String get setup_try_chatting => '試著聊聊';
 }

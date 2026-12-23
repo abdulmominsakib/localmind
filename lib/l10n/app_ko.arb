@@ -1327,5 +1327,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "영어(미국)",
-  "tts_accent_uk": "영어(영국)"
+  "tts_accent_uk": "영어(영국)",
+  "setup_mounting_title": "{model} 마운트 중",
+  "setup_mounting_desc": "모델을 메모리에 불러오는 중입니다. 처음에는 잠시 걸릴 수 있습니다.",
+  "setup_mounted_title": "{model} 준비 완료",
+  "setup_mounted_note": "저사양 기기에서는 처음에 반응이 다소 느릴 수 있습니다. 너무 느리면 다른 모델을 사용하거나 로컬 서버를 이용해 보세요.",
+  "setup_try_chatting": "채팅해 보기"
 }

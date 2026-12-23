@@ -1197,6 +1197,31 @@ class ForegroundDownloadNotifier
 
     _pausedDownloads.remove(modelId);
 
+    // Curated transfers are owned by startDownload, which allocates its own
+    // operation and ignores a model that already has one.
+    final resumesImported =
+        model.isImported &&
+        (model.runtime == OnDeviceModelRuntime.gemma || model.isLlamaCpp);
+    if (!resumesImported) {
+      if (_inFlightDownloads.containsKey(modelId)) {
+        final info = state[modelId];
+        if (info != null) {
+          state = {
+            ...state,
+            modelId: info.copyWith(
+              status: DownloadStatus.running,
+              pauseReason: null,
+            ),
+          };
+          _saveState();
+        }
+      } else if (prevOpId != null) {
+        _endOperation(modelId, prevOpId);
+      }
+      await startDownload(modelId);
+      return;
+    }
+
     if (ref.mounted) {
       final info = state[modelId];
       if (info != null) {
@@ -1311,7 +1336,7 @@ class ForegroundDownloadNotifier
       }
       if (status != TaskStatus.complete) return;
       await ref.read(importedLitertModelsProvider.notifier).pruneMissing();
-    } else if (model.isImported && model.isLlamaCpp) {
+    } else {
       final repository = ref.read(importedGgufModelRepositoryProvider);
       final cancelToken = CancelToken();
       _cancelTokens[modelId] = cancelToken;
@@ -1383,9 +1408,6 @@ class ForegroundDownloadNotifier
         return;
       }
       await ref.read(importedGgufModelsProvider.notifier).pruneMissing();
-    } else {
-      await startDownload(modelId);
-      return;
     }
 
     if (ref.mounted && _activeDownloads[modelId] == true) {

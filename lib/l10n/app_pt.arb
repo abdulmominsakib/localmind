@@ -1327,5 +1327,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "Inglês (EUA)",
-  "tts_accent_uk": "Inglês (Reino Unido)"
+  "tts_accent_uk": "Inglês (Reino Unido)",
+  "setup_mounting_title": "Carregando {model}",
+  "setup_mounting_desc": "Carregando o modelo na memória. Na primeira vez pode demorar um pouco.",
+  "setup_mounted_title": "{model} está pronto",
+  "setup_mounted_note": "Em aparelhos mais simples, pode parecer um pouco lento no início. Se ficar lento demais, tente outro modelo ou use um servidor local.",
+  "setup_try_chatting": "Experimentar o chat"
 }

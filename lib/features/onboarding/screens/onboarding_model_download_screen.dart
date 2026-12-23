@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:cue/cue.dart';
 
+import '../../../core/models/enums.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../on_device/data/models/on_device_model.dart';
@@ -24,6 +25,7 @@ import '../../models/components/ram_warning_dialog.dart';
 import '../components/onboarding_model_warning_dialog.dart';
 import '../views/components/download_highlights_carousel.dart';
 import '../views/components/download_notification_rationale_dialog.dart';
+import '../views/components/model_mounting_view.dart';
 import '../views/components/starter_model_card.dart';
 
 class OnboardingModelDownloadScreen extends ConsumerStatefulWidget {
@@ -44,9 +46,21 @@ class OnboardingModelDownloadScreen extends ConsumerStatefulWidget {
 class _OnboardingModelDownloadScreenState
     extends ConsumerState<OnboardingModelDownloadScreen> {
   bool _showAll = false;
-  bool _activating = false;
   Object? _pending;
-  String? _loadingName;
+  bool _starting = false;
+
+  /// Finishing setup without a model.
+  bool _skipping = false;
+
+  /// Where the mounting stage is, or null while choosing a model.
+  MountPhase? _mount;
+  OnDeviceModel? _mountModel;
+
+  bool get _busy => _skipping || _mount != null;
+
+  /// The model whose download tour the user was last watching. Cleared when
+  /// they cancel or move on, so only that download may open chat by itself.
+  OnDeviceModel? _tourModel;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +91,21 @@ class _OnboardingModelDownloadScreenState
         info?.status == DownloadStatus.running ||
         info?.status == DownloadStatus.pending;
     final starterDownloading = !all && (running || _pending != null);
+    final touring = !loading && !_busy && starterDownloading;
+    final mounting = _mount != null;
+    final immersive = touring || mounting;
+    // Back leaves the mounting stage only while it waits for a choice.
+    final blocked = _busy && _mount != MountPhase.ready;
+    if (touring) _tourModel = suggested;
+    // Covers a download that outlives the _start call that began it, e.g.
+    // after leaving this screen and coming back to the tour.
+    ref.listen(downloadedModelsProvider, (previous, next) {
+      final id = _tourModel?.id;
+      final before = previous?.value;
+      final after = next.value;
+      if (id == null || before == null || after == null) return;
+      if (!before.contains(id) && after.contains(id)) _openFinishedTour(after);
+    });
     final isDark = theme.brightness == Brightness.dark;
     final canReturnToSuggestion = _showAll && suggested != null;
     final catalog = [
@@ -84,14 +113,21 @@ class _OnboardingModelDownloadScreenState
       ...models.where((m) => !installed.contains(m.id)),
     ];
     return PopScope(
-      canPop: !_activating && !canReturnToSuggestion,
+      canPop: !_busy && !canReturnToSuggestion,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped && !_activating && canReturnToSuggestion) {
+        if (popped) return;
+        if (_mount == MountPhase.ready) {
+          setState(() => _mount = null);
+        } else if (!_busy && canReturnToSuggestion) {
           setState(() => _showAll = false);
         }
       },
       child: Scaffold(
+        extendBodyBehindAppBar: immersive,
         appBar: AppBar(
+          backgroundColor: immersive ? Colors.transparent : null,
+          surfaceTintColor: immersive ? Colors.transparent : null,
+          scrolledUnderElevation: immersive ? 0 : null,
           leading: IconButton(
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             icon: RotatedBox(
@@ -100,13 +136,15 @@ class _OnboardingModelDownloadScreenState
                   : 0,
               child: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01),
             ),
-            onPressed: _activating ? null : () => Navigator.maybePop(context),
+            onPressed: blocked ? null : () => Navigator.maybePop(context),
           ),
-          title: Text(all ? l10n.download_model_title : l10n.setup_phone),
+          title: Text(
+            all && !mounting ? l10n.download_model_title : l10n.setup_phone,
+          ),
           actions: [
-            if (!widget.returning)
+            if (!widget.returning && !mounting)
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: TextButton(
                   style: TextButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary.withValues(
@@ -120,7 +158,7 @@ class _OnboardingModelDownloadScreenState
                     shape: const StadiumBorder(),
                     textStyle: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  onPressed: _activating
+                  onPressed: _skipping
                       ? null
                       : installed.isEmpty && (active || all)
                       ? _confirmSkip
@@ -130,25 +168,15 @@ class _OnboardingModelDownloadScreenState
               ),
           ],
         ),
-        body: loading || _activating
-            ? SafeArea(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: .min,
-                    children: [
-                      const CircularProgressIndicator(),
-                      if (_loadingName != null)
-                        Padding(
-                          padding: const .all(18),
-                          child: Text(
-                            l10n.loading_model(_loadingName!),
-                            textAlign: .center,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+        body: mounting
+            ? ModelMountingView(
+                modelName: _mountModel!.name,
+                phase: _mount!,
+                onTryChatting: _tryChatting,
+                onUnload: _unload,
               )
+            : loading || _skipping
+            ? const SafeArea(child: Center(child: CircularProgressIndicator()))
             : starterDownloading
             ? Column(
                 children: [
@@ -166,11 +194,11 @@ class _OnboardingModelDownloadScreenState
                         ? l10n.eta_label(info!.etaFormatted)
                         : null,
                     onBrowseAll: () => setState(() {
-                      _pending = null;
+                      _leaveTour();
                       _showAll = true;
                     }),
                     onCancel: () {
-                      setState(() => _pending = null);
+                      setState(_leaveTour);
                       ref
                           .read(foregroundDownloadNotifierProvider.notifier)
                           .cancelDownload(suggested.id);
@@ -213,7 +241,7 @@ class _OnboardingModelDownloadScreenState
                                     : null,
                                 onStart: () => _start(suggested),
                                 onCancel: () {
-                                  setState(() => _pending = null);
+                                  setState(_leaveTour);
                                   ref
                                       .read(
                                         foregroundDownloadNotifierProvider
@@ -229,7 +257,7 @@ class _OnboardingModelDownloadScreenState
                               acts: [.fadeIn(), .slideY(from: 0.08)],
                               child: ShadButton.outline(
                                 onPressed: () => setState(() {
-                                  _pending = null;
+                                  _leaveTour();
                                   _showAll = true;
                                 }),
                                 expands: true,
@@ -256,7 +284,7 @@ class _OnboardingModelDownloadScreenState
                           TextButton.icon(
                             onPressed: () async {
                               setState(() {
-                                _pending = null;
+                                _leaveTour();
                                 _showAll = true;
                               });
                               await importModelFromDevice(context, l10n);
@@ -305,6 +333,21 @@ class _OnboardingModelDownloadScreenState
     );
   }
 
+  void _leaveTour() {
+    _pending = null;
+    _tourModel = null;
+  }
+
+  /// Opens chat once the tour's model is installed, unless another flow owns
+  /// activation or the user is looking at something else.
+  void _openFinishedTour(Set<String> installed) {
+    final model = _tourModel;
+    if (model == null || !installed.contains(model.id)) return;
+    if (_showAll || _pending != null || _busy) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    _activate(model);
+  }
+
   Future<void> _explainNotificationsIfNeeded() async {
     if (!Platform.isAndroid || !mounted) return;
     final settings = ref.read(settingsProvider);
@@ -330,12 +373,17 @@ class _OnboardingModelDownloadScreenState
   }
 
   Future<void> _start(OnDeviceModel model) async {
-    if (_activating || _pending != null) return;
+    if (_busy || _pending != null || _starting) return;
     if (ref.read(downloadedModelsProvider).value?.contains(model.id) == true) {
       return _activate(model);
     }
-    await _explainNotificationsIfNeeded();
-    if (!mounted || _activating || _pending != null) return;
+    _starting = true;
+    try {
+      await _explainNotificationsIfNeeded();
+    } finally {
+      _starting = false;
+    }
+    if (!mounted || _busy || _pending != null) return;
     final attempt = Object();
     setState(() => _pending = attempt);
     try {
@@ -387,35 +435,103 @@ class _OnboardingModelDownloadScreenState
     }
   }
 
+  /// Mounts `model` and waits for the user's choice, or finishes setup right
+  /// away without one.
   Future<void> _activate(OnDeviceModel? model) async {
-    if (_activating) return;
+    if (_busy) return;
+    if (model == null) return _skipSetup();
     setState(() {
-      _pending = null;
-      _activating = true;
-      _loadingName = model?.name;
+      _leaveTour();
+      _mountModel = model;
+      _mount = MountPhase.mounting;
     });
     try {
-      await widget.onReady(model?.id);
-      if (mounted) context.go(AppRoutes.home);
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(
-                context,
-              )!.error_with_message(error.toString()),
-            ),
-          ),
-        );
+      bool isLoaded() {
+        final engine = ref.read(onDeviceEngineProvider);
+        return engine.status == OnDeviceEngineStatus.loaded &&
+            engine.loadedModelId == model.id;
       }
-    } finally {
-      if (mounted) setState(() => _activating = false);
+
+      if (!isLoaded()) {
+        await ref
+            .read(onDeviceEngineProvider.notifier)
+            .loadModel(model.id, ref.read(settingsProvider).preferredBackend);
+        if (!mounted) return;
+        if (!isLoaded()) {
+          throw StateError(ref.read(onDeviceEngineProvider).error ?? model.id);
+        }
+      }
+      setState(() => _mount = MountPhase.ready);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _mount = null);
+      _showError(error);
     }
   }
 
+  Future<void> _tryChatting() async {
+    if (_mount != MountPhase.ready) return;
+    setState(() => _mount = MountPhase.opening);
+    try {
+      // Reloads the model if something else unloaded it in the meantime.
+      await widget.onReady(_mountModel!.id);
+      if (mounted) context.go(AppRoutes.home);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _mount = MountPhase.ready);
+      _showError(error);
+    }
+  }
+
+  Future<void> _unload() async {
+    if (_mount != MountPhase.ready) return;
+    setState(() => _mount = MountPhase.unloading);
+    try {
+      await ref.read(onDeviceEngineProvider.notifier).unloadModel();
+      if (!mounted) return;
+      final engine = ref.read(onDeviceEngineProvider);
+      // Unload failures are reported through the state, not thrown.
+      if (engine.status == OnDeviceEngineStatus.error) {
+        throw StateError(engine.error ?? _mountModel!.id);
+      }
+      setState(() {
+        _mount = null;
+        _showAll = true;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _mount = MountPhase.ready);
+      _showError(error);
+    }
+  }
+
+  Future<void> _skipSetup() async {
+    setState(() {
+      _leaveTour();
+      _skipping = true;
+    });
+    try {
+      await widget.onReady(null);
+      if (mounted) context.go(AppRoutes.home);
+    } catch (error) {
+      if (mounted) _showError(error);
+    } finally {
+      if (mounted) setState(() => _skipping = false);
+    }
+  }
+
+  void _showError(Object error) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context)!.error_with_message(error.toString()),
+        ),
+      ),
+    );
+  }
+
   Future<void> _confirmSkip() async {
-    if (_activating) return;
+    if (_busy) return;
     final downloadStates = ref.read(foregroundDownloadNotifierProvider);
     final hasActiveDownload = downloadStates.values.any(
       (info) =>
@@ -428,8 +544,14 @@ class _OnboardingModelDownloadScreenState
       final action = await OnboardingModelWarningDialog.showDownloadInProgress(
         context,
       );
-      if (action == OnboardingWarningAction.continueAnyway && mounted) {
+      if (!mounted) return;
+      if (action == OnboardingWarningAction.continueAnyway) {
         await _activate(null);
+      } else {
+        // The download may have finished while the dialog covered the tour.
+        _openFinishedTour(
+          ref.read(downloadedModelsProvider).value ?? const <String>{},
+        );
       }
       return;
     }

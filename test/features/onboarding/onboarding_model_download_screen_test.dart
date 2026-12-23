@@ -107,17 +107,31 @@ void main() {
     'shows in-progress dialog when user skips setup during active download',
     (tester) async {
       final downloadStates = <String, DownloadProgressInfo>{
-        'qwen-3-0.6b': const DownloadProgressInfo(
-          modelId: 'qwen-3-0.6b',
+        'qwen3-0.6b': const DownloadProgressInfo(
+          modelId: 'qwen3-0.6b',
           status: DownloadStatus.running,
           progress: 0.45,
           bytesPerSecond: 2500000,
         ),
       };
 
+      // The download slideshow animates forever; keep pumpAndSettle usable.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       await tester.pumpWidget(
         _createTestWidget(downloadStates: downloadStates),
       );
+      await tester.pumpAndSettle();
+
+      // Skipping straight from the download tour warns about the transfer.
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(find.text('Download in Progress'), findsOneWidget);
+      await tester.tap(find.text('Wait'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Browse all models'));

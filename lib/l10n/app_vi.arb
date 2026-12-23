@@ -1327,5 +1327,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "Tiếng Anh Mỹ",
-  "tts_accent_uk": "Tiếng Anh Anh"
+  "tts_accent_uk": "Tiếng Anh Anh",
+  "setup_mounting_title": "Đang nạp {model}",
+  "setup_mounting_desc": "Đang tải mô hình vào bộ nhớ. Lần đầu có thể mất một chút thời gian.",
+  "setup_mounted_title": "{model} đã sẵn sàng",
+  "setup_mounted_note": "Trên thiết bị cấu hình thấp, ban đầu máy có thể phản hồi hơi chậm. Nếu quá chậm, hãy thử mô hình khác hoặc dùng máy chủ cục bộ.",
+  "setup_try_chatting": "Trò chuyện thử"
 }

@@ -1330,5 +1330,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "美式英语",
-  "tts_accent_uk": "英式英语"
+  "tts_accent_uk": "英式英语",
+  "setup_mounting_title": "正在挂载 {model}",
+  "setup_mounting_desc": "正在将模型载入内存，首次加载可能需要一点时间。",
+  "setup_mounted_title": "{model} 已就绪",
+  "setup_mounted_note": "在低端设备上，刚开始可能会有些卡顿。如果太慢，可以换一个模型，或使用本地服务器。",
+  "setup_try_chatting": "试着聊聊"
 }

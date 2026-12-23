@@ -1330,5 +1330,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "अमेरिकी अंग्रेज़ी",
-  "tts_accent_uk": "ब्रिटिश अंग्रेज़ी"
+  "tts_accent_uk": "ब्रिटिश अंग्रेज़ी",
+  "setup_mounting_title": "{model} लोड हो रहा है",
+  "setup_mounting_desc": "मॉडल मेमोरी में लोड हो रहा है। पहली बार में थोड़ा समय लग सकता है।",
+  "setup_mounted_title": "{model} तैयार है",
+  "setup_mounted_note": "कम क्षमता वाले डिवाइस पर शुरुआत में यह थोड़ा धीमा लग सकता है। अगर बहुत धीमा हो, तो कोई दूसरा मॉडल आज़माएँ या लोकल सर्वर इस्तेमाल करें।",
+  "setup_try_chatting": "चैट करके देखें"
 }

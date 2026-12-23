@@ -4603,4 +4603,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get limit_max_tokens_desc =>
       'Turn off to let the server or model decide when to stop instead of capping each reply.';
+
+  @override
+  String setup_mounting_title(String model) {
+    return '$model wird geladen';
+  }
+
+  @override
+  String get setup_mounting_desc =>
+      'Das Modell wird in den Speicher geladen. Beim ersten Mal kann das einen Moment dauern.';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model ist bereit';
+  }
+
+  @override
+  String get setup_mounted_note =>
+      'Auf schwächeren Geräten kann es anfangs etwas träge wirken. Wenn es zu langsam ist, probiere ein anderes Modell oder nutze einen lokalen Server.';
+
+  @override
+  String get setup_try_chatting => 'Chat ausprobieren';
 }

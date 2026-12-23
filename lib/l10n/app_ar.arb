@@ -1330,5 +1330,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "الإنجليزية الأمريكية",
-  "tts_accent_uk": "الإنجليزية البريطانية"
+  "tts_accent_uk": "الإنجليزية البريطانية",
+  "setup_mounting_title": "جارٍ تحميل {model}",
+  "setup_mounting_desc": "يتم تحميل النموذج في الذاكرة. قد يستغرق ذلك لحظات في المرة الأولى.",
+  "setup_mounted_title": "{model} جاهز",
+  "setup_mounted_note": "على الأجهزة الضعيفة قد تكون الاستجابة بطيئة بعض الشيء في البداية. إذا كان بطيئًا جدًا، جرّب نموذجًا آخر أو استخدم خادمًا محليًا.",
+  "setup_try_chatting": "جرّب الدردشة"
 }

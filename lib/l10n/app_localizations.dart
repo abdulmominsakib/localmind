@@ -8342,6 +8342,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off to let the server or model decide when to stop instead of capping each reply.'**
   String get limit_max_tokens_desc;
+
+  /// Title while an on-device model loads into memory
+  ///
+  /// In en, this message translates to:
+  /// **'Mounting {model}'**
+  String setup_mounting_title(String model);
+
+  /// Explanation while an on-device model loads into memory
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model into memory. This can take a moment the first time.'**
+  String get setup_mounting_desc;
+
+  /// Title once an on-device model has loaded
+  ///
+  /// In en, this message translates to:
+  /// **'{model} is ready'**
+  String setup_mounted_title(String model);
+
+  /// Warning about slow responses on low-end devices
+  ///
+  /// In en, this message translates to:
+  /// **'On low-end devices it may feel a bit unresponsive at first. If it\'s too slow, try another model or use a local server.'**
+  String get setup_mounted_note;
+
+  /// Button that opens chat with the loaded model
+  ///
+  /// In en, this message translates to:
+  /// **'Try Chatting'**
+  String get setup_try_chatting;
 }
 
 class _AppLocalizationsDelegate

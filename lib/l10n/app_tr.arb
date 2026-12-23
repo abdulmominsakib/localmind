@@ -1327,5 +1327,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "ABD İngilizcesi",
-  "tts_accent_uk": "İngiliz İngilizcesi"
+  "tts_accent_uk": "İngiliz İngilizcesi",
+  "setup_mounting_title": "{model} yükleniyor",
+  "setup_mounting_desc": "Model belleğe yükleniyor. İlk seferde biraz zaman alabilir.",
+  "setup_mounted_title": "{model} hazır",
+  "setup_mounted_note": "Düşük donanımlı cihazlarda başlangıçta biraz yavaş tepki verebilir. Çok yavaşsa başka bir model deneyin veya yerel bir sunucu kullanın.",
+  "setup_try_chatting": "Sohbeti dene"
 }

@@ -1330,5 +1330,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "英語(米)",
-  "tts_accent_uk": "英語(英)"
+  "tts_accent_uk": "英語(英)",
+  "setup_mounting_title": "{model} をマウント中",
+  "setup_mounting_desc": "モデルをメモリに読み込んでいます。初回は少し時間がかかることがあります。",
+  "setup_mounted_title": "{model} の準備ができました",
+  "setup_mounted_note": "性能の低い端末では、最初は反応が鈍く感じることがあります。遅すぎる場合は、別のモデルを試すか、ローカルサーバーを使ってください。",
+  "setup_try_chatting": "チャットを試す"
 }

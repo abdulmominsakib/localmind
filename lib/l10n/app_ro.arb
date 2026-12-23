@@ -1327,5 +1327,10 @@
   "tts_more_options": "More options",
   "tts_preview_voice_tooltip": "Preview {name}",
   "tts_accent_us": "Engleză (SUA)",
-  "tts_accent_uk": "Engleză (Marea Britanie)"
+  "tts_accent_uk": "Engleză (Marea Britanie)",
+  "setup_mounting_title": "Se încarcă {model}",
+  "setup_mounting_desc": "Modelul se încarcă în memorie. Prima dată poate dura puțin.",
+  "setup_mounted_title": "{model} este gata",
+  "setup_mounted_note": "Pe dispozitivele mai slabe, la început poate răspunde greu. Dacă este prea lent, încearcă alt model sau folosește un server local.",
+  "setup_try_chatting": "Încearcă chatul"
 }

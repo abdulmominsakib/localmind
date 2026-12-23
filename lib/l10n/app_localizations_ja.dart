@@ -4499,4 +4499,24 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get limit_max_tokens_desc =>
       'Turn off to let the server or model decide when to stop instead of capping each reply.';
+
+  @override
+  String setup_mounting_title(String model) {
+    return '$model をマウント中';
+  }
+
+  @override
+  String get setup_mounting_desc => 'モデルをメモリに読み込んでいます。初回は少し時間がかかることがあります。';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model の準備ができました';
+  }
+
+  @override
+  String get setup_mounted_note =>
+      '性能の低い端末では、最初は反応が鈍く感じることがあります。遅すぎる場合は、別のモデルを試すか、ローカルサーバーを使ってください。';
+
+  @override
+  String get setup_try_chatting => 'チャットを試す';
 }

@@ -4636,4 +4636,25 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get limit_max_tokens_desc =>
       'Turn off to let the server or model decide when to stop instead of capping each reply.';
+
+  @override
+  String setup_mounting_title(String model) {
+    return 'Se încarcă $model';
+  }
+
+  @override
+  String get setup_mounting_desc =>
+      'Modelul se încarcă în memorie. Prima dată poate dura puțin.';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model este gata';
+  }
+
+  @override
+  String get setup_mounted_note =>
+      'Pe dispozitivele mai slabe, la început poate răspunde greu. Dacă este prea lent, încearcă alt model sau folosește un server local.';
+
+  @override
+  String get setup_try_chatting => 'Încearcă chatul';
 }

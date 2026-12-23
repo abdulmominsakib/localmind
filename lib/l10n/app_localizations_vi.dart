@@ -4609,4 +4609,25 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get limit_max_tokens_desc =>
       'Turn off to let the server or model decide when to stop instead of capping each reply.';
+
+  @override
+  String setup_mounting_title(String model) {
+    return 'Đang nạp $model';
+  }
+
+  @override
+  String get setup_mounting_desc =>
+      'Đang tải mô hình vào bộ nhớ. Lần đầu có thể mất một chút thời gian.';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model đã sẵn sàng';
+  }
+
+  @override
+  String get setup_mounted_note =>
+      'Trên thiết bị cấu hình thấp, ban đầu máy có thể phản hồi hơi chậm. Nếu quá chậm, hãy thử mô hình khác hoặc dùng máy chủ cục bộ.';
+
+  @override
+  String get setup_try_chatting => 'Trò chuyện thử';
 }

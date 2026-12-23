@@ -4485,4 +4485,24 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get limit_max_tokens_desc =>
       'Turn off to let the server or model decide when to stop instead of capping each reply.';
+
+  @override
+  String setup_mounting_title(String model) {
+    return '$model 마운트 중';
+  }
+
+  @override
+  String get setup_mounting_desc => '모델을 메모리에 불러오는 중입니다. 처음에는 잠시 걸릴 수 있습니다.';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model 준비 완료';
+  }
+
+  @override
+  String get setup_mounted_note =>
+      '저사양 기기에서는 처음에 반응이 다소 느릴 수 있습니다. 너무 느리면 다른 모델을 사용하거나 로컬 서버를 이용해 보세요.';
+
+  @override
+  String get setup_try_chatting => '채팅해 보기';
 }

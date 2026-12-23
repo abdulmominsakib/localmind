@@ -1,4 +1,4 @@
-# LocalMind first chat test · 1.13.3 (109)
+# LocalMind first chat test · 1.13.5 (111)
 
 Use a fresh install or a clean Android test profile for first launch. Updating
 an existing install keeps its onboarding status, servers, language and theme.
@@ -10,8 +10,14 @@ an existing install keeps its onboarding status, servers, language and theme.
 - Choose **On this device**. Verify the model name and download size before
   starting. A compatible installed model should offer **Start chatting** without
   another download. An unavailable built-in model should never be the suggestion.
-- Tap **Download & chat** and wait for installation and model loading. Send a
-  prompt. Check that it receives a reply without opening the model picker.
+- Tap **Download & chat**. Swipe through the ASCII slides, check they stay smooth
+  and that they advance again about 12 seconds after a swipe.
+- Wait for the mounting screen, then tap **Try Chatting** and send a prompt.
+  Check that it receives a reply without opening the model picker. On another
+  run tap **Unload** and check the model catalog opens.
+- Force-stop the app during a download, reopen it and tap **Resume**. Progress
+  should continue.
+- Turn on reduced motion and check the slides and mounting screen hold still.
 - Try canceling, switching to the catalog, or navigating back during a download.
   A late completion should leave the current screen alone. Check retry after
   network failure and after an engine load failure.

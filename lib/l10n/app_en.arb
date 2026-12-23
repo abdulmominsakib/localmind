@@ -4687,5 +4687,37 @@
   "limit_max_tokens_desc": "Turn off to let the server or model decide when to stop instead of capping each reply.",
   "@limit_max_tokens_desc": {
     "description": "Description under the Limit max tokens toggle in Chat settings"
+  },
+  "setup_mounting_title": "Mounting {model}",
+  "@setup_mounting_title": {
+    "description": "Title while an on-device model loads into memory",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "example": "Qwen 3 0.6B"
+      }
+    }
+  },
+  "setup_mounting_desc": "Loading the model into memory. This can take a moment the first time.",
+  "@setup_mounting_desc": {
+    "description": "Explanation while an on-device model loads into memory"
+  },
+  "setup_mounted_title": "{model} is ready",
+  "@setup_mounted_title": {
+    "description": "Title once an on-device model has loaded",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "example": "Qwen 3 0.6B"
+      }
+    }
+  },
+  "setup_mounted_note": "On low-end devices it may feel a bit unresponsive at first. If it's too slow, try another model or use a local server.",
+  "@setup_mounted_note": {
+    "description": "Warning about slow responses on low-end devices"
+  },
+  "setup_try_chatting": "Try Chatting",
+  "@setup_try_chatting": {
+    "description": "Button that opens chat with the loaded model"
   }
 }

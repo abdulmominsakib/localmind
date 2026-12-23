@@ -4609,4 +4609,25 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get limit_max_tokens_desc =>
       'Turn off to let the server or model decide when to stop instead of capping each reply.';
+
+  @override
+  String setup_mounting_title(String model) {
+    return '$model মাউন্ট হচ্ছে';
+  }
+
+  @override
+  String get setup_mounting_desc =>
+      'মডেলটি মেমরিতে লোড হচ্ছে। প্রথমবার একটু সময় লাগতে পারে।';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model প্রস্তুত';
+  }
+
+  @override
+  String get setup_mounted_note =>
+      'কম ক্ষমতার ডিভাইসে শুরুতে কিছুটা ধীর মনে হতে পারে। খুব বেশি ধীর হলে অন্য মডেল ব্যবহার করুন বা লোকাল সার্ভার ব্যবহার করুন।';
+
+  @override
+  String get setup_try_chatting => 'চ্যাট করে দেখুন';
 }

@@ -4627,4 +4627,25 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get limit_max_tokens_desc =>
       'Turn off to let the server or model decide when to stop instead of capping each reply.';
+
+  @override
+  String setup_mounting_title(String model) {
+    return 'Загрузка $model в память';
+  }
+
+  @override
+  String get setup_mounting_desc =>
+      'Модель загружается в память. В первый раз это может занять некоторое время.';
+
+  @override
+  String setup_mounted_title(String model) {
+    return '$model готова';
+  }
+
+  @override
+  String get setup_mounted_note =>
+      'На слабых устройствах поначалу возможны задержки. Если работает слишком медленно, попробуйте другую модель или локальный сервер.';
+
+  @override
+  String get setup_try_chatting => 'Попробовать чат';
 }
