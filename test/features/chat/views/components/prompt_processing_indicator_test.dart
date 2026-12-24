@@ -366,6 +366,36 @@ void main() {
       expect(find.text('Done'), findsNothing);
     });
 
+    for (final (label, tokens, tps) in [
+      ('no', null, null),
+      ('a zero', 0, 0.0),
+    ]) {
+      testWidgets(
+        'finished reply with $label token count shows only the time',
+        (tester) async {
+          final now = DateTime.now();
+          await tester.pumpWidget(
+            _host(
+              chatState: ChatState(
+                liveGeneration: LiveGeneration(
+                  phase: LiveGenerationPhase.completed,
+                  startedAt: now.subtract(const Duration(seconds: 7)),
+                  estimatedPrefillMs: 500,
+                  completedAt: now,
+                  outputTokens: tokens,
+                  tokensPerSecond: tps,
+                  generationTimeMs: 6300,
+                ),
+              ),
+            ),
+          );
+
+          expect(find.text('6.3s'), findsOneWidget);
+          expect(find.textContaining('tok'), findsNothing);
+        },
+      );
+    }
+
     test('formats speed and duration', () {
       expect(formatTokensPerSecond(68.44), '68');
       expect(formatTokensPerSecond(7.25), '7.3');

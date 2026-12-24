@@ -217,6 +217,20 @@ class Server {
     return '$apiPathPrefix/v1';
   }
 
+  /// LM Studio's OpenAI-compatible chat URL, for requests that carry the
+  /// app's own tools, which [chatEndpoint] cannot. A prefix typed down to an
+  /// API root (`/api/v1`, `/proxy/v1`) resolves to the same `/v1` routes.
+  String get lmStudioOpenAiChatEndpoint {
+    var prefix = apiPathPrefix;
+    for (final apiRoot in const ['/api/v1', '/v1']) {
+      if (prefix.endsWith(apiRoot)) {
+        prefix = prefix.substring(0, prefix.length - apiRoot.length);
+        break;
+      }
+    }
+    return '$baseUrl$prefix/v1/chat/completions';
+  }
+
   String get baseUrl {
     return buildServerBaseUrl(host, port, type);
   }
@@ -227,8 +241,9 @@ class Server {
     switch (type) {
       case ServerType.lmStudio:
         // LM Studio's native REST endpoint. MCP integrations (both
-        // ephemeral_mcp and plugin) are only supported here, not on the
-        // OpenAI-compatible /v1/chat/completions or /v1/responses endpoints.
+        // ephemeral_mcp and plugin) are sent here. It takes no `tools`, so
+        // requests with the app's own tools use
+        // [lmStudioOpenAiChatEndpoint] instead.
         return '$baseUrl${_apiPath('/api/v1/chat')}';
       case ServerType.openAICompatible:
         return '$baseUrl$_openAiPrefix/chat/completions';

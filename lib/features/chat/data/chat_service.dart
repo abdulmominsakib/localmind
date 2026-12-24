@@ -230,6 +230,7 @@ class LMStudioChatService implements ChatService {
   final bool imageCompressionEnabled;
   final ImageCompressionLevel imageCompressionLevel;
   CancelToken? _cancelToken;
+  OpenAICompatibleChatService? _toolService;
 
   LMStudioChatService(
     this._dio, {
@@ -247,6 +248,36 @@ class LMStudioChatService implements ChatService {
     List<ToolDefinition>? tools,
     bool continueGeneration = false,
   }) async* {
+    final hasTools = tools != null && tools.isNotEmpty;
+    final hasIntegrations = integrations != null && integrations.isNotEmpty;
+
+    // /api/v1/chat has no `tools` field, so a request that offers the app's
+    // own tools goes to LM Studio's OpenAI-compatible endpoint instead.
+    if (hasTools && !hasIntegrations) {
+      final toolService = _toolService = OpenAICompatibleChatService(
+        _dio,
+        imageCompressionEnabled: imageCompressionEnabled,
+        imageCompressionLevel: imageCompressionLevel,
+        endpoint: (server) => server.lmStudioOpenAiChatEndpoint,
+        // A local server may take minutes to load the model.
+        firstResponseTimeout: null,
+        includeStreamUsage: true,
+        includeSamplingParams: true,
+      );
+      yield* toolService.sendMessage(
+        server: server,
+        modelId: modelId,
+        messages: messages,
+        // `max` is not among the values this endpoint accepts.
+        params: params.reasoningEffort == ReasoningEffort.max
+            ? params.copyWith(reasoningEffort: ReasoningEffort.xhigh)
+            : params,
+        tools: tools,
+        continueGeneration: continueGeneration,
+      );
+      return;
+    }
+
     _cancelToken = CancelToken();
     final contentDecoder = ThinkTagDecoder();
     var hasNativeReasoning = false;
@@ -266,7 +297,23 @@ class LMStudioChatService implements ChatService {
     final input = useTypedInput
         ? await _buildNativeTypedInput(messages, continueGeneration)
         : await _buildNativeInputString(messages, continueGeneration);
-    systemPrompt = _extractSystemPrompt(messages) ?? params.systemPrompt ?? '';
+    final basePrompt =
+        _extractSystemPrompt(messages) ?? params.systemPrompt ?? '';
+    // Only integrations can be sent here. Name the app's own tools as
+    // unavailable so the model does not claim to have used them.
+    final unavailableTools = [
+      for (final tool in tools ?? const <ToolDefinition>[])
+        if (tool.providerType == ToolProviderType.builtIn &&
+            !tool.name.startsWith('calc.'))
+          tool.name,
+    ];
+    systemPrompt = unavailableTools.isEmpty
+        ? basePrompt
+        : [
+            if (basePrompt.isNotEmpty) basePrompt,
+            'These app tools are unavailable in this reply, so do not claim '
+                'to have used them: ${unavailableTools.join(', ')}.',
+          ].join('\n\n');
 
     final body = <String, dynamic>{
       'model': modelId,
@@ -310,10 +357,9 @@ class LMStudioChatService implements ChatService {
     }
 
     // MCP integrations are the only tool path supported by /api/v1/chat.
-    // `tools` (OpenAI-style function definitions) are NOT supported here —
-    // sending them would be silently ignored. The local tool registry is
-    // therefore only useful for non-LM-Studio server types on this build.
-    if (integrations != null && integrations.isNotEmpty) {
+    // Requests with only the app's own `tools` were routed to
+    // /v1/chat/completions above.
+    if (hasIntegrations) {
       body['integrations'] = integrations.map((i) => i.toApiJson()).toList();
     }
 
@@ -753,6 +799,7 @@ class LMStudioChatService implements ChatService {
   @override
   void cancelStream() {
     _cancelToken?.cancel('User cancelled');
+    _toolService?.cancelStream();
   }
 }
 
@@ -763,10 +810,27 @@ class OpenAICompatibleChatService implements ChatService {
   CancelToken? _cancelToken;
   Timer? _timeoutTimer;
 
+  /// Where to post, when not [Server.chatEndpoint].
+  final String Function(Server server)? endpoint;
+
+  /// How long to wait for the first text of a reply, or null for no limit.
+  final Duration? firstResponseTimeout;
+
+  /// Whether to ask for token counts at the end of the stream.
+  final bool includeStreamUsage;
+
+  /// Whether to send `top_k`, `min_p` and `repeat_penalty`, which strict
+  /// servers may reject.
+  final bool includeSamplingParams;
+
   OpenAICompatibleChatService(
     this._dio, {
     this.imageCompressionEnabled = true,
     this.imageCompressionLevel = ImageCompressionLevel.medium,
+    this.endpoint,
+    this.firstResponseTimeout = const Duration(seconds: 45),
+    this.includeStreamUsage = false,
+    this.includeSamplingParams = false,
   });
 
   @override
@@ -805,6 +869,12 @@ class OpenAICompatibleChatService implements ChatService {
       if (params.sendTopP) 'top_p': params.topP,
       if (params.sendMaxTokens) 'max_tokens': params.maxTokens,
       'stream': true,
+      if (includeStreamUsage) 'stream_options': {'include_usage': true},
+      if (includeSamplingParams) ...{
+        'top_k': ?params.topK,
+        'min_p': ?params.minP,
+        'repeat_penalty': ?params.repeatPenalty,
+      },
     };
     _applyOpenAICompatibleReasoningControl(body, params);
 
@@ -819,14 +889,14 @@ class OpenAICompatibleChatService implements ChatService {
       }
     }
 
-    Log.debug(
-      'OpenAICompatible: Sending request to ${server.chatEndpoint} with model: $modelId',
-    );
+    final url = endpoint?.call(server) ?? server.chatEndpoint;
+    Log.debug('OpenAICompatible: Sending request to $url with model: $modelId');
     String? finishReason;
+    ChatStats? stats;
 
     try {
       final response = await _dio.post<ResponseBody>(
-        server.chatEndpoint,
+        url,
         data: body,
         options: Options(
           responseType: ResponseType.stream,
@@ -849,9 +919,12 @@ class OpenAICompatibleChatService implements ChatService {
       bool timeoutTriggered = false;
 
       // Start timeout timer
-      _timeoutTimer = Timer(const Duration(seconds: 45), () {
-        timeoutTriggered = true;
-      });
+      final timeout = firstResponseTimeout;
+      if (timeout != null) {
+        _timeoutTimer = Timer(timeout, () {
+          timeoutTriggered = true;
+        });
+      }
 
       Log.debug('OpenAICompatible: Starting to receive stream...');
 
@@ -898,6 +971,7 @@ class OpenAICompatibleChatService implements ChatService {
                 }
                 yield ChatResponse(
                   type: ChatResponseType.done,
+                  stats: stats,
                   stopReason: _normalizeStopReason(finishReason),
                 );
                 return;
@@ -916,6 +990,12 @@ class OpenAICompatibleChatService implements ChatService {
                     content: errorContent,
                   );
                   return;
+                }
+
+                // The usage chunk comes last and has no choices.
+                final usage = json['usage'];
+                if (includeStreamUsage && usage is Map) {
+                  stats = _extractUsageStats(usage);
                 }
 
                 final choices = json['choices'] as List<dynamic>?;
@@ -1014,9 +1094,24 @@ class OpenAICompatibleChatService implements ChatService {
 
     yield ChatResponse(
       type: ChatResponseType.done,
+      stats: stats,
       stopReason: _normalizeStopReason(finishReason),
     );
     Log.debug('OpenAICompatible: Stream ended');
+  }
+
+  ChatStats? _extractUsageStats(Map<dynamic, dynamic> usage) {
+    final promptTokens = (usage['prompt_tokens'] as num?)?.toInt();
+    final completionTokens = (usage['completion_tokens'] as num?)?.toInt();
+    if (promptTokens == null && completionTokens == null) return null;
+    final details = usage['completion_tokens_details'];
+    return ChatStats(
+      inputTokens: promptTokens ?? 0,
+      totalOutputTokens: completionTokens ?? 0,
+      reasoningOutputTokens: details is Map
+          ? (details['reasoning_tokens'] as num?)?.toInt()
+          : null,
+    );
   }
 
   @override

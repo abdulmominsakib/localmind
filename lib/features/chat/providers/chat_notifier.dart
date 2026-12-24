@@ -47,6 +47,7 @@ import '../data/tools/tool_grant.dart';
 import '../data/tools/adapters/tool_transport_adapter.dart' show ParsedToolCall;
 import '../utils/attachment_helpers.dart';
 import '../utils/context_window_trimmer.dart';
+import '../utils/date_context.dart';
 import '../utils/image_readout_messages.dart';
 import 'chat_mcp_providers.dart';
 import 'chat_origin_provider.dart';
@@ -2159,6 +2160,14 @@ class ChatNotifier extends Notifier<ChatState> {
       systemContent = (systemContent == null || systemContent.trim().isEmpty)
           ? conciseInstruction
           : '$systemContent\n$conciseInstruction';
+    }
+
+    if (ref.read(chatMcpConfigProvider).enabled) {
+      // Tools such as the calendar need real dates.
+      final today = dateContext(DateTime.now());
+      systemContent = (systemContent == null || systemContent.trim().isEmpty)
+          ? today
+          : '$systemContent\n\n$today';
     }
 
     if (shouldDisableThinking) {

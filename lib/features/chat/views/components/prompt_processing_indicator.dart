@@ -244,7 +244,9 @@ class ComposerLiveStatus extends ConsumerWidget {
                     '${formatLiveDuration(elapsedMs)}',
         );
       case LiveGenerationPhase.completed:
-        final tps = live.tokensPerSecond;
+        // Some backends report no token count; "0 tok" would be wrong.
+        final outputTokens = live.outputTokens ?? 0;
+        final tps = live.tokensPerSecond ?? 0;
         return LiveStatusLine(
           key: const ValueKey('live_status_completed'),
           lead: HugeIcon(
@@ -254,8 +256,8 @@ class ComposerLiveStatus extends ConsumerWidget {
           ),
           label: l10n.done,
           detail: [
-            '${live.outputTokens ?? 0} tok',
-            if (tps != null) '${formatTokensPerSecond(tps)} tok/s',
+            if (outputTokens > 0) '$outputTokens tok',
+            if (tps > 0) '${formatTokensPerSecond(tps)} tok/s',
             formatLiveDuration(live.generationTimeMs ?? 0),
           ].join(' · '),
         );

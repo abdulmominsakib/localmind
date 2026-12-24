@@ -261,51 +261,97 @@ class SmartReplyService {
     return cleaned;
   }
 
+  static final RegExp _codeFence = RegExp(
+    r'^\s*```[\w-]*|```\s*$',
+    multiLine: true,
+  );
+
+  /// A `[` that opens a JSON array, as opposed to one inside a sentence.
+  static final RegExp _arrayStart = RegExp(r'''\[\s*(?=["'{\[\]]|$)''');
+
+  /// A finished JSON string, and the `:` after it when it is an object key.
+  static final RegExp _quotedString = RegExp(r'("(?:\\.|[^"\\\n])*")(\s*:)?');
+
+  /// Anything worth showing: a letter or digit in any language, or an emoji.
+  static final RegExp _readable = RegExp(r'[\p{L}\p{N}\p{So}]', unicode: true);
+
   List<String> _parseSuggestions(String text) {
-    final cleaned = text.trim();
+    final cleaned = text.replaceAll(_codeFence, '').trim();
+    final start = _arrayStart.firstMatch(cleaned)?.start;
 
-    // 1. Try parsing as JSON array
+    // A reply that is an array is never read line by line: that would offer
+    // its brackets and unfinished strings as replies.
+    final suggestions = start == null
+        ? _parseLines(cleaned)
+        : _parseArray(cleaned.substring(start));
+
+    return suggestions
+        .map((s) => s.trim())
+        .where(_readable.hasMatch)
+        .take(3)
+        .toList();
+  }
+
+  /// Reads a JSON array, or the finished strings of a cut off or broken one.
+  Iterable<String> _parseArray(String text) {
     try {
-      final startIdx = cleaned.indexOf('[');
-      final endIdx = cleaned.lastIndexOf(']');
-      if (startIdx != -1 && endIdx != -1 && endIdx > startIdx) {
-        final jsonStr = cleaned.substring(startIdx, endIdx + 1);
-        final decoded = jsonDecode(jsonStr);
-        if (decoded is List) {
-          return decoded
-              .map((e) => e.toString().trim())
-              .where((s) => s.isNotEmpty)
-              .toList();
-        }
-      }
-    } catch (_) {
-      // Ignore JSON parsing failures and fall back to line-by-line parsing
+      final end = text.lastIndexOf(']');
+      final decoded = jsonDecode(text.substring(0, end + 1));
+      if (decoded is List) return decoded.map(_replyText).nonNulls;
+    } on FormatException {
+      // Cut off or malformed: salvage what is complete.
     }
 
-    // 2. Fallback: Line-based parsing (numbered list, bullet points, etc.)
-    final suggestions = <String>[];
-    final lines = cleaned.split('\n');
-    for (var line in lines) {
-      line = line.trim();
-      if (line.isEmpty) continue;
+    return _quotedString
+        .allMatches(text)
+        .where((match) => match[2] == null)
+        .map((match) => _unquote(match[1]!));
+  }
 
-      // Remove numbered list prefixes like "1. ", "2)", etc.
-      // Also remove bullet points like "- ", "* "
-      line = line.replaceFirst(RegExp(r'^(\d+\.\s*|\d+\)\s*|[-*+]\s*)'), '');
-      line = line.trim();
-
-      // Strip surrounding quotes if present
-      if (line.startsWith('"') && line.endsWith('"')) {
-        line = line.substring(1, line.length - 1).trim();
-      } else if (line.startsWith("'") && line.endsWith("'")) {
-        line = line.substring(1, line.length - 1).trim();
-      }
-
-      if (line.isNotEmpty && line.length < 100) {
-        suggestions.add(line);
-      }
+  String _unquote(String literal) {
+    try {
+      return jsonDecode(literal) as String;
+    } on FormatException {
+      // An escape JSON doesn't allow, such as \'.
+      return literal.substring(1, literal.length - 1).replaceAll(r"\'", "'");
     }
-    return suggestions.take(3).toList();
+  }
+
+  /// The text of one array item, or null when it has none.
+  String? _replyText(Object? item) {
+    if (item is String) return item;
+    if (item is num) return '$item';
+    if (item is! Map) return null;
+    final named = item['text'] ?? item['reply'];
+    if (named is String) return named;
+    final strings = item.values.whereType<String>();
+    return strings.length == 1 ? strings.first : null;
+  }
+
+  /// Numbered lists, bullet points, or one reply per line.
+  Iterable<String> _parseLines(String text) {
+    return text.split('\n').map(_cleanLine).where((line) => line.length < 100);
+  }
+
+  String _cleanLine(String line) {
+    // Remove numbered list prefixes like "1. ", "2)", etc.
+    // Also remove bullet points like "- ", "* "
+    final item = line
+        .trim()
+        .replaceFirst(RegExp(r'^(\d+\.\s*|\d+\)\s*|[-*+]\s*)'), '')
+        .replaceFirst(RegExp(r'[\s,]+$'), '')
+        .trim();
+
+    // Strip surrounding quotes, or a single stray double quote.
+    if (item.length > 1 &&
+        ((item.startsWith('"') && item.endsWith('"')) ||
+            (item.startsWith("'") && item.endsWith("'")))) {
+      return item.substring(1, item.length - 1);
+    }
+    if ('"'.allMatches(item).length == 1) {
+      return item.replaceFirst(RegExp(r'^"|"$'), '');
+    }
+    return item;
   }
 
   List<String> getFallbackReplies(String content) {

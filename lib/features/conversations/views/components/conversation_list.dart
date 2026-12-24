@@ -55,7 +55,18 @@ class ConversationList extends ConsumerWidget {
         );
       });
 
+    // What the user asked to see. Changing any of it rebuilds the list from
+    // scratch, at the top. Edits to the chats themselves leave it alone.
+    final viewKey = ValueKey((
+      ref.watch(conversationSearchProvider),
+      ref.watch(historyFolderFilterProvider),
+      ref.watch(historyTagFilterProvider),
+      ref.watch(historyListFilterProvider),
+      ref.watch(historySortOptionProvider),
+    ));
+
     return ListView.builder(
+      key: viewKey,
       // Room for the floating "New chat" button over the last row.
       padding: EdgeInsets.only(
         bottom: 96 + MediaQuery.paddingOf(context).bottom,
@@ -69,15 +80,25 @@ class ConversationList extends ConsumerWidget {
           return const SizedBox.shrink();
         }
 
+        // Cue.onScrollVisible measures its offset once and only re-checks on
+        // scroll, so a tile that changes rows needs a new state or it can stay
+        // invisible. The row number in each key does that.
+        var row = sortedSections
+            .take(sectionIndex)
+            .fold(0, (sum, s) => sum + 1 + groupedConversations[s]!.length);
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Cue.onScrollVisible(
+              key: ValueKey((section, row)),
               acts: [.fadeIn(), .slideY(from: 0.05)],
               child: DateSectionHeader(title: section),
             ),
             ...conversations.map((conversation) {
+              row++;
               return Cue.onScrollVisible(
+                key: ValueKey((conversation.id, row)),
                 acts: [.fadeIn(), .slideX(from: -0.04)],
                 child: ConversationTile(
                   conversation: conversation,

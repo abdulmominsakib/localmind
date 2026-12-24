@@ -264,6 +264,27 @@ void main() {
       expect(server.displayAddress, 'https://ai.example.com:1234/lmstudio');
     });
 
+    test('LM Studio OpenAI-compatible chat URL resolves typed prefixes', () {
+      String url(String? prefix) => Server(
+        id: '1',
+        name: 'LM Studio',
+        type: ServerType.lmStudio,
+        host: 'localhost',
+        port: 1234,
+        pathPrefix: prefix,
+        createdAt: DateTime(2026, 1, 1),
+        lastConnectedAt: DateTime(2026, 1, 1),
+      ).lmStudioOpenAiChatEndpoint;
+
+      const root = 'http://localhost:1234';
+      for (final prefix in [null, '', '/', '/v1', '/api/v1', '/api/v1/']) {
+        expect(url(prefix), '$root/v1/chat/completions', reason: '$prefix');
+      }
+      for (final prefix in ['/proxy', '/proxy/v1', '/proxy/api/v1']) {
+        expect(url(prefix), '$root/proxy/v1/chat/completions', reason: prefix);
+      }
+    });
+
     test('rejects URL with query string', () {
       expect(parseServerAddressInput('https://ai.example.com?foo=bar'), isNull);
     });
