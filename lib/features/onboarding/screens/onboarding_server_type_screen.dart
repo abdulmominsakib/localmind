@@ -108,7 +108,7 @@ class OnboardingServerTypeScreen extends ConsumerWidget {
                       child: SetupChoice(
                         title: l10n.setup_cloud,
                         detail:
-                            '${l10n.server_type_openrouter} · ${l10n.server_type_ollama_cloud} · ${l10n.server_type_requesty} · ${l10n.server_type_standard_compute}',
+                            '${l10n.server_type_openrouter} · ${l10n.server_type_ollama_cloud} · ${l10n.server_type_requesty} · ${l10n.server_type_standard_compute} · ${l10n.server_type_trustedrouter}',
                         icon: HugeIcons.strokeRoundedAiCloud,
                         onTap: () => chooseProvider(cloud: true),
                       ),

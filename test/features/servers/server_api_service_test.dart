@@ -1631,6 +1631,81 @@ void main() {
     });
   });
 
+  group('ServerApiService - TrustedRouter model parsing', () {
+    late Server trustedRouterServer;
+
+    setUp(() {
+      trustedRouterServer = Server(
+        id: 'test-trustedrouter',
+        name: 'Test TrustedRouter',
+        type: ServerType.trustedRouter,
+        host: '',
+        port: 443,
+        apiKey: 'test-key',
+        createdAt: DateTime.now(),
+        lastConnectedAt: DateTime.now(),
+      );
+    });
+
+    test('uses the TrustedRouter endpoints', () {
+      expect(trustedRouterServer.baseUrl, 'https://api.trustedrouter.com/v1');
+      expect(
+        trustedRouterServer.chatEndpoint,
+        'https://api.trustedrouter.com/v1/chat/completions',
+      );
+      expect(
+        trustedRouterServer.modelsEndpoint,
+        'https://api.trustedrouter.com/v1/models',
+      );
+      expect(trustedRouterServer.displayAddress, 'api.trustedrouter.com');
+    });
+
+    test('lists text models with their capabilities and prices', () async {
+      final service = ServerApiService(
+        Dio()
+          ..interceptors.add(
+            RoutingInterceptor({
+              'GET https://api.trustedrouter.com/v1/models': {
+                'data': [
+                  {
+                    'id': 'deepseek/deepseek-v4-flash',
+                    'name': 'DeepSeek V4 Flash',
+                    'context_length': 1048576,
+                    'architecture': {
+                      'modality': 'text->text',
+                      'input_modalities': ['text'],
+                      'output_modalities': ['text'],
+                    },
+                    'pricing': {
+                      'prompt': '0.0000001',
+                      'completion': '0.0000002',
+                    },
+                    'supported_parameters': ['tools', 'reasoning'],
+                  },
+                  {
+                    'id': 'example/embedding-only',
+                    'name': 'Embedding',
+                    'context_length': null,
+                    'architecture': {'modality': 'text->embedding'},
+                  },
+                ],
+              },
+            }),
+          ),
+      );
+      final model = (await service.fetchModels(trustedRouterServer)).single;
+
+      expect(model.id, 'deepseek/deepseek-v4-flash');
+      expect(model.serverType, ServerType.trustedRouter);
+      expect(model.contextLength, 1048576);
+      expect(model.supportsVision, isFalse);
+      expect(model.supportsToolUse, isTrue);
+      expect(model.supportsReasoning, isTrue);
+      expect(model.inputPricePerMillion, closeTo(0.1, 1e-9));
+      expect(model.outputPricePerMillion, closeTo(0.2, 1e-9));
+    });
+  });
+
   group('ServerApiService - LM Studio load model behavior', () {
     late Server lmStudioServer;
 

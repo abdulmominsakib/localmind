@@ -23,7 +23,8 @@ class ServerApiService {
     if (server.isOnDevice) {
       return const ConnectionDiagnosis.success();
     }
-    if (server.type == ServerType.standardCompute &&
+    if ((server.type == ServerType.standardCompute ||
+            server.type == ServerType.trustedRouter) &&
         (server.apiKey?.trim().isEmpty ?? true)) {
       // The public model catalog can return 200 without a key.
       return const ConnectionDiagnosis.failure(
@@ -231,6 +232,9 @@ class ServerApiService {
         case ServerType.standardCompute:
           models = _parseStandardComputeModels(response.data, server);
           break;
+        case ServerType.trustedRouter:
+          models = _parseOpenRouterModels(response.data, server);
+          break;
         case ServerType.onDevice:
           models = [];
           break;
@@ -283,6 +287,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.trustedRouter ||
         server.type == ServerType.openAICompatible ||
         server.type == ServerType.stableDiffusion ||
         server.type == ServerType.localDream ||
@@ -309,6 +314,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.trustedRouter ||
         server.type == ServerType.stableDiffusion ||
         server.type == ServerType.localDream ||
         server.isOnDevice) {
@@ -338,6 +344,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
@@ -353,6 +360,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.trustedRouter ||
         server.type == ServerType.stableDiffusion ||
         server.type == ServerType.localDream ||
         server.isOnDevice) {
@@ -405,6 +413,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
@@ -442,6 +451,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.trustedRouter ||
         server.type == ServerType.stableDiffusion ||
         server.type == ServerType.localDream ||
         server.isOnDevice) {
@@ -475,6 +485,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
       case ServerType.localDream:

@@ -35,6 +35,8 @@ class ServerLogo extends StatelessWidget {
         return HugeIcons.strokeRoundedAiNetwork;
       case ServerType.standardCompute:
         return HugeIcons.strokeRoundedCloudServer;
+      case ServerType.trustedRouter:
+        return HugeIcons.strokeRoundedLock;
       case ServerType.onDevice:
         return HugeIcons.strokeRoundedSmartPhone01;
       case ServerType.stableDiffusion:

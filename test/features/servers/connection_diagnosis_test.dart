@@ -145,6 +145,16 @@ void main() {
     expect(interceptor.paths, isEmpty);
   });
 
+  test('TrustedRouter without a key fails before any request', () async {
+    final interceptor = _ProbeInterceptor(const {});
+    final result = await _diagnose(
+      _server(ServerType.trustedRouter, apiKey: ''),
+      interceptor,
+    );
+    expect(result.failure, ConnectionFailureKind.missingApiKey);
+    expect(interceptor.paths, isEmpty);
+  });
+
   test('testConnection still returns the boolean outcome', () async {
     final service = ServerApiService(
       Dio()..interceptors.add(_ProbeInterceptor(const {'/api/tags': 200})),
