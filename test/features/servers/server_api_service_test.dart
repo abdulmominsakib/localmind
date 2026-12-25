@@ -1547,10 +1547,10 @@ void main() {
                 'object': 'list',
                 'data': [
                   {
-                    'id': 'anthropic/claude-sonnet-4.6',
-                    'display_name': 'Claude Sonnet 4.6',
+                    'id': 'moonshotai/kimi-k2.6',
+                    'display_name': 'Kimi K2.6',
                     'available': true,
-                    'context_length': 1000000,
+                    'context_length': 256000,
                     'pricing': {'prompt': '0.000003', 'completion': '0.000015'},
                     'supports_vision': true,
                     'supports_reasoning': true,
@@ -1570,19 +1570,19 @@ void main() {
       final models = await service.fetchModels(martllmServer);
 
       expect(models.map((m) => m.id), [
-        'anthropic/claude-sonnet-4.6',
+        'moonshotai/kimi-k2.6',
         'deepseek/deepseek-v4.1-flash',
       ]);
 
-      final sonnet = models.first;
-      expect(sonnet.name, 'Claude Sonnet 4.6');
-      expect(sonnet.serverType, ServerType.martllm);
-      expect(sonnet.contextLength, 1000000);
-      expect(sonnet.supportsVision, isTrue);
-      expect(sonnet.supportsReasoning, isTrue);
-      expect(sonnet.supportsToolUse, isTrue);
-      expect(sonnet.inputPricePerMillion, closeTo(3.0, 0.0001));
-      expect(sonnet.outputPricePerMillion, closeTo(15.0, 0.0001));
+      final kimi = models.first;
+      expect(kimi.name, 'Kimi K2.6');
+      expect(kimi.serverType, ServerType.martllm);
+      expect(kimi.contextLength, 256000);
+      expect(kimi.supportsVision, isTrue);
+      expect(kimi.supportsReasoning, isTrue);
+      expect(kimi.supportsToolUse, isTrue);
+      expect(kimi.inputPricePerMillion, closeTo(3.0, 0.0001));
+      expect(kimi.outputPricePerMillion, closeTo(15.0, 0.0001));
 
       final flash = models.last;
       expect(flash.name, 'deepseek/deepseek-v4.1-flash');
