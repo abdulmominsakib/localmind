@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/core/device/device_memory_service.dart';
@@ -17,6 +18,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 Widget _createTestWidget({
   Set<String> downloadedModels = const {},
   Map<String, DownloadProgressInfo> downloadStates = const {},
+  ThemeData? theme,
 }) {
   return ProviderScope(
     overrides: [
@@ -35,6 +37,7 @@ Widget _createTestWidget({
     child: ShadTheme(
       data: AppTheme.lightShadTheme,
       child: MaterialApp(
+        theme: theme,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -165,4 +168,39 @@ void main() {
       expect(find.byType(OnboardingModelWarningDialog), findsNothing);
     },
   );
+
+  for (final (name, theme) in [
+    ('light', AppTheme.lightTheme),
+    ('dark', AppTheme.darkTheme),
+    ('claude', AppTheme.claudeTheme),
+  ]) {
+    testWidgets('keeps the status bar readable over the $name download tour', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(
+        _createTestWidget(
+          theme: theme,
+          downloadStates: {
+            'qwen3-0.6b': const DownloadProgressInfo(
+              modelId: 'qwen3-0.6b',
+              status: DownloadStatus.running,
+              progress: 0.45,
+            ),
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
+        Colors.transparent,
+      );
+      expect(SystemChrome.latestStyle?.statusBarBrightness, theme.brightness);
+    });
+  }
 }

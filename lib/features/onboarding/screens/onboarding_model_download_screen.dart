@@ -11,6 +11,7 @@ import 'package:cue/cue.dart';
 
 import '../../../core/models/enums.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/widgets/system_bars_style.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../on_device/data/models/on_device_model.dart';
 import '../../on_device/data/models/download_status.dart';
@@ -126,6 +127,8 @@ class _OnboardingModelDownloadScreenState
         extendBodyBehindAppBar: immersive,
         appBar: AppBar(
           backgroundColor: immersive ? Colors.transparent : null,
+          // A transparent bar reads as black, which would pick white icons.
+          systemOverlayStyle: systemBarsStyleFor(theme.brightness),
           surfaceTintColor: immersive ? Colors.transparent : null,
           scrolledUnderElevation: immersive ? 0 : null,
           leading: IconButton(

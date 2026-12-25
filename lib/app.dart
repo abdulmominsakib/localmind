@@ -15,6 +15,7 @@ import 'core/utils/locale_utils.dart';
 import 'core/widgets/android_assistant_invocation_host.dart';
 import 'core/widgets/app_update_host.dart';
 import 'core/widgets/non_fatal_error_host.dart';
+import 'core/widgets/system_bars_style.dart';
 import 'features/chat/providers/chat_providers.dart';
 import 'features/conversations/providers/conversation_providers.dart' as conv;
 import 'features/chat/views/chat_screen.dart';
@@ -333,7 +334,9 @@ class App extends ConsumerWidget {
             return const Locale('en');
           },
           builder: (context, child) {
-            return NonFatalErrorHost(child: ShadAppBuilder(child: child!));
+            return SystemBarsStyle(
+              child: NonFatalErrorHost(child: ShadAppBuilder(child: child!)),
+            );
           },
         );
       },
