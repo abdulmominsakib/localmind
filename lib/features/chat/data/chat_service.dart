@@ -56,6 +56,7 @@ abstract class ChatService {
       case ServerType.openAICompatible:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       // Image-only: chat never routes here, image turns use
       // ImageGenerationService instead.
       case ServerType.stableDiffusion:
@@ -904,6 +905,10 @@ class OpenAICompatibleChatService implements ChatService {
           headers: {
             'Content-Type': 'application/json',
             ...buildServerAuthHeaders(server),
+            if (server.type == ServerType.trustedRouter) ...{
+              'HTTP-Referer': 'https://localmind.app',
+              'X-Title': 'LocalMind',
+            },
           },
         ),
         cancelToken: _cancelToken,
@@ -2026,6 +2031,7 @@ ToolTransportAdapter createAdapterForServerType(ServerType type) =>
       ServerType.openRouter => OpenRouterToolAdapter(),
       ServerType.requesty => OpenAiToolAdapter(),
       ServerType.standardCompute => OpenAiToolAdapter(),
+      ServerType.trustedRouter => OpenAiToolAdapter(),
       ServerType.lmStudio => OpenAiToolAdapter(),
       ServerType.onDevice => OpenAiToolAdapter(),
       ServerType.ollama => OllamaToolAdapter(),

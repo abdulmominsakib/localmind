@@ -1300,6 +1300,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Połącz się ze Standard Compute za pomocą prawidłowego klucza API, aby móc kierować zapytania do modeli przez ten profil.';
 
   @override
+  String get add_server_trustedrouter_subtitle =>
+      'Połącz się ze TrustedRouter za pomocą prawidłowego klucza API, aby móc kierować zapytania do modeli przez ten profil.';
+
+  @override
   String get add_server_endpoint_subtitle =>
       'Skonfiguruj lokalny lub samodzielnie hostowany punkt końcowy i sprawdź połączenie przed zapisaniem.';
 
@@ -1313,6 +1317,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get server_type_standard_compute => 'Standard Compute';
 
   @override
+  String get server_type_trustedrouter => 'TrustedRouter';
+
+  @override
   String get server_type_openrouter_sub => 'UJEDNOLICONA CHMURA';
 
   @override
@@ -1320,6 +1327,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get server_type_standard_compute_sub => 'UJEDNOLICONA CHMURA';
+
+  @override
+  String get server_type_trustedrouter_sub => 'UJEDNOLICONA CHMURA';
 
   @override
   String get ready_continue => 'MOŻESZ KONTYNUOWAĆ';
@@ -1379,6 +1389,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Standard Compute wymaga klucza API';
 
   @override
+  String get api_key_required_trustedrouter =>
+      'TrustedRouter wymaga klucza API';
+
+  @override
   String get api_key_format => 'Klucze API OpenRouter zaczynają się od sk-';
 
   @override
@@ -1398,6 +1412,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get api_key_hint_standard_compute => 'sk_live_...';
+
+  @override
+  String get api_key_hint_trustedrouter => 'sk-tr-...';
 
   @override
   String get api_key_hint_generic =>
@@ -1594,6 +1611,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get server_type_standard_compute_display => 'Standard Compute';
 
   @override
+  String get server_type_trustedrouter_display => 'TrustedRouter';
+
+  @override
   String get server_type_on_device_display => 'Na urządzeniu';
 
   @override
@@ -1604,6 +1624,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get server_address_standard_compute => 'api.stdcmpt.com';
+
+  @override
+  String get server_address_trustedrouter => 'api.trustedrouter.com';
 
   @override
   String get server_address_on_device => 'Wnioskowanie lokalne';
@@ -2571,6 +2594,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Aby sprawdzić połączenie ze Standard Compute, podaj klucz API.';
 
   @override
+  String get server_authentication_required_desc_trustedrouter =>
+      'Aby sprawdzić połączenie ze TrustedRouter, podaj klucz API.';
+
+  @override
   String get server_authentication_optional_desc =>
       'Jeśli serwer nie wymaga klucza API, pozostaw to pole puste.';
 
@@ -3282,6 +3309,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get standard_compute_disclosure =>
+      'Po połączeniu z tym dostawcą wiadomości i dane wejściowe będą wysyłane na jego serwery. LocalMind nie śledzi ani nie przechowuje Twoich rozmów.';
+
+  @override
+  String get trustedrouter_disclosure =>
       'Po połączeniu z tym dostawcą wiadomości i dane wejściowe będą wysyłane na jego serwery. LocalMind nie śledzi ani nie przechowuje Twoich rozmów.';
 
   @override

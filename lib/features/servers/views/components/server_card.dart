@@ -46,6 +46,8 @@ class ServerCard extends StatelessWidget {
         return l10n.server_type_requesty_display;
       case ServerType.standardCompute:
         return l10n.server_type_standard_compute_display;
+      case ServerType.trustedRouter:
+        return l10n.server_type_trustedrouter_display;
       case ServerType.onDevice:
         return l10n.server_type_on_device_display;
       case ServerType.stableDiffusion:
@@ -64,6 +66,9 @@ class ServerCard extends StatelessWidget {
     }
     if (server.type == ServerType.standardCompute) {
       return l10n.server_address_standard_compute;
+    }
+    if (server.type == ServerType.trustedRouter) {
+      return l10n.server_address_trustedrouter;
     }
     if (server.type == ServerType.ollamaCloud) {
       return l10n.server_address_ollama_cloud;
@@ -116,6 +121,8 @@ class ServerCard extends StatelessWidget {
         return HugeIcons.strokeRoundedAiNetwork;
       case ServerType.standardCompute:
         return HugeIcons.strokeRoundedCloudServer;
+      case ServerType.trustedRouter:
+        return HugeIcons.strokeRoundedLock;
       case ServerType.onDevice:
         return HugeIcons.strokeRoundedHardDrive;
       case ServerType.stableDiffusion:

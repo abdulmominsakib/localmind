@@ -195,6 +195,46 @@ void main() {
     );
   });
 
+  group('TrustedRouter app headers', () {
+    Future<Map<String, dynamic>> headersFor(ServerType type) async {
+      late Map<String, dynamic> headers;
+      final dio = Dio()
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              headers = options.headers;
+              handler.next(options);
+            },
+          ),
+        )
+        ..interceptors.add(
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        );
+      await OpenAICompatibleChatService(dio)
+          .sendMessage(
+            server: _openAiTestServer().copyWith(type: type),
+            modelId: 'deepseek/deepseek-v4-flash',
+            messages: [],
+            params: ChatParameters.defaults(),
+          )
+          .toList();
+      return headers;
+    }
+
+    test('are sent to TrustedRouter only', () async {
+      final trustedRouter = await headersFor(ServerType.trustedRouter);
+      expect(trustedRouter['X-Title'], 'LocalMind');
+      expect(trustedRouter['HTTP-Referer'], 'https://localmind.app');
+
+      final other = await headersFor(ServerType.openAICompatible);
+      expect(other.containsKey('X-Title'), isFalse);
+      expect(other.containsKey('HTTP-Referer'), isFalse);
+    });
+  });
+
   group('inline <think> blocks', () {
     Future<List<ChatResponse>> streamOpenAi(List<String> lines) {
       return OpenAICompatibleChatService(
@@ -407,6 +447,11 @@ void main() {
 
     test('uses OpenAI adapter for Standard Compute servers', () {
       final adapter = createAdapterForServerType(ServerType.standardCompute);
+      expect(adapter, isA<OpenAiToolAdapter>());
+    });
+
+    test('uses OpenAI adapter for TrustedRouter servers', () {
+      final adapter = createAdapterForServerType(ServerType.trustedRouter);
       expect(adapter, isA<OpenAiToolAdapter>());
     });
 
@@ -807,7 +852,12 @@ void main() {
       final jpeg = await File(
         '${tempDirectory.path}/photo.jpg',
       ).writeAsBytes(jpegBytes);
-      final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+      final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
       final service = OpenAICompatibleChatService(
         Dio()..interceptors.add(interceptor),
         imageCompressionEnabled: false,
@@ -851,7 +901,12 @@ void main() {
     test(
       'keeps messages without attachments as plain string content',
       () async {
-        final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+        final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
         final service = OpenAICompatibleChatService(
           Dio()..interceptors.add(interceptor),
         );
@@ -884,7 +939,12 @@ void main() {
       final textFile = await File(
         '${tempDirectory.path}/notes.md',
       ).writeAsString('Attachment text');
-      final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+      final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
       final service = OpenAICompatibleChatService(
         Dio()..interceptors.add(interceptor),
       );
@@ -918,7 +978,12 @@ void main() {
     test(
       'skips missing image attachments without aborting the request',
       () async {
-        final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+        final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
         final service = OpenAICompatibleChatService(
           Dio()..interceptors.add(interceptor),
         );
@@ -952,7 +1017,12 @@ void main() {
     test(
       'sends only standard reasoning_effort when reasoning is enabled',
       () async {
-        final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+        final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
         final service = OpenAICompatibleChatService(
           Dio()..interceptors.add(interceptor),
         );
@@ -989,7 +1059,12 @@ void main() {
     test(
       'sends only reasoning_effort:none when reasoning is disabled',
       () async {
-        final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+        final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
         final service = OpenAICompatibleChatService(
           Dio()..interceptors.add(interceptor),
         );
@@ -1023,7 +1098,12 @@ void main() {
     );
 
     test('omits reasoning keys when reasoning is unsupported (null)', () async {
-      final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+      final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
       final service = OpenAICompatibleChatService(
         Dio()..interceptors.add(interceptor),
       );
@@ -1085,7 +1165,12 @@ void main() {
       final png = await File(
         '${tempDirectory.path}/photo.png',
       ).writeAsBytes(pngBytes);
-      final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+      final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
       final service = OpenRouterChatService(
         Dio()..interceptors.add(interceptor),
         imageCompressionEnabled: false,
@@ -1124,7 +1209,12 @@ void main() {
       final textFile = await File(
         '${tempDirectory.path}/notes.txt',
       ).writeAsString('attachment text');
-      final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+      final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
       final service = OpenRouterChatService(
         Dio()..interceptors.add(interceptor),
       );
@@ -1156,7 +1246,12 @@ void main() {
     });
 
     test('uses only OpenRouter reasoning configuration when enabled', () async {
-      final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+      final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
       final service = OpenRouterChatService(
         Dio()..interceptors.add(interceptor),
       );
@@ -1190,7 +1285,12 @@ void main() {
     });
 
     test('uses OpenRouter reasoning disable shape without aliases', () async {
-      final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+      final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
       final service = OpenRouterChatService(
         Dio()..interceptors.add(interceptor),
       );
@@ -1225,7 +1325,12 @@ void main() {
     test(
       'strips trailing empty assistant when not continuing generation',
       () async {
-        final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+        final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
         final service = OpenAICompatibleChatService(
           Dio()..interceptors.add(interceptor),
         );
@@ -1264,7 +1369,12 @@ void main() {
     test(
       'keeps trailing assistant prefill when continuing generation (OpenRouter)',
       () async {
-        final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+        final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
         final service = OpenRouterChatService(
           Dio()..interceptors.add(interceptor),
         );
@@ -1303,7 +1413,12 @@ void main() {
     );
 
     test('strips trailing empty assistant on OpenRouter too', () async {
-      final interceptor = CapturingStreamInterceptor(['data: [DONE]']);
+      final interceptor = Capturing
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        ;
       final service = OpenRouterChatService(
         Dio()..interceptors.add(interceptor),
       );
