@@ -3,7 +3,10 @@ import 'package:localmind/l10n/app_localizations.dart';
 import 'package:localmind/core/theme/colors.dart';
 
 class ProcessingIndicator extends StatelessWidget {
-  const ProcessingIndicator({super.key});
+  const ProcessingIndicator({super.key, this.label});
+
+  /// Defaults to the localized "Processing...".
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +28,7 @@ class ProcessingIndicator extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          l10n.processing,
+          label ?? l10n.processing,
           style: TextStyle(
             color: isDark ? AppColors.darkMutedText : AppColors.lightMutedText,
             fontSize: 14,

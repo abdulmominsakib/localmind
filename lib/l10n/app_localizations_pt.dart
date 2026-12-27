@@ -489,6 +489,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get processing_prompt_label => 'Processando prompt…';
 
   @override
+  String get processing_image_label => 'Processando imagem…';
+
+  @override
   String get generating_label => 'Gerando…';
 
   @override

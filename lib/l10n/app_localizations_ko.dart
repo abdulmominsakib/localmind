@@ -482,6 +482,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get processing_prompt_label => '프롬프트 처리 중…';
 
   @override
+  String get processing_image_label => '이미지 처리 중…';
+
+  @override
   String get generating_label => '생성 중…';
 
   @override

@@ -1088,6 +1088,7 @@
   "context_length_server_default": "Sunucu varsayılanı",
   "context_length_use_server_default": "Sunucu varsayılanını kullan",
   "processing_prompt_label": "İstek işleniyor…",
+  "processing_image_label": "Görsel işleniyor…",
   "generating_label": "Yanıt oluşturuluyor…",
   "prompts_processed_label": "İşlenen istemler",
   "prompt_processing_indicator_enabled": "İstem işleme göstergesini göster",

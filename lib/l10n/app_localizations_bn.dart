@@ -491,6 +491,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get processing_prompt_label => 'প্রম্পট প্রক্রিয়া করা হচ্ছে…';
 
   @override
+  String get processing_image_label => 'ছবি প্রক্রিয়া করা হচ্ছে…';
+
+  @override
   String get generating_label => 'তৈরি করা হচ্ছে…';
 
   @override

@@ -480,6 +480,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get processing_prompt_label => 'プロンプトを処理中…';
 
   @override
+  String get processing_image_label => '画像を処理中…';
+
+  @override
   String get generating_label => '生成中…';
 
   @override

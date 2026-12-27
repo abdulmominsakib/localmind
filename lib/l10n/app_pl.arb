@@ -145,6 +145,7 @@
   "role_swap_button_enabled": "Pokaż przycisk zmiany roli",
   "role_swap_button_enabled_desc": "Pokazuje przycisk w polu wiadomości, który pozwala wysłać wiadomość jako asystent zamiast użytkownika, bez generowania odpowiedzi",
   "processing_prompt_label": "Przetwarzanie polecenia…",
+  "processing_image_label": "Przetwarzanie obrazu…",
   "generating_label": "Generowanie…",
   "prompts_processed_label": "Przetworzone polecenia",
   "prompt_processing_indicator_enabled": "Pokaż wskaźnik przetwarzania poleceń",

@@ -1088,6 +1088,7 @@
   "context_length_server_default": "По умолчанию на сервере",
   "context_length_use_server_default": "Использовать значение сервера по умолчанию",
   "processing_prompt_label": "Обработка запроса…",
+  "processing_image_label": "Обработка изображения…",
   "generating_label": "Генерация…",
   "prompts_processed_label": "Обработано промптов",
   "prompt_processing_indicator_enabled": "Показывать индикатор обработки запроса",

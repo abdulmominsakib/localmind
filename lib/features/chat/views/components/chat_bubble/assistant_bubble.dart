@@ -5,7 +5,7 @@ import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/features/chat/data/models/message.dart';
 import 'package:localmind/features/chat/views/components/processing_indicator.dart';
-import 'package:localmind/features/chat/views/components/typing_indicator.dart';
+import 'package:localmind/features/chat/views/components/awaiting_reply_indicator.dart';
 import 'package:localmind/features/chat/views/components/reasoning_widget.dart';
 import 'package:localmind/features/chat/views/components/message_action_bar.dart';
 import 'package:localmind/features/chat/views/components/message_actions_sheet.dart';
@@ -96,7 +96,7 @@ class AssistantBubble extends StatelessWidget {
           if (isStreaming && message.content.isEmpty && message.isProcessing)
             const ProcessingIndicator()
           else if (isStreaming && message.content.isEmpty)
-            const TypingIndicator()
+            const AwaitingReplyIndicator()
           else if (isStreaming)
             _StreamingContent(message: message, isDark: isDark)
           else if (message.content.isEmpty &&

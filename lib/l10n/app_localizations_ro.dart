@@ -494,6 +494,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get processing_prompt_label => 'Se procesează promptul…';
 
   @override
+  String get processing_image_label => 'Se procesează imaginea…';
+
+  @override
   String get generating_label => 'Se generează…';
 
   @override

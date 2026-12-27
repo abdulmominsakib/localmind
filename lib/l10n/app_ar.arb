@@ -1095,6 +1095,7 @@
   "context_length_server_default": "الإعداد الافتراضي للخادم",
   "context_length_use_server_default": "استخدام الإعداد الافتراضي للخادم",
   "processing_prompt_label": "جارٍ معالجة المطالبة…",
+  "processing_image_label": "جارٍ معالجة الصورة…",
   "generating_label": "جارٍ التوليد…",
   "prompts_processed_label": "المطالبات المعالَجة",
   "prompt_processing_indicator_enabled": "إظهار مؤشر معالجة المطالبة",

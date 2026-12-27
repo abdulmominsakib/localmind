@@ -184,6 +184,47 @@ void main() {
     });
   });
 
+  group('PromptProcessingStatusBar processing an image', () {
+    Future<void> pump(WidgetTester tester, {double? progress}) =>
+        tester.pumpWidget(
+          _host(
+            chatState: ChatState(
+              liveGeneration: LiveGeneration(
+                phase: LiveGenerationPhase.processingPrompt,
+                startedAt: DateTime.now().subtract(const Duration(seconds: 75)),
+                estimatedPrefillMs: 1000,
+                isProcessingImage: true,
+                realPrefillProgress: progress,
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('shows elapsed time instead of an estimated percentage', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(find.text('Processing image'), findsOneWidget);
+      expect(find.textContaining('Processing prompt'), findsNothing);
+      expect(find.textContaining('%'), findsNothing);
+      expect(find.text('1m 15s'), findsOneWidget);
+      final spinner = tester.widget<CircularProgressIndicator>(
+        find.byType(CircularProgressIndicator),
+      );
+      expect(spinner.value, isNull);
+    });
+
+    testWidgets('keeps the percentage when the backend measures it', (
+      tester,
+    ) async {
+      await pump(tester, progress: 0.4);
+
+      expect(find.text('Processing image'), findsOneWidget);
+      expect(find.text('40%'), findsOneWidget);
+    });
+  });
+
   group('PromptProcessingStatusBar disabled', () {
     testWidgets('renders nothing when the indicator setting is disabled', (
       tester,

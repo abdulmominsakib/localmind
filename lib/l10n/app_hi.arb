@@ -1091,6 +1091,7 @@
   "context_length_server_default": "सर्वर की डिफ़ॉल्ट सेटिंग",
   "context_length_use_server_default": "सर्वर की डिफ़ॉल्ट सेटिंग इस्तेमाल करें",
   "processing_prompt_label": "प्रॉम्प्ट प्रोसेस हो रहा है…",
+  "processing_image_label": "इमेज प्रोसेस हो रही है…",
   "generating_label": "जवाब तैयार हो रहा है…",
   "prompts_processed_label": "प्रोसेस किए गए प्रॉम्प्ट",
   "prompt_processing_indicator_enabled": "प्रॉम्प्ट प्रोसेसिंग का इंडिकेटर दिखाएँ",

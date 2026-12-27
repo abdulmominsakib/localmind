@@ -1091,6 +1091,7 @@
   "context_length_server_default": "服务器默认值",
   "context_length_use_server_default": "使用服务器默认值",
   "processing_prompt_label": "正在处理提示词…",
+  "processing_image_label": "正在处理图片…",
   "generating_label": "正在生成…",
   "prompts_processed_label": "已处理提示词",
   "prompt_processing_indicator_enabled": "显示提示词处理状态",

@@ -1091,6 +1091,7 @@
   "context_length_server_default": "Valor predeterminado del servidor",
   "context_length_use_server_default": "Usar valor predeterminado del servidor",
   "processing_prompt_label": "Procesando el prompt…",
+  "processing_image_label": "Procesando la imagen…",
   "generating_label": "Generando…",
   "prompts_processed_label": "Prompts procesados",
   "prompt_processing_indicator_enabled": "Mostrar indicador de procesamiento del prompt",

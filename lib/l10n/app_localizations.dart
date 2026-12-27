@@ -999,6 +999,12 @@ abstract class AppLocalizations {
   /// **'Processing prompt…'**
   String get processing_prompt_label;
 
+  /// Status shown while an on-device model is encoding an image, before the first token arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing image…'**
+  String get processing_image_label;
+
   /// Status shown in the composer while the reply is streaming.
   ///
   /// In en, this message translates to:

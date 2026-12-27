@@ -1088,6 +1088,7 @@
   "context_length_server_default": "Valeur par défaut du serveur",
   "context_length_use_server_default": "Utiliser la valeur par défaut du serveur",
   "processing_prompt_label": "Traitement du prompt…",
+  "processing_image_label": "Traitement de l’image…",
   "generating_label": "Génération…",
   "prompts_processed_label": "Prompts traités",
   "prompt_processing_indicator_enabled": "Afficher l’indicateur de traitement du prompt",

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -18,6 +19,10 @@ class ImageUploadUtils {
   /// Kept for callers that don't care about the configured level.
   static const maxPayloadBytes = 750000;
   static const maxBase64Chars = 1000000;
+
+  /// Longest side of an image handed to an on-device vision model. Encoding
+  /// time grows with the pixel count and cannot be interrupted.
+  static const onDeviceMaxImageDimension = 1024;
 
   static const Map<ImageCompressionLevel, _CompressionConfig> _configs = {
     ImageCompressionLevel.low: _CompressionConfig(1500000, [
@@ -59,6 +64,70 @@ class ImageUploadUtils {
       bytes = resized;
     }
     return bytes;
+  }
+
+  /// Bytes to feed an on-device model. The longest side is always capped at
+  /// [onDeviceMaxImageDimension]; [compressionEnabled] additionally applies
+  /// the user's compression [level]. Throws if the image cannot be decoded.
+  static Future<Uint8List> prepareOnDeviceImageBytes(
+    File file, {
+    bool compressionEnabled = false,
+    ImageCompressionLevel level = ImageCompressionLevel.medium,
+  }) async {
+    var bytes = await file.readAsBytes();
+    if (compressionEnabled) {
+      final compressed = await prepareImageBytes(file, level: level);
+      // Its resize targets a fixed side, which enlarges a small heavy image.
+      if (await _longestSide(compressed) <= await _longestSide(bytes)) {
+        bytes = compressed;
+      }
+    }
+    return _capDimension(bytes, onDeviceMaxImageDimension);
+  }
+
+  static Future<int> _longestSide(Uint8List bytes) async {
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    ui.ImageDescriptor? descriptor;
+    try {
+      descriptor = await ui.ImageDescriptor.encoded(buffer);
+      return math.max(descriptor.width, descriptor.height);
+    } finally {
+      descriptor?.dispose();
+      buffer.dispose();
+    }
+  }
+
+  static Future<Uint8List> _capDimension(
+    Uint8List bytes,
+    int maxDimension,
+  ) async {
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    ui.ImageDescriptor? descriptor;
+    ui.Codec? codec;
+    try {
+      descriptor = await ui.ImageDescriptor.encoded(buffer);
+      final width = descriptor.width;
+      final height = descriptor.height;
+      if (width <= maxDimension && height <= maxDimension) return bytes;
+
+      // Only the longer side is given so the aspect ratio is preserved.
+      codec = await descriptor.instantiateCodec(
+        targetWidth: width >= height ? maxDimension : null,
+        targetHeight: width >= height ? null : maxDimension,
+      );
+      final image = (await codec.getNextFrame()).image;
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (data == null) throw StateError('Could not encode resized image');
+        return data.buffer.asUint8List();
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      codec?.dispose();
+      descriptor?.dispose();
+      buffer.dispose();
+    }
   }
 
   static Future<File> prepareImageFile(

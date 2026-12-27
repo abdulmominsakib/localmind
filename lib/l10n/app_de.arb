@@ -1088,6 +1088,7 @@
   "context_length_server_default": "Serverstandard",
   "context_length_use_server_default": "Serverstandard verwenden",
   "processing_prompt_label": "Prompt wird verarbeitet…",
+  "processing_image_label": "Bild wird verarbeitet…",
   "generating_label": "Wird generiert…",
   "prompts_processed_label": "Verarbeitete Prompts",
   "prompt_processing_indicator_enabled": "Fortschritt der Prompt-Verarbeitung anzeigen",

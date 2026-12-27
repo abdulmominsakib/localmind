@@ -4,10 +4,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/core/providers/storage_providers.dart';
+import 'package:localmind/features/chat/data/models/live_generation.dart';
 import 'package:localmind/features/chat/data/models/message.dart';
+import 'package:localmind/features/chat/providers/chat_notifier.dart';
 import 'package:localmind/features/chat/views/components/chat_bubble/assistant_bubble.dart';
+import 'package:localmind/features/chat/views/components/typing_indicator.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _FixedChatNotifier extends ChatNotifier {
+  _FixedChatNotifier(this._fixedState);
+  final ChatState _fixedState;
+
+  @override
+  ChatState build() => _fixedState;
+}
 
 void main() {
   setUp(() {
@@ -30,6 +41,75 @@ void main() {
       ),
     );
   }
+
+  group('reply with no text yet', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      required LiveGenerationPhase phase,
+      required bool isProcessingImage,
+    }) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            chatProvider.overrideWith(
+              () => _FixedChatNotifier(
+                ChatState(
+                  liveGeneration: LiveGeneration(
+                    phase: phase,
+                    startedAt: DateTime.now(),
+                    estimatedPrefillMs: 1000,
+                    isProcessingImage: isProcessingImage,
+                  ),
+                ),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: AssistantBubble(
+                message: Message(
+                  id: 'waiting',
+                  conversationId: 'conv-1',
+                  role: MessageRole.assistant,
+                  content: '',
+                  createdAt: DateTime.now(),
+                  status: MessageStatus.streaming,
+                ),
+                isStreaming: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      // Both indicators animate forever, so the tree never settles.
+      await tester.pump();
+    }
+
+    testWidgets('says an image is being processed', (tester) async {
+      await pump(
+        tester,
+        phase: LiveGenerationPhase.processingPrompt,
+        isProcessingImage: true,
+      );
+
+      expect(find.text('Processing image…'), findsOneWidget);
+      expect(find.byType(TypingIndicator), findsNothing);
+    });
+
+    for (final (name, phase, isProcessingImage) in [
+      ('a text prompt', LiveGenerationPhase.processingPrompt, false),
+      ('an image already processed', LiveGenerationPhase.generating, true),
+    ]) {
+      testWidgets('shows the typing dots for $name', (tester) async {
+        await pump(tester, phase: phase, isProcessingImage: isProcessingImage);
+
+        expect(find.byType(TypingIndicator), findsOneWidget);
+        expect(find.text('Processing image…'), findsNothing);
+      });
+    }
+  });
 
   testWidgets('an image-only reply shows preview and share controls', (
     tester,

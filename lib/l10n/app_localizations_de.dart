@@ -488,6 +488,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get processing_prompt_label => 'Prompt wird verarbeitet…';
 
   @override
+  String get processing_image_label => 'Bild wird verarbeitet…';
+
+  @override
   String get generating_label => 'Wird generiert…';
 
   @override

@@ -8,6 +8,7 @@ import '../../core/llama_logger.dart';
 import '../../core/models/inference/generation_usage.dart';
 import '../backend.dart';
 import '../native_token_stream_batcher.dart';
+import 'image_token_cap.dart';
 import 'llama_cpp_service.dart';
 import 'worker_messages.dart';
 
@@ -838,6 +839,7 @@ void runLlamaWorkerForTesting(
             final handle = service.createMultimodalContext(
               message.modelHandle,
               message.mmProjPath,
+              imageMaxTokens: await readImageTokenCap(message.mmProjPath),
             );
             message.sendPort.send(HandleResponse(handle));
 

@@ -152,7 +152,14 @@ class OnDeviceChatService implements ChatService {
       }
     }
     try {
-      await _startInference(run, modelId, messages, params, tools);
+      await _startInference(
+        run,
+        modelId,
+        messages,
+        params,
+        tools,
+        isAuxiliary: isAuxiliary,
+      );
     } finally {
       lease?.release();
     }
@@ -163,9 +170,11 @@ class OnDeviceChatService implements ChatService {
     String modelId,
     List<Message> messages,
     ChatParameters params,
-    List<ToolDefinition> tools,
-  ) async {
+    List<ToolDefinition> tools, {
+    required bool isAuxiliary,
+  }) async {
     try {
+      if (!isAuxiliary) _announceImageProcessing(run, messages);
       final input = await _prepareInput(modelId, messages, params);
       if (run.isCancelled) {
         await _closeSession(run, stopGeneration: false);
@@ -285,6 +294,31 @@ class OnDeviceChatService implements ChatService {
       Log.error('OnDevice inference error: $error\n$stackTrace');
       await _finishWithInferenceError(run, error);
     }
+  }
+
+  /// Tells the listener why nothing is arriving yet: preparing and encoding
+  /// an image takes a while before the first token.
+  void _announceImageProcessing(_InferenceRun run, List<Message> messages) {
+    if (run.isCancelled || run.controller.isClosed) return;
+    if (!_gemmaService.currentModelSupportsVision) return;
+    final lastUser = messages.lastIndexWhere((m) => m.role == MessageRole.user);
+    if (lastUser == -1) return;
+    final tail = messages.skip(lastUser + 1);
+    // Continuing a reply sends no image; answering with tool results does.
+    final isContinuation =
+        !tail.any((m) => m.role == MessageRole.tool) &&
+        tail.any(
+          (m) => m.role == MessageRole.assistant && m.content.trim().isNotEmpty,
+        );
+    final hasImage =
+        messages[lastUser].attachmentPaths?.any(
+          AttachmentHelpers.isImagePath,
+        ) ??
+        false;
+    if (isContinuation || !hasImage) return;
+    run.controller.add(
+      const ChatResponse(type: ChatResponseType.processingImage),
+    );
   }
 
   /// Reports a failed run. When the native engine is left unusable, the
@@ -1021,9 +1055,9 @@ class _MessageSnapshot {
         final file = File(path);
         try {
           if (await file.exists()) {
-            final bytes = await ImageUploadUtils.prepareImageBytes(
+            final bytes = await ImageUploadUtils.prepareOnDeviceImageBytes(
               file,
-              enabled: imageCompressionEnabled,
+              compressionEnabled: imageCompressionEnabled,
               level: imageCompressionLevel,
             );
             images.add(bytes);

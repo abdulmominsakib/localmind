@@ -86,6 +86,45 @@ class NativeGenerationDrainTimeout extends TimeoutException {
       );
 }
 
+/// The backend to request for the vision encoder, which LiteRT otherwise runs
+/// on the CPU even when the GPU is selected. Null keeps the engine's choice.
+/// Android only: LiteRT's vision encoders do not prepare on the Metal delegate
+/// (LiteRT-LM#2461).
+@visibleForTesting
+PreferredBackend? preferredVisionBackendFor({
+  required PreferredBackend backend,
+  required bool supportsVision,
+  required bool isBuiltIn,
+  required TargetPlatform platform,
+}) =>
+    supportsVision &&
+        !isBuiltIn &&
+        backend == PreferredBackend.gpu &&
+        platform == TargetPlatform.android
+    ? PreferredBackend.gpu
+    : null;
+
+/// Loads with [visionBackend], and once more without it if that fails or if
+/// [isUsable] rejects the result.
+@visibleForTesting
+Future<T> loadWithVisionFallback<T>({
+  required PreferredBackend? visionBackend,
+  required Future<T> Function(PreferredBackend? visionBackend) load,
+  bool Function(T model)? isUsable,
+  Future<void> Function(T model)? discard,
+}) async {
+  if (visionBackend == null) return load(null);
+  try {
+    final model = await load(visionBackend);
+    if (isUsable == null || isUsable(model)) return model;
+    Log.warning('Vision on $visionBackend degraded the model, reloading');
+    await discard?.call(model);
+  } catch (e) {
+    Log.warning('Could not load the vision encoder on $visionBackend: $e');
+  }
+  return load(null);
+}
+
 @visibleForTesting
 class DrainingInferenceSession implements OnDeviceInferenceSession {
   DrainingInferenceSession(
@@ -521,11 +560,24 @@ class OnDeviceGemmaService implements OnDeviceInferenceService {
       spec,
     );
 
-    _model = await FlutterEdgeAi.getActiveModel(
-      maxTokens: effectiveMaxTokens,
-      preferredBackend: backend,
-      supportImage: model.supportsVision,
-      maxNumImages: model.supportsVision ? 5 : null,
+    _model = await loadWithVisionFallback<InferenceModel>(
+      visionBackend: preferredVisionBackendFor(
+        backend: backend,
+        supportsVision: model.supportsVision,
+        isBuiltIn: model.isBuiltIn,
+        platform: defaultTargetPlatform,
+      ),
+      load: (visionBackend) => FlutterEdgeAi.getActiveModel(
+        maxTokens: effectiveMaxTokens,
+        preferredBackend: backend,
+        preferredVisionBackend: visionBackend,
+        supportImage: model.supportsVision,
+        maxNumImages: model.supportsVision ? 5 : null,
+      ),
+      // LiteRT answers a failed GPU load by running the text model on the
+      // CPU; the GPU vision encoder must not cost the text model its GPU.
+      isUsable: (loaded) => loaded.activeBackend != PreferredBackend.cpu,
+      discard: (loaded) => loaded.close(),
     );
     _currentModelId = modelId;
     _currentBackend = backend;

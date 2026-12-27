@@ -490,6 +490,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get processing_prompt_label => 'İstek işleniyor…';
 
   @override
+  String get processing_image_label => 'Görsel işleniyor…';
+
+  @override
   String get generating_label => 'Yanıt oluşturuluyor…';
 
   @override

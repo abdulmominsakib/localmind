@@ -1091,6 +1091,7 @@
   "context_length_server_default": "伺服器預設值",
   "context_length_use_server_default": "使用伺服器預設值",
   "processing_prompt_label": "正在處理提示…",
+  "processing_image_label": "正在處理圖片…",
   "generating_label": "正在生成…",
   "prompts_processed_label": "已處理提示數",
   "prompt_processing_indicator_enabled": "顯示提示處理進度",

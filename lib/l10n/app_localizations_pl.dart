@@ -490,6 +490,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get processing_prompt_label => 'Przetwarzanie polecenia…';
 
   @override
+  String get processing_image_label => 'Przetwarzanie obrazu…';
+
+  @override
   String get generating_label => 'Generowanie…';
 
   @override

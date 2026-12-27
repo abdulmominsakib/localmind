@@ -23,4 +23,16 @@ No native binaries or generated bindings changed. This is defensive containment,
 not proof of the reported ggml_compute_forward_get_rows abort's root cause; its
 original model/projector and device reproduction remain necessary.
 
+Local change: cap image tokens at 512 for the `qwen2vl_merger`,
+`qwen2.5vl_merger`, `qwen3vl_merger` and `lfm3vl` projectors, whose limit is
+otherwise 4096 and makes image encoding take very long on phones (localmind
+issue #193). `lib/src/backends/llama_cpp/image_token_cap.dart` reads the
+projector header; `worker.dart` passes the result to
+`createMultimodalContext` as mtmd's `image_max_tokens`. Because mtmd treats
+that value as a replacement, other projector types are left alone, as are
+models whose own maximum is within the cap or whose minimum exceeds it.
+Upstream notes that Qwen-VL grounding tasks want at least 1024 image tokens.
+
+Regression: test/features/on_device/image_token_cap_test.dart.
+
 Do not patch the global pub cache. Remove the override only after equivalent upstream behavior is verified.

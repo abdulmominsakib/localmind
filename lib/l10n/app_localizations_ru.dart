@@ -491,6 +491,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get processing_prompt_label => 'Обработка запроса…';
 
   @override
+  String get processing_image_label => 'Обработка изображения…';
+
+  @override
   String get generating_label => 'Генерация…';
 
   @override

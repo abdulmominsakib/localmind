@@ -1091,6 +1091,7 @@
   "context_length_server_default": "সার্ভারের ডিফল্ট",
   "context_length_use_server_default": "সার্ভারের ডিফল্ট ব্যবহার করুন",
   "processing_prompt_label": "প্রম্পট প্রক্রিয়া করা হচ্ছে…",
+  "processing_image_label": "ছবি প্রক্রিয়া করা হচ্ছে…",
   "generating_label": "তৈরি করা হচ্ছে…",
   "prompts_processed_label": "প্রক্রিয়া করা প্রম্পট",
   "prompt_processing_indicator_enabled": "প্রম্পট প্রক্রিয়ার সূচক দেখান",

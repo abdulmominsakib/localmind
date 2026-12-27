@@ -145,6 +145,7 @@
   "role_swap_button_enabled": "Afișează butonul de schimbare a rolului",
   "role_swap_button_enabled_desc": "Afișează în câmpul de chat un buton care îți permite să trimiți mesajul ca asistent, nu ca utilizator, fără a genera un răspuns",
   "processing_prompt_label": "Se procesează promptul…",
+  "processing_image_label": "Se procesează imaginea…",
   "generating_label": "Se generează…",
   "prompts_processed_label": "Prompturi procesate",
   "prompt_processing_indicator_enabled": "Afișează indicatorul de procesare a promptului",

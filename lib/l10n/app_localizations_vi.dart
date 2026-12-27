@@ -493,6 +493,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get processing_prompt_label => 'Đang xử lý lời nhắc…';
 
   @override
+  String get processing_image_label => 'Đang xử lý ảnh…';
+
+  @override
   String get generating_label => 'Đang tạo…';
 
   @override

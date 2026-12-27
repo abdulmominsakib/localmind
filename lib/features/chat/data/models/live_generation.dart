@@ -8,6 +8,7 @@ class LiveGeneration {
     required this.startedAt,
     required this.estimatedPrefillMs,
     this.realPrefillProgress,
+    this.isProcessingImage = false,
     this.firstTokenAt,
     this.completedAt,
     this.outputTokens,
@@ -24,6 +25,10 @@ class LiveGeneration {
   /// Real 0..1 prefill progress when a backend reports it (LM Studio),
   /// otherwise null and the UI animates the estimate.
   final double? realPrefillProgress;
+
+  /// True once an on-device engine reported that it is encoding an image. Only
+  /// meaningful while [phase] is [LiveGenerationPhase.processingPrompt].
+  final bool isProcessingImage;
   final DateTime? firstTokenAt;
   final DateTime? completedAt;
   final int? outputTokens;
@@ -36,6 +41,7 @@ class LiveGeneration {
     int? estimatedPrefillMs,
     double? realPrefillProgress,
     bool clearRealPrefillProgress = false,
+    bool? isProcessingImage,
     DateTime? firstTokenAt,
     DateTime? completedAt,
     int? outputTokens,
@@ -49,6 +55,7 @@ class LiveGeneration {
       realPrefillProgress: clearRealPrefillProgress
           ? null
           : (realPrefillProgress ?? this.realPrefillProgress),
+      isProcessingImage: isProcessingImage ?? this.isProcessingImage,
       firstTokenAt: firstTokenAt ?? this.firstTokenAt,
       completedAt: completedAt ?? this.completedAt,
       outputTokens: outputTokens ?? this.outputTokens,

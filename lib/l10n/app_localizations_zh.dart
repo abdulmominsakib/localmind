@@ -474,6 +474,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get processing_prompt_label => '正在处理提示词…';
 
   @override
+  String get processing_image_label => '正在处理图片…';
+
+  @override
   String get generating_label => '正在生成…';
 
   @override
@@ -4935,6 +4938,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get processing_prompt_label => '正在處理提示…';
+
+  @override
+  String get processing_image_label => '正在處理圖片…';
 
   @override
   String get generating_label => '正在生成…';

@@ -491,6 +491,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get processing_prompt_label => 'प्रॉम्प्ट प्रोसेस हो रहा है…';
 
   @override
+  String get processing_image_label => 'इमेज प्रोसेस हो रही है…';
+
+  @override
   String get generating_label => 'जवाब तैयार हो रहा है…';
 
   @override

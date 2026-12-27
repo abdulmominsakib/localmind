@@ -145,6 +145,7 @@
   "role_swap_button_enabled": "Hiện nút đổi vai",
   "role_swap_button_enabled_desc": "Hiện nút trong ô soạn tin để gửi tin nhắn với vai trò trợ lý thay vì người dùng mà không tạo phản hồi",
   "processing_prompt_label": "Đang xử lý lời nhắc…",
+  "processing_image_label": "Đang xử lý ảnh…",
   "generating_label": "Đang tạo…",
   "prompts_processed_label": "Lời nhắc đã xử lý",
   "prompt_processing_indicator_enabled": "Hiện chỉ báo xử lý lời nhắc",

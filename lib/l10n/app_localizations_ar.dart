@@ -489,6 +489,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get processing_prompt_label => 'جارٍ معالجة المطالبة…';
 
   @override
+  String get processing_image_label => 'جارٍ معالجة الصورة…';
+
+  @override
   String get generating_label => 'جارٍ التوليد…';
 
   @override

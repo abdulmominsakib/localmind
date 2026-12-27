@@ -9086,7 +9086,11 @@ class LlamaCppService {
   }
 
   /// Creates a multimodal context (projector) for the model.
-  int createMultimodalContext(int modelHandle, String mmProjPath) {
+  int createMultimodalContext(
+    int modelHandle,
+    String mmProjPath, {
+    int? imageMaxTokens,
+  }) {
     final model = _models[modelHandle];
     if (model == null) {
       throw Exception("Invalid model handle");
@@ -9100,11 +9104,9 @@ class LlamaCppService {
     final mmProjPathPtr = mmProjPath.toNativeUtf8();
     Pointer<mtmd_context> mmCtx = nullptr;
     try {
-      mmCtx = _mtmdInitFromFile(
-        mmProjPathPtr.cast(),
-        model.pointer,
-        _mtmdContextParamsFor(modelHandle),
-      );
+      final params = _mtmdContextParamsFor(modelHandle);
+      if (imageMaxTokens != null) params.image_max_tokens = imageMaxTokens;
+      mmCtx = _mtmdInitFromFile(mmProjPathPtr.cast(), model.pointer, params);
     } finally {
       malloc.free(mmProjPathPtr);
     }

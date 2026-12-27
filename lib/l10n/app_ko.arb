@@ -1102,6 +1102,7 @@
   "context_length_server_default": "서버 기본값",
   "context_length_use_server_default": "서버 기본값 사용",
   "processing_prompt_label": "프롬프트 처리 중…",
+  "processing_image_label": "이미지 처리 중…",
   "generating_label": "생성 중…",
   "prompts_processed_label": "처리한 프롬프트",
   "prompt_processing_indicator_enabled": "프롬프트 처리 표시기 표시",

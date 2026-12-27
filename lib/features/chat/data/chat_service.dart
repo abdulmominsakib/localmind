@@ -123,6 +123,10 @@ enum ChatResponseType {
   invalidToolCall,
   done,
   processing,
+
+  /// An on-device engine is encoding an image, or is still finishing the image
+  /// of a stopped reply, before it can produce text.
+  processingImage,
   prefillProgress,
   timeoutError,
   error,

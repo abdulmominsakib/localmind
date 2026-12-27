@@ -1730,6 +1730,18 @@ class ChatNotifier extends Notifier<ChatState> {
                       ref.read(appHapticsProvider).light();
                     }
                     break;
+                  case ChatResponseType.processingImage:
+                    if (isCurrentContext) {
+                      final current = state.liveGeneration;
+                      if (current != null) {
+                        state = state.copyWith(
+                          liveGeneration: current.copyWith(
+                            isProcessingImage: true,
+                          ),
+                        );
+                      }
+                    }
+                    break;
                   case ChatResponseType.prefillProgress:
                     if (isCurrentContext) {
                       final current = state.liveGeneration;
@@ -3351,6 +3363,18 @@ class ChatNotifier extends Notifier<ChatState> {
                       .copyWith(isProcessing: true);
                   session.latestMessage = streamingAssistantMessage;
                   stateNeedsUpdate = true;
+                  break;
+                case ChatResponseType.processingImage:
+                  if (isCurrentContext) {
+                    final current = state.liveGeneration;
+                    if (current != null) {
+                      state = state.copyWith(
+                        liveGeneration: current.copyWith(
+                          isProcessingImage: true,
+                        ),
+                      );
+                    }
+                  }
                   break;
                 case ChatResponseType.prefillProgress:
                   if (isCurrentContext) {

@@ -1102,6 +1102,7 @@
   "context_length_server_default": "Padrão do servidor",
   "context_length_use_server_default": "Usar padrão do servidor",
   "processing_prompt_label": "Processando prompt…",
+  "processing_image_label": "Processando imagem…",
   "generating_label": "Gerando…",
   "prompts_processed_label": "Prompts processados",
   "prompt_processing_indicator_enabled": "Mostrar indicador de processamento do prompt",

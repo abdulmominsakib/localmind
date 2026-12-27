@@ -9,6 +9,7 @@ import 'package:localmind/core/providers/storage_providers.dart';
 import 'package:localmind/core/services/chat_background_service.dart';
 import 'package:localmind/features/chat/data/chat_service.dart';
 import 'package:localmind/features/chat/data/models/chat_parameters.dart';
+import 'package:localmind/features/chat/data/models/live_generation.dart';
 import 'package:localmind/features/chat/data/models/message.dart' show Message;
 import 'package:localmind/features/chat/data/tools/tool_definition.dart';
 import 'package:localmind/features/chat/data/tools/tool_grant.dart';
@@ -133,6 +134,42 @@ void main() {
     await chatService.finish();
     await _pump();
   });
+
+  for (final retry in [false, true]) {
+    test('an image processing event is shown until the first token on '
+        '${retry ? 'retry' : 'send'}', () async {
+      await notifier.loadConversation(_conversationA);
+      if (retry) {
+        await notifier.retryMessage('a-assistant');
+      } else {
+        await notifier.sendMessage('What is in this picture?');
+      }
+      await _pump();
+      chatService.controllers.last.add(
+        const ChatResponse(type: ChatResponseType.processingImage),
+      );
+      await _pump();
+
+      var state = container.read(chatProvider);
+      expect(state.liveGeneration?.isProcessingImage, isTrue);
+      expect(state.liveGeneration?.phase, LiveGenerationPhase.processingPrompt);
+      expect(state.liveGeneration?.firstTokenAt, isNull);
+      expect(state.streamingMessage?.isProcessing, isFalse);
+
+      chatService.emit('A kite.');
+      await _pump();
+
+      expect(
+        container.read(chatProvider).liveGeneration?.phase,
+        LiveGenerationPhase.generating,
+      );
+      await chatService.finish();
+      await _pump();
+      state = container.read(chatProvider);
+      expect(state.messages.last.content, 'A kite.');
+      expect(state.messages.last.isProcessing, isFalse);
+    });
+  }
 
   for (final retry in [false, true]) {
     test(

@@ -1091,6 +1091,7 @@
   "context_length_server_default": "サーバーの既定値",
   "context_length_use_server_default": "サーバーの既定値を使う",
   "processing_prompt_label": "プロンプトを処理中…",
+  "processing_image_label": "画像を処理中…",
   "generating_label": "生成中…",
   "prompts_processed_label": "処理済みプロンプト",
   "prompt_processing_indicator_enabled": "プロンプト処理状況を表示",

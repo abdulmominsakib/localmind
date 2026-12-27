@@ -15,6 +15,7 @@ import '../../chat/data/models/mcp_integration.dart';
 import '../../chat/data/models/message.dart' hide ToolCallData;
 import '../../chat/data/tools/tool_definition.dart';
 import '../../chat/utils/attachment_helpers.dart';
+import '../../chat/utils/image_upload_utils.dart';
 import '../../servers/data/models/server.dart';
 import 'gguf_diagnostics.dart';
 import 'gguf_header_inspector.dart';
@@ -75,6 +76,11 @@ class OnDeviceLlamaService {
   Object? _retirementError;
 
   Future<void>? _activeGenerationFuture;
+
+  /// Set while an image request has produced nothing yet. Native image
+  /// encoding cannot be interrupted, so it stays set after Stop and the next
+  /// request waits behind that encode.
+  bool _imageEncodePending = false;
 
   String? get currentModelId => _currentModelId;
   bool get isLoaded => _engine != null && !_isDisposed;
@@ -464,6 +470,10 @@ class OnDeviceLlamaService {
 
       if (isCancelled()) return;
 
+      if (!isAuxiliary && (imagePaths.isNotEmpty || _imageEncodePending)) {
+        emit(const ChatResponse(type: ChatResponseType.processingImage));
+      }
+
       final contentParts = <llama.LlamaContentPart>[];
       if (text.isNotEmpty) {
         contentParts.add(llama.LlamaTextContent(text));
@@ -471,8 +481,9 @@ class OnDeviceLlamaService {
         contentParts.add(const llama.LlamaTextContent('Describe this image.'));
       }
       for (final imagePath in imagePaths) {
-        contentParts.add(llama.LlamaImageContent(path: imagePath));
+        contentParts.add(await _imageContent(imagePath));
       }
+      if (isCancelled()) return;
 
       final enableThinking = isAuxiliary
           ? false
@@ -492,6 +503,7 @@ class OnDeviceLlamaService {
         return;
       }
       onGenerationStartedChanged(true);
+      if (imagePaths.isNotEmpty) _imageEncodePending = true;
       String? lastFinishReason;
       final cancelFuture = cancelSignal.then((_) => false);
       final iterator = StreamIterator(
@@ -514,6 +526,7 @@ class OnDeviceLlamaService {
         while (!isCancelled() &&
             await Future.any<bool>([iterator.moveNext(), cancelFuture])) {
           if (isCancelled()) break;
+          _imageEncodePending = false;
           final chunk = iterator.current;
           if (chunk.choices.isEmpty) continue;
           trace.chunk();
@@ -542,6 +555,7 @@ class OnDeviceLlamaService {
         if (isCancelled()) {
           trace.finish('cancelled');
         } else {
+          _imageEncodePending = false;
           trace.finish('done');
           emit(
             ChatResponse(
@@ -555,6 +569,7 @@ class OnDeviceLlamaService {
           trace.finish('cancelled');
           return;
         }
+        _imageEncodePending = false;
         trace.finish('error');
         Log.error('GGUF inference error: $e');
         if (isOnDeviceContextLimitError(e)) {
@@ -615,6 +630,17 @@ class OnDeviceLlamaService {
       if (!isCancelledByListener() && !controller.isClosed) {
         await controller.close();
       }
+    }
+  }
+
+  static Future<llama.LlamaImageContent> _imageContent(String path) async {
+    try {
+      return llama.LlamaImageContent(
+        bytes: await ImageUploadUtils.prepareOnDeviceImageBytes(File(path)),
+      );
+    } catch (e) {
+      Log.warning('Could not downscale image $path: $e');
+      return llama.LlamaImageContent(path: path);
     }
   }
 
@@ -695,6 +721,7 @@ class OnDeviceLlamaService {
     );
     try {
       while (await cancellation.moveNext(iterator)) {
+        _imageEncodePending = false;
         trace.chunk();
         _restoreThreadPriorityIfDue();
         for (final choice in iterator.current.choices) {
@@ -767,6 +794,7 @@ class OnDeviceLlamaService {
     _currentUseGpu = null;
     _currentProjectorPath = null;
     _currentContextLength = null;
+    _imageEncodePending = false;
     if (engine != null) {
       try {
         await engine.dispose();

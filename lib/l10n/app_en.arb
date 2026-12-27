@@ -583,6 +583,10 @@
   "@processing_prompt_label": {
     "description": "Status shown in the composer while the request is being processed before the first token arrives."
   },
+  "processing_image_label": "Processing image…",
+  "@processing_image_label": {
+    "description": "Status shown while an on-device model is encoding an image, before the first token arrives."
+  },
   "generating_label": "Generating…",
   "@generating_label": {
     "description": "Status shown in the composer while the reply is streaming."
