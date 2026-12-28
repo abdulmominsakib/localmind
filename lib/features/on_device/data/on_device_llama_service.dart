@@ -447,7 +447,12 @@ class OnDeviceLlamaService {
       ];
 
       if (imagePaths.isNotEmpty) {
-        final supportsVision = await engine.supportsVision;
+        // The worker may still be encoding a previously stopped image.
+        final supportsVision = await Future.any([
+          engine.supportsVision,
+          cancelSignal.then((_) => false),
+        ]);
+        if (isCancelled()) return;
         if (!supportsVision) {
           emitErrorAndDone(
             const ChatApiError(
@@ -822,7 +827,7 @@ class OnDeviceLlamaChatService implements ChatService {
   OnDeviceLlamaChatService(this._llamaService);
 
   final OnDeviceLlamaService _llamaService;
-  bool _isCancelled = false;
+  VoidCallback? _cancelActive;
 
   @override
   Stream<ChatResponse> sendMessage({
@@ -833,25 +838,44 @@ class OnDeviceLlamaChatService implements ChatService {
     List<McpIntegration>? integrations,
     List<ToolDefinition>? tools,
     bool continueGeneration = false,
-  }) async* {
-    _isCancelled = false;
-    await for (final response in _llamaService.sendMessage(
-      modelId: modelId,
-      messages: messages,
-      params: params,
-    )) {
-      if (_isCancelled) break;
-      yield response;
-      if (response.type == ChatResponseType.done ||
-          response.type == ChatResponseType.error) {
-        break;
+  }) {
+    // An async* loop cannot forward Stop while awaiting the next token.
+    // Cancel the run's own subscription even when the encoder is silent.
+    final controller = StreamController<ChatResponse>();
+    controller.onListen = () {
+      final subscription = _llamaService
+          .sendMessage(modelId: modelId, messages: messages, params: params)
+          .listen(
+            (response) {
+              if (controller.isClosed) return;
+              controller.add(response);
+              if (response.type == ChatResponseType.done ||
+                  response.type == ChatResponseType.error) {
+                unawaited(controller.close());
+              }
+            },
+            onError: controller.addError,
+            onDone: controller.close,
+          );
+      // Closing a paused controller alone waits for the listener to resume.
+      void stop() {
+        unawaited(subscription.cancel());
+        unawaited(controller.close());
       }
-    }
+
+      _cancelActive = stop;
+      controller.onPause = subscription.pause;
+      controller.onResume = subscription.resume;
+      controller.onCancel = () {
+        if (identical(_cancelActive, stop)) _cancelActive = null;
+        return subscription.cancel();
+      };
+    };
+    return controller.stream;
   }
 
   @override
   void cancelStream() {
-    _isCancelled = true;
-    _llamaService.cancelGeneration();
+    _cancelActive?.call();
   }
 }

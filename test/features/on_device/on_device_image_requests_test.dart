@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_edge_ai/flutter_edge_ai.dart' as gemma;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:llamadart/llamadart.dart' as llama;
+import 'package:localmind/core/inference/local_inference.dart';
 import 'package:localmind/core/models/enums.dart';
 import 'package:localmind/features/chat/data/chat_service.dart';
 import 'package:localmind/features/chat/data/models/chat_parameters.dart';
@@ -18,27 +19,32 @@ import 'package:localmind/features/on_device/data/on_device_llama_service.dart';
 import 'package:localmind/features/servers/data/models/server.dart';
 
 class _Backend implements llama.LlamaBackend {
+  int cancelCount = 0;
+
   @override
-  void cancelGeneration() {}
+  void cancelGeneration() => cancelCount++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Engine implements llama.LlamaEngine {
+  @override
+  final _Backend backend = _Backend();
+
   final List<List<llama.LlamaChatMessage>> requests = [];
   Stream<llama.LlamaCompletionChunk> Function()? onCreate;
+  Future<bool> Function()? onSupportsVision;
 
   @override
-  Future<bool> get supportsVision => Future.value(true);
+  Future<bool> get supportsVision =>
+      onSupportsVision?.call() ?? Future.value(true);
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
     switch (invocation.memberName) {
       case #setModel || #dispose:
         return Future<void>.value();
-      case #backend:
-        return _Backend();
       case #chatTemplate:
         return Future.value(
           const llama.LlamaChatTemplateResult(prompt: 'prompt'),
@@ -153,7 +159,10 @@ void main() {
 
   Future<OnDeviceLlamaService> loadLlama(_Engine engine) async {
     final modelPath = '${dir.path}/model.gguf';
-    final service = OnDeviceLlamaService(engineFactory: () => engine);
+    final service = OnDeviceLlamaService(
+      engineFactory: () => engine,
+      coordinator: InferenceCoordinator(),
+    );
     await service.loadModel(
       ImportedGgufModelMetadata(
         id: 'gguf-test',
@@ -192,26 +201,116 @@ void main() {
     expect(_announcesImage(next), isFalse);
   });
 
-  test('GGUF announces the wait after a stopped image turn', () async {
-    final engine = _Engine();
-    final encoding = StreamController<llama.LlamaCompletionChunk>();
-    engine.onCreate = () => encoding.stream;
-    final service = await loadLlama(engine);
+  final server = Server(
+    id: 'on-device',
+    name: 'On-Device',
+    type: ServerType.onDevice,
+    host: '',
+    port: 0,
+    createdAt: DateTime.utc(2026),
+    lastConnectedAt: DateTime.utc(2026),
+    status: ConnectionStatus.connected,
+  );
 
-    final stopped = send(service, _user('u1', image: imagePath)).listen((_) {});
-    while (engine.requests.isEmpty) {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-    unawaited(stopped.cancel());
+  Stream<ChatResponse> sendChat(ChatService chat, Message message) =>
+      chat.sendMessage(
+        server: server,
+        modelId: 'gguf-test',
+        messages: [message],
+        params: ChatParameters.defaults(),
+      );
+
+  test('GGUF Stop detaches before the image encoder returns', () async {
+    final engine = _Engine();
+    final started = Completer<void>();
+    final encoding = StreamController<llama.LlamaCompletionChunk>(
+      onListen: started.complete,
+    );
+    addTearDown(encoding.close);
+    engine.onCreate = () => encoding.stream;
+    final chat = OnDeviceLlamaChatService(await loadLlama(engine));
+    final seen = <ChatResponse>[];
+    final stopped = sendChat(
+      chat,
+      _user('u1', image: imagePath),
+    ).listen(seen.add);
+    await started.future.timeout(const Duration(seconds: 2));
+    expect(_announcesImage(seen), isTrue);
+
+    // ChatNotifier awaits subscription cancellation before calling cancelStream.
+    await stopped.cancel().timeout(const Duration(seconds: 1));
+    expect(engine.backend.cancelCount, 1);
+    chat.cancelStream();
+    expect(engine.backend.cancelCount, 1);
     engine.onCreate = null;
 
-    final waiting = await send(service, _user('u2')).toList();
+    final waiting = await sendChat(chat, _user('u2')).toList();
     expect(_announcesImage(waiting), isTrue);
+    expect(waiting.last.type, ChatResponseType.done);
+    expect(waiting.any((event) => event.content == 'ok'), isTrue);
+    encoding.add(_reply);
+    await encoding.close();
+    expect(seen.map((event) => event.type), [ChatResponseType.processingImage]);
 
     // That turn produced output, so the encode is over.
-    final after = await send(service, _user('u3')).toList();
+    final after = await sendChat(chat, _user('u3')).toList();
     expect(_announcesImage(after), isFalse);
-    await encoding.close();
+  });
+
+  test('GGUF cancelStream releases a paused chat before resume', () async {
+    final engine = _Engine();
+    final started = Completer<void>();
+    final encoding = StreamController<llama.LlamaCompletionChunk>(
+      onListen: started.complete,
+    );
+    addTearDown(encoding.close);
+    engine.onCreate = () => encoding.stream;
+    final service = await loadLlama(engine);
+    final chat = OnDeviceLlamaChatService(service);
+    final subscription = sendChat(
+      chat,
+      _user('u1', image: imagePath),
+    ).listen((_) {});
+    addTearDown(subscription.cancel);
+    await started.future.timeout(const Duration(seconds: 2));
+    subscription.pause();
+    chat.cancelStream();
+
+    final lease = await service.coordinator!.acquireOrWait(
+      timeout: const Duration(seconds: 1),
+    );
+    expect(lease, isNotNull);
+    lease!.release();
+    expect(engine.backend.cancelCount, 1);
+    final done = subscription.asFuture<void>();
+    subscription.resume();
+    await done.timeout(const Duration(seconds: 1));
+  });
+
+  test('GGUF Stop can cancel an image waiting for a vision check', () async {
+    final engine = _Engine();
+    final chat = OnDeviceLlamaChatService(await loadLlama(engine));
+    final checking = Completer<void>();
+    final supported = Completer<bool>();
+    engine.onSupportsVision = () {
+      checking.complete();
+      return supported.future;
+    };
+    final stopped = sendChat(
+      chat,
+      _user('u1', image: imagePath),
+    ).listen((_) {});
+    await checking.future.timeout(const Duration(seconds: 2));
+    try {
+      await stopped.cancel().timeout(const Duration(seconds: 1));
+      chat.cancelStream();
+      expect(engine.backend.cancelCount, 0);
+      final next = await sendChat(chat, _user('u2')).toList();
+      expect(next.last.type, ChatResponseType.done);
+    } finally {
+      supported.complete(true);
+    }
+    expect(engine.requests, hasLength(1));
   });
 
   test('LiteRT announces image processing and sends capped bytes', () async {
@@ -224,16 +323,7 @@ void main() {
 
     final events = await service
         .sendMessage(
-          server: Server(
-            id: 'on-device',
-            name: 'On-Device',
-            type: ServerType.onDevice,
-            host: '',
-            port: 0,
-            createdAt: DateTime.utc(2026),
-            lastConnectedAt: DateTime.utc(2026),
-            status: ConnectionStatus.connected,
-          ),
+          server: server,
           modelId: 'gemma4-e2b-instruct',
           messages: [_user('u1', image: imagePath)],
           params: ChatParameters.defaults(),
