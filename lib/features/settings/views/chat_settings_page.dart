@@ -111,6 +111,12 @@ class ChatSettingsPage extends ConsumerWidget {
             onChanged: notifier.setShowPromptProcessingIndicator,
           ),
           ToggleSetting(
+            label: l10n.always_show_context_usage,
+            description: l10n.always_show_context_usage_desc,
+            value: settings.alwaysShowContextUsage,
+            onChanged: notifier.setAlwaysShowContextUsage,
+          ),
+          ToggleSetting(
             label: l10n.temp_chat_keyboard_incognito,
             description: l10n.temp_chat_keyboard_incognito_desc,
             value: settings.tempChatKeyboardIncognito,

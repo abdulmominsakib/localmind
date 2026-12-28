@@ -496,6 +496,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'チャット入力欄の上に、プロンプト処理の進行状況とチャットごとの処理済みプロンプト数を表示します。';
 
   @override
+  String get always_show_context_usage => 'Always show context usage';
+
+  @override
+  String get always_show_context_usage_desc =>
+      'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.';
+
+  @override
   String get send_as_user_tooltip => 'ユーザーとして送信';
 
   @override

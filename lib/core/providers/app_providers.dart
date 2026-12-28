@@ -253,6 +253,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(roleSwapButtonEnabled: value));
   void setShowPromptProcessingIndicator(bool value) =>
       _update(state.copyWith(showPromptProcessingIndicator: value));
+  void setAlwaysShowContextUsage(bool value) =>
+      _update(state.copyWith(alwaysShowContextUsage: value));
   void setShowSystemMessagesInChat(bool value) =>
       _update(state.copyWith(showSystemMessagesInChat: value));
   void setCalendarToolsEnabled(bool value) =>

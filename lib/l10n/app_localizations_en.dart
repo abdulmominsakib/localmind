@@ -502,6 +502,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show live prompt-processing progress and the per-chat prompts-processed count above the chat input.';
 
   @override
+  String get always_show_context_usage => 'Always show context usage';
+
+  @override
+  String get always_show_context_usage_desc =>
+      'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.';
+
+  @override
   String get send_as_user_tooltip => 'Send as user';
 
   @override

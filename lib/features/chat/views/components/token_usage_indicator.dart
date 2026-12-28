@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/features/chat/providers/chat_providers.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
-/// Context usage at which the indicator starts showing.
+/// Context usage at which the indicator starts showing, unless the user has
+/// chosen to always see it.
 const _visibleFromRatio = 0.5;
+
+/// The ring's diameter: the size of the microphone icon beside it.
+const double _ringSize = 22;
+
+/// The area that opens the usage sheet, as tall as the composer's buttons.
+const double _tapTargetSize = 36;
 
 class TokenUsageIndicator extends ConsumerWidget {
   const TokenUsageIndicator({super.key, required this.totalTokenCount});
@@ -38,39 +46,40 @@ class TokenUsageIndicator extends ConsumerWidget {
     final ratio = contextLength > 0
         ? (estimatedTokenCount / contextLength).clamp(0.0, 1.0)
         : 0.0;
-    // Only worth the space in the composer once the context is filling up.
-    if (ratio < _visibleFromRatio) return const SizedBox.shrink();
+    // Only worth the space in the composer once the context is filling up,
+    // unless the user asked to always see it. With a large context the ring
+    // would otherwise stay hidden for the whole chat.
+    final alwaysShow = ref.watch(
+      settingsProvider.select((s) => s.alwaysShowContextUsage),
+    );
+    final visible = alwaysShow ? contextLength > 0 : ratio >= _visibleFromRatio;
+    if (!visible) return const SizedBox.shrink();
     final ringColor = ratio >= 0.9 ? Colors.red : theme.colorScheme.primary;
+    final l10n = AppLocalizations.of(context)!;
 
+    // The ring alone, drawn as large as the icons of the buttons beside it:
+    // how full it is says enough at a glance, and a tap gives the numbers.
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => _showTokenUsageSheet(context, contextLength, ratio),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(4)),
-        height: 20,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 12,
-              height: 12,
-              child: CircularProgressIndicator(
-                value: ratio,
-                strokeWidth: 2,
-                backgroundColor: (isDark ? Colors.white : Colors.black)
-                    .withValues(alpha: 0.12),
-                valueColor: AlwaysStoppedAnimation<Color>(ringColor),
-              ),
+      child: SizedBox(
+        width: _tapTargetSize,
+        height: _tapTargetSize,
+        child: Center(
+          child: SizedBox(
+            width: _ringSize,
+            height: _ringSize,
+            child: CircularProgressIndicator(
+              value: ratio,
+              strokeWidth: 2,
+              strokeCap: StrokeCap.round,
+              backgroundColor: (isDark ? Colors.white : Colors.black)
+                  .withValues(alpha: 0.12),
+              valueColor: AlwaysStoppedAnimation<Color>(ringColor),
+              semanticsLabel: l10n.token_usage_title,
+              semanticsValue: '${(ratio * 100).round()}%',
             ),
-            const SizedBox(width: 4),
-            Text(
-              '${(ratio * 100).round()}%',
-              style: TextStyle(
-                fontSize: 10,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -507,6 +507,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sohbet girişinin üzerinde istem işleme ilerlemesini ve sohbet başına işlenen istem sayısını göster.';
 
   @override
+  String get always_show_context_usage => 'Always show context usage';
+
+  @override
+  String get always_show_context_usage_desc =>
+      'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.';
+
+  @override
   String get send_as_user_tooltip => 'Kullanıcı olarak gönder';
 
   @override

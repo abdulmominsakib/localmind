@@ -506,6 +506,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar o progresso do processamento do prompt em tempo real e a contagem de prompts processados neste chat acima do campo de mensagem.';
 
   @override
+  String get always_show_context_usage => 'Always show context usage';
+
+  @override
+  String get always_show_context_usage_desc =>
+      'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.';
+
+  @override
   String get send_as_user_tooltip => 'Enviar como usuário';
 
   @override

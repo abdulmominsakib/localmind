@@ -508,6 +508,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'चैट इनपुट के ऊपर प्रॉम्प्ट प्रोसेसिंग की प्रगति और हर चैट में प्रोसेस किए गए प्रॉम्प्ट की संख्या दिखाएँ।';
 
   @override
+  String get always_show_context_usage => 'Always show context usage';
+
+  @override
+  String get always_show_context_usage_desc =>
+      'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.';
+
+  @override
   String get send_as_user_tooltip => 'उपयोगकर्ता के रूप में भेजें';
 
   @override

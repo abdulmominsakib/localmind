@@ -1029,6 +1029,18 @@ abstract class AppLocalizations {
   /// **'Show live prompt-processing progress and the per-chat prompts-processed count above the chat input.'**
   String get prompt_processing_indicator_enabled_desc;
 
+  /// Settings toggle to show the context usage ring in the composer from the start of a chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Always show context usage'**
+  String get always_show_context_usage;
+
+  /// Description for the always show context usage toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.'**
+  String get always_show_context_usage_desc;
+
   /// Tooltip for the role-swap button when it will send as the user role
   ///
   /// In en, this message translates to:
