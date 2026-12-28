@@ -354,6 +354,113 @@ class SmartReplyService {
     return item;
   }
 
+  /// Matches any of [terms] as whole words, so "plan" is not found in
+  /// "explanation" or "story" in "history". Plain endings are allowed
+  /// ("errors", "crashed").
+  static RegExp _anyWord(List<String> terms) => RegExp(
+    '\\b(?:${terms.map(RegExp.escape).join('|')})(?:s|es|ed|ing)?\\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _gratitudeWords = _anyWord([
+    'thank you',
+    'thanks',
+    'great help',
+    'solved',
+    'goodbye',
+    'bye',
+    'see you',
+  ]);
+
+  /// Code is recognised by its shape, not by words such as "function" or
+  /// "class" that are just as common in ordinary writing.
+  static final List<Pattern> _codeShapes = [
+    '```',
+    'std::',
+    'package:',
+    RegExp(r'\bpublic\s+static\b'),
+    RegExp(r'\bfunction\s*\w*\s*\('),
+    RegExp(r'\bclass\s+\w+\s*(?:\{|:|\(|<|extends\b|implements\b)'),
+    RegExp(r'^\s*(?:import|from)\s+\S+', multiLine: true),
+    RegExp(r'\b(?:const|let|var|final)\s+\w+\s*='),
+    RegExp(r'\bdef\s+\w+\s*\('),
+    RegExp(r'\bfn\s+\w+\s*[(<]'),
+  ];
+
+  /// "problem", "issue", "failed" and "broken" are left out: people use
+  /// them about anything, and they turned personal chats into bug reports.
+  static final RegExp _debuggingWords = _anyWord([
+    'error',
+    'exception',
+    'crash',
+    'bug',
+    'debug',
+    'stacktrace',
+    'stack trace',
+    'traceback',
+  ]);
+
+  static final RegExp _stepWords = _anyWord([
+    'step 1',
+    'firstly',
+    'secondly',
+    'finally',
+  ]);
+
+  static final RegExp _yesNoWords = _anyWord([
+    'do you',
+    'can you',
+    'is it',
+    'are you',
+    'would you',
+    'should we',
+  ]);
+
+  static final RegExp _writingWords = _anyWord([
+    'write',
+    'writing',
+    'essay',
+    'poem',
+    'story',
+    'summarize',
+    'draft',
+    'paragraph',
+    'grammar',
+    'article',
+    'translation',
+    'translate',
+  ]);
+
+  static final RegExp _dataWords = _anyWord([
+    'data',
+    'json',
+    'csv',
+    'table',
+    'chart',
+    'database',
+    'sql',
+    'format',
+    'query',
+    'analytics',
+  ]);
+
+  static final RegExp _planningWords = _anyWord([
+    'plan',
+    'planning',
+    'idea',
+    'brainstorm',
+    'suggest',
+    'suggestion',
+    'recommend',
+    'recommendation',
+    'options',
+    'alternatives',
+    'strategies',
+    'tips',
+  ]);
+
+  /// Stock replies picked from the wording of the assistant's message, for
+  /// when the model gave no usable suggestions.
   List<String> getFallbackReplies(String content) {
     final cleanContent = content.trim();
     final lowerContent = cleanContent.toLowerCase();
@@ -368,27 +475,12 @@ class SmartReplyService {
     }
 
     // 2. Gratitude & Farewells
-    if (lowerContent.contains('thank you') ||
-        lowerContent.contains('thanks') ||
-        lowerContent.contains('great help') ||
-        lowerContent.contains('solved') ||
-        lowerContent.contains('goodbye') ||
-        lowerContent.contains('bye') ||
-        lowerContent.contains('see you')) {
+    if (_gratitudeWords.hasMatch(cleanContent)) {
       return ['You\'re welcome!', 'Thanks for your help!', 'Have a great day!'];
     }
 
     // 3. Code & Programming
-    if (lowerContent.contains('```') ||
-        lowerContent.contains('function') ||
-        lowerContent.contains('class ') ||
-        lowerContent.contains('import ') ||
-        lowerContent.contains('const ') ||
-        lowerContent.contains('def ') ||
-        lowerContent.contains('fn ') ||
-        lowerContent.contains('public static') ||
-        lowerContent.contains('std::') ||
-        lowerContent.contains('package:')) {
+    if (_codeShapes.any(cleanContent.contains)) {
       return [
         'Explain this code',
         'How can I improve this?',
@@ -398,16 +490,7 @@ class SmartReplyService {
     }
 
     // 4. Debugging & Errors
-    if (lowerContent.contains('error') ||
-        lowerContent.contains('exception') ||
-        lowerContent.contains('failed') ||
-        lowerContent.contains('crash') ||
-        lowerContent.contains('bug') ||
-        lowerContent.contains('issue') ||
-        lowerContent.contains('problem') ||
-        lowerContent.contains('broken') ||
-        lowerContent.contains('debug') ||
-        lowerContent.contains('stacktrace')) {
+    if (_debuggingWords.hasMatch(cleanContent)) {
       return [
         'How do I fix this error?',
         'What causes this issue?',
@@ -424,10 +507,7 @@ class SmartReplyService {
     ).hasMatch(cleanContent);
     if (hasNumberedList ||
         hasBulletList ||
-        lowerContent.contains('step 1') ||
-        lowerContent.contains('firstly') ||
-        lowerContent.contains('secondly') ||
-        lowerContent.contains('finally') ||
+        _stepWords.hasMatch(cleanContent) ||
         lowerContent.contains('steps:')) {
       return [
         'Can you elaborate on step 1?',
@@ -439,14 +519,7 @@ class SmartReplyService {
 
     // 6. Questions asked by the assistant
     if (cleanContent.endsWith('?')) {
-      final isYesNoQuestion =
-          lowerContent.contains('do you') ||
-          lowerContent.contains('can you') ||
-          lowerContent.contains('is it') ||
-          lowerContent.contains('are you') ||
-          lowerContent.contains('would you') ||
-          lowerContent.contains('should we');
-      if (isYesNoQuestion) {
+      if (_yesNoWords.hasMatch(cleanContent)) {
         return ['Yes, please.', 'No, thank you.', 'Can you explain more?'];
       }
       return [
@@ -457,17 +530,7 @@ class SmartReplyService {
     }
 
     // 7. Writing & Content Creation
-    if (lowerContent.contains('write') ||
-        lowerContent.contains('essay') ||
-        lowerContent.contains('poem') ||
-        lowerContent.contains('story') ||
-        lowerContent.contains('summarize') ||
-        lowerContent.contains('draft') ||
-        lowerContent.contains('paragraph') ||
-        lowerContent.contains('grammar') ||
-        lowerContent.contains('article') ||
-        lowerContent.contains('translation') ||
-        lowerContent.contains('translate')) {
+    if (_writingWords.hasMatch(cleanContent)) {
       return [
         'Can you make it shorter?',
         'Make it more professional',
@@ -477,16 +540,7 @@ class SmartReplyService {
     }
 
     // 8. Data & Tables
-    if (lowerContent.contains('data') ||
-        lowerContent.contains('json') ||
-        lowerContent.contains('csv') ||
-        lowerContent.contains('table') ||
-        lowerContent.contains('chart') ||
-        lowerContent.contains('database') ||
-        lowerContent.contains('sql') ||
-        lowerContent.contains('format') ||
-        lowerContent.contains('query') ||
-        lowerContent.contains('analytics')) {
+    if (_dataWords.hasMatch(cleanContent)) {
       return [
         'Format this as a markdown table',
         'Convert this to JSON',
@@ -496,15 +550,7 @@ class SmartReplyService {
     }
 
     // 9. Planning & Ideas
-    if (lowerContent.contains('plan') ||
-        lowerContent.contains('idea') ||
-        lowerContent.contains('brainstorm') ||
-        lowerContent.contains('suggest') ||
-        lowerContent.contains('recommend') ||
-        lowerContent.contains('options') ||
-        lowerContent.contains('alternatives') ||
-        lowerContent.contains('strategies') ||
-        lowerContent.contains('tips')) {
+    if (_planningWords.hasMatch(cleanContent)) {
       return [
         'Give me more options',
         'Which one do you recommend?',
