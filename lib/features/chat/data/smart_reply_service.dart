@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import '../../../core/logger/app_logger.dart';
 import '../../../core/models/enums.dart';
+import '../../../core/utils/text_truncation.dart';
 import '../../servers/data/models/server.dart';
 import 'chat_service.dart';
 import 'models/chat_parameters.dart';
@@ -275,6 +276,10 @@ class SmartReplyService {
   /// Anything worth showing: a letter or digit in any language, or an emoji.
   static final RegExp _readable = RegExp(r'[\p{L}\p{N}\p{So}]', unicode: true);
 
+  /// Longest suggestion, in characters as the user sees them, that still
+  /// reads as a chip. Longer ones are left out rather than cut short.
+  static const int maxSuggestionLength = 80;
+
   List<String> _parseSuggestions(String text) {
     final cleaned = text.replaceAll(_codeFence, '').trim();
     final start = _arrayStart.firstMatch(cleaned)?.start;
@@ -285,12 +290,24 @@ class SmartReplyService {
         ? _parseLines(cleaned)
         : _parseArray(cleaned.substring(start));
 
+    // The same reply twice is one choice, however it is capitalised.
+    final seen = <String>{};
     return suggestions
         .map((s) => s.trim())
         .where(_readable.hasMatch)
+        .where(_fitsChip)
+        .where((s) => seen.add(s.toLowerCase()))
         .take(3)
         .toList();
   }
+
+  /// Whether [suggestion] is whole after a cut to [maxSuggestionLength].
+  /// The cut counts characters as the user sees them, so a script that
+  /// needs several code units per character is not taken for longer than
+  /// it looks.
+  static bool _fitsChip(String suggestion) =>
+      truncateChars(suggestion, maxSuggestionLength, ellipsis: '') ==
+      suggestion;
 
   /// Reads a JSON array, or the finished strings of a cut off or broken one.
   Iterable<String> _parseArray(String text) {
@@ -330,7 +347,7 @@ class SmartReplyService {
 
   /// Numbered lists, bullet points, or one reply per line.
   Iterable<String> _parseLines(String text) {
-    return text.split('\n').map(_cleanLine).where((line) => line.length < 100);
+    return text.split('\n').map(_cleanLine);
   }
 
   String _cleanLine(String line) {
