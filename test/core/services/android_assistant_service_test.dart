@@ -111,4 +111,41 @@ void main() {
 
     expect(called, isFalse);
   });
+
+  test(
+    'handles MissingPluginException gracefully when native channel is absent',
+    () async {
+      // No mock handler registered on `channel`, so every invokeMethod throws
+      // MissingPluginException (e.g. retained FlutterEngine before Activity
+      // attachment or after Activity teardown).
+      final service = AndroidAssistantService(
+        channel: channel,
+        supportedPlatform: true,
+      );
+      addTearDown(service.dispose);
+
+      var invocationCount = 0;
+      final subscription = service.invocations.listen((_) => invocationCount++);
+      addTearDown(subscription.cancel);
+
+      await service.initialize();
+      expect(await service.getStatus(), AndroidAssistantStatus.unknown);
+      expect(await service.requestRole(), isFalse);
+      await service.openSettings();
+
+      // Native-to-Dart invocations still work once the Activity attaches later.
+      final reply = Completer<ByteData?>();
+      await messenger.handlePlatformMessage(
+        channel.name,
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('assistantInvoked'),
+        ),
+        reply.complete,
+      );
+      await reply.future;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(invocationCount, 1);
+    },
+  );
 }

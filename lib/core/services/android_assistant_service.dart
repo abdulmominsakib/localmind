@@ -42,6 +42,8 @@ class AndroidAssistantService {
       if (pending && !_disposed) {
         _invocations.add(null);
       }
+    } on MissingPluginException catch (error) {
+      Log.warning('Android assistant channel unavailable during init: $error');
     } on PlatformException catch (error) {
       Log.error('Android assistant initialization failed: $error');
     }
@@ -59,6 +61,9 @@ class AndroidAssistantService {
         'unsupported' => AndroidAssistantStatus.unsupported,
         _ => AndroidAssistantStatus.unknown,
       };
+    } on MissingPluginException catch (error) {
+      Log.warning('Android assistant channel unavailable: $error');
+      return AndroidAssistantStatus.unknown;
     } on PlatformException catch (error) {
       Log.error('Unable to read Android assistant status: $error');
       return AndroidAssistantStatus.unknown;
@@ -67,12 +72,21 @@ class AndroidAssistantService {
 
   Future<bool> requestRole() async {
     if (!isSupportedPlatform) return false;
-    return await _channel.invokeMethod<bool>('requestAssistantRole') ?? false;
+    try {
+      return await _channel.invokeMethod<bool>('requestAssistantRole') ?? false;
+    } on MissingPluginException catch (error) {
+      Log.warning('Android assistant channel unavailable: $error');
+      return false;
+    }
   }
 
   Future<void> openSettings() async {
     if (!isSupportedPlatform) return;
-    await _channel.invokeMethod<void>('openAssistantSettings');
+    try {
+      await _channel.invokeMethod<void>('openAssistantSettings');
+    } on MissingPluginException catch (error) {
+      Log.warning('Android assistant channel unavailable: $error');
+    }
   }
 
   Future<dynamic> _handleNativeCall(MethodCall call) async {

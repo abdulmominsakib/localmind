@@ -31,6 +31,7 @@ class MainActivity : AudioServiceActivity() {
         super.onCreate(savedInstanceState)
         holdSplashUntilFlutterShows()
         captureAssistantInvocation(intent)
+        deliverAssistantInvocation()
     }
 
     // Android 12+ takes its splash (the line-art brain) down as soon as the
@@ -71,7 +72,12 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun onDestroy() {
-        assistantChannel?.setMethodCallHandler(null)
+        // Keep the MethodChannel handler installed on the process-retained
+        // FlutterEngine so an outgoing Activity's onDestroy cannot strip a
+        // recreated Activity's handler; only clear our active reference.
+        if (activeAssistantActivity === this) {
+            activeAssistantActivity = null
+        }
         assistantChannel = null
         pendingRoleRequest?.error("activity_detached", "Activity detached", null)
         pendingRoleRequest = null
@@ -194,21 +200,29 @@ class MainActivity : AudioServiceActivity() {
             }
         }
 
+        activeAssistantActivity = this
         assistantChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             ASSISTANT_CHANNEL
         ).also { channel ->
             channel.setMethodCallHandler { call, result ->
+                val activity = activeAssistantActivity
                 when (call.method) {
                     "consumePendingInvocation" -> {
-                        val wasPending = pendingAssistantInvocation
-                        pendingAssistantInvocation = false
+                        val wasPending =
+                            activity?.consumePendingAssistantInvocation() ?: false
                         result.success(wasPending)
                     }
-                    "getAssistantStatus" -> result.success(getAssistantStatus())
-                    "requestAssistantRole" -> requestAssistantRole(result)
+                    "getAssistantStatus" -> result.success(getAssistantStatus(appContext))
+                    "requestAssistantRole" -> {
+                        if (activity != null) {
+                            activity.requestAssistantRole(result)
+                        } else {
+                            result.error("activity_detached", "Activity detached", null)
+                        }
+                    }
                     "openAssistantSettings" -> {
-                        if (openAssistantSettings()) {
+                        if (activity != null && activity.openAssistantSettings()) {
                             result.success(null)
                         } else {
                             result.error(
@@ -229,7 +243,8 @@ class MainActivity : AudioServiceActivity() {
             val result = pendingRoleRequest ?: return
             pendingRoleRequest = null
             result.success(
-                resultCode == Activity.RESULT_OK || getAssistantStatus() == "active"
+                resultCode == Activity.RESULT_OK ||
+                    getAssistantStatus(applicationContext) == "active"
             )
             return
         }
@@ -249,6 +264,12 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
+    private fun consumePendingAssistantInvocation(): Boolean {
+        val wasPending = pendingAssistantInvocation
+        pendingAssistantInvocation = false
+        return wasPending
+    }
+
     private fun deliverAssistantInvocation() {
         if (!pendingAssistantInvocation) return
         val channel = assistantChannel ?: return
@@ -262,20 +283,6 @@ class MainActivity : AudioServiceActivity() {
 
             override fun notImplemented() = Unit
         })
-    }
-
-    private fun getAssistantStatus(): String {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "manual"
-
-        val roleManager = getSystemService(RoleManager::class.java)
-        if (!roleManager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
-            return "unsupported"
-        }
-        return if (roleManager.isRoleHeld(RoleManager.ROLE_ASSISTANT)) {
-            "active"
-        } else {
-            "available"
-        }
     }
 
     private fun requestAssistantRole(result: MethodChannel.Result) {
@@ -293,7 +300,7 @@ class MainActivity : AudioServiceActivity() {
         }
 
         val roleManager = getSystemService(RoleManager::class.java)
-        if (!roleManager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
+        if (roleManager == null || !roleManager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
             result.success(false)
             return
         }
@@ -343,5 +350,21 @@ class MainActivity : AudioServiceActivity() {
 
         // Only touched on the main thread, like ChatForegroundService's holds.
         private var nativeWorkActive = false
+        private var activeAssistantActivity: MainActivity? = null
+
+        private fun getAssistantStatus(context: Context): String {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "manual"
+
+            val roleManager = context.getSystemService(RoleManager::class.java)
+                ?: return "unsupported"
+            if (!roleManager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
+                return "unsupported"
+            }
+            return if (roleManager.isRoleHeld(RoleManager.ROLE_ASSISTANT)) {
+                "active"
+            } else {
+                "available"
+            }
+        }
     }
 }
