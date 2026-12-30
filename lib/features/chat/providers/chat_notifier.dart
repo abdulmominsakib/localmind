@@ -36,6 +36,7 @@ import 'package:localmind/objectbox.g.dart';
 import '../data/chat_service.dart';
 import '../data/image_generation_service.dart';
 import '../utils/picture_tags.dart';
+import '../data/models/chat_parameters.dart';
 import '../data/models/live_generation.dart';
 import '../data/models/message.dart' hide ToolCallData;
 import '../data/models/message.dart' as msg_model show ToolCallData;
@@ -359,6 +360,37 @@ class ChatNotifier extends Notifier<ChatState> {
         .timeout(const Duration(seconds: 10), onTimeout: () {});
     if (!ref.mounted) return const [];
     return ref.read(toolRegistryProvider).listTools();
+  }
+
+  /// What the next chat message would be sent with, before the new message
+  /// itself: the system prompt and history as a chat turn builds them, and
+  /// the tools on offer.
+  ///
+  /// A side request that begins the same way (smart replies) continues the
+  /// prompt the server already holds for this chat. One that begins
+  /// differently makes the server read the whole chat again, and on a server
+  /// that remembers one conversation it makes the next chat message do the
+  /// same.
+  ///
+  /// [params] are the chat's parameters: the history is cut to fit the
+  /// context the way a chat turn's is, so both keep the same messages.
+  ///
+  /// Null when there is no server, or while the first message of a new
+  /// conversation is still being sent.
+  Future<({List<Message> messages, List<ToolDefinition> tools})?>
+  nextTurnPrefix({required ChatParameters params}) async {
+    // The first send of a new conversation still holds its system prompt
+    // for its own request; building here would use it up.
+    if (_useFreshConversationSystemPrompt) return null;
+    final target = ref.read(activeChatTargetProvider);
+    final server = target.server;
+    if (server == null) return null;
+
+    final history = _buildMessagesForApi(target.selectedModel, params: params);
+    final tools = await _toolsForTurn(ref.read(chatMcpConfigProvider).enabled);
+    if (!ref.mounted) return null;
+    final messages = await _readImagesIfNeeded(server, history);
+    return (messages: messages, tools: tools);
   }
 
   /// Whether the open chat's reply may keep streaming after the user leaves
@@ -2122,6 +2154,7 @@ class ChatNotifier extends Notifier<ChatState> {
     String? turnInstruction,
     String? webContext,
     String? libraryContext,
+    ChatParameters? params,
   }) {
     final settings = ref.read(settingsProvider);
     final messages = <Message>[];
@@ -2229,13 +2262,13 @@ class ChatNotifier extends Notifier<ChatState> {
       }
     }
 
-    final params = ref.read(chatParamsProvider);
+    final ChatParameters limits = params ?? ref.read(chatParamsProvider);
     return trimMessagesToContextWindow(
       messages: messages,
-      contextLength: params.contextLength,
-      maxOutputTokens: params.sendMaxTokens ? params.maxTokens : null,
-      maxHistoryMessages: params.contextHistoryLimit,
-      slidingWindowEnabled: params.contextSlidingEnabled,
+      contextLength: limits.contextLength,
+      maxOutputTokens: limits.sendMaxTokens ? limits.maxTokens : null,
+      maxHistoryMessages: limits.contextHistoryLimit,
+      slidingWindowEnabled: limits.contextSlidingEnabled,
     );
   }
 
