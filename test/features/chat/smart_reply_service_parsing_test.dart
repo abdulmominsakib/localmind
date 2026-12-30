@@ -65,34 +65,83 @@ void main() {
 
   for (final MapEntry(key: name, value: (raw, expected)) in cases.entries) {
     test('parses $name', () async {
-      final replies = await SmartReplyService().suggestRepliesWithLLM(
-        chatService: _ReplyingChatService(raw),
-        server: Server(
-          id: 'on-device',
-          name: 'On-Device',
-          type: ServerType.onDevice,
-          host: '',
-          port: 0,
-          createdAt: DateTime.utc(2026, 8, 9),
-          lastConnectedAt: DateTime.utc(2026, 8, 9),
-          status: ConnectionStatus.connected,
-        ),
-        modelId: 'qwen3-0.6b',
-        messages: [
-          Message(
-            id: 'assistant-1',
-            conversationId: 'conversation-1',
-            role: MessageRole.assistant,
-            content: 'How can I help?',
-            createdAt: DateTime.utc(2026, 8, 9),
-          ),
-        ],
-        params: ChatParameters.defaults(),
-      );
-
-      expect(replies, expected);
+      expect(await _suggest(raw), expected);
     });
   }
+
+  group('leaves out', () {
+    test('a reply that repeats an earlier one', () async {
+      expect(await _suggest('["Yes", "No", "Yes", "Maybe"]'), [
+        'Yes',
+        'No',
+        'Maybe',
+      ]);
+    });
+
+    test('a repeat that differs only in capitals', () async {
+      expect(await _suggest('- Tell me more\n- tell me more\n- Why?'), [
+        'Tell me more',
+        'Why?',
+      ]);
+    });
+
+    test('repeats without using up the three places', () async {
+      expect(await _suggest('["Yes", "Yes", "Yes", "No", "Why?", "How?"]'), [
+        'Yes',
+        'No',
+        'Why?',
+      ]);
+    });
+
+    test('a reply too long to read as a chip', () async {
+      final long = List.filled(17, 'word').join(' ');
+      expect(long.length, 84);
+      expect(await _suggest('["Short one", "$long", "Fine"]'), [
+        'Short one',
+        'Fine',
+      ]);
+      expect(await _suggest('1. $long\n2. Fine'), ['Fine']);
+    });
+
+    test('nothing at the length limit', () async {
+      final atLimit = 'a' * SmartReplyService.maxSuggestionLength;
+      expect(await _suggest('["$atLimit", "${atLimit}b"]'), [atLimit]);
+    });
+
+    test('nothing for taking several code units per character', () async {
+      // 30 characters to the reader, 120 UTF-16 code units.
+      final family = '👩‍👩‍👧' * 10 + '👍🏽' * 10 + '🇧🇩' * 10;
+      expect(family.length, greaterThan(100));
+      expect(await _suggest('["$family"]'), [family]);
+    });
+  });
+}
+
+Future<List<String>> _suggest(String raw) {
+  return SmartReplyService().suggestRepliesWithLLM(
+    chatService: _ReplyingChatService(raw),
+    server: Server(
+      id: 'on-device',
+      name: 'On-Device',
+      type: ServerType.onDevice,
+      host: '',
+      port: 0,
+      createdAt: DateTime.utc(2026, 8, 9),
+      lastConnectedAt: DateTime.utc(2026, 8, 9),
+      status: ConnectionStatus.connected,
+    ),
+    modelId: 'qwen3-0.6b',
+    messages: [
+      Message(
+        id: 'assistant-1',
+        conversationId: 'conversation-1',
+        role: MessageRole.assistant,
+        content: 'How can I help?',
+        createdAt: DateTime.utc(2026, 8, 9),
+      ),
+    ],
+    params: ChatParameters.defaults(),
+  );
 }
 
 class _ReplyingChatService implements ChatService {
