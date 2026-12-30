@@ -354,6 +354,7 @@ enum ServerType {
   /// and native `/generate` SSE backend (`:8081`), or directly to `:8081`.
   /// Image only.
   localDream,
+  trustedRouter,
 }
 
 extension ServerTypeLogoExtension on ServerType {
@@ -371,6 +372,7 @@ extension ServerTypeLogoExtension on ServerType {
       case ServerType.openAICompatible:
       case ServerType.onDevice:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
         return null;

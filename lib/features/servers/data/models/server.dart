@@ -55,6 +55,9 @@ String displayServerAddress(
   if (type == ServerType.standardCompute) {
     return 'api.stdcmpt.com';
   }
+  if (type == ServerType.trustedRouter) {
+    return 'api.trustedrouter.com';
+  }
   if (type == ServerType.ollamaCloud) {
     return 'ollama.com';
   }
@@ -112,6 +115,9 @@ String buildServerBaseUrl(String host, int port, ServerType type) {
   }
   if (type == ServerType.standardCompute) {
     return AppConstants.standardComputeBaseUrl;
+  }
+  if (type == ServerType.trustedRouter) {
+    return AppConstants.trustedRouterBaseUrl;
   }
   if (type == ServerType.ollamaCloud) {
     return AppConstants.ollamaCloudBaseUrl;
@@ -253,6 +259,7 @@ class Server {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
         return '$baseUrl/chat/completions';
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
@@ -319,6 +326,7 @@ class Server {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
         return '$baseUrl/models';
       case ServerType.onDevice:
         return '';
@@ -344,6 +352,7 @@ class Server {
       case ServerType.onDevice:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
         return '';
@@ -361,6 +370,7 @@ class Server {
       case ServerType.onDevice:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
         return '';
@@ -380,6 +390,7 @@ class Server {
       case ServerType.onDevice:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
         return '';
@@ -399,6 +410,7 @@ class Server {
       case ServerType.onDevice:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.trustedRouter:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
         return '';

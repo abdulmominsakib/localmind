@@ -257,6 +257,11 @@ HugeIconData? getDefaultServerIcon(String? serverType) {
         (icon) => icon.name == 'Cloud Server',
         orElse: () => serverIcons.first,
       );
+    case 'trustedRouter':
+      return serverIcons.firstWhere(
+        (icon) => icon.name == 'Lock',
+        orElse: () => serverIcons.first,
+      );
     default:
       return serverIcons.firstWhere(
         (icon) => icon.name == 'Server Stack',

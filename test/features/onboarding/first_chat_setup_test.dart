@@ -566,6 +566,7 @@ void main() {
         'Requesty',
         'Ollama Cloud',
         'Standard Compute',
+        'TrustedRouter',
         'OpenAI Compatible',
       ]) {
         expect(find.text(label), findsOneWidget);

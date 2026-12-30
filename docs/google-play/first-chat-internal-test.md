@@ -24,7 +24,8 @@ an existing install keeps its onboarding status, servers, language and theme.
 - Check **Browse all models** and **Import from device**. Verify installed
   models appear first and Back returns to the suggestion.
 - Check **On my computer** for LM Studio and Ollama. Check **With a cloud
-  provider** for OpenRouter, Ollama Cloud, Requesty and Standard Compute.
+  provider** for OpenRouter, Ollama Cloud, Requesty, Standard Compute and
+  TrustedRouter.
   Both lists should also offer an OpenAI-compatible endpoint. Save a test
   connection and verify it opens chat directly.
 

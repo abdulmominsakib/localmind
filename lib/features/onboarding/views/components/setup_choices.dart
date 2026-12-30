@@ -133,6 +133,7 @@ class SetupProviderList extends StatelessWidget {
         ServerType.ollamaCloud: l10n.server_type_ollama_cloud,
         ServerType.requesty: l10n.server_type_requesty,
         ServerType.standardCompute: l10n.server_type_standard_compute,
+        ServerType.trustedRouter: l10n.server_type_trustedrouter,
       } else ...{
         ServerType.lmStudio: l10n.server_type_lm_studio,
         ServerType.ollama: l10n.server_type_ollama,

@@ -178,6 +178,17 @@ void main() {
         ),
         ServerType.standardCompute,
       );
+
+      expect(
+        ServerEntity.resolveServerType(
+          typeIndex: 10,
+          id: 'trustedrouter-1',
+          name: 'TrustedRouter',
+          host: 'api.trustedrouter.com',
+          port: 443,
+        ),
+        ServerType.trustedRouter,
+      );
     });
   });
 

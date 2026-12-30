@@ -195,6 +195,46 @@ void main() {
     );
   });
 
+  group('TrustedRouter app headers', () {
+    Future<Map<String, dynamic>> headersFor(ServerType type) async {
+      late Map<String, dynamic> headers;
+      final dio = Dio()
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              headers = options.headers;
+              handler.next(options);
+            },
+          ),
+        )
+        ..interceptors.add(
+          StreamInterceptor([
+            'data: {"choices": [{"delta": {"content": "ok"}}]}',
+            'data: [DONE]',
+          ]),
+        );
+      await OpenAICompatibleChatService(dio)
+          .sendMessage(
+            server: _openAiTestServer().copyWith(type: type),
+            modelId: 'deepseek/deepseek-v4-flash',
+            messages: [],
+            params: ChatParameters.defaults(),
+          )
+          .toList();
+      return headers;
+    }
+
+    test('are sent to TrustedRouter only', () async {
+      final trustedRouter = await headersFor(ServerType.trustedRouter);
+      expect(trustedRouter['X-Title'], 'LocalMind');
+      expect(trustedRouter['HTTP-Referer'], 'https://localmind.app');
+
+      final other = await headersFor(ServerType.openAICompatible);
+      expect(other.containsKey('X-Title'), isFalse);
+      expect(other.containsKey('HTTP-Referer'), isFalse);
+    });
+  });
+
   group('inline <think> blocks', () {
     Future<List<ChatResponse>> streamOpenAi(List<String> lines) {
       return OpenAICompatibleChatService(
@@ -407,6 +447,11 @@ void main() {
 
     test('uses OpenAI adapter for Standard Compute servers', () {
       final adapter = createAdapterForServerType(ServerType.standardCompute);
+      expect(adapter, isA<OpenAiToolAdapter>());
+    });
+
+    test('uses OpenAI adapter for TrustedRouter servers', () {
+      final adapter = createAdapterForServerType(ServerType.trustedRouter);
       expect(adapter, isA<OpenAiToolAdapter>());
     });
 

@@ -64,6 +64,12 @@ class ServerTypeSelector extends StatelessWidget {
         Colors.indigo,
       ),
       (
+        ServerType.trustedRouter,
+        l10n.server_type_trustedrouter,
+        HugeIcons.strokeRoundedLock,
+        Colors.blueGrey,
+      ),
+      (
         ServerType.stableDiffusion,
         l10n.server_type_stable_diffusion,
         HugeIcons.strokeRoundedImage02,

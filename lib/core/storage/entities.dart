@@ -88,6 +88,7 @@ class ServerEntity {
     // below. A leftover host must not turn them into another provider.
     if (typeIndex == ServerType.requesty.index ||
         typeIndex == ServerType.standardCompute.index ||
+        typeIndex == ServerType.trustedRouter.index ||
         typeIndex == ServerType.stableDiffusion.index ||
         typeIndex == ServerType.localDream.index) {
       return ServerType.values[typeIndex];
