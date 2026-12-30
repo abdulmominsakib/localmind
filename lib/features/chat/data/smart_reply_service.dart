@@ -98,8 +98,8 @@ class SmartReplyService {
   /// off where the model allows it.
   ///
   /// Thinking is left as the chat has it when the model can't run without
-  /// it, or doesn't offer "off". Sending a different effort there would
-  /// fail on some servers and change the start of the prompt on others.
+  /// it, or doesn't offer "off" / "none". Sending a different effort there
+  /// would fail on some servers and change the start of the prompt on others.
   @visibleForTesting
   static ChatParameters suggestionParams(
     ChatParameters params, {
@@ -116,7 +116,10 @@ class SmartReplyService {
         .where((option) => option.isNotEmpty)
         .toSet();
     final offAllowed =
-        allowed == null || allowed.isEmpty || allowed.contains('off');
+        allowed == null ||
+        allowed.isEmpty ||
+        allowed.contains('off') ||
+        allowed.contains('none');
     return offAllowed ? adjusted.copyWith(reasoningEnabled: false) : adjusted;
   }
 
@@ -173,6 +176,13 @@ class SmartReplyService {
           if (response.type == ChatResponseType.message &&
               response.content != null) {
             accumulatedContent += response.content!;
+          } else if (response.type == ChatResponseType.toolCall) {
+            // A model ignored "do not call any tools"; discard any preamble
+            // text emitted before the call instead of turning it into a chip.
+            subscription?.cancel();
+            if (!completer.isCompleted) {
+              completer.complete('');
+            }
           } else if (response.type == ChatResponseType.done) {
             subscription?.cancel();
             if (!completer.isCompleted) {
@@ -278,6 +288,13 @@ class SmartReplyService {
           if (response.type == ChatResponseType.message &&
               response.content != null) {
             accumulatedContent += response.content!;
+          } else if (response.type == ChatResponseType.toolCall) {
+            // A model ignored "do not call any tools"; discard any preamble
+            // text emitted before the call instead of turning it into a chip.
+            subscription?.cancel();
+            if (!completer.isCompleted) {
+              completer.complete('');
+            }
           } else if (response.type == ChatResponseType.done) {
             subscription?.cancel();
             if (!completer.isCompleted) {
@@ -439,7 +456,7 @@ class SmartReplyService {
   /// "explanation" or "story" in "history". Plain endings are allowed
   /// ("errors", "crashed").
   static RegExp _anyWord(List<String> terms) => RegExp(
-    '\\b(?:${terms.map(RegExp.escape).join('|')})(?:s|es|ed|ing)?\\b',
+    '\\b(?:${terms.map(RegExp.escape).join('|')})(?:s|es|d|ed|ing)?\\b',
     caseSensitive: false,
   );
 
@@ -462,7 +479,8 @@ class SmartReplyService {
     RegExp(r'\bpublic\s+static\b'),
     RegExp(r'\bfunction\s*\w*\s*\('),
     RegExp(r'\bclass\s+\w+\s*(?:\{|:|\(|<|extends\b|implements\b)'),
-    RegExp(r'^\s*(?:import|from)\s+\S+', multiLine: true),
+    RegExp(r'^\s*import\s+\S+', multiLine: true),
+    RegExp(r'^\s*from\s+[\w.]+\s+import\b', multiLine: true),
     RegExp(r'\b(?:const|let|var|final)\s+\w+\s*='),
     RegExp(r'\bdef\s+\w+\s*\('),
     RegExp(r'\bfn\s+\w+\s*[(<]'),
@@ -476,6 +494,8 @@ class SmartReplyService {
     'crash',
     'bug',
     'debug',
+    'debugging',
+    'debugged',
     'stacktrace',
     'stack trace',
     'traceback',
@@ -527,6 +547,7 @@ class SmartReplyService {
 
   static final RegExp _planningWords = _anyWord([
     'plan',
+    'planned',
     'planning',
     'idea',
     'brainstorm',

@@ -125,6 +125,23 @@ void main() {
 
       expect(replies, isEmpty);
     });
+
+    test('discards preamble text emitted before a tool call', () async {
+      final chatService = _RecordingChatService(
+        'Let me check your calendar.',
+        emitToolCall: true,
+      );
+
+      final replies = await SmartReplyService().suggestRepliesWithLLM(
+        chatService: chatService,
+        server: _server(),
+        modelId: 'model-1',
+        messages: [_message('assistant-1', MessageRole.assistant, 'Hello.')],
+        params: _params(),
+      );
+
+      expect(replies, isEmpty);
+    });
   });
 
   group('suggestion parameters', () {
@@ -159,6 +176,15 @@ void main() {
         ).reasoningEnabled,
         isFalse,
       );
+      expect(
+        SmartReplyService.suggestionParams(
+          _params(
+            reasoningEnabled: true,
+            allowed: ['none', 'low', 'medium', 'high'],
+          ),
+        ).reasoningEnabled,
+        isFalse,
+      );
     });
 
     test('leave thinking as the chat has it when it cannot be turned off', () {
@@ -189,10 +215,13 @@ void main() {
 }
 
 class _RecordingChatService implements ChatService {
-  _RecordingChatService(this.answer);
+  _RecordingChatService(this.answer, {this.emitToolCall = false});
 
   /// The text the model answers with, or null for a tool call and no text.
   final String? answer;
+
+  /// When true alongside non-null [answer], emits preamble text then a tool call.
+  final bool emitToolCall;
 
   List<Message>? messages;
   ChatParameters? params;
@@ -215,6 +244,9 @@ class _RecordingChatService implements ChatService {
       yield const ChatResponse(type: ChatResponseType.toolCall);
     } else {
       yield ChatResponse(type: ChatResponseType.message, content: answer);
+      if (emitToolCall) {
+        yield const ChatResponse(type: ChatResponseType.toolCall);
+      }
     }
     yield const ChatResponse(type: ChatResponseType.done);
   }

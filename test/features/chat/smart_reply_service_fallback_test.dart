@@ -10,6 +10,8 @@ void main() {
         'A dysfunctional family can still love each other.',
         'The function of sleep is not fully understood.',
         'I was in a class of thirty students.',
+        'Available\nfrom 9am to 5pm.',
+        'Notes:\nfrom what I can see, it is fine.',
       ]) {
         expect(
           service.getFallbackReplies(text),
@@ -25,6 +27,7 @@ void main() {
         'Use function add(a, b) { return a + b; } here.',
         'Start with def main(): and go from there.',
         'import os\nprint(os.getcwd())',
+        'from pathlib import Path',
         'Declare it as const total = 3; first.',
       ]) {
         expect(
@@ -58,6 +61,14 @@ void main() {
         service.getFallbackReplies('The app crashed on two errors.'),
         contains('How do I fix this error?'),
       );
+      expect(
+        service.getFallbackReplies('Try debugging the loop first.'),
+        contains('How do I fix this error?'),
+      );
+      expect(
+        service.getFallbackReplies('We debugged that path yesterday.'),
+        contains('How do I fix this error?'),
+      );
     });
 
     test('matches whole words only', () {
@@ -81,6 +92,18 @@ void main() {
       expect(
         service.getFallbackReplies('Here is a plan for the week.'),
         contains('Give me more options'),
+      );
+      expect(
+        service.getFallbackReplies('We planned the trip last month.'),
+        contains('Give me more options'),
+      );
+      expect(
+        service.getFallbackReplies('I summarized the notes for you.'),
+        contains('Can you make it shorter?'),
+      );
+      expect(
+        service.getFallbackReplies('I translated the email into French.'),
+        contains('Can you make it shorter?'),
       );
       expect(
         service.getFallbackReplies('I put the numbers in a table.'),

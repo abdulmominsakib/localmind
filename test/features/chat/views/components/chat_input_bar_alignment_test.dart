@@ -117,7 +117,7 @@ class _OnDeviceEngine extends OnDeviceEngineNotifier {
       const OnDeviceEngineState(status: OnDeviceEngineStatus.notLoaded);
 }
 
-Widget _inputHost() {
+Widget _inputHost({TextDirection textDirection = TextDirection.ltr}) {
   final target = ActiveChatTarget(
     server: Server(
       id: 's1',
@@ -170,13 +170,16 @@ Widget _inputHost() {
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.bottomCenter,
-          child: ChatInputBar(
-            onSend: (_, {attachments}) {},
-            onStop: () {},
-            totalTokenCount: 4096,
+      home: Directionality(
+        textDirection: textDirection,
+        child: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: ChatInputBar(
+              onSend: (_, {attachments}) {},
+              onStop: () {},
+              totalTokenCount: 4096,
+            ),
           ),
         ),
       ),
@@ -255,6 +258,32 @@ void main() {
     expect(
       add.left - bar.left,
       moreOrLessEquals(bar.right - send.right, epsilon: 0.01),
+    );
+  });
+
+  testWidgets('in RTL, the context ring sits beside the microphone button', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_inputHost(textDirection: TextDirection.rtl));
+    await tester.pump();
+
+    final add = _button(tester, 'Add attachment');
+    final mic = _button(tester, 'Start listening');
+    final voice = _button(tester, 'Voice mode');
+    final ring = tester.getRect(
+      find.descendant(
+        of: find.byType(TokenUsageIndicator),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+    );
+
+    // In RTL the row flows right-to-left: add is rightmost, then the text
+    // area with the ring at its end (left), then mic, then voice.
+    expect(ring.center.dx, greaterThan(mic.center.dx));
+    expect(ring.center.dx, lessThan(add.center.dx));
+    expect(
+      ring.center.dx - mic.center.dx,
+      moreOrLessEquals(mic.center.dx - voice.center.dx, epsilon: 0.01),
     );
   });
 }

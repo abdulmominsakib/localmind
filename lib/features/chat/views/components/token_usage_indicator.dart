@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:localmind/core/providers/app_providers.dart';
-import 'package:localmind/core/theme/colors.dart';
+import 'package:localmind/core/services/app_haptics.dart';
 import 'package:localmind/features/chat/providers/chat_providers.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 
@@ -23,7 +23,6 @@ class TokenUsageIndicator extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     // LM Studio's native chat API accepts context_length per request. Use the
     // configured per-chat value here so the indicator reflects the request the
     // app will actually send instead of a stale load-time model value.
@@ -54,30 +53,54 @@ class TokenUsageIndicator extends ConsumerWidget {
     );
     final visible = alwaysShow ? contextLength > 0 : ratio >= _visibleFromRatio;
     if (!visible) return const SizedBox.shrink();
-    final ringColor = ratio >= 0.9 ? Colors.red : theme.colorScheme.primary;
+    final ringColor = ratio >= 0.9
+        ? theme.colorScheme.error
+        : theme.colorScheme.primary;
     final l10n = AppLocalizations.of(context)!;
+    final percentLabel = '${(ratio * 100).round()}%';
+
+    void openSheet() {
+      ref.read(appHapticsProvider).light();
+      _showTokenUsageSheet(context, contextLength, ratio, ringColor);
+    }
 
     // The ring alone, drawn as large as the icons of the buttons beside it:
     // how full it is says enough at a glance, and a tap gives the numbers.
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _showTokenUsageSheet(context, contextLength, ratio),
-      child: SizedBox(
-        width: _tapTargetSize,
-        height: _tapTargetSize,
-        child: Center(
-          child: SizedBox(
-            width: _ringSize,
-            height: _ringSize,
-            child: CircularProgressIndicator(
-              value: ratio,
-              strokeWidth: 2,
-              strokeCap: StrokeCap.round,
-              backgroundColor: (isDark ? Colors.white : Colors.black)
-                  .withValues(alpha: 0.12),
-              valueColor: AlwaysStoppedAnimation<Color>(ringColor),
-              semanticsLabel: l10n.token_usage_title,
-              semanticsValue: '${(ratio * 100).round()}%',
+    return Semantics(
+      container: true,
+      button: true,
+      label: l10n.token_usage_title,
+      value: percentLabel,
+      onTap: openSheet,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: l10n.token_usage_title,
+        excludeFromSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: openSheet,
+            child: SizedBox(
+              width: _tapTargetSize,
+              height: _tapTargetSize,
+              child: Center(
+                child: SizedBox(
+                  width: _ringSize,
+                  height: _ringSize,
+                  child: CircularProgressIndicator(
+                    value: ratio,
+                    strokeWidth: 2,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: theme.colorScheme.onSurface.withValues(
+                      alpha: 0.12,
+                    ),
+                    valueColor: AlwaysStoppedAnimation<Color>(ringColor),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -89,53 +112,129 @@ class TokenUsageIndicator extends ConsumerWidget {
     BuildContext context,
     int contextLength,
     double ratio,
+    Color ringColor,
   ) {
-    final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) {
-        final sheetTheme = Theme.of(ctx);
-        final isDark = sheetTheme.brightness == Brightness.dark;
-        final muted = isDark
-            ? AppColors.darkMutedText
-            : AppColors.lightMutedText;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.token_usage_title,
-                  style: sheetTheme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 12),
-                _usageRow(l10n.total_tokens_label, '$totalTokenCount', muted),
-                _usageRow(l10n.context_length, '$contextLength', muted),
-                _usageRow(
-                  l10n.usage_percent_label,
-                  '${(ratio * 100).toStringAsFixed(1)}%',
-                  muted,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (_) => TokenUsageSheet(
+        totalTokenCount: totalTokenCount,
+        contextLength: contextLength,
+        ratio: ratio,
+        ringColor: ringColor,
+      ),
     );
   }
+}
 
-  Widget _usageRow(String label, String value, Color muted) {
+/// Bottom sheet displaying exact token count, context window, and usage bar.
+class TokenUsageSheet extends StatelessWidget {
+  const TokenUsageSheet({
+    super.key,
+    required this.totalTokenCount,
+    required this.contextLength,
+    required this.ratio,
+    required this.ringColor,
+  });
+
+  final int totalTokenCount;
+  final int contextLength;
+  final double ratio;
+  final Color ringColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurface.withValues(alpha: 0.65);
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.token_usage_title, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: ratio,
+                minHeight: 6,
+                backgroundColor: theme.colorScheme.onSurface.withValues(
+                  alpha: 0.12,
+                ),
+                valueColor: AlwaysStoppedAnimation<Color>(ringColor),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: theme.colorScheme.outline),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TokenUsageMetricRow(
+                    label: l10n.total_tokens_label,
+                    value: '$totalTokenCount',
+                    mutedColor: muted,
+                  ),
+                  const Divider(height: 1),
+                  TokenUsageMetricRow(
+                    label: l10n.context_length,
+                    value: '$contextLength',
+                    mutedColor: muted,
+                  ),
+                  const Divider(height: 1),
+                  TokenUsageMetricRow(
+                    label: l10n.usage_percent_label,
+                    value: '${(ratio * 100).toStringAsFixed(1)}%',
+                    mutedColor: muted,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One label/value row inside [TokenUsageSheet].
+class TokenUsageMetricRow extends StatelessWidget {
+  const TokenUsageMetricRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.mutedColor,
+  });
+
+  final String label;
+  final String value;
+  final Color mutedColor;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 13, color: muted)),
+          Text(label, style: TextStyle(fontSize: 13, color: mutedColor)),
           Text(
             value,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),

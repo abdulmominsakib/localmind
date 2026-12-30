@@ -694,15 +694,17 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
   static const _holdDuration = Duration(milliseconds: 3000);
   static const _insertHoldThreshold = 500 / 3000;
 
-  /// Reserve space on the right edge of the text field so long
-  /// messages never slide underneath the overlaid token-usage
-  /// indicator. Sized to comfortably fit a 6-digit token count.
-  static const double _tokenUsageReservedWidth = 70;
+  /// Reserve space at the end of the text field so hint text does not slide
+  /// underneath the overlaid 36pt context usage ring and its gap.
+  static const double _tokenUsageReservedWidth = _buttonSize + _buttonGap + 4;
 
   /// The buttons in the composer row. They share one size so that, pinned
   /// to the bottom of the row, they line up with each other and sit centred
   /// in a one-line composer.
   static const double _buttonSize = 36;
+
+  /// Diameter of the hold-to-draft progress ring around the send button.
+  static const double _holdRingSize = _buttonSize + 4;
 
   /// The space between the buttons on the right of the composer row.
   static const double _buttonGap = 6;
@@ -797,11 +799,14 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
               animation: _holdProgressController,
               builder: (context, child) {
                 if (_holdProgressController.value <= 0) {
-                  return const SizedBox(width: 44, height: 44);
+                  return const SizedBox(
+                    width: _holdRingSize,
+                    height: _holdRingSize,
+                  );
                 }
                 return SizedBox(
-                  width: 44,
-                  height: 44,
+                  width: _holdRingSize,
+                  height: _holdRingSize,
                   child: CircularProgressIndicator(
                     value: _holdProgressController.value,
                     strokeWidth: 2.5,
@@ -1273,7 +1278,7 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                               height: _inputLineHeight,
                             ),
                             isDense: true,
-                            contentPadding: EdgeInsets.fromLTRB(
+                            contentPadding: EdgeInsetsDirectional.fromSTEB(
                               8,
                               8,
                               // Room for the token-usage indicator, which
@@ -1288,11 +1293,11 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                         ),
                       ),
                       if (!isImageGeneration && composerEmpty)
-                        Positioned(
+                        PositionedDirectional(
                           // Puts the ring as far from the microphone as
                           // the microphone is from the button after it,
                           // centre to centre.
-                          right: _buttonGap,
+                          end: _buttonGap,
                           top: 0,
                           bottom: 0,
                           child: Center(
@@ -1316,8 +1321,8 @@ class ChatInputBarState extends ConsumerState<ChatInputBar>
                     width: _buttonSize,
                     height: _buttonSize,
                     child: OverflowBox(
-                      maxWidth: 44,
-                      maxHeight: 44,
+                      maxWidth: _holdRingSize,
+                      maxHeight: _holdRingSize,
                       child: _buildActionButton(canSend, theme),
                     ),
                   ),

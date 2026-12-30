@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localmind/core/providers/app_providers.dart';
+import 'package:localmind/core/theme/app_theme.dart';
+import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/features/chat/data/models/chat_parameters.dart';
 import 'package:localmind/features/chat/providers/chat_providers.dart';
 import 'package:localmind/features/chat/views/components/token_usage_indicator.dart';
@@ -44,6 +46,7 @@ Widget _host({
       ),
     ],
     child: MaterialApp(
+      theme: AppTheme.darkTheme,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -128,12 +131,35 @@ void main() {
     expect(_ring(tester).value, 0);
   });
 
-  testWidgets('turns red when the context is nearly full', (tester) async {
+  testWidgets('uses theme error color when the context is nearly full', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _host(totalTokenCount: 15000, contextLength: 16384),
     );
 
-    expect(_ring(tester).valueColor?.value, Colors.red);
+    final colorScheme = Theme.of(
+      tester.element(find.byType(TokenUsageIndicator)),
+    ).colorScheme;
+    expect(_ring(tester).valueColor?.value, colorScheme.error);
+    expect(_ring(tester).valueColor?.value, AppColors.error);
+  });
+
+  testWidgets('exposes a tooltip and button semantics', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _host(totalTokenCount: 4096, contextLength: 16384, alwaysShow: true),
+      );
+
+      expect(find.byTooltip('Token Usage'), findsOneWidget);
+      final semantics = tester.getSemantics(find.byType(TokenUsageIndicator));
+      expect(semantics.label, contains('Token Usage'));
+      expect(semantics.value, '25%');
+      expect(semantics.flagsCollection.isButton, isTrue);
+    } finally {
+      handle.dispose();
+    }
   });
 
   testWidgets('stays hidden without a context length, even when set to always '
