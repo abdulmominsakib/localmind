@@ -490,6 +490,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '在聊天输入框上方显示实时提示词处理进度和每个聊天已处理的提示词数量。';
 
   @override
+  String get always_show_context_usage => 'Always show context usage';
+
+  @override
+  String get always_show_context_usage_desc =>
+      'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.';
+
+  @override
   String get send_as_user_tooltip => '以用户身份发送';
 
   @override

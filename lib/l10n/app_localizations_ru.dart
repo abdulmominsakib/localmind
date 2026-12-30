@@ -508,6 +508,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывать ход обработки запроса и число обработанных промптов для чата над полем ввода.';
 
   @override
+  String get always_show_context_usage => 'Always show context usage';
+
+  @override
+  String get always_show_context_usage_desc =>
+      'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.';
+
+  @override
   String get send_as_user_tooltip => 'Отправить от пользователя';
 
   @override

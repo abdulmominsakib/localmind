@@ -603,6 +603,14 @@
   "@prompt_processing_indicator_enabled_desc": {
     "description": "Description for the prompt processing indicator toggle."
   },
+  "always_show_context_usage": "Always show context usage",
+  "@always_show_context_usage": {
+    "description": "Settings toggle to show the context usage ring in the composer from the start of a chat."
+  },
+  "always_show_context_usage_desc": "Show how much of the model's context a chat has used from the first message. When off, the ring appears once half the context is used.",
+  "@always_show_context_usage_desc": {
+    "description": "Description for the always show context usage toggle."
+  },
   "send_as_user_tooltip": "Send as user",
   "@send_as_user_tooltip": {
     "description": "Tooltip for the role-swap button when it will send as the user role"

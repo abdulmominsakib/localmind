@@ -498,6 +498,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '채팅 입력창 위에 프롬프트 처리 진행 상황과 채팅별 처리한 프롬프트 수를 실시간으로 표시합니다.';
 
   @override
+  String get always_show_context_usage => 'Always show context usage';
+
+  @override
+  String get always_show_context_usage_desc =>
+      'Show how much of the model\'s context a chat has used from the first message. When off, the ring appears once half the context is used.';
+
+  @override
   String get send_as_user_tooltip => '사용자로 보내기';
 
   @override
