@@ -59,11 +59,13 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
       _selectedType != ServerType.openRouter &&
       _selectedType != ServerType.requesty &&
       _selectedType != ServerType.standardCompute &&
+      _selectedType != ServerType.quickSilverPro &&
       _selectedType != ServerType.ollamaCloud;
   bool get _requiresMandatoryApiKey =>
       _selectedType == ServerType.openRouter ||
       _selectedType == ServerType.requesty ||
       _selectedType == ServerType.standardCompute ||
+      _selectedType == ServerType.quickSilverPro ||
       _selectedType == ServerType.ollamaCloud;
 
   String _lastHostScheme = '';
@@ -77,6 +79,7 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
       ServerType.openRouter => 443,
       ServerType.requesty => 443,
       ServerType.standardCompute => 443,
+      ServerType.quickSilverPro => 443,
       ServerType.onDevice => 0,
       ServerType.stableDiffusion => AppConstants.stableDiffusionDefaultPort,
       ServerType.localDream => AppConstants.localDreamControlDefaultPort,
@@ -179,8 +182,10 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
 
       if (type != previousType &&
           (type == ServerType.standardCompute ||
-              previousType == ServerType.standardCompute)) {
-        // A Standard Compute key belongs to its fixed endpoint.
+              previousType == ServerType.standardCompute ||
+              type == ServerType.quickSilverPro ||
+              previousType == ServerType.quickSilverPro)) {
+        // These keys belong to one fixed endpoint.
         _apiKeyController.clear();
       }
 
@@ -196,7 +201,8 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
       final isHttps = isHttpsAddressInput(_hostController.text);
       if (type == ServerType.openRouter ||
           type == ServerType.requesty ||
-          type == ServerType.standardCompute) {
+          type == ServerType.standardCompute ||
+          type == ServerType.quickSilverPro) {
         _portController.text = '443';
       } else if (type == ServerType.ollamaCloud) {
         _portController.text = AppConstants.ollamaCloudDefaultPort.toString();
@@ -491,6 +497,8 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
             ? l10n.api_key_required_requesty
             : _selectedType == ServerType.standardCompute
             ? l10n.api_key_required_standard_compute
+            : _selectedType == ServerType.quickSilverPro
+            ? l10n.api_key_required_quicksilver_pro
             : l10n.api_key_required_openrouter;
       }
       if (_selectedType == ServerType.openRouter &&
@@ -766,6 +774,8 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
                         ? l10n.server_authentication_required_desc_requesty
                         : _selectedType == ServerType.standardCompute
                         ? l10n.server_authentication_required_desc_standard_compute
+                        : _selectedType == ServerType.quickSilverPro
+                        ? l10n.server_authentication_required_desc_quicksilver_pro
                         : l10n.server_authentication_required_desc)
                   : l10n.server_authentication_optional_desc,
               child: Column(
@@ -783,6 +793,8 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
                                 ? l10n.api_key_hint_requesty
                                 : _selectedType == ServerType.standardCompute
                                 ? l10n.api_key_hint_standard_compute
+                                : _selectedType == ServerType.quickSilverPro
+                                ? l10n.api_key_hint_quicksilver_pro
                                 : l10n.api_key_hint_openrouter)
                           : l10n.api_key_hint_generic,
                     ),
@@ -822,6 +834,8 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
                                   ? l10n.requesty_disclosure
                                   : _selectedType == ServerType.standardCompute
                                   ? l10n.standard_compute_disclosure
+                                  : _selectedType == ServerType.quickSilverPro
+                                  ? l10n.quicksilver_pro_disclosure
                                   : l10n.openrouter_disclosure,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurface.withValues(
@@ -1124,6 +1138,7 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
       ServerType.openRouter => l10n.server_type_openrouter,
       ServerType.requesty => l10n.server_type_requesty,
       ServerType.standardCompute => l10n.server_type_standard_compute,
+      ServerType.quickSilverPro => l10n.server_type_quicksilver_pro,
       ServerType.onDevice => l10n.server_type_on_device_display,
       ServerType.stableDiffusion => l10n.server_type_stable_diffusion,
       ServerType.localDream => l10n.server_type_local_dream,
@@ -1149,6 +1164,8 @@ class _AddServerScreenState extends ConsumerState<AddServerScreen> {
         return l10n.add_server_requesty_subtitle;
       case ServerType.standardCompute:
         return l10n.add_server_standard_compute_subtitle;
+      case ServerType.quickSilverPro:
+        return l10n.add_server_quicksilver_pro_subtitle;
     }
   }
 }

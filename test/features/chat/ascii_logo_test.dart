@@ -99,6 +99,7 @@ void main() {
         ServerType.standardCompute: NewChatReach.cloud,
         ServerType.stableDiffusion: NewChatReach.endpoint,
         ServerType.localDream: NewChatReach.endpoint,
+        ServerType.quickSilverPro: NewChatReach.cloud,
       });
       expect(NewChatPresence.forServerType(null).reach, NewChatReach.none);
     });

@@ -82,6 +82,10 @@ class _OnboardingServerSetupScreenState
         defaultName = 'Standard Compute';
         defaultPort = '443';
         break;
+      case ServerType.quickSilverPro:
+        defaultName = 'QuickSilver Pro';
+        defaultPort = '443';
+        break;
       case ServerType.onDevice:
         defaultName = 'On-Device';
         defaultPort = '0';
@@ -117,6 +121,7 @@ class _OnboardingServerSetupScreenState
       ServerType.openRouter => 443,
       ServerType.requesty => 443,
       ServerType.standardCompute => 443,
+      ServerType.quickSilverPro => 443,
       ServerType.onDevice => 0,
       ServerType.stableDiffusion => AppConstants.stableDiffusionDefaultPort,
       ServerType.localDream => AppConstants.localDreamControlDefaultPort,
@@ -209,6 +214,7 @@ class _OnboardingServerSetupScreenState
       widget.selectedType == ServerType.openRouter ||
       widget.selectedType == ServerType.requesty ||
       widget.selectedType == ServerType.standardCompute ||
+      widget.selectedType == ServerType.quickSilverPro ||
       widget.selectedType == ServerType.ollamaCloud;
 
   String? _validateHost(String? value) {
@@ -347,6 +353,8 @@ class _OnboardingServerSetupScreenState
         return l10n.server_type_requesty;
       case ServerType.standardCompute:
         return l10n.server_type_standard_compute;
+      case ServerType.quickSilverPro:
+        return l10n.server_type_quicksilver_pro;
       case ServerType.onDevice:
         return l10n.server_type_on_device;
       case ServerType.stableDiffusion:
@@ -364,6 +372,7 @@ class _OnboardingServerSetupScreenState
     final isOllamaCloud = widget.selectedType == ServerType.ollamaCloud;
     final isRequesty = widget.selectedType == ServerType.requesty;
     final isStandardCompute = widget.selectedType == ServerType.standardCompute;
+    final isQuickSilverPro = widget.selectedType == ServerType.quickSilverPro;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.setup_connection)),
@@ -499,6 +508,8 @@ class _OnboardingServerSetupScreenState
                                     ? l10n.api_key_hint_requesty
                                     : isStandardCompute
                                     ? l10n.api_key_hint_standard_compute
+                                    : isQuickSilverPro
+                                    ? l10n.api_key_hint_quicksilver_pro
                                     : l10n.api_key_hint_openrouter)
                               : null,
                         ),
@@ -510,6 +521,8 @@ class _OnboardingServerSetupScreenState
                                 ? l10n.api_key_required_requesty
                                 : isStandardCompute
                                 ? l10n.api_key_required_standard_compute
+                                : isQuickSilverPro
+                                ? l10n.api_key_required_quicksilver_pro
                                 : l10n.api_key_required_openrouter;
                           }
                           if (isCloud &&
@@ -554,6 +567,8 @@ class _OnboardingServerSetupScreenState
                                       ? l10n.requesty_disclosure
                                       : isStandardCompute
                                       ? l10n.standard_compute_disclosure
+                                      : isQuickSilverPro
+                                      ? l10n.quicksilver_pro_disclosure
                                       : l10n.openrouter_disclosure,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurface

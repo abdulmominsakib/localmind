@@ -231,6 +231,9 @@ class ServerApiService {
         case ServerType.standardCompute:
           models = _parseStandardComputeModels(response.data, server);
           break;
+        case ServerType.quickSilverPro:
+          models = _parseQuickSilverProModels(response.data, server);
+          break;
         case ServerType.onDevice:
           models = [];
           break;
@@ -283,6 +286,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.quickSilverPro ||
         server.type == ServerType.openAICompatible ||
         server.type == ServerType.stableDiffusion ||
         server.type == ServerType.localDream ||
@@ -309,6 +313,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.quickSilverPro ||
         server.type == ServerType.stableDiffusion ||
         server.type == ServerType.localDream ||
         server.isOnDevice) {
@@ -338,6 +343,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.quickSilverPro:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
@@ -353,6 +359,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.quickSilverPro ||
         server.type == ServerType.stableDiffusion ||
         server.type == ServerType.localDream ||
         server.isOnDevice) {
@@ -405,6 +412,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.quickSilverPro:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
@@ -442,6 +450,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.quickSilverPro ||
         server.type == ServerType.stableDiffusion ||
         server.type == ServerType.localDream ||
         server.isOnDevice) {
@@ -475,6 +484,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.quickSilverPro:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
@@ -1324,6 +1334,36 @@ class ServerApiService {
       } else {
         models.add(model);
       }
+    }
+    return models;
+  }
+
+  /// QuickSilver Pro's `/models` endpoint also lists image and speech models.
+  /// `supported_apis` tells which ones take chat.
+  List<ModelInfo> _parseQuickSilverProModels(dynamic data, Server server) {
+    final List<ModelInfo> models = [];
+    if (data is! Map) return models;
+    final items = data['data'];
+    if (items is! List) return models;
+    for (final item in items) {
+      if (item is! Map) continue;
+      final id = item['id']?.toString() ?? '';
+      if (id.isEmpty) continue;
+      final apis = item['supported_apis'];
+      if (apis is List && !apis.contains('chat.completions')) continue;
+      final pricing = _parseOpenRouterPricing(item['pricing']);
+      models.add(
+        ModelInfo(
+          id: id,
+          name: id,
+          contextLength: _toPositiveInt(item['context_length']),
+          serverType: server.type,
+          serverId: server.id,
+          supportsVision: _parseOpenRouterCapabilities(item).supportsVision,
+          inputPricePerMillion: pricing.inputPricePerMillion,
+          outputPricePerMillion: pricing.outputPricePerMillion,
+        ),
+      );
     }
     return models;
   }

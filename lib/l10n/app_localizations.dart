@@ -2487,6 +2487,12 @@ abstract class AppLocalizations {
   /// **'Connect through Standard Compute with a valid API key and keep this profile ready for model routing.'**
   String get add_server_standard_compute_subtitle;
 
+  /// Add server screen subtitle for QuickSilver Pro
+  ///
+  /// In en, this message translates to:
+  /// **'Connect through QuickSilver Pro with a valid API key and keep this profile ready for model routing.'**
+  String get add_server_quicksilver_pro_subtitle;
+
   /// Add server screen subtitle for endpoint-based servers
   ///
   /// In en, this message translates to:
@@ -2511,6 +2517,12 @@ abstract class AppLocalizations {
   /// **'Standard Compute'**
   String get server_type_standard_compute;
 
+  /// QuickSilver Pro server type card title
+  ///
+  /// In en, this message translates to:
+  /// **'QuickSilver Pro'**
+  String get server_type_quicksilver_pro;
+
   /// OpenRouter server type card subtitle
   ///
   /// In en, this message translates to:
@@ -2528,6 +2540,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'UNIFIED CLOUD'**
   String get server_type_standard_compute_sub;
+
+  /// QuickSilver Pro server type card subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'UNIFIED CLOUD'**
+  String get server_type_quicksilver_pro_sub;
 
   /// Onboarding ready status
   ///
@@ -2637,6 +2655,12 @@ abstract class AppLocalizations {
   /// **'API Key required for Standard Compute'**
   String get api_key_required_standard_compute;
 
+  /// Validation: API key for QuickSilver Pro
+  ///
+  /// In en, this message translates to:
+  /// **'API Key required for QuickSilver Pro'**
+  String get api_key_required_quicksilver_pro;
+
   /// Validation: API key format
   ///
   /// In en, this message translates to:
@@ -2678,6 +2702,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'sk_live_...'**
   String get api_key_hint_standard_compute;
+
+  /// QuickSilver Pro API key hint
+  ///
+  /// In en, this message translates to:
+  /// **'sk-...'**
+  String get api_key_hint_quicksilver_pro;
 
   /// Generic API key hint
   ///
@@ -3021,6 +3051,12 @@ abstract class AppLocalizations {
   /// **'Standard Compute'**
   String get server_type_standard_compute_display;
 
+  /// QuickSilver Pro server type display
+  ///
+  /// In en, this message translates to:
+  /// **'QuickSilver Pro'**
+  String get server_type_quicksilver_pro_display;
+
   /// On-device server type display
   ///
   /// In en, this message translates to:
@@ -3044,6 +3080,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'api.stdcmpt.com'**
   String get server_address_standard_compute;
+
+  /// QuickSilver Pro default address
+  ///
+  /// In en, this message translates to:
+  /// **'api.quicksilverpro.io'**
+  String get server_address_quicksilver_pro;
 
   /// On-device server address
   ///
@@ -4761,6 +4803,12 @@ abstract class AppLocalizations {
   /// **'Standard Compute requires an API key before testing.'**
   String get server_authentication_required_desc_standard_compute;
 
+  /// No description provided for @server_authentication_required_desc_quicksilver_pro.
+  ///
+  /// In en, this message translates to:
+  /// **'QuickSilver Pro requires an API key before testing.'**
+  String get server_authentication_required_desc_quicksilver_pro;
+
   /// No description provided for @server_authentication_optional_desc.
   ///
   /// In en, this message translates to:
@@ -6032,6 +6080,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.'**
   String get standard_compute_disclosure;
+
+  /// Disclosure shown when connecting to QuickSilver Pro about data being sent to their servers
+  ///
+  /// In en, this message translates to:
+  /// **'By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.'**
+  String get quicksilver_pro_disclosure;
 
   /// Welcome message shown when a cloud provider (e.g. OpenRouter) is active
   ///

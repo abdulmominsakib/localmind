@@ -1312,6 +1312,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kết nối với Standard Compute bằng khóa API hợp lệ để dùng hồ sơ này khi định tuyến yêu cầu đến mô hình.';
 
   @override
+  String get add_server_quicksilver_pro_subtitle =>
+      'Kết nối với QuickSilver Pro bằng khóa API hợp lệ để dùng hồ sơ này khi định tuyến yêu cầu đến mô hình.';
+
+  @override
   String get add_server_endpoint_subtitle =>
       'Cấu hình điểm cuối cục bộ hoặc tự lưu trữ, rồi kiểm tra kết nối trước khi lưu.';
 
@@ -1325,6 +1329,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get server_type_standard_compute => 'Standard Compute';
 
   @override
+  String get server_type_quicksilver_pro => 'QuickSilver Pro';
+
+  @override
   String get server_type_openrouter_sub => 'ĐÁM MÂY HỢP NHẤT';
 
   @override
@@ -1332,6 +1339,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get server_type_standard_compute_sub => 'ĐÁM MÂY HỢP NHẤT';
+
+  @override
+  String get server_type_quicksilver_pro_sub => 'ĐÁM MÂY HỢP NHẤT';
 
   @override
   String get ready_continue => 'SẴN SÀNG TIẾP TỤC';
@@ -1391,6 +1401,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Standard Compute yêu cầu khóa API';
 
   @override
+  String get api_key_required_quicksilver_pro =>
+      'QuickSilver Pro yêu cầu khóa API';
+
+  @override
   String get api_key_format => 'Khóa API OpenRouter bắt đầu bằng sk-';
 
   @override
@@ -1410,6 +1424,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get api_key_hint_standard_compute => 'sk_live_...';
+
+  @override
+  String get api_key_hint_quicksilver_pro => 'sk-...';
 
   @override
   String get api_key_hint_generic => 'Dùng cho máy chủ yêu cầu xác thực';
@@ -1605,6 +1622,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get server_type_standard_compute_display => 'Standard Compute';
 
   @override
+  String get server_type_quicksilver_pro_display => 'QuickSilver Pro';
+
+  @override
   String get server_type_on_device_display => 'Trên thiết bị';
 
   @override
@@ -1615,6 +1635,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get server_address_standard_compute => 'api.stdcmpt.com';
+
+  @override
+  String get server_address_quicksilver_pro => 'api.quicksilverpro.io';
 
   @override
   String get server_address_on_device => 'Suy luận cục bộ';
@@ -2578,6 +2601,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Standard Compute yêu cầu khóa API trước khi kiểm tra kết nối.';
 
   @override
+  String get server_authentication_required_desc_quicksilver_pro =>
+      'QuickSilver Pro yêu cầu khóa API trước khi kiểm tra kết nối.';
+
+  @override
   String get server_authentication_optional_desc =>
       'Để trống khóa API nếu máy chủ không yêu cầu.';
 
@@ -3278,6 +3305,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get standard_compute_disclosure =>
+      'Khi kết nối với nhà cung cấp này, tin nhắn và dữ liệu bạn nhập sẽ được gửi đến máy chủ của họ. LocalMind không theo dõi hay lưu các cuộc trò chuyện của bạn.';
+
+  @override
+  String get quicksilver_pro_disclosure =>
       'Khi kết nối với nhà cung cấp này, tin nhắn và dữ liệu bạn nhập sẽ được gửi đến máy chủ của họ. LocalMind không theo dõi hay lưu các cuộc trò chuyện của bạn.';
 
   @override

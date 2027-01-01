@@ -253,6 +253,7 @@ HugeIconData? getDefaultServerIcon(String? serverType) {
         orElse: () => serverIcons.first,
       );
     case 'standardCompute':
+    case 'quickSilverPro':
       return serverIcons.firstWhere(
         (icon) => icon.name == 'Cloud Server',
         orElse: () => serverIcons.first,
