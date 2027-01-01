@@ -30,8 +30,15 @@ class MainActivity : AudioServiceActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         holdSplashUntilFlutterShows()
-        captureAssistantInvocation(intent)
-        deliverAssistantInvocation()
+        // A restored Activity gets the intent that first started its task, so an
+        // old assistant launch must not open voice mode again. A new one
+        // arrives through onNewIntent.
+        val launchedFromHistory =
+            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !launchedFromHistory) {
+            captureAssistantInvocation(intent)
+            deliverAssistantInvocation()
+        }
     }
 
     // Android 12+ takes its splash (the line-art brain) down as soon as the
