@@ -1090,7 +1090,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get context_sliding_desc =>
-      'Automatically drop older messages while keeping the system prompt when the context fills up.';
+      'Drop older messages when the context fills up, keeping the system prompt and your latest message. A limit on recent messages applies to every request.';
 
   @override
   String get context_history_limit_label => 'Recent messages to keep';

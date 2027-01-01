@@ -23,6 +23,47 @@ Message _msg(
   attachmentPaths: attachmentPaths,
 );
 
+/// The empty reply the notifier appends before building a request.
+Message _placeholder() => Message(
+  id: 'reply',
+  conversationId: 'conv-1',
+  role: MessageRole.assistant,
+  content: '',
+  createdAt: DateTime.utc(2026, 12, 21),
+  status: MessageStatus.streaming,
+);
+
+Message _user(String id, [String? content]) =>
+    _msg(id, MessageRole.user, content ?? id);
+
+Message _reply(String id, [String? content]) =>
+    _msg(id, MessageRole.assistant, content ?? id);
+
+/// An assistant message making [count] calls, followed by their results.
+List<Message> _round(String id, {int count = 1, String result = 'ok'}) => [
+  _msg(
+    id,
+    MessageRole.assistant,
+    '',
+    toolCalls: [
+      for (var i = 0; i < count; i++)
+        ToolCallData(id: '$id-$i', toolName: 'search', arguments: const {}),
+    ],
+  ),
+  for (var i = 0; i < count; i++)
+    _msg('$id-t$i', MessageRole.tool, result, toolCallId: '$id-$i'),
+];
+
+List<String> _ids(
+  List<Message> history, {
+  int contextLength = 1048576,
+  int? cap,
+}) => trimMessagesToContextWindow(
+  messages: [_msg('sys', MessageRole.system, 'System'), ...history],
+  contextLength: contextLength,
+  maxHistoryMessages: cap,
+).map((m) => m.id).toList();
+
 void main() {
   group('estimateMessageTokens', () {
     test('uses conservative estimate including framing and images', () {
@@ -216,6 +257,136 @@ void main() {
         expect(trimmed.map((m) => m.id), ['sys', 'u1', 'a1', 'u2']);
       },
     );
+  });
+
+  group('trimming by turns (#199)', () {
+    /// Ids sent for [history] plus the placeholder, without the system prompt
+    /// and the placeholder, after checking both are where they belong.
+    List<String> sent(
+      List<Message> history, {
+      int contextLength = 1048576,
+      int? cap,
+    }) {
+      final ids = _ids(
+        [...history, _placeholder()],
+        contextLength: contextLength,
+        cap: cap,
+      );
+      expect(ids.first, 'sys');
+      expect(ids.last, 'reply');
+      return ids.sublist(1, ids.length - 1);
+    }
+
+    final toolHistory = [
+      _user('u1'),
+      ..._round('tc1'),
+      ..._round('tc2', count: 2),
+      _reply('a1'),
+      _user('u2'),
+    ];
+
+    test('A: the placeholder takes no cap slot', () {
+      final history = [
+        _user('u1'),
+        _reply('a1'),
+        _user('u2'),
+        _reply('a2'),
+        _user('u3'),
+      ];
+      expect(sent(history, cap: 4), ['u2', 'a2', 'u3']);
+    });
+
+    for (final cap in [4, 8]) {
+      test('B: tool traffic does not count towards a cap of $cap', () {
+        expect(sent(toolHistory, cap: cap), toolHistory.map((m) => m.id));
+      });
+    }
+
+    for (final calls in [2, 3]) {
+      test('C/D: a follow-up with $calls calls keeps the question', () {
+        final history = [
+          _user('u0'),
+          _reply('a0'),
+          _user('u1'),
+          ..._round('tc', count: calls),
+        ];
+        expect(sent(history, cap: 4), history.map((m) => m.id));
+      });
+    }
+
+    final longHistory = [
+      _user('u1'),
+      _reply('a1'),
+      _user('u2'),
+      _reply('a2'),
+      _user('u_long', 'x' * 50000),
+    ];
+
+    test('E: an over-budget new message is still sent', () {
+      expect(sent(longHistory, contextLength: 16384), ['u_long']);
+    });
+
+    test("E': the same without a placeholder", () {
+      expect(_ids(longHistory, contextLength: 16384), ['sys', 'u_long']);
+    });
+
+    test('a huge newest tool result is sent with its question and call', () {
+      final history = [
+        _user('u1'),
+        _reply('a1'),
+        _user('u2'),
+        ..._round('tc', result: 'x' * 30000),
+      ];
+      expect(sent(history, contextLength: 4096), ['u2', 'tc', 'tc-t0']);
+    });
+
+    test('an over-budget current turn drops its oldest rounds only', () {
+      final history = [
+        _user('u1'),
+        _reply('a1'),
+        _user('u2'),
+        for (final id in ['r1', 'r2', 'r3'])
+          ..._round(id, count: 2, result: 'x' * 150),
+      ];
+      expect(sent(history, contextLength: 500), [
+        'u2',
+        for (final id in ['r2', 'r3']) ...[id, '$id-t0', '$id-t1'],
+      ]);
+    });
+
+    test('an over-budget older tool turn is dropped whole', () {
+      final history = [
+        _user('u1'),
+        ..._round('tc', result: 'x' * 30000),
+        _reply('a1'),
+        _user('u2'),
+        _reply('a2'),
+        _user('u3'),
+      ];
+      expect(sent(history, contextLength: 4096), ['u2', 'a2', 'u3']);
+    });
+
+    for (final content in ['Partial answer', '']) {
+      test('Continue keeps the last assistant last ("$content")', () {
+        final continued = _placeholder().copyWith(content: content);
+        expect(_ids([_user('u1'), continued], cap: 1), ['sys', 'u1', 'reply']);
+      });
+    }
+
+    test('without a user message, the same step rule applies', () {
+      final history = [
+        ..._round('r1', result: 'x' * 900),
+        ..._round('r2', result: 'x' * 900),
+      ];
+      expect(sent(history, cap: 1), history.map((m) => m.id));
+      expect(sent(history, contextLength: 500), ['r2', 'r2-t0']);
+    });
+
+    test('consecutive user messages are separate turns', () {
+      final history = [_user('u1'), _user('u2')];
+      expect(sent(history, cap: 1), ['u2']);
+      expect(sent(history, cap: 2), ['u1', 'u2']);
+    });
   });
 
   group('AppSettings context shifting persistence', () {

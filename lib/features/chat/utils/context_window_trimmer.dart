@@ -35,9 +35,13 @@ int estimateMessageTokens(Message message) {
 }
 
 /// Trims [messages] to fit inside [contextLength] while preserving leading
-/// system instructions, reserving headroom for the assistant's reply, keeping
-/// the newest message intact, and dropping orphaned leading assistant/tool
-/// turns so prompt templates remain valid.
+/// system instructions and reserving headroom for the assistant's reply.
+///
+/// History is cut by turns (a user message and everything up to the next one),
+/// so tool traffic never pushes out the question it answers. The latest turn is
+/// always sent; only its older tool rounds are dropped, and only to fit the
+/// token budget. [maxHistoryMessages] limits how many older turns go with it,
+/// counting user messages and replies but not tool traffic.
 List<Message> trimMessagesToContextWindow({
   required List<Message> messages,
   required int contextLength,
@@ -59,45 +63,35 @@ List<Message> trimMessagesToContextWindow({
   }
 
   final conversation = messages.sublist(firstConversationIndex);
-  if (conversation.isEmpty) return leadingSystem;
+  // The empty reply being generated must survive (on-device Gemma matches its
+  // id, and Continue overwrites the last assistant), but it is not history.
+  final placeholder =
+      conversation.isNotEmpty && _isReplyPlaceholder(conversation.last)
+      ? conversation.removeLast()
+      : null;
+  if (conversation.isEmpty) return [...leadingSystem, ?placeholder];
 
-  var systemTokens = 0;
-  for (final message in leadingSystem) {
-    systemTokens += estimateMessageTokens(message);
-  }
-
+  final systemTokens = _estimateTokens(leadingSystem);
   final replyReserve = _computeReplyReserve(contextLength, maxOutputTokens);
   final historyBudget = max(0, contextLength - systemTokens - replyReserve);
 
-  final candidateHistory =
-      maxHistoryMessages != null &&
+  final turns = _splitIntoTurns(conversation);
+  final currentTurn = _fitCurrentTurn(turns.last, historyBudget);
+  final kept = [...currentTurn];
+
+  // Once the latest turn has lost rounds, older turns would leave a gap.
+  if (currentTurn.length == turns.last.length) {
+    var usedTokens = _estimateTokens(currentTurn);
+    var usedSlots = _countTowardsCap(currentTurn);
+    for (final turn in turns.reversed.skip(1)) {
+      usedTokens += _estimateTokens(turn);
+      usedSlots += _countTowardsCap(turn);
+      final overCap =
+          maxHistoryMessages != null &&
           maxHistoryMessages > 0 &&
-          conversation.length > maxHistoryMessages
-      ? conversation.sublist(conversation.length - maxHistoryMessages)
-      : conversation;
-
-  final kept = <Message>[];
-  var usedTokens = 0;
-  for (var i = candidateHistory.length - 1; i >= 0; i--) {
-    final message = candidateHistory[i];
-    final tokens = estimateMessageTokens(message);
-    if (i == candidateHistory.length - 1) {
-      kept.add(message);
-      usedTokens += tokens;
-      continue;
-    }
-    if (usedTokens + tokens > historyBudget) {
-      break;
-    }
-    kept.insert(0, message);
-    usedTokens += tokens;
-  }
-
-  if (kept.any((m) => m.role == MessageRole.user)) {
-    while (kept.length > 1 &&
-        (kept.first.role == MessageRole.tool ||
-            kept.first.role == MessageRole.assistant)) {
-      kept.removeAt(0);
+          usedSlots > maxHistoryMessages;
+      if (overCap || usedTokens > historyBudget) break;
+      kept.insertAll(0, turn);
     }
   }
 
@@ -105,15 +99,74 @@ List<Message> trimMessagesToContextWindow({
     for (final message in kept)
       for (final call in message.toolCalls ?? const <ToolCallData>[]) call.id,
   };
-  final cleaned = kept
-      .where(
-        (message) =>
-            message.role != MessageRole.tool ||
-            callIds.contains(message.toolCallId),
-      )
-      .toList();
+  final cleaned = kept.where(
+    (message) =>
+        message.role != MessageRole.tool ||
+        callIds.contains(message.toolCallId),
+  );
 
-  return [...leadingSystem, ...cleaned];
+  return [...leadingSystem, ...cleaned, ?placeholder];
+}
+
+bool _isReplyPlaceholder(Message message) =>
+    message.role == MessageRole.assistant &&
+    message.status == MessageStatus.streaming &&
+    message.content.trim().isEmpty &&
+    (message.toolCalls?.isEmpty ?? true);
+
+int _estimateTokens(Iterable<Message> messages) => messages.fold(
+  0,
+  (total, message) => total + estimateMessageTokens(message),
+);
+
+int _countTowardsCap(Iterable<Message> messages) => messages
+    .where(
+      (message) =>
+          message.role == MessageRole.user ||
+          (message.role == MessageRole.assistant &&
+              (message.toolCalls?.isEmpty ?? true)),
+    )
+    .length;
+
+/// Splits [conversation] before each user message. Anything ahead of the first
+/// one is dropped, as templates expect history to open with the user.
+List<List<Message>> _splitIntoTurns(List<Message> conversation) {
+  final starts = [
+    for (var i = 0; i < conversation.length; i++)
+      if (conversation[i].role == MessageRole.user) i,
+  ];
+  if (starts.isEmpty) return [conversation];
+  return [
+    for (var i = 0; i < starts.length; i++)
+      conversation.sublist(
+        starts[i],
+        i + 1 < starts.length ? starts[i + 1] : conversation.length,
+      ),
+  ];
+}
+
+/// The latest [turn], whole if it fits [budget]. Otherwise its question, its
+/// newest step, and as many of the steps just before that as fit. A step is an
+/// assistant message and what follows it, which keeps calls with their results.
+List<Message> _fitCurrentTurn(List<Message> turn, int budget) {
+  if (_estimateTokens(turn) <= budget) return turn;
+
+  final stepStarts = [
+    for (var i = 0; i < turn.length; i++)
+      if (turn[i].role == MessageRole.assistant) i,
+  ];
+  if (stepStarts.isEmpty) return turn;
+
+  final question = turn.sublist(0, stepStarts.first);
+  var keptFrom = stepStarts.last;
+  var usedTokens =
+      _estimateTokens(question) + _estimateTokens(turn.sublist(keptFrom));
+  for (final start in stepStarts.reversed.skip(1)) {
+    usedTokens += _estimateTokens(turn.sublist(start, keptFrom));
+    if (usedTokens > budget) break;
+    keptFrom = start;
+  }
+  return [...question, ...turn.sublist(keptFrom)];
 }
 
 int _computeReplyReserve(int contextLength, int? maxOutputTokens) {
