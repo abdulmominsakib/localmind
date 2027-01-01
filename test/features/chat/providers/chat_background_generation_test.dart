@@ -15,6 +15,9 @@ import 'package:localmind/features/chat/data/tools/tool_definition.dart';
 import 'package:localmind/features/chat/data/tools/tool_grant.dart';
 import 'package:localmind/features/chat/data/tools/tool_event.dart';
 import 'package:localmind/features/chat/data/tools/tool_registry.dart';
+import 'package:localmind/features/chat/data/tools/web/web_search_client.dart';
+import 'package:localmind/features/chat/data/tools/web/web_search_service.dart';
+import 'package:localmind/features/chat/data/tools/web/web_tool_provider.dart';
 import 'package:localmind/features/chat/providers/chat_mcp_providers.dart';
 import 'package:localmind/features/chat/providers/chat_notifier.dart';
 import 'package:localmind/features/chat/providers/chat_params_providers.dart';
@@ -24,6 +27,8 @@ import 'package:localmind/features/chat/providers/model_selection_providers.dart
 import 'package:localmind/features/chat/providers/tool_grant_providers.dart';
 import 'package:localmind/features/chat/providers/tooling_providers.dart';
 import 'package:localmind/features/chat/providers/turn_instruction_provider.dart';
+import 'package:localmind/features/chat/utils/tool_activity.dart';
+import 'package:localmind/features/chat/utils/tool_result_content.dart';
 import 'package:localmind/features/conversations/data/models/conversation.dart';
 import 'package:localmind/features/conversations/providers/conversation_providers.dart'
     as conv;
@@ -39,6 +44,7 @@ void main() {
   late _ControllableChatService chatService;
   late _TestChatBackgroundService bgService;
   late _TestMcpToolProvider mcpTools;
+  late _OptionalToolProvider extraTools;
   late ProviderContainer container;
   late _BackgroundTestChatNotifier notifier;
 
@@ -48,6 +54,7 @@ void main() {
     chatService = _ControllableChatService();
     bgService = _TestChatBackgroundService();
     mcpTools = _TestMcpToolProvider();
+    extraTools = _OptionalToolProvider();
     container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
@@ -66,7 +73,7 @@ void main() {
         chatParamsProvider.overrideWithValue(ChatParameters.defaults()),
         chatMcpConfigProvider.overrideWith(_DisabledMcpNotifier.new),
         toolRegistryProvider.overrideWithValue(
-          ToolRegistry(providers: [mcpTools]),
+          ToolRegistry(providers: [mcpTools, extraTools]),
         ),
         chatBackgroundServiceProvider.overrideWithValue(bgService),
         settingsProvider.overrideWith(_TestSettingsNotifier.new),
@@ -511,8 +518,15 @@ void main() {
       container.read(settingsProvider).conversationAutoApprovedTools,
       isEmpty,
     );
-    // The call found no tool to run, so the reply ends there.
+    // The call found no tool to run, and the model is told so.
     expect(mcpTools.executed, isEmpty);
+    expect(
+      chatService.requests.last
+          .singleWhere((message) => message.role == MessageRole.tool)
+          .content,
+      'Error: Tool not found',
+    );
+    await answerAndFinish();
     expect(container.read(chatProvider).isStreaming, isFalse);
   });
 
@@ -751,6 +765,167 @@ void main() {
     expect(container.read(chatProvider).pendingToolApproval, isNull);
     expect(mcpTools.executed, ['lookup']);
   });
+
+  /// The results in the last request, after checking that every call in it
+  /// has exactly one, under its own id.
+  List<String> sentResults() {
+    final request = chatService.requests.last;
+    final callIds = [
+      for (final message in request)
+        for (final call in message.toolCalls ?? const []) call.id,
+    ];
+    final results = request
+        .where((message) => message.role == MessageRole.tool)
+        .toList();
+    expect(results.map((message) => message.toolCallId), callIds);
+    expect(callIds.toSet(), hasLength(callIds.length));
+    return [for (final result in results) result.content];
+  }
+
+  Future<void> sendWithTools() async {
+    mcpTools
+      ..enabled = true
+      ..toolNames = ['lookup', 'fetch'];
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Look it up.');
+  }
+
+  test('a failed MCP call is reported to the model (#200)', () async {
+    mcpTools.failures['lookup'] =
+        'McpException: Timeout waiting for an MCP HTTP response';
+    await sendWithTools();
+    await callAndApprove('lookup');
+
+    expect(chatService.requests, hasLength(2));
+    expect(sentResults(), [
+      'Error: McpException: Timeout waiting for an MCP HTTP response',
+    ]);
+    // The step still shows as failed, though the call now has a result.
+    final callTurn = container
+        .read(chatProvider)
+        .messages
+        .firstWhere((m) => m.toolCalls != null);
+    final step = toolActivitySteps([callTurn]).whereType<ToolCallStep>().single;
+    expect(step.call.status, ToolEventStatus.failed);
+
+    await answerAndFinish();
+    expect(container.read(chatProvider).messages.last.content, 'Done.');
+  });
+
+  test('a turn with a failed and a successful call sends both', () async {
+    mcpTools.failures['lookup'] = 'Server is down';
+    await sendWithTools();
+    chatService.emitToolResult('lookup', null);
+    chatService.emitToolResult('fetch', null);
+    await chatService.finish();
+    await _pump();
+    notifier.approveTool(pendingApproval(), true);
+    await _pump();
+    notifier.approveTool(pendingApproval(), true);
+    await _pump();
+
+    expect(sentResults(), ['Error: Server is down', 'Fetch result']);
+    await answerAndFinish();
+  });
+
+  test(
+    'a denied call and a timed out approval are reported as not run',
+    () async {
+      notifier.toolApprovalTimeout = const Duration(milliseconds: 40);
+      await sendWithTools();
+      chatService.emitToolResult('lookup', null);
+      chatService.emitToolResult('fetch', null);
+      await chatService.finish();
+      await _pump();
+      notifier.approveTool(pendingApproval(), false);
+      await Future<void>.delayed(const Duration(milliseconds: 70));
+      await _pump();
+
+      expect(mcpTools.executed, isEmpty);
+      expect(sentResults(), [rejectedToolCallResult, rejectedToolCallResult]);
+      final callTurn = container
+          .read(chatProvider)
+          .messages
+          .firstWhere((m) => m.toolCalls != null);
+      expect(
+        toolActivitySteps([
+          callTurn,
+        ]).whereType<ToolCallStep>().map((step) => step.call.status),
+        everyElement(ToolEventStatus.rejected),
+      );
+      await answerAndFinish();
+    },
+  );
+
+  test('a failed web search is reported to the model', () async {
+    extraTools.delegate = WebToolProvider(
+      service: WebSearchService(
+        kind: WebSearchProviderKind.searxng,
+        searxngUrl: 'http://search.test',
+        keyStore: WebSearchKeyStore(),
+        client: _FailingSearchClient(),
+      ),
+    );
+    await notifier.loadConversation(_conversationA);
+    container.read(chatMcpConfigProvider.notifier).setEnabled(true);
+    await notifier.sendMessage('Search for it.');
+    chatService.emitToolResult(
+      WebToolProvider.searchTool,
+      null,
+      arguments: {'query': 'it'},
+    );
+    await chatService.finish();
+    await _pump();
+    notifier.approveTool(pendingApproval(), true);
+    await _pump();
+
+    expect(sentResults(), ['Error: SearXNG answered HTTP 404.']);
+    await answerAndFinish();
+  });
+
+  test('calls that keep failing stop at the round limit', () async {
+    container.read(settingsProvider.notifier).setMaxToolRounds(2);
+    mcpTools.failures['lookup'] = 'Server is down';
+    await sendWithTools();
+    await callAndApprove('lookup');
+    await callAndApprove('lookup');
+    expect(chatService.requests, hasLength(3));
+    expect(chatService.offeredTools.last, isEmpty);
+
+    chatService.emit('I could not look it up.');
+    chatService.emitToolResult('lookup', null);
+    await chatService.finish();
+    await _pump();
+
+    expect(chatService.requests, hasLength(3));
+    expect(mcpTools.executed, hasLength(2));
+    expect(container.read(chatProvider).isStreaming, isFalse);
+  });
+
+  for (final followUp in [false, true]) {
+    test('a call from a stream that then fails is not run'
+        '${followUp ? ' in a follow-up' : ''}', () async {
+      await sendWithTools();
+      if (followUp) await callAndApprove('lookup');
+      final ranBefore = mcpTools.executed.length;
+      final requestsBefore = chatService.requests.length;
+
+      chatService.emitToolResult('fetch', null);
+      chatService.controllers.last.add(
+        const ChatResponse(
+          type: ChatResponseType.error,
+          content: 'Connection lost',
+        ),
+      );
+      await chatService.controllers.last.close();
+      await _pump();
+
+      expect(container.read(chatProvider).pendingToolApproval, isNull);
+      expect(mcpTools.executed, hasLength(ranBefore));
+      expect(chatService.requests, hasLength(requestsBefore));
+    });
+  }
 
   test('switching chats keeps the reply generating (#94)', () async {
     await startReplyInA();
@@ -1431,6 +1606,9 @@ class _TestMcpToolProvider implements ToolProvider {
   String serverLabel = 'Test server';
   String serverUrl = 'http://tools.test/mcp';
   final executed = <String>[];
+
+  /// The error a tool fails with, by tool name.
+  final failures = <String, String>{};
   final executedArguments = <Map<String, dynamic>>[];
 
   /// What "Always accept" grants for [tool] as the provider is set up now.
@@ -1462,6 +1640,9 @@ class _TestMcpToolProvider implements ToolProvider {
   ) async {
     executed.add(name);
     executedArguments.add(args);
+    if (failures[name] case final error?) {
+      return ToolExecutionResult.failure(error);
+    }
     final key = args['key'];
     return ToolExecutionResult.success(
       name == 'fetch'
@@ -1471,6 +1652,26 @@ class _TestMcpToolProvider implements ToolProvider {
           : 'Lookup result for $key',
     );
   }
+}
+
+class _OptionalToolProvider implements ToolProvider {
+  ToolProvider? delegate;
+
+  @override
+  Future<List<ToolDefinition>> listTools() async =>
+      await delegate?.listTools() ?? const [];
+
+  @override
+  Future<ToolExecutionResult> execute(
+    String name,
+    Map<String, dynamic> args,
+  ) async => delegate!.execute(name, args);
+}
+
+class _FailingSearchClient implements WebSearchClient {
+  @override
+  Future<List<WebSearchResult>> search(String query, {int count = 5}) =>
+      throw const WebSearchException('SearXNG answered HTTP 404.');
 }
 
 class _FakeConversationsNotifier extends conv.ConversationsNotifier {

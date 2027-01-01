@@ -35,6 +35,7 @@ import 'package:localmind/features/servers/providers/server_providers.dart';
 import 'package:localmind/objectbox.g.dart';
 import '../data/chat_service.dart';
 import '../data/image_generation_service.dart';
+import '../utils/tool_result_content.dart';
 import '../utils/picture_tags.dart';
 import '../data/models/chat_parameters.dart';
 import '../data/models/live_generation.dart';
@@ -419,6 +420,19 @@ class ChatNotifier extends Notifier<ChatState> {
     return true;
   }
 
+  /// Detaches [session] and cancels its request.
+  ///
+  /// The request is cancelled before the detach is awaited: detaching waits
+  /// for the service to let go of the stream, which one that is waiting to
+  /// retry only does once its request is cancelled. [GenerationSession.detach]
+  /// stops the delivery of events as soon as it is called, so the cancellation
+  /// is not reported as an error.
+  Future<void> _stopSession(GenerationSession session) async {
+    final detached = session.detach();
+    session.chatService.cancelStream();
+    await detached;
+  }
+
   /// Cancels the reply generating for [conversationId], if any. Used before
   /// deleting a conversation that may be streaming in the background.
   Future<void> cancelGenerationFor(String conversationId) async {
@@ -427,9 +441,8 @@ class ChatNotifier extends Notifier<ChatState> {
     }
     final session = _sessions[conversationId];
     if (session == null) return;
-    await session.detach();
+    await _stopSession(session);
     if (!ref.mounted || !identical(_sessions[conversationId], session)) return;
-    session.chatService.cancelStream();
     session.latestMessage = null;
     _endSession(session);
     if (_activeConversationId == conversationId) {
@@ -884,10 +897,9 @@ class ChatNotifier extends Notifier<ChatState> {
     final session = _activeSession;
     _clearPendingApproval();
     if (session == null && state.streamingMessage == null) return;
-    await session?.detach();
+    if (session != null) await _stopSession(session);
     if (!ref.mounted) return;
 
-    session?.chatService.cancelStream();
     if (session != null) _endSession(session);
 
     final convId = _currentConversationId;
@@ -2561,13 +2573,11 @@ class ChatNotifier extends Notifier<ChatState> {
     final conversationId = _activeConversationId;
     final streamingMessage = session?.latestMessage ?? state.streamingMessage;
     _clearPendingApproval();
-    await session?.detach();
+    if (session != null) await _stopSession(session);
     if (!ref.mounted ||
         (session != null && !identical(_sessions[conversationId], session))) {
       return;
     }
-
-    session?.chatService.cancelStream();
 
     await _saveService?.flush();
     if (!ref.mounted) return;
@@ -3035,7 +3045,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
       if (!ref.mounted || session.cancelled) return null;
       if (events.isNotEmpty) assistant = assistant.copyWith(toolEvents: events);
-      if (events.any((event) => event.status == ToolEventStatus.completed) &&
+      if (events.any(isFinishedToolEvent) &&
           _activeConversationId == session.conversationId) {
         await _sendFollowupWithToolResults(
           session,
@@ -3062,13 +3072,15 @@ class ChatNotifier extends Notifier<ChatState> {
       message.content.trim().isNotEmpty ||
       (message.reasoningContent?.trim().isNotEmpty ?? false);
 
-  /// After successful tool execution (issue #77), build `tool` role messages
-  /// for each completed tool event, persist them, and re-issue the chat
-  /// completion so the model can answer or, while the reply has rounds left
-  /// ([AppSettings.maxToolRounds]), call another tool (#177).
+  /// After the tool calls of a turn have ended (issue #77), builds a `tool`
+  /// role message for each call that completed, failed or was rejected,
+  /// persists them, and re-issues the chat completion so the model can answer
+  /// or, while the reply has rounds left ([AppSettings.maxToolRounds]), call
+  /// another tool (#177). A failed or rejected call is reported to the model
+  /// too, so one bad call does not end the reply (#200).
   ///
   /// The assistant message that made the calls has its `toolCalls`
-  /// field populated with the executed results, plus matching `MessageRole.tool`
+  /// field populated with those results, plus matching `MessageRole.tool`
   /// messages are appended right after it so the OpenAI-compatible protocol
   /// gets the `tool_call_id` ↔ `tool_calls[].id` pairing the model needs to
   /// continue the turn.
@@ -3079,28 +3091,31 @@ class ChatNotifier extends Notifier<ChatState> {
     required ModelInfo? selectedModel,
     required String effectiveModelId,
   }) async {
-    final completed = toolEvents
-        .where((e) => e.status == ToolEventStatus.completed)
-        .toList();
+    final finished = toolEvents.where(isFinishedToolEvent).toList();
 
     // Synthesize stable tool-call IDs that match between the assistant
     // message's `tool_calls[].id` and the tool role message's `tool_call_id`.
     // The streaming-side `ToolCallData` doesn't carry an OpenAI `id`, so we
-    // mint one here and reuse it on both sides.
+    // mint one here and reuse it on both sides. An event id ends in the
+    // call's status, which is left out.
     String toolCallIdFor(ToolEvent event) {
-      final uniqueSuffix = event.eventId.isNotEmpty
-          ? event.eventId
-          : '${event.toolName}_${event.timestamp.microsecondsSinceEpoch}';
-      return 'call_${uniqueSuffix}_completed';
+      if (event.eventId.isEmpty) {
+        return 'call_${event.toolName}_${event.timestamp.microsecondsSinceEpoch}';
+      }
+      final suffix = '.${event.status.name}';
+      final id = event.eventId.endsWith(suffix)
+          ? event.eventId.substring(0, event.eventId.length - suffix.length)
+          : event.eventId;
+      return 'call_$id';
     }
 
-    final toolCallEntries = completed
+    final toolCallEntries = finished
         .map(
           (e) => msg_model.ToolCallData(
             id: toolCallIdFor(e),
             toolName: e.toolName,
             arguments: e.arguments ?? const {},
-            result: e.result,
+            result: toolResultContent(e),
           ),
         )
         .toList();
@@ -3111,13 +3126,13 @@ class ChatNotifier extends Notifier<ChatState> {
     );
     await _saveMessage(assistantWithToolCalls, persist: origin.persisted);
 
-    final toolMessages = completed.map((e) {
+    final toolMessages = finished.map((e) {
       final callId = toolCallIdFor(e);
       return Message(
         id: 'tool_${callId}_${e.timestamp.microsecondsSinceEpoch}',
         conversationId: previousAssistant.conversationId,
         role: MessageRole.tool,
-        content: e.result ?? e.error ?? '',
+        content: toolResultContent(e),
         createdAt: e.timestamp,
         status: MessageStatus.complete,
         toolCallId: callId,

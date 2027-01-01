@@ -24,6 +24,7 @@ import 'tools/adapters/openrouter_tool_adapter.dart';
 import 'tools/adapters/ollama_tool_adapter.dart';
 import 'chat_api_error.dart';
 import 'chat_error_formatter.dart';
+import 'chat_request_retry.dart';
 import '../providers/chat_reasoning_providers.dart';
 
 abstract class ChatService {
@@ -235,9 +236,11 @@ class LMStudioChatService implements ChatService {
   final ImageCompressionLevel imageCompressionLevel;
   CancelToken? _cancelToken;
   OpenAICompatibleChatService? _toolService;
+  final RetryDelay retryDelay;
 
   LMStudioChatService(
     this._dio, {
+    this.retryDelay = defaultRetryDelay,
     this.imageCompressionEnabled = true,
     this.imageCompressionLevel = ImageCompressionLevel.medium,
   });
@@ -267,6 +270,7 @@ class LMStudioChatService implements ChatService {
         firstResponseTimeout: null,
         includeStreamUsage: true,
         includeSamplingParams: true,
+        retryDelay: retryDelay,
       );
       yield* toolService.sendMessage(
         server: server,
@@ -282,7 +286,7 @@ class LMStudioChatService implements ChatService {
       return;
     }
 
-    _cancelToken = CancelToken();
+    final cancelToken = _cancelToken = CancelToken();
     final contentDecoder = ThinkTagDecoder();
     var hasNativeReasoning = false;
 
@@ -367,18 +371,22 @@ class LMStudioChatService implements ChatService {
       body['integrations'] = integrations.map((i) => i.toApiJson()).toList();
     }
 
-    Future<Response<ResponseBody>> post() => _dio.post<ResponseBody>(
-      server.chatEndpoint,
-      data: body,
-      options: Options(
-        responseType: ResponseType.stream,
-        receiveTimeout: AppConstants.chatStreamReceiveTimeout,
-        headers: {
-          'Content-Type': 'application/json',
-          ...buildServerAuthHeaders(server),
-        },
+    Future<Response<ResponseBody>> post() => postWithRetry(
+      () => _dio.post<ResponseBody>(
+        server.chatEndpoint,
+        data: body,
+        options: Options(
+          responseType: ResponseType.stream,
+          receiveTimeout: AppConstants.chatStreamReceiveTimeout,
+          headers: {
+            'Content-Type': 'application/json',
+            ...buildServerAuthHeaders(server),
+          },
+        ),
+        cancelToken: cancelToken,
       ),
-      cancelToken: _cancelToken,
+      cancelToken: cancelToken,
+      delay: retryDelay,
     );
 
     try {
@@ -827,8 +835,11 @@ class OpenAICompatibleChatService implements ChatService {
   /// servers may reject.
   final bool includeSamplingParams;
 
+  final RetryDelay retryDelay;
+
   OpenAICompatibleChatService(
     this._dio, {
+    this.retryDelay = defaultRetryDelay,
     this.imageCompressionEnabled = true,
     this.imageCompressionLevel = ImageCompressionLevel.medium,
     this.endpoint,
@@ -847,7 +858,7 @@ class OpenAICompatibleChatService implements ChatService {
     List<ToolDefinition>? tools,
     bool continueGeneration = false,
   }) async* {
-    _cancelToken = CancelToken();
+    final cancelToken = _cancelToken = CancelToken();
     final toolAdapter = OpenAiToolAdapter();
     final contentDecoder = ThinkTagDecoder();
     var hasNativeReasoning = false;
@@ -899,18 +910,22 @@ class OpenAICompatibleChatService implements ChatService {
     ChatStats? stats;
 
     try {
-      final response = await _dio.post<ResponseBody>(
-        url,
-        data: body,
-        options: Options(
-          responseType: ResponseType.stream,
-          receiveTimeout: AppConstants.chatStreamReceiveTimeout,
-          headers: {
-            'Content-Type': 'application/json',
-            ...buildServerAuthHeaders(server),
-          },
+      final response = await postWithRetry(
+        () => _dio.post<ResponseBody>(
+          url,
+          data: body,
+          options: Options(
+            responseType: ResponseType.stream,
+            receiveTimeout: AppConstants.chatStreamReceiveTimeout,
+            headers: {
+              'Content-Type': 'application/json',
+              ...buildServerAuthHeaders(server),
+            },
+          ),
+          cancelToken: cancelToken,
         ),
-        cancelToken: _cancelToken,
+        cancelToken: cancelToken,
+        delay: retryDelay,
       );
 
       final stream = response.data!.stream.cast<List<int>>().transform(
@@ -1161,8 +1176,11 @@ class OllamaChatService implements ChatService {
   final ImageCompressionLevel imageCompressionLevel;
   CancelToken? _cancelToken;
 
+  final RetryDelay retryDelay;
+
   OllamaChatService(
     this._dio, {
+    this.retryDelay = defaultRetryDelay,
     this.imageCompressionEnabled = true,
     this.imageCompressionLevel = ImageCompressionLevel.medium,
   });
@@ -1177,7 +1195,7 @@ class OllamaChatService implements ChatService {
     List<ToolDefinition>? tools,
     bool continueGeneration = false,
   }) async* {
-    _cancelToken = CancelToken();
+    final cancelToken = _cancelToken = CancelToken();
     final toolAdapter = OllamaToolAdapter();
     final contentDecoder = ThinkTagDecoder();
     var hasNativeThinking = false;
@@ -1222,21 +1240,25 @@ class OllamaChatService implements ChatService {
     );
 
     try {
-      final response = await _dio.post<ResponseBody>(
-        server.chatEndpoint,
-        data: body,
-        options: Options(
-          responseType: ResponseType.stream,
-          receiveTimeout: AppConstants.chatStreamReceiveTimeout,
-          // Ollama returns useful JSON error bodies for 4xx responses. Keep
-          // the stream available so the actual error reaches the UI.
-          validateStatus: (status) => status != null,
-          headers: {
-            'Content-Type': 'application/json',
-            ...buildServerAuthHeaders(server),
-          },
+      final response = await postWithRetry(
+        () => _dio.post<ResponseBody>(
+          server.chatEndpoint,
+          data: body,
+          options: Options(
+            responseType: ResponseType.stream,
+            receiveTimeout: AppConstants.chatStreamReceiveTimeout,
+            // Ollama returns useful JSON error bodies for 4xx responses. Keep
+            // the stream available so the actual error reaches the UI.
+            validateStatus: (status) => status != null,
+            headers: {
+              'Content-Type': 'application/json',
+              ...buildServerAuthHeaders(server),
+            },
+          ),
+          cancelToken: cancelToken,
         ),
-        cancelToken: _cancelToken,
+        cancelToken: cancelToken,
+        delay: retryDelay,
       );
 
       final responseBody = response.data!;
@@ -1426,8 +1448,11 @@ class OpenRouterChatService implements ChatService {
   CancelToken? _cancelToken;
   Timer? _timeoutTimer;
 
+  final RetryDelay retryDelay;
+
   OpenRouterChatService(
     this._dio, {
+    this.retryDelay = defaultRetryDelay,
     this.imageCompressionEnabled = true,
     this.imageCompressionLevel = ImageCompressionLevel.medium,
   });
@@ -1442,7 +1467,7 @@ class OpenRouterChatService implements ChatService {
     List<ToolDefinition>? tools,
     bool continueGeneration = false,
   }) async* {
-    _cancelToken = CancelToken();
+    final cancelToken = _cancelToken = CancelToken();
     final toolAdapter = OpenRouterToolAdapter();
     final contentDecoder = ThinkTagDecoder();
     var hasNativeReasoning = false;
@@ -1482,20 +1507,24 @@ class OpenRouterChatService implements ChatService {
     String? finishReason;
 
     try {
-      final response = await _dio.post<ResponseBody>(
-        server.chatEndpoint,
-        data: body,
-        options: Options(
-          responseType: ResponseType.stream,
-          receiveTimeout: AppConstants.chatStreamReceiveTimeout,
-          headers: {
-            'Content-Type': 'application/json',
-            ...buildServerAuthHeaders(server),
-            'HTTP-Referer': 'https://localmind.app',
-            'X-Title': 'LocalMind',
-          },
+      final response = await postWithRetry(
+        () => _dio.post<ResponseBody>(
+          server.chatEndpoint,
+          data: body,
+          options: Options(
+            responseType: ResponseType.stream,
+            receiveTimeout: AppConstants.chatStreamReceiveTimeout,
+            headers: {
+              'Content-Type': 'application/json',
+              ...buildServerAuthHeaders(server),
+              'HTTP-Referer': 'https://localmind.app',
+              'X-Title': 'LocalMind',
+            },
+          ),
+          cancelToken: cancelToken,
         ),
-        cancelToken: _cancelToken,
+        cancelToken: cancelToken,
+        delay: retryDelay,
       );
 
       final stream = response.data!.stream.cast<List<int>>().transform(

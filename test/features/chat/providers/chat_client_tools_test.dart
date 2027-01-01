@@ -32,18 +32,15 @@ final _server = Server(
   lastConnectedAt: DateTime.utc(2026),
 );
 
-/// Sends one message through the real LM Studio service, approving tool calls,
-/// and returns the chat requests made once [requests] of them have arrived.
-Future<List<RequestOptions>> _send({
+/// Opens a chat whose replies come from [service].
+Future<ProviderContainer> _openChat(
+  ChatService service, {
   required bool toolsOn,
-  required int requests,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final directory = await Directory.systemTemp.createTemp('localmind-tools-');
   addTearDown(() => directory.delete(recursive: true));
-  final server = _LmStudio(requests);
-  final service = LMStudioChatService(Dio()..interceptors.add(server));
   final container = ProviderContainer(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
@@ -92,6 +89,20 @@ Future<List<RequestOptions>> _send({
           updatedAt: DateTime.utc(2026),
         ),
       );
+  return container;
+}
+
+/// Sends one message through the real LM Studio service, approving tool calls,
+/// and returns the chat requests made once [requests] of them have arrived.
+Future<List<RequestOptions>> _send({
+  required bool toolsOn,
+  required int requests,
+}) async {
+  final server = _LmStudio(requests);
+  final container = await _openChat(
+    LMStudioChatService(Dio()..interceptors.add(server)),
+    toolsOn: toolsOn,
+  );
   await container.read(chatProvider.notifier).sendMessage('What is 2 + 3?');
   return server.done.future.timeout(const Duration(seconds: 5));
 }
@@ -127,6 +138,67 @@ void main() {
       isNot(contains(_dateLine)),
     );
   });
+
+  final stops = <String, Future<void> Function(ChatNotifier)>{
+    'Stop': (notifier) => notifier.cancelStream(),
+    'deleting the chat': (notifier) => notifier.cancelGenerationFor('chat'),
+    'starting a new reply': (notifier) async {
+      final edited = notifier.state.messages.first;
+      unawaited(notifier.editMessage(edited.id, 'Again'));
+    },
+  };
+  for (final MapEntry(key: name, value: stop) in stops.entries) {
+    test('$name ends the wait before a retry at once (#200)', () async {
+      final server = _Unavailable();
+      final waiting = Completer<void>();
+      var waits = 0;
+      final container = await _openChat(
+        LMStudioChatService(
+          Dio()..httpClientAdapter = server,
+          retryDelay: (_) {
+            // Only the first reply's wait is the one being stopped.
+            if (waits++ == 0) waiting.complete();
+            return Completer<void>().future;
+          },
+        ),
+        toolsOn: false,
+      );
+      final notifier = container.read(chatProvider.notifier);
+      unawaited(notifier.sendMessage('Hi'));
+      await waiting.future.timeout(const Duration(seconds: 5));
+      expect(server.requests, 1);
+
+      await stop(notifier).timeout(const Duration(seconds: 2));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      // The new reply sends its own request; the stopped one sends no more.
+      expect(server.requests, name == 'starting a new reply' ? 2 : 1);
+      final state = container.read(chatProvider);
+      expect(state.errorMessage, isNull);
+      expect(
+        state.allMessages.where((m) => m.status == MessageStatus.error),
+        isEmpty,
+      );
+    });
+  }
+}
+
+/// Answers every request with HTTP 503.
+class _Unavailable implements HttpClientAdapter {
+  int requests = 0;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests++;
+    return ResponseBody.fromString('', 503);
+  }
+
+  @override
+  void close({bool force = false}) {}
 }
 
 /// Calls `calc.add` on the first tool request, then answers.
