@@ -1631,6 +1631,93 @@ void main() {
     });
   });
 
+  group('ServerApiService - QuickSilver Pro model parsing', () {
+    late Server quickSilverProServer;
+
+    setUp(() {
+      quickSilverProServer = Server(
+        id: 'test-quicksilver-pro',
+        name: 'Test QuickSilver Pro',
+        type: ServerType.quickSilverPro,
+        host: '',
+        port: 443,
+        apiKey: 'test-key',
+        createdAt: DateTime.now(),
+        lastConnectedAt: DateTime.now(),
+      );
+    });
+
+    test('uses the QuickSilver Pro endpoints', () {
+      expect(quickSilverProServer.baseUrl, 'https://api.quicksilverpro.io/v1');
+      expect(
+        quickSilverProServer.chatEndpoint,
+        'https://api.quicksilverpro.io/v1/chat/completions',
+      );
+      expect(
+        quickSilverProServer.modelsEndpoint,
+        'https://api.quicksilverpro.io/v1/models',
+      );
+      expect(quickSilverProServer.displayAddress, 'api.quicksilverpro.io');
+    });
+
+    test('keeps chat models and maps vision and prices', () async {
+      final service = ServerApiService(
+        Dio()
+          ..interceptors.add(
+            RoutingInterceptor({
+              'GET https://api.quicksilverpro.io/v1/models': {
+                'object': 'list',
+                'data': [
+                  {
+                    'id': 'deepseek-v4.1-flash-1214',
+                    'object': 'model',
+                    'architecture': {
+                      'input_modalities': ['text', 'image'],
+                      'output_modalities': ['text'],
+                    },
+                    'supported_apis': ['chat.completions', 'responses'],
+                    'context_length': 1048576,
+                    'pricing': {
+                      'prompt': '0.0000000750',
+                      'completion': '0.0000003000',
+                    },
+                  },
+                  {
+                    'id': 'glm-5.3',
+                    'object': 'model',
+                    'architecture': {
+                      'input_modalities': ['text'],
+                      'output_modalities': ['text'],
+                    },
+                    'supported_apis': ['chat.completions', 'responses'],
+                    'context_length': 1048576,
+                  },
+                  {
+                    'id': 'gpt-image-2',
+                    'object': 'model',
+                    'supported_apis': ['images.generations'],
+                  },
+                ],
+              },
+            }),
+          ),
+      );
+      final models = await service.fetchModels(quickSilverProServer);
+
+      expect(models.map((m) => m.id), ['deepseek-v4.1-flash-1214', 'glm-5.3']);
+
+      final flash = models.first;
+      expect(flash.serverType, ServerType.quickSilverPro);
+      expect(flash.contextLength, 1048576);
+      expect(flash.supportsVision, isTrue);
+      expect(flash.inputPricePerMillion, closeTo(0.075, 1e-9));
+      expect(flash.outputPricePerMillion, closeTo(0.3, 1e-9));
+
+      expect(models.last.supportsVision, isFalse);
+      expect(models.last.pricingLabel, isNull);
+    });
+  });
+
   group('ServerApiService - LM Studio load model behavior', () {
     late Server lmStudioServer;
 

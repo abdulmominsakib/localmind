@@ -178,6 +178,17 @@ void main() {
         ),
         ServerType.standardCompute,
       );
+
+      expect(
+        ServerEntity.resolveServerType(
+          typeIndex: 10,
+          id: 'quicksilver-pro-1',
+          name: 'QuickSilver Pro',
+          host: 'https://ollama.com',
+          port: 443,
+        ),
+        ServerType.quickSilverPro,
+      );
     });
   });
 

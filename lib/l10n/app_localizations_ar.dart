@@ -1308,6 +1308,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'اتصل عبر Standard Compute باستخدام مفتاح API صالح واحتفظ بهذا الملف الشخصي جاهزًا لتوجيه النماذج.';
 
   @override
+  String get add_server_quicksilver_pro_subtitle =>
+      'اتصل عبر QuickSilver Pro باستخدام مفتاح API صالح واحتفظ بهذا الملف الشخصي جاهزًا لتوجيه النماذج.';
+
+  @override
   String get add_server_endpoint_subtitle =>
       'قم بتكوين نقطة نهاية محلية أو مستضافة ذاتيًا، ثم تحقق من الاتصال قبل الحفظ.';
 
@@ -1321,6 +1325,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get server_type_standard_compute => 'Standard Compute';
 
   @override
+  String get server_type_quicksilver_pro => 'QuickSilver Pro';
+
+  @override
   String get server_type_openrouter_sub => 'سحابة موحدة';
 
   @override
@@ -1328,6 +1335,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get server_type_standard_compute_sub => 'سحابة موحدة';
+
+  @override
+  String get server_type_quicksilver_pro_sub => 'سحابة موحدة';
 
   @override
   String get ready_continue => 'جاهز للمتابعة';
@@ -1387,6 +1397,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'مفتاح API مطلوب لـ Standard Compute';
 
   @override
+  String get api_key_required_quicksilver_pro =>
+      'مفتاح API مطلوب لـ QuickSilver Pro';
+
+  @override
   String get api_key_format => 'مفاتيح OpenRouter API تبدأ بـ sk-';
 
   @override
@@ -1406,6 +1420,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get api_key_hint_standard_compute => 'sk_live_...';
+
+  @override
+  String get api_key_hint_quicksilver_pro => 'sk-...';
 
   @override
   String get api_key_hint_generic => 'للخوادم الموثقة';
@@ -1601,6 +1618,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get server_type_standard_compute_display => 'Standard Compute';
 
   @override
+  String get server_type_quicksilver_pro_display => 'QuickSilver Pro';
+
+  @override
   String get server_type_on_device_display => 'محلي';
 
   @override
@@ -1611,6 +1631,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get server_address_standard_compute => 'api.stdcmpt.com';
+
+  @override
+  String get server_address_quicksilver_pro => 'api.quicksilverpro.io';
 
   @override
   String get server_address_on_device => 'استدلال محلي';
@@ -2566,6 +2589,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'Standard Compute requires an API key before testing.';
 
   @override
+  String get server_authentication_required_desc_quicksilver_pro =>
+      'QuickSilver Pro requires an API key before testing.';
+
+  @override
   String get server_authentication_optional_desc =>
       'Leave the API key empty if this server does not require one.';
 
@@ -3251,6 +3278,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get standard_compute_disclosure =>
+      'من خلال الاتصال بهذا المزود، سيتم إرسال رسائل الدردشة والمدخلات الخاصة بك إلى خوادمهم. لا يتتبع LocalMind محادثاتك أو يخزنها.';
+
+  @override
+  String get quicksilver_pro_disclosure =>
       'من خلال الاتصال بهذا المزود، سيتم إرسال رسائل الدردشة والمدخلات الخاصة بك إلى خوادمهم. لا يتتبع LocalMind محادثاتك أو يخزنها.';
 
   @override

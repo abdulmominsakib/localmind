@@ -354,6 +354,7 @@ enum ServerType {
   /// and native `/generate` SSE backend (`:8081`), or directly to `:8081`.
   /// Image only.
   localDream,
+  quickSilverPro,
 }
 
 extension ServerTypeLogoExtension on ServerType {
@@ -373,6 +374,7 @@ extension ServerTypeLogoExtension on ServerType {
       case ServerType.standardCompute:
       case ServerType.stableDiffusion:
       case ServerType.localDream:
+      case ServerType.quickSilverPro:
         return null;
     }
   }

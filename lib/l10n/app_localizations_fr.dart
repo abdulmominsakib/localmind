@@ -1312,6 +1312,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connect through Standard Compute with a valid API key and keep this profile ready for model routing.';
 
   @override
+  String get add_server_quicksilver_pro_subtitle =>
+      'Connect through QuickSilver Pro with a valid API key and keep this profile ready for model routing.';
+
+  @override
   String get add_server_endpoint_subtitle =>
       'Configure a local or self-hosted endpoint, then verify the connection before saving.';
 
@@ -1325,6 +1329,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get server_type_standard_compute => 'Standard Compute';
 
   @override
+  String get server_type_quicksilver_pro => 'QuickSilver Pro';
+
+  @override
   String get server_type_openrouter_sub => 'UNIFIED CLOUD';
 
   @override
@@ -1332,6 +1339,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get server_type_standard_compute_sub => 'UNIFIED CLOUD';
+
+  @override
+  String get server_type_quicksilver_pro_sub => 'UNIFIED CLOUD';
 
   @override
   String get ready_continue => 'READY TO CONTINUE';
@@ -1391,6 +1401,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'API Key required for Standard Compute';
 
   @override
+  String get api_key_required_quicksilver_pro =>
+      'API Key required for QuickSilver Pro';
+
+  @override
   String get api_key_format => 'OpenRouter API keys start with sk-';
 
   @override
@@ -1410,6 +1424,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get api_key_hint_standard_compute => 'sk_live_...';
+
+  @override
+  String get api_key_hint_quicksilver_pro => 'sk-...';
 
   @override
   String get api_key_hint_generic => 'For authenticated servers';
@@ -1605,6 +1622,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get server_type_standard_compute_display => 'Standard Compute';
 
   @override
+  String get server_type_quicksilver_pro_display => 'QuickSilver Pro';
+
+  @override
   String get server_type_on_device_display => 'On-Device';
 
   @override
@@ -1615,6 +1635,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get server_address_standard_compute => 'api.stdcmpt.com';
+
+  @override
+  String get server_address_quicksilver_pro => 'api.quicksilverpro.io';
 
   @override
   String get server_address_on_device => 'Local inference';
@@ -2579,6 +2602,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Standard Compute requires an API key before testing.';
 
   @override
+  String get server_authentication_required_desc_quicksilver_pro =>
+      'QuickSilver Pro requires an API key before testing.';
+
+  @override
   String get server_authentication_optional_desc =>
       'Leave the API key empty if this server does not require one.';
 
@@ -3271,6 +3298,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get standard_compute_disclosure =>
+      'By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.';
+
+  @override
+  String get quicksilver_pro_disclosure =>
       'By connecting this provider, your chat messages and inputs will be sent to their servers. LocalMind does not track or store your conversations.';
 
   @override
